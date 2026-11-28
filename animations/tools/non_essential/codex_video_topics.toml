@@ -133,3 +133,14 @@ text = '''
 - The series so far, in book order: chapter 2 (sequence limits through function limits), chapter 3 (continuity through Borel) and 4.1 (`derivative_narrated.py`, `derivative_geometry_narrated.py`), each in `animations/scenes/*_narrated.py`. Refer back to earlier videos briefly where the book uses their results (the increment formula of 4.1.3, the derivative rules); do not repeat them.
 - Function plots: reuse or adapt helpers of `derivative_narrated.py`, `derivative_geometry_narrated.py` and `function_limit_narrated.py`, or write equivalent ones in your file.
 '''
+
+[[topic]]
+key = "mean_value"
+cls = "MeanValueNarrated"
+pages = [109, 110, 111, 112, 113]
+text = '''
+- key: `mean_value`, class `MeanValueNarrated`, title along the lines of «Դիֆերենցիալ հաշվի հիմնական թեորեմները».
+- Book sections 4.4.1-4.4.5: Fermat's theorem (an interior extremum with a derivative gives a zero derivative: the one-sided difference quotients have opposite signs), Rolle's theorem (with Weierstrass's theorem from 3.2.3 in the proof), Lagrange's finite-increment formula (the secant parallel to a tangent; the book's auxiliary function) and its corollaries as the book gives them, Cauchy's finite-increment formula, and Darboux's theorem (the derivative takes every intermediate value even when it is not continuous). For each theorem, a counterexample showing why each hypothesis is needed (e.g. |x| for Rolle). The pages are PDF 109-113 (page 113 also starts 4.5; stop before it).
+- Silent proof videos of these theorems already exist (`animations/scenes/fermat_rolle.py`, `lagrange_cauchy.py`, `darboux.py`): reuse their pictures and helpers where they fit; the narrated video stands beside them.
+- The series so far, in book order: chapter 2, chapter 3 and 4.1-4.3 (`derivative_narrated.py`, `derivative_geometry_narrated.py`; a differential video is being written in parallel, do not touch its files), each in `animations/scenes/*_narrated.py`. Refer back to earlier videos briefly where the book uses their results; do not repeat them.
+'''
