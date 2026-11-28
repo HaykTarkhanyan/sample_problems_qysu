@@ -122,3 +122,14 @@ text = '''
 - The series so far, in book order: chapter 2 (sequence limits through function limits) and chapter 3 (continuity, discontinuities, Bolzano-Cauchy, Weierstrass, uniform continuity, Borel), each in `animations/scenes/*_narrated.py`. Refer back to earlier videos briefly where the book uses their results (the three basic limits of 3.1.6, continuity of elementary functions); do not repeat them.
 - Function plots: reuse or adapt helpers of `function_limit_narrated.py` and `continuity_narrated.py`, or write equivalent ones in your file. Secant lines turning into the tangent are the core picture of the derivative.
 '''
+
+[[topic]]
+key = "differential"
+cls = "DifferentialNarrated"
+pages = [103, 104, 105, 106, 107, 108]
+text = '''
+- key: `differential`, class `DifferentialNarrated`, title along the lines of «Դիֆերենցիալ և բարձր կարգի ածանցյալներ».
+- Book sections 4.2.1-4.2.2 and 4.3.1-4.3.3: differentiability (the increment is A times the increment of x plus a term small compared to it) and its equivalence with having a finite derivative, the differential and its geometric meaning (the increment of the tangent's ordinate against the increment of the function: show both segments and how their difference shrinks faster than dx), the rules for differentials and the invariance of the form of the first differential, then higher-order derivatives with the book's examples, Leibniz's formula (with the book's proof idea), and higher-order differentials (and why the invariance fails from the second order on, if the book says so). The pages are PDF 103-108 (page 103 starts 4.2; page 108 ends with 4.3.3; stop before 4.4).
+- The series so far, in book order: chapter 2 (sequence limits through function limits), chapter 3 (continuity through Borel) and 4.1 (`derivative_narrated.py`, `derivative_geometry_narrated.py`), each in `animations/scenes/*_narrated.py`. Refer back to earlier videos briefly where the book uses their results (the increment formula of 4.1.3, the derivative rules); do not repeat them.
+- Function plots: reuse or adapt helpers of `derivative_narrated.py`, `derivative_geometry_narrated.py` and `function_limit_narrated.py`, or write equivalent ones in your file.
+'''
