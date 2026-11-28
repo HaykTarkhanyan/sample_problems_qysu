@@ -11,8 +11,8 @@ Steps (from animations/):
     uv run python tools/level_narration.py media/narration/function_limit/      # same loudness for every beat
     uv run python tools/render_check.py scenes/function_limit_narrated.py FunctionLimitNarrated
     uv run python tools/render_check.py scenes/function_limit_narrated.py FunctionLimitNarrated --quality f --strict
-Video length follows the narration (3:57). Render time, measured 2026-11-28 on one core: 3-5 min at -ql, 7.0 min
-at 1080p30 (--quality f, DECISIONS #31; 7.3 MB). The only --strict warning is manim's "Some options were not used"
+Video length follows the narration (4:19). Render time, measured 2026-11-28 on one core: 2-5 min at -ql, 7-15 min
+at 1080p30 (--quality f, DECISIONS #31; 15 min for the 4:19 version, ~10 MB). The only --strict warning is manim's "Some options were not used"
 notice, printed whenever a sound track is muxed in.
 """
 import sys
@@ -23,8 +23,9 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # sibling modules below
 
 from manim import (  # noqa: E402
-    DOWN, LEFT, RIGHT, UP, Arrow, Axes, Circle, Create, DashedLine, Dot, FadeIn, FadeOut, Indicate, LaggedStart,
-    Line, MathTex, Rectangle, SurroundingRectangle, Transform, ValueTracker, VGroup, always_redraw,
+    DOWN, LEFT, RIGHT, UP, Arrow, Axes, Circle, Create, DashedLine, Dot, DoubleArrow, FadeIn, FadeOut,
+    GrowArrow, GrowFromCenter, Indicate, LaggedStart, Line, MathTex, Rectangle, SurroundingRectangle, Transform, ValueTracker,
+    VGroup, always_redraw,
 )
 
 from _analysis import BG, BLUE, INK, MUTED, ORANGE, RED, card, label, tex, title  # noqa: E402
@@ -231,8 +232,9 @@ class FunctionLimitNarrated(NarratedScene, HouseScene):
         wb = always_redraw(lambda: self.window(ax, dl.get_value(), 0, 1.3))
         piece = always_redraw(lambda: self.judged(ax, sinc, dl.get_value(), 1, eps.get_value()))
         gap = always_redraw(lambda: self.gaps(ax, dl.get_value(), eps.get_value()))
-        dl_read = always_redraw(lambda: tex(rf"\delta={dec(step(dl.get_value(), 0.01))}", 34, BLUE)
-                                .move_to([PANEL_X, 0.25, 0]))
+        dl_read = always_redraw(lambda: tex(rf"\delta={dec(step(dl.get_value(), 0.01))}", 34,
+                                            RED if dl.get_value() > max_delta(eps.get_value()) else BLUE)
+                                .move_to([PANEL_X, 0.25, 0]))   # red while this delta fails
         dl_labs = always_redraw(lambda: VGroup(
             tex(r"-\delta", 30, BLUE).next_to(ax.c2p(-dl.get_value(), 0), DOWN, buff=0.12),
             tex(r"\delta", 30, BLUE).next_to(ax.c2p(dl.get_value(), 0), DOWN, buff=0.12)))
@@ -253,15 +255,17 @@ class FunctionLimitNarrated(NarratedScene, HouseScene):
         self.play(Indicate(hole, color=INK, scale_factor=1.6), run_time=1.2)
         self.finish_beat()
 
-        # beat 6 (showcase): eps shrinks, delta follows; whatever eps, there is a delta
-        dur = self.beat("shrink")
-        dl.add_updater(lambda m: m.set_value(0.92 * max_delta(eps.get_value())))
-        self.add(dl)
-        self.play(eps.animate.set_value(0.1), run_time=dur * 0.3)
-        self.wait(0.6)
-        self.play(eps.animate.set_value(0.03), run_time=dur * 0.3)
+        # beat 6 (showcase): eps shrinks first and the old delta fails (red); then the search for a new delta
+        self.beat("shrink")
+        for i, target in enumerate((0.1, 0.03)):
+            self.play(eps.animate.set_value(target), run_time=1.6)        # delta stays: the window now fails
+            if i == 0:
+                self.until_phrase("Ամեն անգամ գտնում ենք")
+            else:
+                self.wait(0.8)
+            self.play(dl.animate.set_value(0.92 * max_delta(target)), run_time=2.4)   # the search, until it fits
+            self.wait(0.4)
         self.finish_beat()
-        dl.clear_updaters()
 
         # beat 7: Cauchy's definition, built segment by segment as the voice reads it; eps first, then delta
         self.beat("cauchy")
@@ -279,39 +283,71 @@ class FunctionLimitNarrated(NarratedScene, HouseScene):
         gloss_y = defn.get_bottom()[1] - 0.34       # below the active-segment frame (buff 0.1)
         glosses = [label(w, 24, MUTED).move_to([m.get_center()[0], gloss_y, 0]) for w, m in
                    (("ամեն", defn[0]), ("կա", defn[3]), ("եթե", segs[2]), ("ապա", defn[8]))]
-        frame = None
-        for seg, gloss, phrase in zip(segs, glosses, ("Ամեն դրական էպսիլոնի", "կա դրական դելտա",
-                                                     "եթե իքսը տարբեր է", "ապա ֆունկցիայի արժեքն")):
+        # what each piece means in the picture: the band, the window, the x-interval without 0, the curve in the band
+        e, d = eps.get_value(), dl.get_value()
+        links = [
+            VGroup(*[Line(ax.c2p(-XR, 1 + s * e), ax.c2p(XR, 1 + s * e), color=ORANGE, stroke_width=7) for s in (1, -1)],
+                   SurroundingRectangle(eps_read.copy(), color=ORANGE, buff=0.1, stroke_width=3)),
+            VGroup(self.window(ax, d, 0, 1.3).set_fill(opacity=0).set_stroke(BLUE, width=5),
+                   SurroundingRectangle(dl_read.copy(), color=BLUE, buff=0.1, stroke_width=3)),
+            VGroup(Line(ax.c2p(-d, 0), ax.c2p(d, 0), color=BLUE, stroke_width=9),
+                   Circle(radius=0.09, color=BLUE, stroke_width=3).set_fill(BG, opacity=1).move_to(ax.c2p(0, 0))),
+            VGroup(ax.plot(sinc, x_range=[-d, -0.01], color=ORANGE, stroke_width=16).set_stroke(opacity=0.45),
+                   ax.plot(sinc, x_range=[0.01, d], color=ORANGE, stroke_width=16).set_stroke(opacity=0.45)),
+        ]
+        frame, shown = None, None
+        for seg, gloss, link, phrase in zip(segs, glosses, links, ("Ամեն դրական էպսիլոնի", "կա դրական դելտա",
+                                                                   "եթե իքսը տարբեր է", "ապա ֆունկցիայի արժեքն")):
             self.until_phrase(phrase)
             box = SurroundingRectangle(seg, color=INK, buff=0.1, stroke_width=2)
+            gone = [FadeOut(shown)] if shown is not None else []
             if frame is None:
-                self.play(FadeIn(seg), FadeIn(gloss), Create(box), run_time=0.8)
+                self.play(FadeIn(seg), FadeIn(gloss), Create(box), FadeIn(link), *gone, run_time=0.8)
                 frame = box
             else:
-                self.play(FadeIn(seg), FadeIn(gloss), Transform(frame, box), run_time=0.8)
+                self.play(FadeIn(seg), FadeIn(gloss), Transform(frame, box), FadeIn(link), *gone, run_time=0.8)
+            shown = link
         self.until_phrase("Կարգը կարևոր է")
-        self.play(FadeOut(frame), run_time=0.3)
+        self.play(FadeOut(frame), FadeOut(shown), run_time=0.3)
         self.play(Indicate(defn[1], color=ORANGE, scale_factor=1.5), run_time=1.0)
         self.play(Indicate(defn[4], color=BLUE, scale_factor=1.5), run_time=1.0)
         self.finish_beat()
 
-        # beat 8: a jump; with eps = 1/2 no delta works, wherever the band is put
-        dur = self.beat("jump")
+        # beat 8: a jump; is there any A? With eps = 1/2 the band (width 1) never holds both sides (2 apart)
+        self.beat("jump")
         self.fade_all(keep=[head])
         jx, jgraph, jholes, jnums = self.jump_axes(head)
         center, jeps, jd = ValueTracker(1.0), 0.5, ValueTracker(1.5)
         jb = always_redraw(lambda: self.band(jx, center.get_value(), jeps, -2.2, 2.2))
         jw = always_redraw(lambda: self.window(jx, jd.get_value(), -1.6, 1.6))
         jp = always_redraw(lambda: self.judged(jx, jump, jd.get_value(), center.get_value(), jeps))
-        jread = VGroup(tex(r"\varepsilon=\tfrac12", 34, ORANGE)).move_to([PANEL_X, 0.9, 0])
+        rx = PANEL_X + 0.65                        # readouts further right: the measuring arrows need the space
+        jread = tex(r"\varepsilon=\tfrac12", 34, ORANGE).move_to([rx, 2.2, 0])
+        aask = tex(r"A=\ ?", 34, ORANGE).move_to([rx, 1.45, 0])
         aread = always_redraw(lambda: tex(rf"A={dec(step(center.get_value(), 0.1), 1)}", 34, ORANGE)
-                              .move_to([PANEL_X, 0.2, 0]))
+                              .move_to([rx, 1.45, 0]))
         self.play(Create(jx), Create(jgraph), FadeIn(jholes), FadeIn(jnums), run_time=1.5)
-        self.play(FadeIn(jb), FadeIn(jw), FadeIn(jp), FadeIn(jread), FadeIn(aread), run_time=1.0)
-        self.play(jd.animate.set_value(0.3), run_time=dur * 0.25)
-        self.until_phrase("Շերտը տեղաշարժենք")
-        self.play(center.animate.set_value(0.0), run_time=dur * 0.15)
-        self.play(center.animate.set_value(-1.0), run_time=dur * 0.15)
+        self.until_phrase("Ստուգենք")
+        self.play(FadeIn(aask), run_time=0.6)
+        self.until_phrase("Վերցնենք էպսիլոնը")
+        self.play(FadeIn(jb), FadeIn(jw), FadeIn(jp), FadeIn(jread), FadeOut(aask), FadeIn(aread), run_time=1.0)
+        self.until_phrase("Որքան էլ դելտան")
+        self.play(jd.animate.set_value(0.3), run_time=3.0)
+        self.until_phrase("Փոխենք Ա թիվը")
+        for a, rt in ((0.0, 1.2), (-1.0, 1.2), (0.4, 1.0), (0.0, 0.8)):   # fits "զրո, մինուս մեկ, ցանկացած այլ թիվ"
+            self.play(center.animate.set_value(a), run_time=rt)
+        self.until_phrase("Շերտի լայնությունը")
+        ax_r = jx.c2p(2.2, 0)[0]
+        w_arrow = DoubleArrow(jx.c2p(2.0, -0.5), jx.c2p(2.0, 0.5), color=ORANGE, buff=0, stroke_width=4,
+                              max_tip_length_to_length_ratio=0.12)
+        w_lab = tex("1", 32, ORANGE).next_to(w_arrow, LEFT, buff=0.12)
+        guides = VGroup(*[DashedLine(jx.c2p(0, v), [ax_r + 0.5, jx.c2p(0, v)[1], 0], color=MUTED, stroke_width=1.5,
+                                     dash_length=0.07) for v in (-1, 1)])
+        d_arrow = DoubleArrow([ax_r + 0.5, jx.c2p(0, -1)[1], 0], [ax_r + 0.5, jx.c2p(0, 1)[1], 0], color=INK, buff=0,
+                              stroke_width=4, max_tip_length_to_length_ratio=0.08)
+        d_lab = tex("2", 32, INK).next_to(d_arrow, RIGHT, buff=0.12)
+        self.play(GrowFromCenter(w_arrow), FadeIn(w_lab), run_time=0.9)
+        self.play(Create(guides), GrowFromCenter(d_arrow), FadeIn(d_lab), run_time=1.1)
         self.finish_beat()
 
         # beat 9: Heine; a sequence x_n -> 0, x_n != 0, and the values f(x_n) carried over to the vertical axis
@@ -341,9 +377,12 @@ class FunctionLimitNarrated(NarratedScene, HouseScene):
             return g
 
         m1 = seq_marks(SEQ1, ORANGE)
+        for n, (m, x) in enumerate(zip(m1, SEQ1), start=1):     # x_1 .. x_5 named in order: they close in on 0
+            if n <= 5:
+                m.add(tex(f"x_{n}", 28, ORANGE).next_to(ax.c2p(x, 0), DOWN, buff=0.14))
         f1 = tex(r"x_n=(-1)^n\frac{1{,}8}{n}", 32, ORANGE).move_to([PANEL_X, 0.6, 0])
         self.until_phrase("Վերցնենք իքսերի")
-        self.play(FadeIn(f1), LaggedStart(*[FadeIn(m) for m in m1], lag_ratio=0.3), run_time=dur * 0.25)
+        self.play(FadeIn(f1), LaggedStart(*[FadeIn(m) for m in m1], lag_ratio=0.45), run_time=dur * 0.27)
         p1 = projections(SEQ1, ORANGE)
         fx_lab = tex(r"f(x_n)", 34, ORANGE).move_to(ax.c2p(0.75, 0.55))
         fx_arrow = Arrow(fx_lab.get_top(), ax.c2p(0.06, 0.86), buff=0.1, color=ORANGE, stroke_width=4,
@@ -371,13 +410,24 @@ class FunctionLimitNarrated(NarratedScene, HouseScene):
                        tex("0", 28, MUTED).next_to(ax2.c2p(0, 0), LEFT, buff=0.12))
         name2 = tex(r"f(x)=\sin\frac1x", 34, INK).move_to([PANEL_X, 2.1, 0])
         self.play(Create(ax2), FadeIn(ylabs), Create(g2), FadeIn(name2), run_time=dur * 0.2)
-        ones = VGroup(*[Dot(ax2.c2p(x, 1), radius=0.07, color=ORANGE) for x in ONES])
+        # each point also marked on the x-axis, revealed right to left (in sequence order), then x_n -> 0 shown
+        ones = VGroup(*[VGroup(Dot(ax2.c2p(x, 1), radius=0.07, color=ORANGE),
+                               Dot(ax2.c2p(x, 0), radius=0.05, color=ORANGE),
+                               DashedLine(ax2.c2p(x, 0), ax2.c2p(x, 1), color=ORANGE, stroke_width=1.2,
+                                          dash_length=0.05, stroke_opacity=0.6)) for x in ONES])
         zeros = VGroup(*[Dot(ax2.c2p(x, 0), radius=0.07, color=BLUE) for x in ZEROS])
         r1 = tex(r"f(x_n)=1", 32, ORANGE).move_to([PANEL_X, 0.7, 0])
         r0 = tex(r"f(x'_n)=0", 32, BLUE).move_to([PANEL_X, 0.0, 0])
+        y_arrow = ax2.c2p(0, -1.3)[1] - 0.25       # below the plot: the curve fills the band down to -1
+        to_zero = Arrow([ax2.c2p(0.2, 0)[0], y_arrow, 0], [ax2.c2p(0.004, 0)[0], y_arrow, 0], buff=0, color=INK,
+                        stroke_width=4, max_tip_length_to_length_ratio=0.08)
+        to_zero_lab = tex(r"x_n\to0,\quad x'_n\to0", 32, INK).next_to(to_zero, DOWN, buff=0.15)
         self.until_phrase("Նարնջագույն կետերում")
-        self.play(LaggedStart(*[FadeIn(d) for d in ones], lag_ratio=0.25), FadeIn(r1), run_time=dur * 0.12)
-        self.play(LaggedStart(*[FadeIn(d) for d in zeros], lag_ratio=0.25), FadeIn(r0), run_time=dur * 0.12)
+        self.play(LaggedStart(*[FadeIn(d) for d in ones], lag_ratio=0.4), FadeIn(r1), run_time=dur * 0.12)
+        self.until_phrase("կապույտ կետերում")
+        self.play(LaggedStart(*[FadeIn(d) for d in zeros], lag_ratio=0.4), FadeIn(r0), run_time=dur * 0.08)
+        self.until_phrase("Երկու հաջորդականությունն էլ ձգտում են զրոյի")
+        self.play(GrowArrow(to_zero), FadeIn(to_zero_lab), run_time=1.2)
         self.finish_beat()
 
         # beat 11: one-sided limits on the jump: -1 from the left, 1 from the right
