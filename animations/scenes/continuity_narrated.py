@@ -365,7 +365,7 @@ class ContinuityNarrated(FunctionLimitNarrated):
                        tex("g", 32, BLUE).next_to(ax.c2p(-1.6, 0.71), DOWN, buff=0.15),
                        tex("x_0", 30, BLUE).next_to(ax.c2p(0, 0), DOWN, buff=0.14))
         theorem = self.panel(label("Թեորեմ 1.1", 30), 2.25)
-        self.until_phrase("Գրքի թեորեմ մեկ ամբողջ մեկ")
+        self.until_phrase("Գրքի թեորեմ մեկ կետ մեկ")
         self.replace_view(head, ax, deco, theorem)
         context = self.bottom(tex(r"f,g:X\to\mathbb R,\quad x_0\in X", 34), -1.25)
         given = VGroup(tex("f,g", 36, BLUE), label("անընդհատ են", 26), tex("x_0", 36, BLUE), label("կետում", 26))
@@ -534,7 +534,7 @@ class ContinuityNarrated(FunctionLimitNarrated):
 
         self.beat("two_sided")
         theorem = self.panel(label("Թեորեմ 1.2", 30), 2.1)
-        self.until_phrase("Թեորեմ մեկ ամբողջ երկու")
+        self.until_phrase("Թեորեմ մեկ կետ երկու")
         self.play(FadeOut(name), FadeOut(right), FadeOut(left), FadeOut(ends), FadeIn(theorem), run_time=0.6)
         interior = self.panel(tex(r"x_0\in(a,b)", 34, BLUE), -0.05)
         self.until_phrase("Միջակայքի ներքին կետում")
