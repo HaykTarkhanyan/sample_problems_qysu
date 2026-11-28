@@ -22,7 +22,7 @@ pending = [
   "Name of the squeeze theorem in Armenian: the video only says 'այս թեորեմով' and shows 'Թեորեմ 1.5' (Musoyan gives no name); owner to choose if wanted",
 ]
 next = [
-  "Next Codex topics in book order: 4.2 differential (PDF 103-105), 4.3 higher derivatives and Leibniz (105-108), 4.4 Fermat/Rolle/Lagrange/Cauchy/Darboux (109-113), 4.5 L'Hopital (113-116), 4.6 Taylor (117-122). Brief: codex_video_common.md in the session scratchpad (copy it into the repo if the scratchpad is gone)",
+  "Next Codex topics in book order: 4.2 differential (PDF 103-105), 4.3 higher derivatives and Leibniz (105-108), 4.4 Fermat/Rolle/Lagrange/Cauchy/Darboux (109-113), 4.5 L'Hopital (113-116), 4.6 Taylor (117-122). The Codex brief (codex_video_common.md) and check_anchors.py live only in the 2026-11-28 session scratchpad (not in the repo yet, Q55)",
 ]
 files = [
   "animations/scenes/function_limit_narrated.py", "animations/scenes/sequence_limit_narrated.py",
