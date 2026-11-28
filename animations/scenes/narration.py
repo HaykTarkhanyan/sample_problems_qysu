@@ -43,3 +43,24 @@ class NarratedScene(Scene):
         rest = self._beat_end - self.renderer.time
         if rest > 0.01:
             self.wait(rest)
+
+    def beat(self, key):
+        """say(key), remembering the beat for until() and until_phrase(); returns its duration."""
+        self._key, self._t0 = key, self.renderer.time
+        self._dur = self.say(key)
+        return self._dur
+
+    def until(self, frac):
+        """Wait until frac of the current beat's clip has been spoken."""
+        rest = self._t0 + frac * self._dur - self.renderer.time
+        if rest > 0.01:
+            self.wait(rest)
+
+    def until_phrase(self, phrase, lead=0.3):
+        """Wait until the voice reaches `phrase` (its position in the beat's text as a share of the clip), minus
+        `lead` seconds so a picture arrives with its words. Raises if the phrase is not in the beat's text."""
+        text = self._beats[self._key]["text"]
+        i = text.find(phrase)
+        if i < 0:
+            raise ValueError(f"phrase {phrase!r} not in beat {self._key!r}")
+        self.until(max(0.0, i / len(text) - lead / self._dur))

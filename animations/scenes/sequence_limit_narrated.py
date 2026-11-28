@@ -1,0 +1,834 @@
+"""Narrated long video: the limit of a sequence (Musoyan, part 1, 2.1.1-2.1.2). The terms of 1/n on a number line and
+as dots (n, x_n); the eps-N game (an N that fails, the search for one that works, eps shrinking first so the old N
+fails); the definition built piece by piece and linked to the plot; the neighbourhood form (only finitely many terms
+outside, counted); the book's four examples with their N(eps); (-1)^n with no limit (no a works); sqrt(n) -> +inf;
+convergent and divergent; uniqueness; why 1/n > 0 but the limit is 0. Built with the owner's feedback on
+FunctionLimitNarrated from the start (DECISIONS #32, #33): every picture appears when the voice names it.
+
+Steps (from animations/):
+    uv run python tools/tts_gemini.py --key-name GEMINI_API_KEY beats narration/sequence_limit.hy.json \
+        media/narration/sequence_limit/
+    uv run python tools/soften_breaths.py media/narration/sequence_limit/
+    uv run python tools/level_narration.py media/narration/sequence_limit/
+    uv run python tools/render_check.py scenes/sequence_limit_narrated.py SequenceLimitNarrated
+    uv run python tools/render_check.py scenes/sequence_limit_narrated.py SequenceLimitNarrated --quality f --strict
+Video length follows the narration (~8 min). Render time: a guess of ~10 min at -ql, ~30 min at 1080p (one core).
+"""
+import math
+import re
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # sibling modules below
+
+from manim import (  # noqa: E402
+    DOWN, LEFT, RIGHT, UP, Arrow, Axes, Circle, Circumscribe, Create, Cross, DashedLine, DashedVMobject, Dot,
+    DoubleArrow, FadeIn, FadeOut, GrowArrow, GrowFromCenter, Indicate, LaggedStart, Line, MathTex, NumberLine,
+    Rectangle, RoundedRectangle, SurroundingRectangle, Transform, ValueTracker, VGroup, VMobject, Wiggle,
+    always_redraw,
+)
+
+from _analysis import BG, BLUE, INK, MUTED, ORANGE, RED, fit, label, tex, title  # noqa: E402
+from _template import HouseScene  # noqa: E402
+from narration import NarratedScene  # noqa: E402
+
+SOURCE = "Վ. Մուսոյան, Մաթեմատիկական անալիզ, մաս 1, կետեր 2.1.1-2.1.2"
+NMAX = 40                                  # terms shown
+PANEL_X = 5.35                             # x of the readouts on the right
+
+
+def dec(v, digits=2):
+    """A number with the course's decimal comma, for MathTex."""
+    return f"{v:.{digits}f}".replace(".", "{,}")
+
+
+def ctex(s, size=36, color=INK):
+    """MathTex with every \\varepsilon orange and every N blue. The string is split into parts by hand: in manim
+    0.22.1 `substrings_to_isolate` left such a formula as one white piece (checked 2026-11-28). Keep eps and N
+    outside braces (`[1/\\varepsilon]`, not `\\frac1\\varepsilon`); do not use with \\mathbb{N}."""
+    parts = [p for p in re.split(r"(\\varepsilon|(?<![\\A-Za-z])N(?![A-Za-z]))", s) if p]
+    m = MathTex(*parts, font_size=size, color=color)
+    for sub, p in zip(m, parts):
+        if p == r"\varepsilon":
+            sub.set_color(ORANGE)
+        elif p == "N":
+            sub.set_color(BLUE)
+    return m
+
+
+def recip(n):
+    return 1 / n
+
+
+def fails(f, a, eps, n, n_max=NMAX):
+    """True if some term after index n is not within eps of a."""
+    return any(abs(f(k) - a) >= eps for k in range(int(n) + 1, n_max + 1))
+
+
+def smallest_n(f, a, eps, n_max=NMAX):
+    """The smallest N that works on the terms shown."""
+    for n in range(0, n_max + 1):
+        if not fails(f, a, eps, n, n_max):
+            return n
+    raise ValueError("no N works on the terms shown")
+
+
+class SequenceLimitNarrated(NarratedScene, HouseScene):
+    NARRATION_DIR = Path(__file__).resolve().parents[1] / "media" / "narration" / "sequence_limit"
+
+    # ---- building blocks
+
+    def fade_all(self, keep=(), run_time=0.7):
+        gone = [m for m in self.mobjects if m not in keep]
+        if gone:
+            self.play(*[FadeOut(m) for m in gone], run_time=run_time)
+
+    def seq_axes(self, head, y_range, y_labels, y_length=4.3, digits=None):
+        """Axes for dots (n, x_n): n = 1..NMAX across, tick labels at the bottom, y labels left of the y-axis."""
+        ax = Axes(x_range=[0, NMAX + 1, 5], y_range=y_range, x_length=9.6, y_length=y_length, tips=False,
+                  axis_config={"color": MUTED, "include_ticks": False})
+        ax.next_to(head, DOWN, buff=0.45).set_x(-1.0)
+        deco = VGroup()
+        for n in (1, 10, 20, 30, 40):
+            deco.add(tex(str(n), 24, MUTED).next_to(ax.c2p(n, y_range[0]), DOWN, buff=0.12))
+        for v in y_labels:
+            txt = dec(v, digits) if digits is not None else (str(int(v)) if float(v).is_integer() else dec(v))
+            deco.add(tex(txt, 24, MUTED).next_to(ax.c2p(0, v), LEFT, buff=0.15),
+                     Line(ax.c2p(0, v) + LEFT * 0.08, ax.c2p(0, v) + RIGHT * 0.08, color=MUTED, stroke_width=2))
+        names = VGroup(tex("n", 30, MUTED).next_to(ax.x_axis.get_end(), RIGHT, buff=0.12),
+                       tex("x_n", 30, MUTED).next_to(ax.y_axis.get_end(), RIGHT, buff=0.12))
+        return ax, deco, names
+
+    def dots(self, ax, f, a=None, eps=None, n=None, base=BLUE, above=None):
+        """The terms as dots: blue before any N; with an N, grey up to N, orange within eps of a after it and thick
+        red outside. With `above`, the test after N is x_n > above (for x_n -> +inf)."""
+        g = VGroup()
+        for k in range(1, NMAX + 1):
+            y = f(k)
+            if n is None:
+                col, r = base, 0.055
+            elif k <= n:
+                col, r = MUTED, 0.05
+            else:
+                ok = (y > above) if above is not None else (abs(y - a) < eps)
+                col, r = (ORANGE, 0.06) if ok else (RED, 0.08)
+            g.add(Dot(ax.c2p(k, y), radius=r, color=col))
+        return g
+
+    def band(self, ax, a, eps, color=ORANGE, opacity=0.2):
+        """The strip |y - a| < eps across the plot, with dashed edges."""
+        lo, hi = ax.c2p(0, a - eps), ax.c2p(NMAX + 1, a + eps)
+        fill = Rectangle(width=hi[0] - lo[0], height=hi[1] - lo[1], stroke_width=0, fill_color=color,
+                         fill_opacity=opacity).move_to((lo + hi) / 2)
+        edges = VGroup(*[DashedLine(ax.c2p(0, a + s * eps), ax.c2p(NMAX + 1, a + s * eps), color=color,
+                                    stroke_width=2.5, dash_length=0.12) for s in (1, -1)])
+        return VGroup(fill, edges)
+
+    def band_labels(self, ax, a, eps, names=(r"\varepsilon", r"-\varepsilon")):
+        """Labels of the band's edges at the right end of the plot (one label once the band is too thin)."""
+        if ax.c2p(0, a + eps)[1] - ax.c2p(0, a - eps)[1] < 0.55:
+            return VGroup()
+        return VGroup(*[tex(t, 28, ORANGE).next_to(ax.c2p(NMAX + 1, a + s * eps), RIGHT, buff=0.1)
+                        for t, s in zip(names, (1, -1))])
+
+    def n_marker(self, ax, n, y0, y1, label_n=True):
+        """N: a dashed blue line at n = N, the shaded region n > N and its label."""
+        lo, hi = ax.c2p(n, y0), ax.c2p(NMAX + 1, y1)
+        shade = Rectangle(width=max(hi[0] - lo[0], 1e-3), height=hi[1] - lo[1], stroke_width=0, fill_color=BLUE,
+                          fill_opacity=0.10).move_to((lo + hi) / 2)
+        line = DashedLine(ax.c2p(n, y0), ax.c2p(n, y1), color=BLUE, stroke_width=3, dash_length=0.1)
+        g = VGroup(shade, line)
+        if label_n:
+            g.add(tex("N", 30, BLUE).next_to(ax.c2p(n, y1), RIGHT, buff=0.08).shift(DOWN * 0.2))
+        return g
+
+    def n_read(self, f, a, eps, n, y=0.25, above=None):
+        bad = (any(f(k) <= above for k in range(int(n) + 1, NMAX + 1)) if above is not None
+               else fails(f, a, eps, n))
+        return tex(f"N={int(n)}", 34, RED if bad else BLUE).move_to([PANEL_X, y, 0])
+
+    def glow(self, dots_group, color=RED, width=0):
+        """Static halos around the dots of one colour in a dots() group (for emphasis)."""
+        return VGroup(*[Circle(radius=0.17, color=color, stroke_width=4).set_fill(color, opacity=0.25).move_to(d)
+                        for d in dots_group if d.get_color().to_hex().lower() == color.lower()])
+
+    def zigzag(self, ax, f, color=MUTED):
+        path = VMobject(stroke_color=color, stroke_width=1.5, stroke_opacity=0.7)
+        path.set_points_as_corners([ax.c2p(k, f(k)) for k in range(1, NMAX + 1)])
+        return path
+
+    # ---- the video
+
+    def construct(self):
+        head = title("Հաջորդականության սահմանը՝ էպսիլոն և N լեզվով")
+        self.add(head)
+        self.intro(head)
+        ax, deco, names, pts, name = self.sequence(head)
+        eps, nt, view = self.game(head, ax, deco, names, pts, name)
+        self.definition(ax, eps, nt, view)
+        self.fade_all(keep=[head])
+        self.interval_form(head)
+        self.fade_all(keep=[head])
+        self.finite_outside(head)
+        self.fade_all(keep=[head])
+        self.example_1(head)
+        self.fade_all(keep=[head])
+        self.example_2(head)
+        self.fade_all(keep=[head])
+        self.example_3(head)
+        self.fade_all(keep=[head])
+        self.example_4(head)
+        self.fade_all(keep=[head])
+        self.no_limit(head)
+        self.fade_all(keep=[head])
+        self.infinite(head)
+        self.fade_all(keep=[head])
+        self.convergent(head)
+        self.fade_all(keep=[head])
+        self.unique(head)
+        self.fade_all(keep=[head])
+        self.strict(head)
+        self.fade_all(keep=[head])
+        self.closing(head)
+
+    # beat 1: the terms of 1/n on a number line; they approach 0, none is 0
+    def intro(self, head):
+        self.beat("hook")
+        self.nl = NumberLine(x_range=[-0.35, 1.1, 0.25], length=11.5, color=MUTED, include_ticks=False).move_to([0, 0.7, 0])
+        self.nl_labels = VGroup(tex("0", 28, MUTED).next_to(self.nl.n2p(0), DOWN, buff=0.15),
+                                tex("1", 28, MUTED).next_to(self.nl.n2p(1), DOWN, buff=0.15))
+        self.nl_pts = VGroup(*[Dot(self.nl.n2p(1 / k), radius=0.06, color=BLUE) for k in range(1, NMAX + 1)])
+        self.nl_names = VGroup(*[tex(f"x_{k}", 28, BLUE).next_to(self.nl.n2p(1 / k), UP, buff=0.15)
+                                 for k in range(1, 5)])
+        self.play(Create(self.nl), FadeIn(self.nl_labels), run_time=0.8)
+        self.until_phrase("առաջին քառասուն անդամն է")
+        self.play(LaggedStart(*[FadeIn(p) for p in self.nl_pts], lag_ratio=0.12), FadeIn(self.nl_names),
+                  run_time=4.0)
+        self.until_phrase("Անդամները գնալով ավելի են մոտենում զրոյին")
+        to0 = Arrow(self.nl.n2p(0.75) + DOWN * 0.75, self.nl.n2p(0.04) + DOWN * 0.75, buff=0, color=INK,
+                    stroke_width=4, max_tip_length_to_length_ratio=0.06)
+        self.play(GrowArrow(to0), run_time=1.0)
+        self.until_phrase("ոչ մեկը զրո չէ")
+        ring = Circle(radius=0.13, color=RED, stroke_width=4).move_to(self.nl.n2p(0))
+        not0 = tex(r"x_n\neq0", 32, RED).next_to(self.nl.n2p(0), UP, buff=0.5)
+        self.play(Create(ring), FadeIn(not0), run_time=0.8)
+        self.play(Wiggle(not0, scale_value=1.4), run_time=1.0)
+        self.until_phrase("Ի՞նչ է ճշգրիտ նշանակում")
+        q = tex(r"\lim_{n\to\infty}x_n=0\ \ ?", 44, INK).move_to([0, -1.9, 0])
+        self.play(FadeIn(q), run_time=0.8)
+        self.finish_beat()
+        self.play(FadeOut(to0), FadeOut(ring), FadeOut(not0), FadeOut(q), run_time=0.5)
+
+    # beat 2: a sequence is a function of n; x_1, x_2, x_3 named; then the dots (n, x_n)
+    def sequence(self, head):
+        self.beat("sequence")
+        maps = MathTex(r"1\mapsto1", r"\quad 2\mapsto\tfrac12", r"\quad 3\mapsto\tfrac13", r"\quad\dots\quad",
+                       r"n\mapsto\tfrac1n", font_size=40, color=INK).move_to([0, -1.4, 0])
+        self.until_phrase("յուրաքանչյուր համարի համապատասխանում է")
+        self.play(FadeIn(maps[0]), run_time=0.6)
+        for i, phrase in ((0, "Առաջին անդամը մեկն է"), (1, "երկրորդը՝ մեկ երկրորդը"), (2, "երրորդը՝ մեկ երրորդը")):
+            self.until_phrase(phrase)
+            anims = [Wiggle(self.nl_names[i], scale_value=1.6)]
+            if i > 0:
+                anims.append(FadeIn(maps[i]))
+            self.play(*anims, run_time=0.9)
+        self.until_phrase("ընդհանուր անդամը՝ մեկ բաժանած էն")
+        self.play(FadeIn(maps[3]), FadeIn(maps[4]), run_time=0.7)
+        self.play(Wiggle(maps[4], scale_value=1.4), run_time=0.9)
+        self.until_phrase("Ավելի պարզ է անդամները կետերով պատկերել")
+        ax, deco, names = self.seq_axes(head, [-0.4, 1.05, 0.25], (0.25, 0.5, 0.75, 1.0))
+        zero = tex("0", 24, MUTED).next_to(ax.c2p(0, 0), LEFT, buff=0.15)
+        pts = self.dots(ax, recip)
+        name = tex(r"x_n=\frac1n", 36, BLUE).move_to([PANEL_X, 2.1, 0])
+        self.play(FadeOut(maps), FadeOut(self.nl_labels), FadeOut(self.nl_names), Create(ax), run_time=0.9)
+        self.play(LaggedStart(*[Transform(a, b) for a, b in zip(self.nl_pts, pts)], lag_ratio=0.04),
+                  FadeOut(self.nl), FadeIn(name), run_time=2.4)
+        self.remove(self.nl_pts)
+        self.add(pts)
+        self.until_phrase("հորիզոնականով համարը")
+        self.play(FadeIn(deco[:5]), FadeIn(names[0]), run_time=0.6)
+        self.play(Wiggle(names[0], scale_value=1.8), run_time=0.8)
+        self.until_phrase("ուղղաձիգով՝ արժեքը")
+        self.play(FadeIn(deco[5:]), FadeIn(zero), FadeIn(names[1]), run_time=0.6)
+        self.play(Wiggle(names[1], scale_value=1.8), run_time=0.8)
+        deco.add(zero)
+        self.finish_beat()
+        return ax, deco, names, pts, name
+
+    # beats 3-6: the game: eps and its band, N = 1 fails, the search, eps shrinking first
+    def game(self, head, ax, deco, names, pts, name):
+        y0, y1 = -0.4, 1.05
+        self.beat("eps_band")
+        eps, nt = ValueTracker(0.3), ValueTracker(1)
+        eps_pick = tex(r"\varepsilon>0", 34, ORANGE).move_to([PANEL_X, 0.9, 0])
+        self.until_phrase("Դուք ընտրում եք ցանկացած դրական էպսիլոն")
+        self.play(FadeIn(eps_pick), run_time=0.6)
+        self.play(Wiggle(eps_pick, scale_value=1.5), run_time=0.9)
+        self.until_phrase("անդամները զրոյից պետք է տարբերվեն")
+        e_arrows = VGroup(*[Arrow(ax.c2p(2.5, 0), ax.c2p(2.5, s * 0.3), buff=0, color=ORANGE, stroke_width=5,
+                                  max_tip_length_to_length_ratio=0.25) for s in (1, -1)])
+        e_labs = VGroup(*[tex(r"\varepsilon", 32, ORANGE).next_to(a, RIGHT, buff=0.08) for a in e_arrows])
+        self.play(GrowArrow(e_arrows[0]), GrowArrow(e_arrows[1]), FadeIn(e_labs), run_time=0.9)
+        self.play(Wiggle(e_labs, scale_value=1.6), run_time=0.9)
+        eb = always_redraw(lambda: self.band(ax, 0, eps.get_value()))
+        eb_labs = always_redraw(lambda: self.band_labels(ax, 0, eps.get_value()))
+        self.until_phrase("Դա նարնջագույն շերտն է")
+        self.play(FadeIn(eb), run_time=0.8)
+        self.until_phrase("մինուս էպսիլոնից մինչև էպսիլոն")
+        flash = VGroup(*[Line(ax.c2p(0, s * 0.3), ax.c2p(NMAX + 1, s * 0.3), color=ORANGE, stroke_width=9)
+                         for s in (-1, 1)])
+        self.play(FadeIn(eb_labs), Create(flash), run_time=1.0)
+        self.play(FadeOut(flash), run_time=0.6)
+        eps_read = always_redraw(lambda: tex(rf"\varepsilon={dec(eps.get_value())}", 34, ORANGE)
+                                 .move_to([PANEL_X, 0.9, 0]))
+        self.until_phrase("Սկսենք զրո ամբողջ")
+        self.play(FadeOut(eps_pick), FadeIn(eps_read), run_time=0.6)
+        self.play(Circumscribe(eps_read, color=ORANGE, buff=0.12, stroke_width=4), run_time=1.0)
+        self.finish_beat()
+
+        # beat 4: we look for N; N = 1 fails: x_2 and x_3 are outside
+        self.beat("n_fail")
+        n_pick = MathTex(r"N\in\mathbb{N}", font_size=34, color=BLUE).move_to([PANEL_X, 0.25, 0])
+        self.play(FadeOut(e_arrows), FadeOut(e_labs), run_time=0.4)
+        self.until_phrase("գտնել մի համար")
+        self.play(FadeIn(n_pick), run_time=0.6)
+        self.play(Wiggle(n_pick, scale_value=1.5), run_time=0.9)
+        marker = always_redraw(lambda: self.n_marker(ax, nt.get_value(), y0, y1))
+        region = always_redraw(lambda: tex("n>N", 30, BLUE).move_to(
+            ax.c2p((nt.get_value() + NMAX + 1) / 2, 0.82)))
+        self.until_phrase("Պետք է, որ մեծ էն-ից մեծ բոլոր համարներով")
+        self.play(FadeIn(marker), FadeIn(region), run_time=0.9)
+        view = always_redraw(lambda: self.dots(ax, recip, 0, eps.get_value(), int(round(nt.get_value()))))
+        n_read = always_redraw(lambda: self.n_read(recip, 0, eps.get_value(), round(nt.get_value())))
+        self.until_phrase("Վերցնենք մեծ էն-ը հավասար մեկի")
+        self.play(FadeOut(pts), FadeIn(view), FadeOut(n_pick), FadeIn(n_read), run_time=0.8)
+        self.until_phrase("Չի ստացվում")
+        halo = self.glow(view)
+        self.play(FadeIn(halo), Circumscribe(n_read, color=RED, buff=0.12, stroke_width=4), run_time=1.0)
+        self.play(Wiggle(halo, scale_value=1.3), run_time=1.0)
+        self.finish_beat()
+
+        # beat 5: N moves right until every term after it is inside; the ones before N are finitely many
+        self.beat("n_ok")
+        self.play(FadeOut(halo), nt.animate.set_value(smallest_n(recip, 0, 0.3)), run_time=2.6)
+        self.until_phrase("Ահա, հիմա ստացվեց")
+        self.play(Circumscribe(n_read, color=BLUE, buff=0.12, stroke_width=4), run_time=1.0)
+        self.until_phrase("Մեծ էն-ից ձախ մնացած անդամները")
+        greys = VGroup(*[Circle(radius=0.15, color=MUTED, stroke_width=3).move_to(ax.c2p(k, 1 / k))
+                         for k in range(1, smallest_n(recip, 0, 0.3) + 1)])
+        fin = label("վերջավոր քանակով", 26, MUTED).move_to(ax.c2p(9, 0.78))
+        self.play(Create(greys), FadeIn(fin), run_time=0.9)
+        self.play(Wiggle(greys, scale_value=1.3), run_time=1.0)
+        self.finish_beat()
+        self.play(FadeOut(greys), FadeOut(fin), run_time=0.4)
+
+        # beat 6: eps shrinks first and the old N fails; then the search for a bigger N; twice
+        self.beat("shrink")
+        for i, target in enumerate((0.1, 0.05)):
+            self.play(eps.animate.set_value(target), run_time=1.5)
+            if i == 0:
+                self.until_phrase("Հին մեծ էն-ն այլևս չի բավականացնում")
+                halo = self.glow(view)
+                self.play(FadeIn(halo), run_time=0.5)
+                self.play(Wiggle(halo, scale_value=1.25), run_time=0.9)
+                self.until_phrase("Փնտրում ենք նոր")
+                self.play(FadeOut(halo), nt.animate.set_value(smallest_n(recip, 0, target)), run_time=2.4)
+            else:
+                self.wait(0.8)
+                self.play(nt.animate.set_value(smallest_n(recip, 0, target)), run_time=2.4)
+        self.until_phrase("Եթե ցանկացած էպսիլոնի համար")
+        self.play(Circumscribe(eps_read, color=ORANGE, buff=0.12), Circumscribe(n_read, color=BLUE, buff=0.12),
+                  run_time=1.2)
+        self.finish_beat()
+        self.eps_read, self.n_read_m, self.region, self.marker, self.eb = eps_read, n_read, region, marker, eb
+        return eps, nt, view
+
+    # beat 7: the definition, built piece by piece; each piece lights up its part of the plot
+    def definition(self, ax, eps, nt, view):
+        self.beat("definition")
+        here = tex("a=0", 30, MUTED).move_to([PANEL_X, -0.45, 0])
+        self.play(FadeIn(here), run_time=0.5)
+        parts = [r"\forall", r"\varepsilon", r">0", r"\ \ \exists", r"N", r"=N(", r"\varepsilon",
+                 r")\in\mathbb{N}:", r"\quad n>", r"N", r"\ \Rightarrow\ ", r"|x_n-a|<", r"\varepsilon"]
+        defn = MathTex(*parts, font_size=42, color=INK)
+        for i in (1, 6, 12):
+            defn[i].set_color(ORANGE)
+        for i in (4, 5, 9):
+            defn[i].set_color(BLUE)
+        fit(defn.next_to(ax, DOWN, buff=0.55).set_x(0))
+        segs = [VGroup(*defn[0:3]), VGroup(*defn[3:8]), VGroup(*defn[8:10]), VGroup(*defn[10:13])]
+        gy = defn.get_bottom()[1] - 0.34
+        glosses = [label(w, 24, MUTED).move_to([m.get_center()[0], gy, 0]) for w, m in   # under each whole piece:
+                   (("ամեն", segs[0]), ("գոյություն ունի", segs[1]), ("եթե", segs[2]), ("ապա", segs[3]))]  # no overlap
+        e, n = eps.get_value(), int(round(nt.get_value()))
+        links = [
+            VGroup(*[Line(ax.c2p(0, s * e), ax.c2p(NMAX + 1, s * e), color=ORANGE, stroke_width=9) for s in (1, -1)],
+                   SurroundingRectangle(self.eps_read.copy(), color=ORANGE, buff=0.12, stroke_width=5)),
+            VGroup(Line(ax.c2p(n, -0.4), ax.c2p(n, 1.05), color=BLUE, stroke_width=8),
+                   SurroundingRectangle(self.n_read_m.copy(), color=BLUE, buff=0.12, stroke_width=5)),
+            VGroup(Rectangle(width=ax.c2p(NMAX + 1, 0)[0] - ax.c2p(n, 0)[0], height=ax.c2p(0, 1.05)[1] - ax.c2p(0, -0.4)[1],
+                             stroke_color=BLUE, stroke_width=7, fill_color=BLUE, fill_opacity=0.12)
+                   .move_to((ax.c2p(n, -0.4) + ax.c2p(NMAX + 1, 1.05)) / 2),
+                   SurroundingRectangle(self.region.copy(), color=BLUE, buff=0.1, stroke_width=4)),
+            self.glow(view, color=ORANGE),
+        ]
+        frame, shown = None, None
+        for seg, gloss, link, phrase in zip(segs, glosses, links, ("Ամեն դրական էպսիլոնի", "գոյություն ունի մեծ էն",
+                                                                   "եթե համարը մեծ է", "ապա անդամն ա թվից")):
+            self.until_phrase(phrase)
+            box = SurroundingRectangle(seg, color=INK, buff=0.1, stroke_width=2)
+            gone = [FadeOut(shown)] if shown is not None else []
+            if frame is None:
+                self.play(FadeIn(seg), FadeIn(gloss), Create(box), FadeIn(link), *gone, run_time=0.8)
+                frame = box
+            else:
+                self.play(FadeIn(seg), FadeIn(gloss), Transform(frame, box), FadeIn(link), *gone, run_time=0.8)
+            shown = link
+        self.until_phrase("Կարգը կարևոր է")
+        self.play(FadeOut(frame), FadeOut(shown), run_time=0.3)
+        self.play(Wiggle(defn[1], scale_value=1.9), run_time=1.0)
+        self.play(Wiggle(defn[4], scale_value=1.9), run_time=1.0)
+        self.until_phrase("կախված է էպսիլոնից")
+        self.play(Wiggle(VGroup(*defn[5:8]), scale_value=1.5), run_time=1.1)
+        self.finish_beat()
+
+    # beat 8: |x_n - a| < eps without the modulus: the eps-neighbourhood of a on a number line
+    def interval_form(self, head):
+        self.beat("interval")
+        f = MathTex(r"|x_n-a|<", r"\varepsilon", r"\iff", r"a-", r"\varepsilon", r"<", r"x_n", r"<a+", r"\varepsilon",
+                    font_size=48, color=INK).move_to([0, 1.9, 0])
+        for i in (1, 4, 8):
+            f[i].set_color(ORANGE)
+        self.play(FadeIn(VGroup(f[0], f[1])), run_time=0.6)
+        self.until_phrase("կարելի է գրել առանց մոդուլի")
+        self.play(FadeIn(f[2]), FadeIn(VGroup(*f[3:9])), run_time=0.9)
+        self.until_phrase("անդամը մեծ է ա հանած էպսիլոնից")
+        box = SurroundingRectangle(VGroup(*f[3:7]), color=INK, buff=0.1, stroke_width=2)
+        self.play(Create(box), run_time=0.6)
+        self.until_phrase("փոքր է ա գումարած էպսիլոնից")
+        self.play(Transform(box, SurroundingRectangle(VGroup(*f[6:9]), color=INK, buff=0.1, stroke_width=2)),
+                  run_time=0.6)
+        self.until_phrase("Թվային առանցքի վրա դա միջակայք է")
+        nl = NumberLine(x_range=[-2, 2, 1], length=11, color=MUTED, include_ticks=False).move_to([0, -0.4, 0])
+        seg = Line(nl.n2p(-1), nl.n2p(1), color=ORANGE, stroke_width=10)
+        ends = VGroup(*[Circle(radius=0.11, color=ORANGE, stroke_width=4).set_fill(BG, opacity=1).move_to(nl.n2p(v))
+                        for v in (-1, 1)])
+        marks = VGroup(tex(r"a-\varepsilon", 32, ORANGE).next_to(nl.n2p(-1), DOWN, buff=0.25),
+                       tex("a", 32, INK).next_to(nl.n2p(0), DOWN, buff=0.25),
+                       tex(r"a+\varepsilon", 32, ORANGE).next_to(nl.n2p(1), DOWN, buff=0.25),
+                       Dot(nl.n2p(0), radius=0.07, color=INK))
+        self.play(FadeOut(box), Create(nl), run_time=0.7)
+        self.play(Create(seg), FadeIn(ends), FadeIn(marks), run_time=1.0)
+        self.until_phrase("ա կետի էպսիլոն շրջակայքը")
+        arrows = VGroup(*[Arrow(nl.n2p(0) + UP * 0.45, nl.n2p(s) + UP * 0.45, buff=0, color=ORANGE, stroke_width=5,
+                                max_tip_length_to_length_ratio=0.12) for s in (-1, 1)])
+        alabs = VGroup(*[tex(r"\varepsilon", 30, ORANGE).next_to(a, UP, buff=0.08) for a in arrows])
+        name = label("a կետի ε շրջակայք", 30, ORANGE).move_to([0, -2.3, 0])
+        self.play(GrowArrow(arrows[0]), GrowArrow(arrows[1]), FadeIn(alabs), FadeIn(name), run_time=1.0)
+        self.play(Wiggle(name, scale_value=1.3), run_time=1.0)
+        self.finish_beat()
+
+    # beat 9: every neighbourhood holds all terms from some index on: only finitely many outside, counted
+    def finite_outside(self, head):
+        self.beat("finite_out")
+        eps = ValueTracker(0.3)
+        nl = NumberLine(x_range=[-0.4, 1.1, 0.25], length=11.5, color=MUTED, include_ticks=False).move_to([0, 0.9, 0])
+        zero = VGroup(tex("0", 28, INK).next_to(nl.n2p(0), DOWN, buff=0.2), Dot(nl.n2p(0), radius=0.06, color=INK))
+        nb = always_redraw(lambda: VGroup(
+            Line(nl.n2p(-eps.get_value()), nl.n2p(eps.get_value()), color=ORANGE, stroke_width=10),
+            *[Circle(radius=0.1, color=ORANGE, stroke_width=4).set_fill(BG, opacity=1).move_to(nl.n2p(s * eps.get_value()))
+              for s in (-1, 1)]))
+        nb_labs = always_redraw(lambda: VGroup(
+            tex(r"-\varepsilon", 28, ORANGE).next_to(nl.n2p(-eps.get_value()), DOWN, buff=0.22),
+            tex(r"\varepsilon", 28, ORANGE).next_to(nl.n2p(eps.get_value()), DOWN, buff=0.22)))
+        pts = always_redraw(lambda: VGroup(*[
+            Dot(nl.n2p(1 / k), radius=0.06 if 1 / k < eps.get_value() else 0.08,
+                color=ORANGE if 1 / k < eps.get_value() else RED) for k in range(1, NMAX + 1)]))
+        names = VGroup(*[tex(f"x_{k}", 28, RED).next_to(nl.n2p(1 / k), UP, buff=0.18) for k in range(1, 4)])
+        self.play(Create(nl), FadeIn(zero), FadeIn(nb), FadeIn(nb_labs), run_time=0.9)
+        self.until_phrase("ա-ի ցանկացած շրջակայք պարունակում է")
+        self.play(LaggedStart(*[FadeIn(Dot(nl.n2p(1 / k), radius=0.06, color=BLUE)) for k in range(1, NMAX + 1)],
+                              lag_ratio=0.1), run_time=3.0)
+        self.add(pts)
+        self.until_phrase("ցանկացած շրջակայքից դուրս կարող են լինել")
+        self.play(FadeIn(names), run_time=0.6)
+        self.play(Wiggle(names, scale_value=1.4), run_time=1.0)
+        counter = always_redraw(lambda: label(
+            f"շրջակայքից դուրս՝ {sum(1 for k in range(1, NMAX + 1) if 1 / k >= eps.get_value())} անդամ", 30, RED)
+            .move_to([0, -1.3, 0]))
+        self.until_phrase("Հաշվեք դուրս մնացածները")
+        for k in range(1, 4):
+            self.play(Indicate(names[k - 1], color=RED, scale_factor=1.6), run_time=0.55)
+        self.play(FadeIn(counter), run_time=0.6)
+        self.until_phrase("Հիմա փոքրացնենք շրջակայքը")
+        self.play(FadeOut(names), eps.animate.set_value(0.1), run_time=2.5)
+        self.until_phrase("դարձյալ վերջավոր քանակով")
+        self.play(Circumscribe(counter, color=RED, buff=0.12, stroke_width=4), run_time=1.1)
+        self.finish_beat()
+
+    # helper for the examples: axes, dots, name; returns what the example needs
+    def example_axes(self, head, f, y_range, y_labels, name_tex, digits=None):
+        ax, deco, names = self.seq_axes(head, y_range, y_labels, y_length=3.6, digits=digits)
+        zero = tex("0", 24, MUTED).next_to(ax.c2p(0, 0), LEFT, buff=0.15) if y_range[0] < 0 < y_range[1] else VGroup()
+        pts = self.dots(ax, f)
+        name = tex(name_tex, 36, BLUE).move_to([PANEL_X, 2.1, 0])
+        return ax, VGroup(deco, zero, names), pts, name
+
+    def settle(self, ax, f, a, eps, n, y0, y1, pts, extra_play=()):
+        """Band around a, the N marker, judged dots and readouts, all at once."""
+        b = self.band(ax, a, eps)
+        bl = self.band_labels(ax, a, eps)
+        mk = self.n_marker(ax, n, y0, y1)
+        judged = self.dots(ax, f, a, eps, n)
+        er = tex(rf"\varepsilon={dec(eps)}", 34, ORANGE).move_to([PANEL_X, 0.9, 0])
+        nr = self.n_read(f, a, eps, n)
+        self.play(FadeIn(b), FadeIn(bl), FadeIn(mk), FadeOut(pts), FadeIn(judged), FadeIn(er), FadeIn(nr),
+                  *extra_play, run_time=1.0)
+        self.play(Circumscribe(nr, color=BLUE, buff=0.12, stroke_width=4), run_time=1.0)
+        return judged, mk, nr
+
+    # beat 10: 1/n, N(eps) = [1/eps] + 1; eps = 0,1 gives 11
+    def example_1(self, head):
+        self.beat("ex1")
+        ax, deco, pts, name = self.example_axes(head, recip, [-0.3, 1.05, 0.25], (0.25, 0.5, 0.75, 1.0), r"x_n=\frac1n")
+        self.play(Create(ax), FadeIn(deco), run_time=0.8)          # the plot frame from the first words
+        self.until_phrase("Առաջինը՝ մեկ բաժանած էն")
+        self.play(FadeIn(pts), FadeIn(name), run_time=1.0)
+        l1a = ctex(r"\left|\frac1n-0\right|<\varepsilon", 38)
+        l1b = ctex(r"\iff\ n>1/\varepsilon", 38)   # no \frac around an isolated eps (ctex)
+        row1 = VGroup(l1a, l1b).arrange(RIGHT, buff=0.3).next_to(ax, DOWN, buff=0.55).set_x(-1.0)
+        l2 = ctex(r"N(\varepsilon)=[1/\varepsilon]+1", 38)
+        l3 = ctex(r"\varepsilon=0{,}1\ \Rightarrow\ N=11", 38)
+        row2 = VGroup(l2, l3).arrange(RIGHT, buff=0.8).next_to(row1, DOWN, buff=0.35).set_x(-1.0)
+        self.until_phrase("Պետք է, որ մեկ բաժանած էն-ը փոքր լինի")
+        self.play(FadeIn(l1a), run_time=0.7)
+        self.until_phrase("այսինքն՝ էն-ը մեծ լինի")
+        self.play(FadeIn(l1b), run_time=0.7)
+        self.until_phrase("ամբողջ մասը գումարած մեկ")
+        self.play(FadeIn(l2), run_time=0.7)
+        self.play(Wiggle(l2, scale_value=1.3), run_time=0.9)
+        self.until_phrase("դա տասնմեկ է")
+        self.play(FadeIn(l3), run_time=0.5)
+        self.settle(ax, recip, 0, 0.1, 11, -0.3, 1.05, pts)
+        self.finish_beat()
+
+    # beat 11: (1 + (-1)^n)/n: 0 at odd n, 2/n at even n; zigzag; below 2/n; N = [2/eps] + 1
+    def example_2(self, head):
+        self.beat("ex2")
+
+        def f(k):
+            return (1 + (-1) ** k) / k
+
+        ax, deco, _, name = self.example_axes(head, f, [-0.3, 1.1, 0.25], (0.25, 0.5, 0.75, 1.0),
+                                              r"x_n=\frac{1+(-1)^n}{n}")
+        odd = VGroup(*[Dot(ax.c2p(k, 0), radius=0.055, color=BLUE) for k in range(1, NMAX + 1, 2)])
+        even = VGroup(*[Dot(ax.c2p(k, 2 / k), radius=0.055, color=BLUE) for k in range(2, NMAX + 1, 2)])
+        self.play(Create(ax), FadeIn(deco), FadeIn(name), run_time=1.0)
+        self.until_phrase("կենտ համարներով անդամները զրո են")
+        self.play(LaggedStart(*[FadeIn(d) for d in odd], lag_ratio=0.15), run_time=1.6)
+        self.until_phrase("զույգ համարներով անդամները")
+        self.play(LaggedStart(*[FadeIn(d) for d in even], lag_ratio=0.15), run_time=1.6)
+        self.until_phrase("Հաջորդականությունը ցատկոտում է")
+        zz = self.zigzag(ax, f)
+        self.play(Create(zz), run_time=1.6)
+        self.until_phrase("Քանի որ անդամները երկու բաժանած էն-ից մեծ չեն")
+        env = DashedVMobject(ax.plot(lambda x: 2 / x, x_range=[1.9, NMAX + 1], color=INK, stroke_width=2), num_dashes=40)
+        bound = ctex(r"0\le x_n\le\frac2n", 38).next_to(ax, DOWN, buff=0.55).set_x(-3.0)
+        self.play(Create(env), FadeIn(bound), run_time=1.0)
+        self.until_phrase("բավական է, որ էն-ը մեծ լինի երկու")
+        rule = ctex(r"N(\varepsilon)=[2/\varepsilon]+1,\quad \varepsilon=0{,}2\ \Rightarrow\ N=11", 38)
+        rule.next_to(bound, RIGHT, buff=0.7)
+        self.play(FadeIn(rule), run_time=0.6)
+        self.settle(ax, f, 0, 0.2, 11, -0.3, 1.1, VGroup(odd, even))
+        self.finish_beat()
+
+    # beat 12: the n-th root of 5 tends to 1; band around 1; 5^(1/n) - 1 < 4/n; the book's N = 21 is generous
+    def example_3(self, head):
+        self.beat("ex3")
+
+        def f(k):
+            return 5 ** (1 / k)
+
+        ax, deco, pts, name = self.example_axes(head, f, [0, 5.4, 1], (1, 2, 3, 4, 5), r"x_n=\sqrt[n]{5}")
+        self.until_phrase("հինգի էներորդ աստիճանի արմատը")
+        one = DashedLine(ax.c2p(0, 1), ax.c2p(NMAX + 1, 1), color=MUTED, stroke_width=1.5, dash_length=0.08)
+        self.play(Create(ax), FadeIn(deco), FadeIn(pts), FadeIn(name), Create(one), run_time=1.2)
+        self.until_phrase("Այստեղ շերտը մեկի շուրջն է")
+        b = self.band(ax, 1, 0.2)
+        arrows = VGroup(*[Arrow(ax.c2p(3.5, 1), ax.c2p(3.5, 1 + s * 0.2), buff=0, color=ORANGE, stroke_width=5,
+                                max_tip_length_to_length_ratio=0.35) for s in (1, -1)])
+        self.play(FadeIn(b), GrowArrow(arrows[0]), GrowArrow(arrows[1]), run_time=0.9)
+        self.play(Wiggle(b, scale_value=1.05), run_time=0.9)
+        self.until_phrase("Նյուտոնի երկանդամի բանաձևից")
+        ineq = ctex(r"\sqrt[n]{5}-1<\frac4n", 38).next_to(ax, DOWN, buff=0.55).set_x(-3.2)
+        self.play(FadeIn(ineq), FadeOut(arrows), run_time=0.7)
+        self.until_phrase("բավական է, որ էն-ը մեծ լինի չորս")
+        rule = ctex(r"N(\varepsilon)=[4/\varepsilon]+1=21", 38).next_to(ineq, RIGHT, buff=0.8)
+        self.play(FadeIn(rule), run_time=0.6)
+        judged, mk, nr = self.settle(ax, f, 1, 0.2, 21, 0, 5.4, pts)
+        self.remove(b)
+        self.until_phrase("Գրքի մեծ էն-ը պահուստով է")
+        n_min = smallest_n(f, 1, 0.2)
+        alt = VGroup(DashedLine(ax.c2p(n_min, 0), ax.c2p(n_min, 5.4), color=MUTED, stroke_width=3, dash_length=0.1),
+                     tex(str(n_min), 28, MUTED).next_to(ax.c2p(n_min, 5.4), RIGHT, buff=0.08).shift(DOWN * 0.2))
+        alt_read = tex(rf"N_{{\min}}={n_min}", 30, MUTED).move_to([PANEL_X, -0.45, 0])
+        self.play(Create(alt), FadeIn(alt_read), run_time=0.9)
+        self.play(Wiggle(alt_read, scale_value=1.4), run_time=0.9)
+        self.until_phrase("կարևորն այն է")
+        self.play(Circumscribe(nr, color=BLUE, buff=0.12, stroke_width=4), run_time=1.0)
+        self.finish_beat()
+
+    # beat 13: (-0,8)^n: signs alternate, the modulus shrinks; n > lg eps / lg|q|
+    def example_4(self, head):
+        self.beat("ex4")
+
+        def f(k):
+            return (-0.8) ** k
+
+        ax, deco, pts, name = self.example_axes(head, f, [-0.9, 0.75, 0.25], (-0.75, -0.5, -0.25, 0.25, 0.5),
+                                                r"x_n=(-0{,}8)^n")
+        name.move_to([PANEL_X, 2.4, 0])
+        gen = tex(r"q^n\to0,\quad |q|<1", 34, INK).move_to([PANEL_X, 1.8, 0])   # above the x-axis end label "n"
+        self.until_phrase("մեկից փոքր մոդուլով թվի")
+        self.play(Create(ax), FadeIn(deco), FadeIn(gen), run_time=1.0)
+        self.until_phrase("Վերցնենք մինուս զրո ամբողջ ութ")
+        self.play(FadeIn(name), LaggedStart(*[FadeIn(d) for d in pts], lag_ratio=0.08), run_time=2.0)
+        self.until_phrase("նշանը փոխում են")
+        zz = self.zigzag(ax, f)
+        self.play(Create(zz), run_time=1.4)
+        self.until_phrase("մոդուլով փոքրանում են")
+        envs = VGroup(*[DashedVMobject(ax.plot(lambda x, s=s: s * 0.8 ** x, x_range=[1, NMAX + 1], color=INK,
+                                               stroke_width=2), num_dashes=40) for s in (1, -1)])
+        self.play(Create(envs), run_time=1.0)
+        self.until_phrase("Անհավասարությունը լոգարիթմելով")
+        r = math.log10(0.1) / math.log10(0.8)
+        rule = ctex(rf"|q|^n<\varepsilon\iff n>\lg\varepsilon/\lg|q|\approx{dec(r, 1)},\quad"
+                    rf"\varepsilon=0{{,}}1\ \Rightarrow\ N=11", 36).next_to(ax, DOWN, buff=0.55).set_x(-1.0)
+        self.play(FadeIn(rule), run_time=0.8)
+        self.settle(ax, f, 0, 0.1, 11, -0.9, 0.75, pts)
+        self.finish_beat()
+
+    # beat 14: (-1)^n: is there any a? eps = 1/2: the band (width 1) never holds both 1 and -1 (2 apart)
+    def no_limit(self, head):
+        self.beat("no_limit")
+
+        def f(k):
+            return (-1) ** k
+
+        ax, deco, names = self.seq_axes(head, [-1.6, 1.6, 0.5], (-1, 1), y_length=4.3)
+        pts = self.dots(ax, f)
+        name = tex(r"x_n=(-1)^n", 36, BLUE).move_to([PANEL_X + 0.3, 2.3, 0])
+        firsts = VGroup(*[tex(f"x_{k}", 26, BLUE).next_to(ax.c2p(k, f(k)), UP if f(k) > 0 else DOWN, buff=0.12)
+                          for k in range(1, 5)])
+        self.play(Create(ax), FadeIn(deco), FadeIn(names), FadeIn(name), run_time=1.0)
+        self.until_phrase("մինուս մեկ, մեկ, մինուս մեկ, մեկ")
+        self.play(LaggedStart(*[FadeIn(VGroup(pts[k], firsts[k])) for k in range(4)], lag_ratio=0.6), run_time=2.2)
+        self.play(LaggedStart(*[FadeIn(d) for d in pts[4:]], lag_ratio=0.05), run_time=1.2)
+        rx = PANEL_X + 0.3
+        a_ask = tex(r"a=\ ?", 34, ORANGE).move_to([rx, 1.4, 0])
+        self.until_phrase("Ստուգենք՝ կա՞ որևէ ա թիվ")
+        self.play(FadeIn(a_ask), run_time=0.6)
+        self.play(Wiggle(a_ask, scale_value=1.5), run_time=0.9)
+        a, nt = ValueTracker(1.0), ValueTracker(10)
+        b = always_redraw(lambda: self.band(ax, a.get_value(), 0.5))
+        mk = always_redraw(lambda: self.n_marker(ax, nt.get_value(), -1.6, 1.6))
+        view = always_redraw(lambda: self.dots(ax, f, a.get_value(), 0.5, int(round(nt.get_value()))))
+        er = tex(r"\varepsilon=\tfrac12", 34, ORANGE).move_to([rx, 0.7, 0])
+        ar = always_redraw(lambda: tex(rf"a={dec(round(a.get_value(), 1), 1)}", 34, ORANGE).move_to([rx, 1.4, 0]))
+        self.until_phrase("Վերցնենք էպսիլոնը մեկ երկրորդ")
+        self.play(FadeOut(firsts), FadeIn(b), FadeIn(mk), FadeOut(pts), FadeIn(view), FadeIn(er), FadeOut(a_ask),
+                  FadeIn(ar), run_time=1.0)
+        self.until_phrase("Շերտի լայնությունը մեկ է")
+        w_arrow = DoubleArrow(ax.c2p(39.5, 0.5), ax.c2p(39.5, 1.5), color=ORANGE, buff=0, stroke_width=4,
+                              max_tip_length_to_length_ratio=0.12)
+        w_lab = tex("1", 30, ORANGE).next_to(w_arrow, LEFT, buff=0.1).shift(UP * 0.3)   # off the dot row y = 1
+        x_r = ax.c2p(NMAX + 1, 0)[0] + 0.35
+        d_arrow = DoubleArrow([x_r, ax.c2p(0, -1)[1], 0], [x_r, ax.c2p(0, 1)[1], 0], color=INK, buff=0,
+                              stroke_width=4, max_tip_length_to_length_ratio=0.08)
+        d_lab = tex("2", 30, INK).next_to(d_arrow, RIGHT, buff=0.1)
+        self.play(GrowFromCenter(w_arrow), FadeIn(w_lab), run_time=0.8)
+        self.play(GrowFromCenter(d_arrow), FadeIn(d_lab), run_time=0.8)
+        self.play(Wiggle(VGroup(w_lab, d_lab), scale_value=1.6), run_time=0.9)
+        self.until_phrase("Ինչ ա էլ ընտրենք")
+        self.play(FadeOut(w_arrow), FadeOut(w_lab), run_time=0.3)
+        for target, rt in ((0.0, 1.1), (-1.0, 1.1), (0.4, 1.0)):
+            self.play(a.animate.set_value(target), run_time=rt)
+        self.play(nt.animate.set_value(30), run_time=1.6)
+        self.until_phrase("սահմանը գոյություն չունի")
+        verdict = VGroup(MathTex(r"\lim(-1)^n", font_size=34, color=RED), label("գոյություն չունի", 26, RED)
+                         ).arrange(DOWN, buff=0.15).move_to([rx, -0.6, 0])
+        self.play(FadeIn(verdict), run_time=0.6)
+        self.play(Circumscribe(verdict, color=RED, buff=0.12, stroke_width=4), run_time=1.0)
+        self.finish_beat()
+
+    # beat 15: sqrt(n) -> +inf: for any E there is N with x_n > E after it; E rises, the search follows
+    def infinite(self, head):
+        self.beat("infinite")
+
+        def f(k):
+            return math.sqrt(k)
+
+        ax, deco, names = self.seq_axes(head, [0, 6.8, 1], (1, 2, 3, 4, 5, 6), y_length=4.3)
+        pts = self.dots(ax, f)
+        name = tex(r"x_n=\sqrt n", 36, BLUE).move_to([PANEL_X, 2.1, 0])
+        self.until_phrase("Սահմանը կարող է լինել նաև անվերջ")
+        self.play(Create(ax), FadeIn(deco), FadeIn(names), FadeIn(name), LaggedStart(*[FadeIn(d) for d in pts],
+                                                                                     lag_ratio=0.05), run_time=2.0)
+        to_inf = tex(r"x_n\to+\infty", 36, INK).move_to([PANEL_X, 1.3, 0])
+        self.until_phrase("ձգտում է պլյուս անվերջության")
+        self.play(FadeIn(to_inf), run_time=0.6)
+        self.play(Wiggle(to_inf, scale_value=1.4), run_time=0.9)
+        E, nt = ValueTracker(3.0), ValueTracker(9)
+        e_line = always_redraw(lambda: VGroup(
+            Line(ax.c2p(0, E.get_value()), ax.c2p(NMAX + 1, E.get_value()), color=ORANGE, stroke_width=4),
+            tex("E", 30, ORANGE).next_to(ax.c2p(NMAX + 1, E.get_value()), RIGHT, buff=0.1)))
+        e_read = always_redraw(lambda: tex(rf"E={int(round(E.get_value()))}", 34, ORANGE).move_to([PANEL_X, 0.55, 0]))
+        self.until_phrase("ցանկացած թվի համար")
+        self.play(Create(e_line), FadeIn(e_read), run_time=0.9)
+        mk = always_redraw(lambda: self.n_marker(ax, nt.get_value(), 0, 6.8))
+        view = always_redraw(lambda: self.dots(ax, f, n=int(round(nt.get_value())), above=E.get_value()))
+        nr = always_redraw(lambda: self.n_read(f, None, None, round(nt.get_value()), y=-0.15, above=E.get_value()))
+        rule = MathTex(r"n>", r"N", r"\ \Rightarrow\ x_n>", r"E", font_size=38, color=INK)
+        rule[1].set_color(BLUE)
+        rule[3].set_color(ORANGE)
+        rule.next_to(ax, DOWN, buff=0.55).set_x(-1.0)
+        self.until_phrase("գոյություն ունի մեծ էն")
+        self.play(FadeIn(mk), FadeOut(pts), FadeIn(view), FadeIn(nr), FadeIn(rule), run_time=1.0)
+        self.until_phrase("Օրինակ՝ էն-ի քառակուսի արմատը")
+        self.play(Circumscribe(name, color=BLUE, buff=0.12, stroke_width=4), run_time=1.0)
+        self.until_phrase("Ինչքան էլ բարձրացնենք գիծը")
+        for e_val in (5, 6):
+            self.play(E.animate.set_value(e_val), run_time=1.2)          # N stays: some terms after it are lower
+            self.wait(0.5)
+            self.play(nt.animate.set_value(e_val ** 2), run_time=1.6)   # the search: sqrt(n) > E for n > E^2
+        self.finish_beat()
+
+    # beat 16: convergent and divergent
+    def convergent(self, head):
+        self.beat("convergent")
+        left_h = label("զուգամետ", 32, ORANGE)
+        right_h = label("տարամետ", 32, RED)
+        left = VGroup(*[MathTex(s, font_size=38, color=INK) for s in
+                        (r"\frac1n\to0", r"\frac{1+(-1)^n}{n}\to0", r"\sqrt[n]{5}\to1", r"(-0{,}8)^n\to0")])
+        left.arrange(DOWN, buff=0.35, aligned_edge=LEFT)
+        right = VGroup(VGroup(MathTex(r"(-1)^n", font_size=38, color=INK), label("սահմանը գոյություն չունի", 24, MUTED)
+                              ).arrange(DOWN, buff=0.12, aligned_edge=LEFT),
+                       MathTex(r"\sqrt n\to+\infty", font_size=38, color=INK)).arrange(DOWN, buff=0.45, aligned_edge=LEFT)
+        col_l = VGroup(left_h, left).arrange(DOWN, buff=0.45, aligned_edge=LEFT)
+        col_r = VGroup(right_h, right).arrange(DOWN, buff=0.45, aligned_edge=LEFT)
+        # "a finite limit" is on screen from the first words (no empty opening)
+        finite = VGroup(MathTex(r"\lim_{n\to\infty}x_n=a,\quad a\in\mathbb{R}", font_size=40, color=INK),
+                        label("վերջավոր սահման", 28, MUTED)).arrange(RIGHT, buff=0.4).next_to(head, DOWN, buff=0.5)
+        cols = VGroup(col_l, col_r).arrange(RIGHT, buff=2.0, aligned_edge=UP).next_to(finite, DOWN, buff=0.6)
+        self.play(FadeIn(finite), run_time=0.7)
+        self.until_phrase("կոչվում է զուգամետ")
+        self.play(FadeIn(left_h), run_time=0.6)
+        self.play(Wiggle(left_h, scale_value=1.4), run_time=0.8)
+        self.until_phrase("հակառակ դեպքում՝ տարամետ")
+        self.play(FadeIn(right_h), run_time=0.6)
+        self.play(Wiggle(right_h, scale_value=1.4), run_time=0.8)
+        self.until_phrase("առաջին չորսը զուգամետ են")
+        self.play(LaggedStart(*[FadeIn(m) for m in left], lag_ratio=0.3), run_time=1.4)
+        self.until_phrase("իսկ մինուս մեկի էներորդ աստիճանը")
+        self.play(LaggedStart(*[FadeIn(m) for m in right], lag_ratio=0.5), run_time=1.2)
+        self.finish_beat()
+
+    # beat 17: uniqueness: two limits a, b; eps = (b - a)/2; the two bands do not meet
+    def unique(self, head):
+        self.beat("unique")
+        ax, deco, names = self.seq_axes(head, [-0.35, 0.85, 0.2], (0.2, 0.4, 0.6, 0.8), y_length=4.3)
+        zero = tex("0", 24, MUTED).next_to(ax.c2p(0, 0), LEFT, buff=0.15)
+        pts = self.dots(ax, recip)
+        self.play(Create(ax), FadeIn(deco), FadeIn(zero), FadeIn(names), FadeIn(pts), run_time=1.0)
+        a_v, b_v = 0.0, 0.4
+        lines = VGroup(*[VGroup(DashedLine(ax.c2p(0, v), ax.c2p(NMAX + 1, v), color=c, stroke_width=2.5, dash_length=0.1),
+                                tex(t, 32, c).next_to(ax.c2p(NMAX + 1, v), RIGHT, buff=0.1))
+                         for v, t, c in ((a_v, "a", ORANGE), (b_v, "b", RED))])
+        self.until_phrase("Ենթադրենք՝ ունի ա և բե սահմանները")
+        self.play(Create(lines), run_time=0.9)
+        self.until_phrase("Վերցնենք էպսիլոնը նրանց հեռավորության կեսը")
+        dist = DoubleArrow(ax.c2p(36, a_v), ax.c2p(36, b_v), color=INK, buff=0, stroke_width=4,
+                           max_tip_length_to_length_ratio=0.12)
+        dist_l = tex(r"b-a", 28, INK).next_to(dist, LEFT, buff=0.1)
+        eq = tex(r"\varepsilon=\frac{b-a}{2}", 36, ORANGE).move_to([PANEL_X, 1.6, 0])
+        self.play(GrowFromCenter(dist), FadeIn(dist_l), FadeIn(eq), run_time=0.9)
+        band_a, band_b = self.band(ax, a_v, 0.2), self.band(ax, b_v, 0.2, color=RED, opacity=0.16)
+        self.play(FadeIn(band_a), FadeIn(band_b), FadeOut(dist), FadeOut(dist_l), run_time=0.9)
+        self.until_phrase("Այդ երկու շերտերը չեն հատվում")
+        seam = Line(ax.c2p(0, 0.2), ax.c2p(NMAX + 1, 0.2), color=INK, stroke_width=5)
+        self.play(Create(seam), run_time=0.7)
+        self.play(Wiggle(seam, scale_value=1.05), run_time=0.9)
+        self.until_phrase("բոլոր անդամները պետք է լինեն երկու շերտում էլ")
+        mk = self.n_marker(ax, 5, -0.35, 0.85)
+        judged = self.dots(ax, recip, a_v, 0.2, 5)
+        c1 = tex(r"|x_n-a|<\varepsilon", 32, ORANGE).move_to([PANEL_X, 0.6, 0])
+        c2 = tex(r"|x_n-b|<\varepsilon", 32, RED).move_to([PANEL_X, -0.05, 0])
+        self.play(FadeIn(mk), FadeOut(pts), FadeIn(judged), FadeIn(c1), FadeIn(c2), run_time=1.0)
+        self.until_phrase("Դա անհնար է")
+        cross = Cross(c2, stroke_color=RED, stroke_width=6)
+        self.play(Create(cross), run_time=0.6)
+        self.play(Wiggle(VGroup(c2, cross), scale_value=1.3), run_time=0.9)
+        self.until_phrase("սահմանը միակն է")
+        verdict = label("սահմանը միակն է", 28, INK).move_to([PANEL_X, -0.9, 0])
+        self.play(FadeIn(verdict), run_time=0.5)
+        self.play(Circumscribe(verdict, color=INK, buff=0.12, stroke_width=3), run_time=1.0)
+        self.finish_beat()
+
+    # beat 18: 1/n > 0 but lim = 0: limits keep only non-strict inequalities
+    def strict(self, head):
+        self.beat("strict")
+        ax, deco, names = self.seq_axes(head, [-0.2, 1.05, 0.25], (0.25, 0.5, 0.75, 1.0), y_length=4.3)
+        zero = tex("0", 24, MUTED).next_to(ax.c2p(0, 0), LEFT, buff=0.15)
+        pts = self.dots(ax, recip, base=ORANGE)
+        self.play(Create(ax), FadeIn(deco), FadeIn(zero), FadeIn(names), FadeIn(pts), run_time=1.0)
+        pos = tex(r"x_n>0", 34, ORANGE).move_to([PANEL_X, 1.6, 0])
+        self.until_phrase("բոլոր անդամները դրական են")
+        self.play(FadeIn(pos), Indicate(pts, color=ORANGE, scale_factor=1.15), run_time=1.0)
+        self.until_phrase("բայց սահմանը զրո է")
+        axis_hl = Line(ax.c2p(0, 0), ax.c2p(NMAX + 1, 0), color=RED, stroke_width=6)
+        lim = tex(r"\lim x_n=0", 34, RED).move_to([PANEL_X, 0.9, 0])
+        self.play(Create(axis_hl), FadeIn(lim), run_time=0.9)
+        self.play(Wiggle(lim, scale_value=1.4), run_time=0.9)
+        self.until_phrase("եթե բոլոր անդամները մեծ են ինչ-որ թվից")
+        no = tex(r"x_n>p\ \not\Rightarrow\ a>p", 32, RED).move_to([PANEL_X, 0.0, 0])
+        self.play(FadeIn(no), run_time=0.7)
+        self.until_phrase("միայն ոչ խիստ անհավասարությունը")
+        yes = tex(r"x_n\ge p\ \Rightarrow\ a\ge p", 32, ORANGE).move_to([PANEL_X, -0.8, 0])
+        self.play(FadeIn(yes), run_time=0.6)
+        self.play(Circumscribe(yes, color=ORANGE, buff=0.12, stroke_width=4), run_time=1.0)
+        self.finish_beat()
+
+    # beat 19: the takeaway card in the plot's colours; parts emphasised as they are named
+    def closing(self, head):
+        self.beat("closing")
+        d = MathTex(r"\forall", r"\varepsilon", r">0\ \ \exists", r"N", r":\ \ n>", r"N", r"\ \Rightarrow\ |x_n-a|<",
+                    r"\varepsilon", font_size=40, color=INK)
+        for i in (1, 7):
+            d[i].set_color(ORANGE)
+        for i in (3, 5):
+            d[i].set_color(BLUE)
+        row1 = VGroup(label("Սահմանը՝", 30), d).arrange(RIGHT, buff=0.25)
+        row2 = VGroup(label("Շրջակայքերով՝", 30),
+                      label("ցանկացած շրջակայքից դուրս՝ վերջավոր քանակով անդամներ", 26)).arrange(RIGHT, buff=0.25)
+        row3 = label("Հաջորդ տեսանյութը՝ ֆունկցիայի սահմանը", 28, MUTED)
+        src = label(SOURCE, 22, MUTED)
+        body = VGroup(row1, row2, row3, src).arrange(DOWN, buff=0.4, aligned_edge=LEFT)
+        frame = RoundedRectangle(corner_radius=0.15, width=body.width + 0.8, height=body.height + 0.6,
+                                 stroke_color=MUTED, stroke_width=2).move_to(body)
+        card = fit(VGroup(frame, body)).next_to(head, DOWN, buff=0.7)
+        self.play(FadeIn(frame), FadeIn(src), run_time=0.6)
+        self.until_phrase("Սահմանը խաղ է")
+        self.play(FadeIn(row1), run_time=0.7)
+        self.until_phrase("նախ էպսիլոն")
+        self.play(Wiggle(d[1], scale_value=1.9), run_time=0.9)
+        self.until_phrase("հետո մեծ էն")
+        self.play(Wiggle(d[3], scale_value=1.9), run_time=0.9)
+        self.until_phrase("Շրջակայքերի լեզվով")
+        self.play(FadeIn(row2), run_time=0.7)
+        self.play(Circumscribe(row2, color=ORANGE, buff=0.1, stroke_width=3), run_time=1.0)
+        self.until_phrase("Նույն գաղափարը կտեսնենք")
+        self.play(FadeIn(row3), run_time=0.7)
+        self.finish_beat()
+        self.wait(3.0)

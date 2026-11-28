@@ -2,6 +2,13 @@
 
 Topics cut from current work so they are not lost.
 
+- **Publishing the narrated videos (DECISIONS #32):** the site embeds videos `muted` (DECISIONS #17, AUTHORING.md),
+  which suits the silent ones; a narrated video played muted shows bands and arrows with no explanation. When
+  FunctionLimitNarrated, SequenceLimitNarrated (and later narrated ones) go on a page: drop `muted` for them, add
+  the subtitles as a `<track kind="captions">` (browsers take WebVTT, so convert manim's `.srt` to `.vtt`), and
+  decide on size: the 1.5 MB / 720p budget of AUTHORING.md is for 15-30 s silent clips; the narrated videos are
+  4-8 min at 1080p (FunctionLimitNarrated 9.3 MB). Noted 2026-11-28, not started.
+
 - **Real analysis:** the three math reviews ran on 2026-11-24 evening (reports in `real_analysis/reviews/`) and
   their findings were applied the same day. Today's probability lecture 13 edits have had no independent review.
   Same student's lecture 13 request: definitions and notation were matched to her notes on 2026-11-24 (commit 60c5c9f); the
