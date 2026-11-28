@@ -46,6 +46,7 @@ images: `pdftoppm -f P -l P -r 110 -png musoyan_1.pdf out` (110 dpi is enough fo
 | book section (PDF pages) | topic | scene | narration |
 |---|---|---|---|
 | 2.1.1-2.1.2 (29-33) | limit of a sequence, long: the eps-N game, the definition linked to the plot, neighbourhoods (finitely many outside), the book's four examples with N(eps), (-1)^n, sqrt(n) -> +inf, convergent/divergent, uniqueness, strict inequalities (~7:30) | `sequence_limit_narrated.py` / `SequenceLimitNarrated` | `animations/narration/sequence_limit.hy.json`, 19 beats |
+| 2.1.2-2.1.7 (33-40) | properties of limits, long: the hook sum of n terms tending to 1, convergent => bounded, infinitesimals, sums and bounded x infinitesimal, infinitely large, the arithmetic theorem, the geometric series, 0/0 and inf/inf, inequalities, the squeeze theorem answering the hook (~6 min) | `limit_arithmetic_narrated.py` / `LimitArithmeticNarrated` | `animations/narration/limit_arithmetic.hy.json`, 16 beats |
 | 2.2.1-2.2.3 (40-44) | monotone sequences and e, long: compound interest in drams, theorem 2.1 with sup and the eps-n_0 proof, decreasing and eventually monotone, 5^n/n!, e via the binomial expansion, the faster series (~6 min) | `monotone_e_narrated.py` / `MonotoneENarrated` | `animations/narration/monotone_e.hy.json`, 18 beats |
 | 2.5.2-2.5.4 (56-61) | limit of a function, intuition first: the eps-delta game, a jump, Heine, sin(1/x), one-sided limits (4:19) | `function_limit_narrated.py` / `FunctionLimitNarrated` | `animations/narration/function_limit.hy.json`, 12 beats |
 

@@ -1,0 +1,33 @@
+title = "Narrated analysis videos: function limit (3 owner reviews), sequence limit, monotone + e, properties of limits"
+date = "2026-11-28"
+time = "11:05"
+areas = ["animations/scenes", "animations/narration", "animations/tools", "math_analysis", "DECISIONS.md", "DEFERRED_TODO.md"]
+done = [
+  "Owner picked the limit of a function as the first narrated intro video (Q45-Q48: new narrated version beside the silent proof video, Gemini Sadaltager, full build). DECISIONS #32",
+  "FunctionLimitNarrated (4:19): eps-delta game, Cauchy formula built piece by piece and linked to the plot, jump ('is there any A?'), Heine, sin(1/x), one-sided limits; three owner review rounds applied (F1-F7, G1-G7, H1-H9)",
+  "tools/level_narration.py: every clip to -17 LUFS in place (Gemini clips came 3.0 LU apart). tools/soften_breaths.py: Gemini's breath catches to -40 dB in place (owner dislikes them), DECISIONS #33",
+  "NarratedScene gained beat / until / until_phrase: a visual waits for the phrase that names it; a missing phrase raises",
+  "Style guide answers A82 ('ավելի փոքր չափով', not 'պակաս') and A83 ('գոյություն ունի / չունի' for limits) recorded in armenian-lang-agents",
+  "Long narrated videos with all feedback applied from the start: SequenceLimitNarrated (2.1.1-2.1.2, 7:23), MonotoneENarrated (2.2.1-2.2.3, 6:00), LimitArithmeticNarrated (2.1.2-2.1.7, 6:00); review pages in animations/media/review/",
+  "Voice spend: function limit $0.088, sequence limit $0.097, monotone/e $0.079, properties of limits $0.078 (all in tts_ledger.csv)",
+]
+pending = [
+  "Owner review of the three long videos (review pages: sequence_limit_narrated.html, monotone_e_narrated.html, limit_arithmetic_narrated.html)",
+  "Publishing narrated videos on the site: see DEFERRED_TODO (muted embeds, .vtt captions, size; audio is ~70% of a file)",
+  "Name of the squeeze theorem in Armenian: the video only says 'այս թեորեմով' and shows 'Թեորեմ 1.5' (Musoyan gives no name); owner to choose if wanted",
+]
+next = [
+  "Next topics in book order: 2.2.4 Stolz, 2.2.5 nested intervals, 2.3 partial limits and Bolzano-Weierstrass, 2.4 Cauchy criterion",
+]
+files = [
+  "animations/scenes/function_limit_narrated.py", "animations/scenes/sequence_limit_narrated.py",
+  "animations/scenes/monotone_e_narrated.py", "animations/scenes/limit_arithmetic_narrated.py", "animations/scenes/narration.py",
+  "animations/narration/{function_limit,sequence_limit,monotone_e,limit_arithmetic}.hy.json",
+  "animations/tools/level_narration.py", "animations/tools/soften_breaths.py",
+]
+commits = ["3ccacf1", "b6bbfc9", "8c4218c", "b3647c6", "2ec6086", "b43713a", "e460e77"]
+notes = [
+  "Musoyan's PDFs (all six copies) have a broken ABBYY text layer; pages are read as rendered images (pdftoppm -r 110). The out_pdf/*_final.pdf copies add 2 pages (info + link cards), so their page numbers are shifted",
+  "manim 0.22.1: substrings_to_isolate left a formula as one white piece; sequence_limit_narrated.ctex splits the string by hand",
+  "Bound methods are never `is`-equal: comparing steps with `is not self.closing_card` faded the last card out",
+]
