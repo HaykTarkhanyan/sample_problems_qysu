@@ -1,4 +1,4 @@
-title = "Narrated analysis videos: function limit (3 owner reviews), sequence limit, monotone + e, properties of limits"
+title = "Narrated analysis videos: function limit (3 owner reviews), sequence limit, monotone + e, properties of limits, Bolzano-Weierstrass; 11 more written by Codex"
 date = "2026-11-28"
 time = "11:05"
 areas = ["animations/scenes", "animations/narration", "animations/tools", "math_analysis", "DECISIONS.md", "DEFERRED_TODO.md"]
@@ -8,26 +8,35 @@ done = [
   "tools/level_narration.py: every clip to -17 LUFS in place (Gemini clips came 3.0 LU apart). tools/soften_breaths.py: Gemini's breath catches to -40 dB in place (owner dislikes them), DECISIONS #33",
   "NarratedScene gained beat / until / until_phrase: a visual waits for the phrase that names it; a missing phrase raises",
   "Style guide answers A82 ('ավելի փոքր չափով', not 'պակաս') and A83 ('գոյություն ունի / չունի' for limits) recorded in armenian-lang-agents",
-  "Long narrated videos with all feedback applied from the start: SequenceLimitNarrated (2.1.1-2.1.2, 7:23), MonotoneENarrated (2.2.1-2.2.3, 6:00), LimitArithmeticNarrated (2.1.2-2.1.7, 6:00); review pages in animations/media/review/",
-  "Voice spend: function limit $0.088, sequence limit $0.097, monotone/e $0.079, properties of limits $0.078 (all in tts_ledger.csv)",
+  "Long narrated videos with all feedback applied from the start: SequenceLimitNarrated (2.1.1-2.1.2, 7:23), MonotoneENarrated (2.2.1-2.2.3, 6:00), LimitArithmeticNarrated (2.1.2-2.1.7, 6:00), BolzanoWeierstrassNarrated (2.3 + 2.2.5, 4:55); review pages in animations/media/review/",
+  "Voice spend: function limit $0.088, sequence limit $0.097, monotone/e $0.079, properties of limits $0.078, Bolzano-Weierstrass $0.064, Cauchy (5 of 20 clips) $0.087 (all in tts_ledger.csv)",
+  "Owner asked for the next videos to be written by Codex, in book order: 11 Codex sessions (gpt-6.1-sol, xhigh, 3 + 2 + 4 + 2 in parallel) wrote code + narration for Stolz/nested, Cauchy criterion, function-limit properties, all of chapter 3 (continuity, discontinuities, Bolzano-Cauchy, Weierstrass, uniform continuity, Borel) and 4.1 (derivative, chain rule/tangent/inverse). Each checked by Claude: py_compile, anchor check (0 problems), lint 0 errors, banned wordings",
+  "Codex read theorem numbers as decimals ('երկու ամբողջ երեք') in 4 of 9 videos; fixed to 'երկու կետ երեք' with their anchors, and the rule added to the Codex brief",
+  "One free Codex reset used (owner, Q52) via app-server account/rateLimitResetCredit/consume; 4 left",
 ]
 pending = [
-  "Owner review of the three long videos (review pages: sequence_limit_narrated.html, monotone_e_narrated.html, limit_arithmetic_narrated.html)",
+  "Owner review of the long videos (review pages: sequence_limit_narrated.html, monotone_e_narrated.html, limit_arithmetic_narrated.html, bolzano_weierstrass_narrated.html)",
+  "Voice + check renders + finals for the 11 Codex videos: the Gemini key ran out after ~90 calls on 2026-11-28 (resets ~09:00); ~205 clips needed, i.e. 2-3 days of quota or a second key. Owner: 'we discuss later' (Q53)",
+  "Q54: owner to confirm 'թեորեմ երկու կետ երեք' for theorem numbers (decided by Claude when Codex asked); record as A84 if confirmed",
   "Publishing narrated videos on the site: see DEFERRED_TODO (muted embeds, .vtt captions, size; audio is ~70% of a file)",
   "Name of the squeeze theorem in Armenian: the video only says 'այս թեորեմով' and shows 'Թեորեմ 1.5' (Musoyan gives no name); owner to choose if wanted",
 ]
 next = [
-  "Next topics in book order: 2.2.4 Stolz, 2.2.5 nested intervals, 2.3 partial limits and Bolzano-Weierstrass, 2.4 Cauchy criterion",
+  "Next Codex topics in book order: 4.2 differential (PDF 103-105), 4.3 higher derivatives and Leibniz (105-108), 4.4 Fermat/Rolle/Lagrange/Cauchy/Darboux (109-113), 4.5 L'Hopital (113-116), 4.6 Taylor (117-122). Brief: codex_video_common.md in the session scratchpad (copy it into the repo if the scratchpad is gone)",
 ]
 files = [
   "animations/scenes/function_limit_narrated.py", "animations/scenes/sequence_limit_narrated.py",
   "animations/scenes/monotone_e_narrated.py", "animations/scenes/limit_arithmetic_narrated.py", "animations/scenes/narration.py",
-  "animations/narration/{function_limit,sequence_limit,monotone_e,limit_arithmetic}.hy.json",
+  "animations/scenes/bolzano_weierstrass_narrated.py",
+  "animations/scenes/{stolz_nested,cauchy_criterion,function_limit_properties,continuity,discontinuities,bolzano_cauchy,weierstrass_theorems,uniform_continuity,borel,derivative,derivative_geometry}_narrated.py (Codex)",
+  "animations/narration/*.hy.json",
   "animations/tools/level_narration.py", "animations/tools/soften_breaths.py",
 ]
-commits = ["3ccacf1", "b6bbfc9", "8c4218c", "b3647c6", "2ec6086", "b43713a", "e460e77"]
+commits = ["3ccacf1", "b6bbfc9", "8c4218c", "b3647c6", "2ec6086", "b43713a", "e460e77", "8d89b37", "d04f347", "18b0151", "3de2837", "7d44592", "27c433c", "0b5507f", "e927e32", "458a388", "abe2472", "66cfe28"]
 notes = [
-  "Musoyan's PDFs (all six copies) have a broken ABBYY text layer; pages are read as rendered images (pdftoppm -r 110). The out_pdf/*_final.pdf copies add 2 pages (info + link cards), so their page numbers are shifted",
+  "Musoyan's PDFs (all six copies) have a broken ABBYY text layer; pages are read as rendered images (pdftoppm -r 110, 140 for Codex). The out_pdf/*_final.pdf copies add 2 pages (info + link cards), so their page numbers are shifted",
   "manim 0.22.1: substrings_to_isolate left a formula as one white piece; sequence_limit_narrated.ctex splits the string by hand",
   "Bound methods are never `is`-equal: comparing steps with `is not self.closing_card` faded the last card out",
+  "A Codex video session takes 20-30 min and ~15-19% of the 5-hour window (5-6 per window); the weekly window barely moves",
+  "Labels beside clustered dots collide (Bolzano picks n=1, 2): list the indices in the side panel instead",
 ]
