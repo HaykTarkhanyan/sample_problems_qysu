@@ -7,7 +7,9 @@ Topics cut from current work so they are not lost.
   FunctionLimitNarrated, SequenceLimitNarrated (and later narrated ones) go on a page: drop `muted` for them, add
   the subtitles as a `<track kind="captions">` (browsers take WebVTT, so convert manim's `.srt` to `.vtt`), and
   decide on size: the 1.5 MB / 720p budget of AUTHORING.md is for 15-30 s silent clips; the narrated videos are
-  4-8 min at 1080p (FunctionLimitNarrated 9.3 MB). Noted 2026-11-28, not started.
+  4-8 min at 1080p (FunctionLimitNarrated 9.3 MB). Most of a narrated file is audio: manim muxes stereo AAC at
+  ~123 kbps, against ~53 kbps of video for these flat graphics (SequenceLimitNarrated review copy); re-encoding the
+  speech to mono 64 kbps took that copy from 9.7 to 6.7 MB at the same loudness. Noted 2026-11-28, not started.
 
 - **Real analysis:** the three math reviews ran on 2026-11-24 evening (reports in `real_analysis/reviews/`) and
   their findings were applied the same day. Today's probability lecture 13 edits have had no independent review.

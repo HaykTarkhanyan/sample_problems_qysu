@@ -15,7 +15,7 @@ A missing manifest or beat raises at once (no silent narration gaps).
 import json
 from pathlib import Path
 
-from manim import Scene
+from manim import Scene, config
 
 
 class NarratedScene(Scene):
@@ -53,7 +53,7 @@ class NarratedScene(Scene):
     def until(self, frac):
         """Wait until frac of the current beat's clip has been spoken."""
         rest = self._t0 + frac * self._dur - self.renderer.time
-        if rest > 0.01:
+        if rest > 1 / config.frame_rate:      # a shorter wait is below one frame (manim warns and rounds it)
             self.wait(rest)
 
     def until_phrase(self, phrase, lead=0.3):

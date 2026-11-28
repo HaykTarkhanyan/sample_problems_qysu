@@ -13,7 +13,8 @@ Steps (from animations/):
     uv run python tools/level_narration.py media/narration/monotone_e/
     uv run python tools/render_check.py scenes/monotone_e_narrated.py MonotoneENarrated
     uv run python tools/render_check.py scenes/monotone_e_narrated.py MonotoneENarrated --quality f --strict
-Video length follows the narration (~7 min). Render time: a guess of ~8 min at -ql, ~25 min at 1080p (one core).
+Video length follows the narration (6:00). Render time, measured 2026-11-28 on one core: 5.8 min at -ql, 8-15 min
+at 1080p30 (14.4 MB). --strict lists only the ValueTracker and "options not used" notices (see sequence_limit_narrated.py).
 """
 import math
 import sys
@@ -405,7 +406,7 @@ class MonotoneENarrated(SequenceLimitNarrated):
         self.until_phrase("Վերադառնանք մեր բանկին")
         self.play(Create(ax), FadeIn(deco), FadeIn(names), FadeIn(name), FadeIn(pts), run_time=1.2)
         goals = VGroup(label("աճող ?", 28, INK), label("սահմանափակ ?", 28, INK)).arrange(DOWN, buff=0.25,
-                                                                                    aligned_edge=LEFT).move_to([PANEL_X, 0.7, 0])
+                                                                                    aligned_edge=LEFT).move_to([PANEL_X, 0.95, 0])
         self.until_phrase("Ցույց տանք, որ այս հաջորդականությունն աճող է")
         self.play(FadeIn(goals), run_time=0.7)
         exp = MathTex(r"x_n=1+1", r"+\frac{1}{2!}", r"\left(1-\frac1n\right)", r"+\dots+\frac{1}{k!}",
@@ -454,7 +455,7 @@ class MonotoneENarrated(SequenceLimitNarrated):
 
         self.beat("e_limit")
         conv = VGroup(MathTex(r"\Rightarrow", font_size=36, color=INK), label("զուգամետ", 28, ORANGE)).arrange(RIGHT, buff=0.15)
-        conv.next_to(goals, DOWN, buff=0.3).align_to(goals, LEFT)
+        conv.next_to(goals, DOWN, buff=0.2).align_to(goals, LEFT)   # stays above the x-axis label "n"
         self.until_phrase("Աճող է և վերևից սահմանափակ")
         self.play(FadeIn(conv), run_time=0.7)
         e_big = MathTex(r"\lim_{n\to\infty}\left(1+\frac1n\right)^n=", r"e", font_size=40, color=INK)
@@ -466,7 +467,7 @@ class MonotoneENarrated(SequenceLimitNarrated):
         e_val = MathTex(r"e\approx2{,}71828", font_size=40, color=ORANGE).next_to(e_big, RIGHT, buff=0.7)
         e_line = VGroup(DashedLine(ax.c2p(0, math.e), ax.c2p(NMAX + 1, math.e), color=ORANGE, stroke_width=3,
                                    dash_length=0.1),
-                        tex("e", 30, ORANGE).next_to(ax.c2p(NMAX + 1, math.e), RIGHT, buff=0.1))
+                        tex("e", 30, ORANGE).next_to(ax.c2p(37, math.e), UP, buff=0.08))   # inside: the panel is right
         self.until_phrase("Այդ թիվը մոտավորապես")
         self.play(FadeIn(e_val), Create(e_line), run_time=0.9)
         coin = label("1 դրամ  →  e դրամից պակաս", 28, ORANGE).next_to(VGroup(e_big, e_val), DOWN, buff=0.4)
