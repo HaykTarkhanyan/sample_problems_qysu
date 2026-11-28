@@ -2,6 +2,21 @@
 
 Newest first. Superseded entries stay, marked as such.
 
+## 34. Narrated videos are written by Codex; Antigravity is not used
+
+- **Date / status:** 2026-11-29, active (owner: "we wont use antigravity anymore, its too small")
+- **Decision:** the narrated analysis videos after the hand-built ones are written by Codex sessions
+  (`animations/tools/non_essential/codex_video_prompt.py`, the strongest model at xhigh), one topic per session, and
+  checked by Claude before voicing. Antigravity (`agy`) is not used for this or other work in the repo.
+- **Why:** measured 2026-11-28 with the same brief (`_learnings/2026-11-28-2257_antigravity-quota-per-video.md`):
+  one video cost 87% of Antigravity's weekly Gemini quota (gemini-4-hydrogen-xhigh, 22 min), and a Claude Opus 4.6
+  run emptied the Claude/GPT bucket in about 3 minutes without writing anything. A Codex session costs ~15-19% of
+  its 5-hour window and ~2-3% of its weekly, so about 40 videos fit in a Codex week against about one in Antigravity.
+- **Alternatives rejected:** Antigravity's Gemini for whole videos (about one per week); a lower Gemini tier or a
+  narrower prompt (untested, and the owner judged the plan's quota too small to be worth it); its Claude/GPT models
+  (bucket too small, and they leave the AI Plus plan on 30 Nov 2026).
+- **What would change this:** a plan with a much larger Antigravity quota, or Codex becoming unavailable.
+
 ## 33. Gemini's breath catches are turned down to near-silence in every narration clip
 
 - **Date / status:** 2026-11-28, active (owner: "i dont like the artifically breath catching by gemini")

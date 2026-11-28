@@ -28,3 +28,5 @@ minutes later (parent usage only 23k input + 3.5k output tokens; subagents not c
 - If Gemini is used again, keep the job small: name the exact files to read instead of "study the finished videos",
   forbid subagents, or use a lower tier (gemini-4-hydrogen-medium, gemini-3.8-flash). A narrow job such as an
   independent math check of one narration against the book pages should cost far less, but that is untested.
+
+**Decision (owner, 2026-11-29):** Antigravity is not used anymore, its quota is too small (DECISIONS #34).
