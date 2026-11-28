@@ -2,6 +2,23 @@
 
 Newest first. Superseded entries stay, marked as such.
 
+## 33. Gemini's breath catches are turned down to near-silence in every narration clip
+
+- **Date / status:** 2026-11-28, active (owner: "i dont like the artifically breath catching by gemini")
+- **Decision:** `tools/soften_breaths.py` finds the inhales Gemini TTS inserts between sentences and multiplies them by
+  -40 dB with 20 ms fades, in place, before `tools/level_narration.py`. Lengths stay the same, so the manifest and the
+  scene timing stay valid; the treated spans are recorded in the manifest and a treated beat is skipped on a rerun.
+- **Why:** on function_limit the detector found 24 breaths in 11 of 12 clips, all at sentence boundaries, -37 to -50
+  dBFS (levelling had raised some by up to 4.4 dB). After the pass it finds none.
+- **Detector:** a quiet (-60..-22 dBFS), unvoiced, noise-like run of 120-700 ms, with silence before, speech after and
+  at least 40 ms of near-silence right after; the last rule keeps word-initial «հ», «ս», «շ» (which run straight into
+  a vowel) out. Measured on the ughegh_amprop Shorts (2026-11-27); no maintained package detects TTS inhales.
+- **Alternatives rejected:** a style prompt asking for no breaths (style prompts sounded artificial in the Shorts
+  voice tests); cutting the breaths out (would change lengths and the timing); -24 dB as in the Shorts A/B (the
+  owner wants them gone, not quieter); another voice (Sadaltager is the decided voice, #29).
+- **What would change this:** a clipped consonant at the start of a sentence (then tighten the detector), or a TTS
+  model without breath catches.
+
 ## 32. Narrated intro videos sit beside the silent proof videos; narration clips are levelled to -17 LUFS
 
 - **Date / status:** 2026-11-28, active (owner: Q45 "function limit", Q46 "new narrated version", Q47 "Gemini

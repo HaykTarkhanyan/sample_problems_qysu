@@ -34,8 +34,14 @@ Manim Community Edition scenes for the course pages. A finished video is copied 
 2. `uv run python tools/tts_gemini.py beats narration/<scene>.hy.json media/narration/<scene>/` synthesizes one
    WAV per beat (voice Sadaltager, `gemini-3.8-flash-tts`), reuses unchanged beats, writes `manifest.json` with the
    durations and appends the cost to `tts_ledger.csv` (about $0.01 per 45 s of speech).
-3. In the scene subclass `NarratedScene` (`scenes/narration.py`), set `NARRATION_DIR`, and wrap each step in
+3. `uv run python tools/soften_breaths.py media/narration/<scene>/` turns Gemini's inhales down to near-silence
+   (DECISIONS #33), then `uv run python tools/level_narration.py media/narration/<scene>/` brings every clip to
+   -17 LUFS (#32). Both work in place, keep the lengths, and skip clips already treated, so rerun both after every
+   TTS run.
+4. In the scene subclass `NarratedScene` (`scenes/narration.py`), set `NARRATION_DIR`, and wrap each step in
    `self.say("key")` ... `self.finish_beat()`. The MP4 gets an AAC track and manim writes an `.srt` next to it.
+   `FunctionLimitNarrated` adds `until_phrase("...")`: a visual waits for the point in the clip where the voice
+   reaches that phrase, and a phrase missing from the beat's text raises.
 
 The key is read from `~/OneDrive/Desktop/00_notes/.secrets/api_keys.env` (`GEMINI_API_KEY_VOICE` by default). On the
 free tier one key allows only about 10 TTS calls a day: the script stops with a clear error instead of waiting, and
