@@ -1,0 +1,124 @@
+# Codex video topics in book order (Musoyan, part 1). One [[topic]] per video; `pages` are PDF pages of
+# musoyan_1.pdf; `text` is appended to codex_video_brief.md under "## Your video". Add the next topic at the end.
+# Used by codex_video_prompt.py.
+
+[[topic]]
+key = "stolz_nested"
+cls = "StolzNestedNarrated"
+pages = [46, 47, 48]
+text = '''
+- key: `stolz_nested`, class `StolzNestedNarrated`, title along the lines of «Շտոլցի թեորեմ և ներդրված հատվածների լեմմա».
+- Book sections 2.2.4 (Stolz's theorem, the inf/inf version and the remark on the 0/0 version, with the book's proof idea and its example(s)) and 2.2.5 (the nested intervals lemma, theorem 2.3: x_n increasing, y_n decreasing, x_n < y_n, y_n - x_n -> 0 gives a common limit; its geometric form: nested segments with lengths -> 0 have exactly one common point; why open intervals can fail, if the book says so, otherwise as a clearly marked remark). The attached pages are PDF pages 46-48 (printed 45-47).
+- It follows the monotone sequences video (2.2.1-2.2.3) in the series; the nested intervals lemma is used later by Bolzano-Weierstrass, so end by saying where it is used.
+- A strong hook drawn from the material (e.g. a limit like the book's example that Stolz makes easy).
+'''
+
+[[topic]]
+key = "cauchy_criterion"
+cls = "CauchyCriterionNarrated"
+pages = [54, 55]
+text = '''
+- key: `cauchy_criterion`, class `CauchyCriterionNarrated`, title along the lines of «Կոշիի զուգամիտության սկզբունքը» (check the glossary: 'Cauchy's convergence criterion' = «Կոշիի զուգամիտության սկզբունք»).
+- Book section 2.4.1: fundamental (Cauchy) sequences, the criterion (a sequence converges if and only if it is fundamental), the book's proof (necessity with eps/2; sufficiency: bounded, Bolzano-Weierstrass gives a convergent subsequence, then the whole sequence converges), and the book's examples (e.g. the harmonic partial sums that are not fundamental, if the book uses them; check the inequality the book states and its range of n carefully). The attached pages are PDF pages 54-55 (printed 53-54).
+- The key picture: terms getting close to EACH OTHER (pairs x_n, x_m with n, m > N inside one strip of width eps that slides), without knowing the limit; contrast with the definition of the limit.
+- It follows the Bolzano-Weierstrass video (2.3) in the series.
+'''
+
+[[topic]]
+key = "function_limit_properties"
+cls = "FunctionLimitPropertiesNarrated"
+pages = [55, 56, 62, 63, 64, 65, 66, 67]
+text = '''
+- key: `function_limit_properties`, class `FunctionLimitPropertiesNarrated`, title along the lines of «Ֆունկցիայի սահմանի հատկությունները».
+- Book sections 2.5.1 (accumulation point, with the book's examples) and 2.5.5-2.5.9 (the general formula for e, (1 + x)^(1/x) -> e or as the book states it; the simplest properties of functions with a finite limit; arithmetic operations; the limit of a monotone function; the Cauchy criterion for functions). The definitions of the limit (Cauchy, Heine) and one-sided limits, 2.5.2-2.5.4, are already covered by the video `function_limit_narrated.py`: refer back to them briefly, do not repeat them. The attached pages are PDF pages 55-56 and 62-67 (printed 54-55, 61-66).
+- Choose 15-20 beats that cover these sections with the most important statements, one or two proofs where the picture helps, and the book's examples; it is fine to keep minor lemmas to one sentence.
+- Function plots: reuse the helpers of `function_limit_narrated.py` (band, window, judged) or write equivalent ones in your file.
+'''
+
+[[topic]]
+key = "continuity"
+cls = "ContinuityNarrated"
+pages = [68, 69, 70, 71]
+text = '''
+- key: `continuity`, class `ContinuityNarrated`, title along the lines of «Ֆունկցիայի անընդհատությունը».
+- Book sections 3.1.1-3.1.3: the definition of continuity at a point (the book's forms: the limit equals the value, the eps-delta form, Heine's form), arithmetic operations with continuous functions, one-sided continuity, with the book's examples. The pages are PDF 68-71 (printed 67-70).
+- The series so far, in book order: 2.1 sequence limit, 2.1.2-2.1.7 properties of limits, 2.2 monotone and e, 2.2.4-2.2.5 Stolz and nested intervals, 2.3 Bolzano-Weierstrass, 2.4 Cauchy criterion, 2.5 function limits (definitions in `function_limit_narrated.py`, the rest in `function_limit_properties_narrated.py` if it exists). Refer back to earlier videos briefly where the book uses their results; do not repeat them.
+- Function plots: reuse or adapt the helpers of `function_limit_narrated.py` (band, window, judged, gaps), or write equivalent ones in your file.
+'''
+
+[[topic]]
+key = "discontinuities"
+cls = "DiscontinuitiesNarrated"
+pages = [72, 73, 74, 75, 76]
+text = '''
+- key: `discontinuities`, class `DiscontinuitiesNarrated`, title along the lines of «Խզումներ, բարդ ֆունկցիա և երեք հիմնական սահմանները».
+- Book sections 3.1.4-3.1.6: the discontinuities of a monotone function (only jumps, at most countably many if the book says so) and its continuity criterion, the continuity of a composite function, and the three basic limits of 3.1.6 exactly as the book states them. Classify discontinuity types only as the book does. The pages are PDF 72-76 (printed 71-75).
+- The series so far, in book order: 2.1 sequence limit, 2.1.2-2.1.7 properties of limits, 2.2 monotone and e, 2.2.4-2.2.5 Stolz and nested intervals, 2.3 Bolzano-Weierstrass, 2.4 Cauchy criterion, 2.5 function limits (definitions in `function_limit_narrated.py`, the rest in `function_limit_properties_narrated.py` if it exists). Refer back to earlier videos briefly where the book uses their results; do not repeat them.
+- Function plots: reuse or adapt the helpers of `function_limit_narrated.py` (band, window, judged, gaps), or write equivalent ones in your file.
+'''
+
+[[topic]]
+key = "bolzano_cauchy"
+cls = "BolzanoCauchyNarrated"
+pages = [76, 77, 78, 79, 80]
+text = '''
+- key: `bolzano_cauchy`, class `BolzanoCauchyNarrated`, title along the lines of «Բոլցանո-Կոշիի թեորեմները».
+- Book sections 3.2.1-3.2.2: the Bolzano-Cauchy theorems (a continuous function with values of opposite signs at the ends of a segment has a zero; the intermediate value theorem), the book's proof (halving and nested intervals: show the bisection homing in on the zero), the existence and continuity of the inverse function. The pages are PDF 76-80 (printed 75-79).
+- The series so far, in book order: 2.1 sequence limit, 2.1.2-2.1.7 properties of limits, 2.2 monotone and e, 2.2.4-2.2.5 Stolz and nested intervals, 2.3 Bolzano-Weierstrass, 2.4 Cauchy criterion, 2.5 function limits (definitions in `function_limit_narrated.py`, the rest in `function_limit_properties_narrated.py` if it exists). Refer back to earlier videos briefly where the book uses their results; do not repeat them.
+- Function plots: reuse or adapt the helpers of `function_limit_narrated.py` (band, window, judged, gaps), or write equivalent ones in your file.
+'''
+
+[[topic]]
+key = "weierstrass_theorems"
+cls = "WeierstrassTheoremsNarrated"
+pages = [80, 81, 82]
+text = '''
+- key: `weierstrass_theorems`, class `WeierstrassTheoremsNarrated`, title along the lines of «Վայերշտրասի թեորեմները».
+- Book sections 3.2.3: a function continuous on a segment is bounded (first theorem) and attains its maximum and minimum (second theorem), the book's proofs (Bolzano-Weierstrass), and counterexamples that show why the segment must be closed and bounded and the function continuous. The pages are PDF 80-82 (printed 79-81).
+- The series so far, in book order: 2.1 sequence limit, 2.1.2-2.1.7 properties of limits, 2.2 monotone and e, 2.2.4-2.2.5 Stolz and nested intervals, 2.3 Bolzano-Weierstrass, 2.4 Cauchy criterion, 2.5 function limits (definitions in `function_limit_narrated.py`, the rest in `function_limit_properties_narrated.py` if it exists). Refer back to earlier videos briefly where the book uses their results; do not repeat them.
+- Function plots: reuse or adapt the helpers of `function_limit_narrated.py` (band, window, judged, gaps), or write equivalent ones in your file.
+'''
+
+[[topic]]
+key = "uniform_continuity"
+cls = "UniformContinuityNarrated"
+pages = [82, 83, 84, 85, 86]
+text = '''
+- key: `uniform_continuity`, class `UniformContinuityNarrated`, title along the lines of «Հավասարաչափ անընդհատություն և Կանտորի թեորեմը».
+- Book sections 3.2.4: uniform continuity (one delta for all x), the book's examples (e.g. a function continuous but not uniformly continuous, where the working delta shrinks), the negation, and Cantor's theorem (continuous on a segment implies uniformly continuous) with the book's proof. The pages are PDF 82-86 (printed 81-85).
+- The series so far, in book order: 2.1 sequence limit, 2.1.2-2.1.7 properties of limits, 2.2 monotone and e, 2.2.4-2.2.5 Stolz and nested intervals, 2.3 Bolzano-Weierstrass, 2.4 Cauchy criterion, 2.5 function limits (definitions in `function_limit_narrated.py`, the rest in `function_limit_properties_narrated.py` if it exists). Refer back to earlier videos briefly where the book uses their results; do not repeat them.
+- Function plots: reuse or adapt the helpers of `function_limit_narrated.py` (band, window, judged, gaps), or write equivalent ones in your file.
+'''
+
+[[topic]]
+key = "borel"
+cls = "BorelNarrated"
+pages = [86, 87, 88, 89, 90, 91, 92, 93]
+text = '''
+- key: `borel`, class `BorelNarrated`, title along the lines of «Բորելի լեմման և նրա կիրառությունները».
+- Book sections 3.3: the Borel (Heine-Borel) lemma (every cover of a segment by intervals has a finite subcover) with the book's proof, its general form, the proofs of Weierstrass's first theorem and of Cantor's theorem with it, and 3.3.5 statements equivalent to the completeness of the real numbers (the map of how they imply each other, as the book gives it). The pages are PDF 86-93 (printed 85-92).
+- The series so far, in book order: 2.1 sequence limit, 2.1.2-2.1.7 properties of limits, 2.2 monotone and e, 2.2.4-2.2.5 Stolz and nested intervals, 2.3 Bolzano-Weierstrass, 2.4 Cauchy criterion, 2.5 function limits (definitions in `function_limit_narrated.py`, the rest in `function_limit_properties_narrated.py` if it exists). Refer back to earlier videos briefly where the book uses their results; do not repeat them.
+- Function plots: reuse or adapt the helpers of `function_limit_narrated.py` (band, window, judged, gaps), or write equivalent ones in your file.
+'''
+
+[[topic]]
+key = "derivative"
+cls = "DerivativeNarrated"
+pages = [94, 95, 96, 97, 98, 99]
+text = '''
+- key: `derivative`, class `DerivativeNarrated`, title along the lines of «Ածանցյալը՝ սահմանում, բանաձևեր, կանոններ».
+- Book sections 4.1.1-4.1.4: the definition of the derivative as the limit of the difference quotient (one-sided derivatives, infinite derivatives only as the book has them), the derivative formulas of the elementary functions derived as the book derives them (pick the most instructive ones to show in full, list the rest), the increment formula and its consequence that a differentiable function is continuous (with the book's counterexample for the converse, e.g. |x|), and the rules for sums, products and quotients. The pages are PDF 94-99 (4.1.5 starts on page 99; stop before it).
+- The series so far, in book order: chapter 2 (sequence limits through function limits) and chapter 3 (continuity, discontinuities, Bolzano-Cauchy, Weierstrass, uniform continuity, Borel), each in `animations/scenes/*_narrated.py`. Refer back to earlier videos briefly where the book uses their results (the three basic limits of 3.1.6, continuity of elementary functions); do not repeat them.
+- Function plots: reuse or adapt helpers of `function_limit_narrated.py` and `continuity_narrated.py`, or write equivalent ones in your file. Secant lines turning into the tangent are the core picture of the derivative.
+'''
+
+[[topic]]
+key = "derivative_geometry"
+cls = "DerivativeGeometryNarrated"
+pages = [99, 100, 101, 102]
+text = '''
+- key: `derivative_geometry`, class `DerivativeGeometryNarrated`, title along the lines of «Բարդ և հակադարձ ֆունկցիայի ածանցյալը, շոշափողը».
+- Book sections 4.1.5-4.1.7: the derivative of a composite function (the chain rule with the book's proof via the increment formula), the geometric meaning of the derivative (secants turning into the tangent, the tangent line equation, the vertical tangent case if the book has it), and the derivative of the inverse function with the book's examples (arcsin, arctan, ... as the book gives them). The pages are PDF 99-102 (page 99 starts with the end of 4.1.4; skip that part).
+- The series so far, in book order: chapter 2 (sequence limits through function limits) and chapter 3 (continuity, discontinuities, Bolzano-Cauchy, Weierstrass, uniform continuity, Borel), each in `animations/scenes/*_narrated.py`. Refer back to earlier videos briefly where the book uses their results (the three basic limits of 3.1.6, continuity of elementary functions); do not repeat them.
+- Function plots: reuse or adapt helpers of `function_limit_narrated.py` and `continuity_narrated.py`, or write equivalent ones in your file. Secant lines turning into the tangent are the core picture of the derivative.
+'''

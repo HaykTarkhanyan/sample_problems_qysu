@@ -45,6 +45,11 @@ Manim Community Edition scenes for the course pages. A finished video is copied 
    `self.say("key")` ... `self.finish_beat()`. The MP4 gets an AAC track and manim writes an `.srt` next to it.
    `FunctionLimitNarrated` adds `until_phrase("...")`: a visual waits for the point in the clip where the voice
    reaches that phrase, and a phrase missing from the beat's text raises.
+   `uv run python tools/non_essential/check_anchors.py scenes/<scene>.py narration/<scene>.hy.json` finds such a
+   phrase (and missing or unplayed beats) before any voice or render is paid for.
+
+Videos written by Codex: `tools/non_essential/codex_video_prompt.py <key>` prepares the session (brief, topic, book
+pages, the `codex exec` command); the topics are in `tools/non_essential/codex_video_topics.toml`, in book order.
 
 The key is read from `~/OneDrive/Desktop/00_notes/.secrets/api_keys.env` (`GEMINI_API_KEY_VOICE` by default). On the
 free tier one key allows only about 10 TTS calls a day: the script stops with a clear error instead of waiting, and
