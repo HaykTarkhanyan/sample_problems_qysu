@@ -1,0 +1,17 @@
+title = "Codex review of the 12 narrated videos from 28 Nov, with fixes"
+date = "2026-11-29"
+time = "11:12"
+areas = ["animations/scenes", "animations/narration", "_knowledge"]
+done = [
+  "Codex (gpt-6.1-sol, xhigh) reviewed the 12 narrated videos written on 28 Nov (11 by Codex, differential by Gemini) against codex_video_brief.md, the topics TOML and the book pages (Musoyan part 1, PDF pp. 46-108, rendered as images)",
+  "The 11 Codex videos had no major problems; differential had four, all fixed: |x| example (alpha, not the remainder, fails to tend to 0), existence conditions for higher derivatives and differentials, the arctan formula read as sin(n(y + pi/2)), the Leibniz answer read as e^x times the whole sum",
+  "Minor items M1-M3 fixed: discontinuities closing card builds as named, derivative power rule waits for its phrase, borel says «Ավելի վաղ տեսանյութի»",
+]
+pending = [
+  "differential, beat higher_diff_def: «դրա դիֆերենցիալը» can be heard as the differential of f' instead of dy; not changed (not picked by Hayk)",
+  "Voicing (TTS) and renders of the 12 videos; layout and voice timing are unverified",
+]
+next = ["Voice the videos when Hayk gives the go; the mean_value topic is next in codex_video_topics.toml"]
+files = ["_knowledge/codex_review_narrated_videos_2026-11-29.md"]
+commits = ["626fa11", "26703c5"]
+notes = "Run from a 00_notes Claude session while Claude account 2 was at 83% weekly, so Codex did the review and fixes and Claude checked the diffs and the fixed formulas. No site deploy (Pages runs only for site/**)."
