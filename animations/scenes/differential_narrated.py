@@ -527,7 +527,7 @@ class DifferentialNarrated(SequenceLimitNarrated):
 
         nbhd = self.bottom(VGroup(label("Շրջակայքում՝", 25, MUTED),
                                   tex(r"f^{(n-1)}(x)\in\mathbb R", 38, BLUE)).arrange(RIGHT, buff=0.25), -0.95)
-        self.until_phrase("էն հանած մեկերորդ կարգի վերջավոր ածանցյալի դեպքում")
+        self.until_phrase("վերջավոր է կետի շրջակայքում")
         self.play(FadeIn(nbhd), run_time=0.8)
 
         nth = tex(r"f^{(n)}(x_0)=\bigl(f^{(n-1)}\bigr)'(x_0)", 46, BLUE).move_to([0, -2.35, 0])
@@ -604,7 +604,7 @@ class DifferentialNarrated(SequenceLimitNarrated):
 
         base2 = VGroup(tex(r"=\cos y\sin\!\left(y+\frac{\pi}{2}\right)", 38, ORANGE),
                        tex(r"\checkmark", 34, ORANGE)).arrange(RIGHT, buff=0.25).move_to([0, 0.20, 0])
-        self.until_phrase("կոսինուս իգրեկ անգամ սինուս")
+        self.until_phrase("կոսինուս իգրեկ անգամ")
         self.play(FadeIn(base2), run_time=0.8)
 
         hyp = VGroup(label("Ենթադրենք n-ում՝", 23, MUTED),
@@ -767,7 +767,7 @@ class DifferentialNarrated(SequenceLimitNarrated):
         self.play(FadeIn(exp_terms), FadeIn(coeffs), run_time=0.9)
 
         ans = tex(r"(x^2 e^x)^{(4)}=e^x(x^2+8x+12)", 44, ORANGE).move_to([0, -2.90, 0])
-        self.until_phrase("է-ի իքս աստիճան անգամ իքս քառակուսի գումարած ութ իքս գումարած տասներկու")
+        self.until_phrase("է-ի իքս աստիճանը բազմապատկած իքս քառակուսու, ութ իքսի և տասներկուսի գումարով")
         self.play(FadeIn(ans), run_time=0.75)
         self.play(Wiggle(ans, scale_value=1.08), run_time=0.8)
         self.finish_beat()
@@ -788,9 +788,12 @@ class DifferentialNarrated(SequenceLimitNarrated):
 
         chain = fit(tex(r"d^2 y=d(dy)=d\bigl(f'(x)\,dx\bigr)=(df'(x))\cdot dx=(f''(x)\,dx)\,dx=f''(x)(dx)^2",
                         35, INK), 12.6).move_to([0, 0.30, 0])
-        d2_pt = tex(r"d^2 f(x_0)=f''(x_0)(dx)^2", 38, ORANGE).move_to([0, -0.75, 0])
+        d2_pt = fit(MathTex(r"f''(x_0)\in\mathbb R:", r"\quad d^2 f(x_0)=f''(x_0)(dx)^2",
+                            font_size=38, color=ORANGE), 12.4).move_to([0, -0.75, 0])
+        self.until_phrase("Եթե էֆ շտրիխն ունի վերջավոր ածանցյալ")
+        self.play(FadeIn(d2_pt[0]), run_time=0.6)
         self.until_phrase("երկրորդ կարգի դիֆերենցիալն է")
-        self.play(FadeIn(chain), FadeIn(d2_pt), run_time=0.9)
+        self.play(FadeIn(chain), FadeIn(d2_pt[1]), run_time=0.9)
         self.play(Circumscribe(d2_pt, color=ORANGE), run_time=0.8)
 
         left_card = VGroup(tex(r"dx^2:=(dx)^2", 36, ORANGE),
@@ -817,9 +820,12 @@ class DifferentialNarrated(SequenceLimitNarrated):
         self.until_phrase("էներորդ կարգի դիֆերենցիալը")
         self.replace_view(rem, rec)
 
-        nth = tex(r"d^n y=f^{(n)}(x)\,dx^n", 44, ORANGE).move_to([0, 0.35, 0])
-        self.until_phrase("Ինդուկցիայով դե էն իգրեկն")
-        self.play(FadeIn(nth), Circumscribe(nth, color=ORANGE), run_time=0.9)
+        nth = fit(MathTex(r"f^{(n)}(x)\in\mathbb R:", r"\quad d^n y=f^{(n)}(x)\,dx^n",
+                         font_size=44, color=ORANGE), 12.4).move_to([0, 0.35, 0])
+        self.until_phrase("Վերջավոր էներորդ ածանցյալի դեպքում")
+        self.play(FadeIn(nth[0]), run_time=0.6)
+        self.until_phrase("ինդուկցիայով դե էն իգրեկն")
+        self.play(FadeIn(nth[1]), Circumscribe(nth, color=ORANGE), run_time=0.9)
 
         mult = fit(tex(r"(uv)^{(n)}dx^n=\sum_{k=0}^{n} C_n^k \bigl(u^{(n-k)}dx^{n-k}\bigr)\bigl(v^{(k)}dx^k\bigr)",
                        36, INK), 12.5).move_to([0, -1.05, 0])
