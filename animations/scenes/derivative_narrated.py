@@ -380,7 +380,7 @@ class DerivativeNarrated(SequenceLimitNarrated):
     def table(self, head):
         self.beat("table")
         heading = label("Տարրական ֆունկցիաների ածանցյալները", 30, BLUE).move_to([0, 2.5, 0])
-        rows = VGroup(tex(r"C'=0\qquad (x^\alpha)'=\alpha x^{\alpha-1}", 42, BLUE),
+        rows = VGroup(MathTex(r"C'=0", r"\qquad (x^\alpha)'=\alpha x^{\alpha-1}", font_size=42, color=BLUE),
                       tex(r"(a^x)'=a^x\ln a\qquad (\log_a x)'=\frac1x\log_a e", 42, BLUE),
                       MathTex(r"(\sin x)'=\cos x", r"\qquad(\cos x)'=-\sin x", font_size=42, color=BLUE))
         rows.arrange(DOWN, buff=0.6).move_to([0, 0.25, 0])
@@ -391,7 +391,9 @@ class DerivativeNarrated(SequenceLimitNarrated):
         self.until_phrase("Հավաքենք բանաձևերը")
         self.replace_view(head, heading, conditions)
         self.until_phrase("Հաստատունի ածանցյալը զրո է")
-        self.play(FadeIn(rows[0]), run_time=0.7)
+        self.play(FadeIn(rows[0][0]), run_time=0.7)
+        self.until_phrase("աստիճանայինինը՝ ալֆա անգամ մեկով ցածր աստիճանը")
+        self.play(FadeIn(rows[0][1]), run_time=0.7)
         self.until_phrase("Ցուցչային և լոգարիթմական բանաձևերն արդեն ստացանք")
         self.play(FadeIn(rows[1]), run_time=0.7)
         self.until_phrase("Սինուսի ածանցյալը կոսինուսն է")

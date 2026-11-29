@@ -736,10 +736,10 @@ class DiscontinuitiesNarrated(FunctionLimitNarrated):
         self.beat("closing")
         mono = VGroup(label("Մոնոտոն", 27, BLUE), tex(r"Y", 34, ORANGE), label("միջակայք", 27, ORANGE),
                       tex(r"\Longrightarrow", 36), label("անընդհատ", 27, BLUE)).arrange(RIGHT, buff=0.2)
-        comp = MathTex(r"\varepsilon", r"\longrightarrow\eta\longrightarrow", r"\delta",
+        comp = MathTex(r"\varepsilon", r"\longrightarrow\eta", r"\longrightarrow", r"\delta",
                        font_size=40, color=INK)
         comp[0].set_color(ORANGE)
-        comp[2].set_color(BLUE)
+        comp[3].set_color(BLUE)
         limits = VGroup(limit_row(r"\log_a(1+x)/x", r"\log_a e", 34),
                         limit_row(r"(a^x-1)/x", r"\ln a", 34),
                         limit_row(r"((1+x)^\alpha-1)/x", r"\alpha", 34)).arrange(DOWN, buff=0.25)
@@ -750,17 +750,22 @@ class DiscontinuitiesNarrated(FunctionLimitNarrated):
                                  stroke_color=MUTED, stroke_width=2).move_to(body)
         fit(VGroup(frame, body), 12.8).move_to([0, -0.2, 0])
         self.until_phrase("Պահենք երեք կապը")
-        self.play(FadeIn(frame), FadeIn(mono), FadeIn(comp), FadeIn(limits), FadeIn(conditions), FadeIn(source),
-                  run_time=0.9)
+        self.play(FadeIn(frame), FadeIn(source), run_time=0.9)
+        self.until_phrase("Մոնոտոն ֆունկցիայի")
+        self.play(FadeIn(mono), run_time=0.7)
         self.until_phrase("արժեքների միջակայքը բացառում է թռիչքը")
         self.play(Circumscribe(mono, color=BLUE, buff=0.1), run_time=0.9)
         self.until_phrase("նախ ընտրում ենք էպսիլոն")
-        self.play(Wiggle(comp[0], scale_value=1.6), run_time=0.8)
+        self.play(FadeIn(comp[0]), run_time=0.35)
+        self.play(Wiggle(comp[0], scale_value=1.6), run_time=0.45)
         self.until_phrase("հետո էտա")
-        self.play(Indicate(comp[1], color=INK, scale_factor=1.2), run_time=0.8)
+        self.play(FadeIn(comp[1]), run_time=0.35)
+        self.play(Indicate(comp[1], color=INK, scale_factor=1.2), run_time=0.45)
         self.until_phrase("հետո դելտա")
-        self.play(Wiggle(comp[2], scale_value=1.6), run_time=0.8)
+        self.play(FadeIn(comp[2:]), run_time=0.35)
+        self.play(Wiggle(comp[3], scale_value=1.6), run_time=0.45)
         self.until_phrase("Երեք հիմնական սահմանները")
+        self.play(FadeIn(limits), FadeIn(conditions), run_time=0.7)
         self.play(Circumscribe(limits, color=ORANGE, buff=0.1), run_time=1.1)
         self.finish_beat()
         self.wait(2.0)
