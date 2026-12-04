@@ -13,6 +13,7 @@ Workflow (from animations/):
 A missing manifest or beat raises at once (no silent narration gaps).
 """
 import json
+import os
 from pathlib import Path
 
 from manim import TAU, Scene, Wiggle, config
@@ -32,6 +33,11 @@ class NarratedScene(Scene):
     def setup(self):
         if self.NARRATION_DIR is None:
             raise ValueError(f"{type(self).__name__}.NARRATION_DIR is not set")
+        if os.environ.get("NARRATION_DRAFT"):
+            # media/narration/<key> -> media/narration_draft/<key>, built by tools/non_essential/draft_narration.py:
+            # real clips where the text is unchanged, silent placeholders of estimated length elsewhere
+            d = Path(self.NARRATION_DIR)
+            self.NARRATION_DIR = d.parent.parent / "narration_draft" / d.name
         manifest = Path(self.NARRATION_DIR) / "manifest.json"
         self._beats = json.loads(manifest.read_text(encoding="utf-8"))["beats"]
         self._beat_end = 0.0

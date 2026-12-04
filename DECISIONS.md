@@ -2,6 +2,27 @@
 
 Newest first. Superseded entries stay, marked as such.
 
+## 39. The optimization videos get more colours, no exercise numbers, and a picture for every beat
+
+- **Date / status:** 2026-12-05, active (owner, after watching the 720p versions: "check for some overlaps or bad texts
+  ..., also use more colors when it helps - no need to state the problem number and so on, show more staff and have
+  better visualizations ... instead of just having long staff with just audio").
+- **Decision:** for the three English optimization videos (#36) only: (1) four extra colours in `scenes/_optim.py`:
+  GREEN (class +1, repaired runs, the unit vector v), PURPLE (class -1, tangent / zero-change directions, exact line
+  searches), TEAL (low end of the level-curve ramp, test steps, R's optimize()), PINK (high end of the ramp); level
+  curves coloured by value (`contour_lines(..., ramp=True)`); the house palette (AUTHORING.md) stays for the other
+  series. (2) No sheet, exercise or part numbers in titles, panel tags or narration (20 beats re-written). (3) Every
+  beat that held a still picture for long gets its own visual: a gradient-descent path as the hook, the gradient field,
+  the gradient's components, gradients all round the level curve, f along the tangent line in a small graph; score
+  half-planes, "sum of convex" and chord mini plots, the slack region, a shaded uncertainty bracket, an error bar
+  chart; a slice inset for every coordinate search, search-direction arrows, the valley in the zoom.
+- **Why:** measured on the 720p renders (render_check --holds): the picture sat still for 135 s of 284 s (video 1),
+  149 s of 433 s and 146 s of 224 s, with holds of 7-8 s where only one formula row had appeared.
+- **Alternatives rejected:** shorter narration to cut the holds (the owner asked for more on screen, not less said);
+  keeping the six-colour palette (the owner asked for colour where it helps; classes and runs were told apart by shape
+  and grey alone).
+- **What would change this:** the owner's next review.
+
 ## 38. The Lean / Riemann hypothesis explainer is built here in Manim, TTS-voiced, with a silent draft first
 
 - **Date / status:** 2026-12-04, active, design not yet approved (owner, in a session started in ughegh_amprop: Q1 "10

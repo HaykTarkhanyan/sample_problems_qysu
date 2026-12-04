@@ -26,13 +26,15 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # sibling modules below
 
 from manim import (  # noqa: E402
-    DOWN, LEFT, RIGHT, UP, Axes, Circle, Circumscribe, Create, DashedLine, Dot, DoubleArrow, FadeIn, FadeOut,
-    Indicate, LaggedStart, Line, MathTex, NumberLine, Rectangle, RoundedRectangle, VGroup, linear,
+    DOWN, LEFT, RIGHT, UP, Arrow, Axes, Circle, Circumscribe, Create, DashedLine, Dot, DoubleArrow, FadeIn, FadeOut,
+    GrowArrow, GrowFromCenter, GrowFromEdge, Indicate, LaggedStart, Line, MathTex, NumberLine, Polygon, Rectangle, RoundedRectangle,
+    VGroup,
+    ValueTracker, always_redraw, linear,
 )
 
-from _optim import (BG, BLUE, INK, MUTED, ORANGE, RED, X5, Y5, HouseScene, brent, contour_lines, fit,  # noqa: E402
-                    golden_ratio, golden_lecture, label, line_min, num, optimize_trace, polyline, row, svm_f,
-                    svm_f_grid, tex)
+from _optim import (BG, BLUE, GREEN, INK, MUTED, ORANGE, PURPLE, RED, TEAL, X5, Y5, HouseScene, brent,  # noqa: E402
+                    contour_lines, fit, golden_ratio, golden_lecture, label, line_min, num, optimize_trace, polyline,
+                    row, svm_f, svm_f_grid, tex)
 from narration import NarratedScene, soft_wiggle  # noqa: E402
 
 G1 = lambda t: svm_f([t, 2.0])                                          # noqa: E731  the slice g(theta_1)
@@ -76,6 +78,12 @@ class OptimGoldenBrentNarrated(NarratedScene, HouseScene):
 
     def show(self, *mobs, run_time=0.7):
         self.play(*[FadeIn(m, shift=0.08 * UP) for m in mobs], run_time=run_time)
+
+    def mini(self, xr, yr, left, bottom, width, height):
+        """A small plot without tick numbers, for the pictures under the formula panel."""
+        ax = Axes(x_range=[xr[0], xr[1], 1], y_range=[yr[0], yr[1], 1], x_length=width, y_length=height, tips=False,
+                  axis_config={"color": MUTED, "stroke_width": 1.2, "include_ticks": False})
+        return ax.align_to([left, 0, 0], LEFT).align_to([0, bottom, 0], DOWN)
 
     def clear_all(self, keep=(), run_time=0.7):
         gone = [m for m in self.mobjects if m not in keep and m is not self.head]
@@ -176,7 +184,7 @@ class OptimGoldenBrentNarrated(NarratedScene, HouseScene):
 
     # ---------- the video ----------
     def construct(self):
-        self.head = fit(label("Sheet 5, Exercise 1 (a-e): golden ratio search and Brent's method", 30), 13.4)
+        self.head = fit(label("Golden ratio search and Brent's method", 30), 13.4)
         self.head.to_edge(UP, buff=0.3).to_edge(LEFT, buff=0.55)
         self.part_data()
         self.part_parameters()
@@ -195,42 +203,68 @@ class OptimGoldenBrentNarrated(NarratedScene, HouseScene):
                        *[tex(num(t, 1), 22, MUTED).next_to(dax.c2p(0, t), LEFT, buff=0.08) for t in (0.5, 1.0)],
                        tex("x_1", 26, MUTED).next_to(dax.c2p(1, 0), RIGHT, buff=0.12),
                        tex("x_2", 26, MUTED).next_to(dax.c2p(0, 1), UP, buff=0.1))
-        circles = VGroup(*[Circle(radius=0.075, color=INK, stroke_width=2.5).move_to(dax.c2p(*x))
+        # classes by shape and colour: +1 green circles, -1 purple crosses (owner, 2026-12-05: more colour)
+        circles = VGroup(*[Circle(radius=0.075, color=GREEN, stroke_width=2.5).move_to(dax.c2p(*x))
                            for x, y in zip(X5, Y5) if y > 0])
         crosses = VGroup()
         for x, y in zip(X5, Y5):
             if y < 0:
                 c = dax.c2p(*x)
                 d = 0.07
-                crosses.add(VGroup(Line(c + [-d, -d, 0], c + [d, d, 0], color=INK, stroke_width=2.5),
-                                   Line(c + [-d, d, 0], c + [d, -d, 0], color=INK, stroke_width=2.5)))
-        legend = self.panel(row(Circle(radius=0.075, color=INK, stroke_width=2.5), tex("y=+1", 30)),
-                            row(VGroup(Line([-0.07, -0.07, 0], [0.07, 0.07, 0], color=INK, stroke_width=2.5),
-                                       Line([-0.07, 0.07, 0], [0.07, -0.07, 0], color=INK, stroke_width=2.5)),
-                                tex("y=-1", 30)), top=2.4, left=-0.5)
+                crosses.add(VGroup(Line(c + [-d, -d, 0], c + [d, d, 0], color=PURPLE, stroke_width=2.5),
+                                   Line(c + [-d, d, 0], c + [d, -d, 0], color=PURPLE, stroke_width=2.5)))
+        plain = VGroup(*[Dot(dax.c2p(*x), radius=0.045, color=MUTED) for x in X5])
+        legend = self.panel(row(Circle(radius=0.075, color=GREEN, stroke_width=2.5), tex("y=+1", 30, GREEN)),
+                            row(VGroup(Line([-0.07, -0.07, 0], [0.07, 0.07, 0], color=PURPLE, stroke_width=2.5),
+                                       Line([-0.07, 0.07, 0], [0.07, -0.07, 0], color=PURPLE, stroke_width=2.5)),
+                                tex("y=-1", 30, PURPLE)), top=2.4, left=-0.5)
         self.play(FadeIn(self.head), Create(dax), FadeIn(dnums), run_time=1.2)
-        self.until_phrase("shown as circles")
-        self.play(LaggedStart(*[FadeIn(c, scale=0.5) for c in circles], lag_ratio=0.03), FadeIn(legend[0]),
-                  run_time=1.2)
-        self.until_phrase("shown as crosses")
-        self.play(LaggedStart(*[FadeIn(c, scale=0.5) for c in crosses], lag_ratio=0.03), FadeIn(legend[1]),
-                  run_time=1.2)
+        self.until_phrase("The data are fifty points")
+        self.play(LaggedStart(*[FadeIn(p, scale=0.5) for p in plain], lag_ratio=0.02), run_time=1.2)
+        pos = VGroup(*[p for p, y in zip(plain, Y5) if y > 0])
+        neg = VGroup(*[p for p, y in zip(plain, Y5) if y < 0])
+        self.until_phrase("shown as green circles")
+        self.play(FadeOut(pos), LaggedStart(*[FadeIn(c, scale=0.5) for c in circles], lag_ratio=0.03),
+                  FadeIn(legend[0]), run_time=1.2)
+        self.until_phrase("shown as purple crosses")
+        self.play(FadeOut(neg), LaggedStart(*[FadeIn(c, scale=0.5) for c in crosses], lag_ratio=0.03),
+                  FadeIn(legend[1]), run_time=1.2)
         self.finish_beat()
 
-        # 2) score and margin, the boundary through the origin
+        # 2) score, its two sides, the signed margin
         self.beat("score")
         s1 = tex(r"\text{score: }\ \boldsymbol\theta^{\top}\mathbf x", 36)
-        s2 = tex(r"\text{signed margin: }\ y_i\,\boldsymbol\theta^{\top}\mathbf x_i", 36)
         s3 = row(label("boundary", 24, MUTED), tex(r"\boldsymbol\theta^{\top}\mathbf x=0,\ \ \text{e.g. }"
                                                    r"\boldsymbol\theta=(-1,\,1)^{\top}", 32))
-        blk = self.panel(s1, s2, s3, top=legend.get_bottom()[1] - 0.45, left=-0.5)
-        self.show(s1)
+        s2 = tex(r"\text{signed margin: }\ y_i\,\boldsymbol\theta^{\top}\mathbf x_i", 36)
+        blk = self.panel(s1, s3, s2, top=legend.get_bottom()[1] - 0.45, left=-0.5)
+        # theta = (-1, 1): the boundary x2 = x1, theta its normal; the score is positive above (green tint) and
+        # negative below (purple tint)
+        bnd = DashedLine(dax.c2p(0, 0), dax.c2p(1, 1), color=INK, stroke_width=3, dash_length=0.1)
+        th_arrow = Arrow(dax.c2p(0.55, 0.55), dax.c2p(0.38, 0.72), buff=0, color=INK, stroke_width=5,
+                         max_tip_length_to_length_ratio=0.3)
+        th_lab = tex(r"\boldsymbol\theta", 30, INK).next_to(th_arrow.get_end(), UP + LEFT, buff=0.04)
+        up_side = Polygon(dax.c2p(0, 0), dax.c2p(0, 1), dax.c2p(1, 1), stroke_width=0, fill_color=GREEN,
+                          fill_opacity=0.12)
+        down_side = Polygon(dax.c2p(0, 0), dax.c2p(1, 0), dax.c2p(1, 1), stroke_width=0, fill_color=PURPLE,
+                            fill_opacity=0.12)
+        sign_p = tex(r"\boldsymbol\theta^{\top}\mathbf x>0", 26, GREEN).move_to(dax.c2p(0.22, 0.93))
+        sign_n = tex(r"\boldsymbol\theta^{\top}\mathbf x<0", 26, PURPLE).move_to(dax.c2p(0.8, 0.07))
+        for m in (sign_p, sign_n):
+            m.add_background_rectangle(color=BG, opacity=0.85, buff=0.04)
+        self.until_phrase("scores a point by theta")
+        self.play(FadeIn(s1, shift=0.08 * UP), GrowArrow(th_arrow), FadeIn(th_lab), run_time=0.9)
+        self.until_phrase("positive on one side of the boundary")
+        self.play(Create(bnd), FadeIn(s3), FadeIn(up_side), FadeIn(sign_p), run_time=1.0)
+        self.until_phrase("negative on the other")
+        self.play(FadeIn(down_side), FadeIn(sign_n), run_time=0.8)
         self.until_phrase("The score times the label")
         self.show(s2)
-        self.until_phrase("the boundary")
-        bnd = DashedLine(dax.c2p(0, 0), dax.c2p(1, 1), color=INK, stroke_width=3, dash_length=0.1)
-        self.play(Create(bnd), FadeIn(s3), run_time=1.0)
+        self.until_phrase("positive on the correct side")
+        self.play(Indicate(circles, color=GREEN, scale_factor=1.15), Indicate(crosses, color=PURPLE,
+                                                                             scale_factor=1.15), run_time=1.2)
         self.finish_beat()
+        self.score_bits = VGroup(up_side, down_side, sign_p, sign_n, th_arrow, th_lab)
 
         # 3) the hinge loss with three example margins
         self.beat("margin")
@@ -243,15 +277,16 @@ class OptimGoldenBrentNarrated(NarratedScene, HouseScene):
                          for t in (-0.5, 0.5, 1, 1.5)],
                        tex(r"\text{margin}", 24, MUTED).next_to(hax.c2p(2.2, 0), DOWN, buff=0.1))
         hinge = polyline(hax, [(-1, 2), (1, 0), (2.2, 0)], INK, 4)   # blue is reserved for the slice g
-        self.play(FadeOut(blk[2]), Create(hax), FadeIn(hnums), FadeIn(hinge_t), run_time=0.9)
+        self.play(FadeOut(blk[1]), FadeOut(self.score_bits), Create(hax), FadeIn(hnums), FadeIn(hinge_t),
+                  run_time=0.9)
         self.play(Create(hinge), run_time=1.0)
         ex = []
         for phrase, m in (("A margin of one point five", 1.5), ("A margin of zero point five", 0.5),
                           ("minus zero point five costs", -0.5)):
             self.until_phrase(phrase)
             loss = max(0.0, 1 - m)
-            d = Dot(hax.c2p(m, loss), radius=0.07, color=ORANGE)
-            t = tex(f"{num(loss, 1)}", 24, ORANGE).next_to(d, UP + RIGHT, buff=0.05)
+            d = Dot(hax.c2p(m, loss), radius=0.07, color=TEAL)
+            t = tex(f"{num(loss, 1)}", 24, TEAL).next_to(d, UP + RIGHT, buff=0.05)
             ex.append(VGroup(d, t))
             self.play(FadeIn(d, scale=0.5), FadeIn(t), run_time=0.5)
         self.finish_beat()
@@ -262,7 +297,7 @@ class OptimGoldenBrentNarrated(NarratedScene, HouseScene):
                       r"1-y_i\boldsymbol\theta^{\top}\mathbf x_i\big)", font_size=36, color=INK)
         lam = tex(r"(\lambda=1)", 30, MUTED)
         ob = self.panel(obj, lam, top=0.55, left=-0.5)
-        self.play(FadeOut(blk[:2]), FadeOut(hax), FadeOut(hnums), FadeOut(hinge_t), FadeOut(hinge),
+        self.play(FadeOut(blk[0]), FadeOut(blk[2]), FadeOut(hax), FadeOut(hnums), FadeOut(hinge_t), FadeOut(hinge),
                   *[FadeOut(e) for e in ex], run_time=0.6)
         # built in spoken order: the hinge sum first, then the squared length (Codex review 2)
         self.until_phrase("adds the fifty hinge losses")
@@ -285,7 +320,8 @@ class OptimGoldenBrentNarrated(NarratedScene, HouseScene):
                        *[tex(str(k), 22, MUTED).next_to(cax.c2p(0, k), LEFT, buff=0.06) for k in (-2, 2)],
                        tex(r"\theta_1", 26, MUTED).next_to(cax.c2p(3, 0), RIGHT, buff=0.1),
                        tex(r"\theta_2", 26, MUTED).next_to(cax.c2p(0, 3), UP, buff=0.08))
-        cl = contour_lines(cax, svm_f_grid, (-3, 3), (-3, 3), LEVELS, n=181, width=1.5)
+        # level curves coloured teal (low f, near the minimum) to pink (high f); each value in its curve's colour
+        cl = contour_lines(cax, svm_f_grid, (-3, 3), (-3, 3), LEVELS, n=181, width=1.8, ramp=True)
         conts = VGroup(*[cl[c] for c in LEVELS])
         ctags = VGroup()
         for c in (30, 40, 60, 90, 130):
@@ -293,8 +329,8 @@ class OptimGoldenBrentNarrated(NarratedScene, HouseScene):
             if pts:
                 tgt = cax.c2p(3, -3)
                 p = min(pts, key=lambda q: np.linalg.norm(q - tgt))
-                ctags.add(label(str(c), 22, MUTED).move_to(p).add_background_rectangle(color=BG, opacity=1,
-                                                                                         buff=0.03))
+                ctags.add(label(str(c), 22, cl[c][0].get_color()).move_to(p).add_background_rectangle(
+                    color=BG, opacity=1, buff=0.03))
         self.play(FadeOut(self.data_bits), self.obj.animate.scale(0.85).align_to([0.9, 0, 0], LEFT)
                   .align_to([0, 2.55, 0], UP), run_time=0.9)
         self.play(Create(cax), FadeIn(cnums), run_time=0.8)
@@ -312,73 +348,119 @@ class OptimGoldenBrentNarrated(NarratedScene, HouseScene):
         self.play(soft_wiggle(hline), run_time=1.0)
         self.finish_beat()
 
-        # 6) f is convex
+        # 6) f is convex, with a small picture of "sum of convex is convex"
         self.beat("convex_f")
-        cv = [tex(r"\|\boldsymbol\theta\|_2^2\ \text{convex}", 32),
+        cv = [tex(r"\|\boldsymbol\theta\|_2^2\ \text{convex}", 32, TEAL),
               tex(r"\max\big(0,\ 1-y_i\boldsymbol\theta^{\top}\mathbf x_i\big)\ \text{max of two affine}"
-                  r"\Rightarrow\text{convex}", 30),
-              tex(r"\text{sum of convex}\Rightarrow f\ \text{convex}", 32)]
-        cvb = self.panel(label("single valley needed: convex is enough", 24, MUTED), *cv,
-                         top=sp.get_bottom()[1] - 0.35, left=0.9)
-        self.show(cvb[0])
+                  r"\Rightarrow\text{convex}", 30, PURPLE),
+              tex(r"\text{sum of convex}\Rightarrow f\ \text{convex}", 32, BLUE)]
+        cvb = self.panel(label("single valley needed: convex is enough", 24, MUTED), *cv, top=self.obj.get_bottom()[1] - 0.25, left=0.9,
+                         buff=0.18)
+        mx = self.mini((-1.5, 2.5), (0, 4.0), left=1.2, bottom=-3.4, width=4.6, height=1.9)
+        xs = np.linspace(-1.5, 2.5, 200)
+        q = polyline(mx, np.column_stack([xs, 0.5 * xs ** 2]), TEAL, 3)
+        h = polyline(mx, [(-1.5, 2.5), (1, 0), (2.5, 0)], PURPLE, 3)
+        s = polyline(mx, np.column_stack([xs, 0.5 * xs ** 2 + np.maximum(0, 1 - xs)]), BLUE, 4)
+        m_leg = row(label("x²/2", 22, TEAL), label("+", 22, MUTED), label("hinge", 22, PURPLE), label("=", 22, MUTED),
+                    label("sum", 22, BLUE)).next_to(mx, UP, buff=0.12).align_to(mx, LEFT)
+        self.play(FadeOut(sp), FadeIn(cvb[0]), run_time=0.6)
         self.until_phrase("the squared length is convex")
-        self.show(cv[0], run_time=0.5)
+        self.play(FadeIn(cv[0]), FadeIn(mx), Create(q), FadeIn(m_leg[0]), run_time=0.8)
         self.until_phrase("each hinge loss")
-        self.show(cv[1], run_time=0.5)
+        self.play(FadeIn(cv[1]), Create(h), FadeIn(m_leg[1:3]), run_time=0.8)
         self.until_phrase("sums keep convexity")
-        self.show(cv[2], run_time=0.5)
+        self.play(FadeIn(cv[2]), Create(s), FadeIn(m_leg[3:]), run_time=0.9)
+        self.play(Indicate(s, color=BLUE, scale_factor=1.03), run_time=0.8)
         self.finish_beat()
 
-        # 7) part a: slices of a convex function are convex
+        # 7) slices of a convex function are convex: the chord above the slice
         self.beat("convex_a")
-        self.play(FadeOut(cvb), FadeOut(sp), run_time=0.5)
-        a0 = row(label("(a)", 24, MUTED), tex(r"f\ \text{convex},\ c,x,y\in\mathbb R,\ t\in[0,1],\ "
-                                              r"g_c(s)=f(s,c)", 30))
+        self.play(FadeOut(cvb), FadeOut(VGroup(mx, q, h, s, m_leg)), run_time=0.5)
+        a0 = tex(r"f\ \text{convex},\ c,x,y\in\mathbb R,\ t\in[0,1],\ g_c(s)=f(s,c)", 30)
         a1 = tex(r"g_c\big((1-t)x+ty\big)=f\big((1-t)(x,c)+t(y,c)\big)", 30)
         a2 = tex(r"\le(1-t)\,f(x,c)+t\,f(y,c)", 30)
         a3 = tex(r"=(1-t)\,g_c(x)+t\,g_c(y)", 30)
-        ab = self.panel(a0, a1, a2, a3, top=1.2, left=0.9)
+        ab = self.panel(a0, a1, a2, a3, top=self.obj.get_bottom()[1] - 0.25, left=0.9, buff=0.2)
         a2.shift(1.1 * RIGHT)
         a3.shift(1.1 * RIGHT)
         self.show(a0)
         self.until_phrase("The weighted average of the points")
         px, py = -2.4, 1.6
+        tw = ValueTracker(0.35)
+
+        def xt():
+            return px + tw.get_value() * (py - px)
+
         pa, pb = Dot(cax.c2p(px, 2), radius=0.08, color=INK), Dot(cax.c2p(py, 2), radius=0.08, color=INK)
         seg = Line(cax.c2p(px, 2), cax.c2p(py, 2), color=INK, stroke_width=6)
-        mid = Dot(cax.c2p(px + 0.35 * (py - px), 2), radius=0.08, color=ORANGE)
-        for m in (pa, pb, seg, mid):
+        mid = always_redraw(lambda: Dot(cax.c2p(xt(), 2), radius=0.08, color=ORANGE).set_z_index(5))
+        for m in (pa, pb, seg):
             m.set_z_index(4)
         labs = VGroup(tex("(x,c)", 24, INK).next_to(pa, DOWN, buff=0.1), tex("(y,c)", 24, INK).next_to(pb, DOWN,
                                                                                                      buff=0.1))
         for t in labs:
             t.add_background_rectangle(color=BG, opacity=1, buff=0.04)
-        self.play(FadeIn(pa), FadeIn(pb), FadeIn(labs), Create(seg), run_time=0.9)
-        self.play(FadeIn(mid), FadeIn(a1), run_time=0.8)
+        # the slice g_c (c = 2) on [-3, 2] with the chord from x to y: the chord lies above the curve
+        ytop = max(G1(py), G1(2.0)) + 6
+        cx_ = self.mini((-3, 2), (25, ytop), left=1.2, bottom=-3.4, width=4.6, height=1.75)
+        gx_ = np.linspace(-3, 2, 300)
+        g_curve = polyline(cx_, np.column_stack([gx_, [G1(v) for v in gx_]]), BLUE, 3)
+        chord = DashedLine(cx_.c2p(px, G1(px)), cx_.c2p(py, G1(py)), color=INK, stroke_width=2.5, dash_length=0.07)
+        on_chord = always_redraw(lambda: Dot(cx_.c2p(xt(), (1 - tw.get_value()) * G1(px) + tw.get_value() * G1(py)),
+                                             radius=0.06, color=ORANGE))
+        on_curve = always_redraw(lambda: Dot(cx_.c2p(xt(), G1(xt())), radius=0.06, color=BLUE))
+        gap = always_redraw(lambda: Line(cx_.c2p(xt(), G1(xt())),
+                                         cx_.c2p(xt(), (1 - tw.get_value()) * G1(px) + tw.get_value() * G1(py)),
+                                         color=ORANGE, stroke_width=3))
+        c_leg = row(tex(r"g_c", 26, BLUE), label("and its chord", 22, INK)).next_to(cx_, UP, buff=0.1).align_to(
+            cx_, LEFT)
+        self.play(FadeIn(pa), FadeIn(pb), FadeIn(labs), Create(seg), FadeIn(cx_), Create(g_curve), FadeIn(c_leg),
+                  run_time=0.9)
+        self.play(FadeIn(mid), FadeIn(a1), Create(chord), FadeIn(on_chord), FadeIn(on_curve), FadeIn(gap),
+                  run_time=0.8)
         self.until_phrase("So convexity of f there")
         self.show(a2, run_time=0.6)
         self.show(a3, run_time=0.6)
-        self.play(Circumscribe(VGroup(a1, a3), color=BLUE), run_time=1.2)
+        self.until_phrase("the chord lies above the curve")
+        self.play(tw.animate.set_value(0.85), run_time=1.6)
+        self.play(tw.animate.set_value(0.2), Circumscribe(VGroup(a1, a3), color=BLUE), run_time=1.6)
         self.finish_beat()
+        self.remove(mid, on_chord, on_curve, gap)
+        chord_bits = VGroup(pa, pb, seg, labs, cx_, g_curve, chord, c_leg)
 
-        # 8) part b: slack elimination
+        # 8) slack elimination: the feasible slacks, whose lowest edge is the hinge
         self.beat("form")
-        self.play(FadeOut(ab), FadeOut(VGroup(pa, pb, seg, mid, labs)), run_time=0.5)
-        b1 = row(label("(b) geometric form, scaled:", 24, MUTED))
+        self.play(FadeOut(ab), FadeOut(chord_bits), run_time=0.5)
+        b1 = row(label("geometric form, scaled:", 24, MUTED))
         b2 = tex(r"\min_{\boldsymbol\theta,\boldsymbol\zeta}\ \|\boldsymbol\theta\|_2^2+\sum_i\zeta_i", 32)
         b3 = tex(r"\text{s.t. }\ \zeta_i\ge1-y_i\boldsymbol\theta^{\top}\mathbf x_i,\ \ \zeta_i\ge0", 32)
-        b4 = tex(r"\text{smallest }\zeta_i=\max\big(0,\ 1-y_i\boldsymbol\theta^{\top}\mathbf x_i\big)", 32, BLUE)
+        b4 = tex(r"\text{smallest }\zeta_i=\max\big(0,\ 1-y_i\boldsymbol\theta^{\top}\mathbf x_i\big)", 32, ORANGE)
         b5 = tex(r"\Rightarrow\ f(\boldsymbol\theta),\ \text{no constraints}", 32)
-        bb = self.panel(b1, b2, b3, b4, b5, top=1.2, left=0.9)
+        bb = self.panel(b1, b2, b3, b4, b5, top=self.obj.get_bottom()[1] - 0.25, left=0.9, buff=0.18)
+        sx = self.mini((-1, 2.5), (0, 2.4), left=1.2, bottom=-3.4, width=4.4, height=1.35)
+        feas = Polygon(sx.c2p(-1, 2.0), sx.c2p(-1, 2.4), sx.c2p(2.5, 2.4), sx.c2p(2.5, 0), sx.c2p(1, 0),
+                       stroke_width=0, fill_color=GREEN, fill_opacity=0.18)
+        l1 = DashedLine(sx.c2p(-1, 2.0), sx.c2p(1.0, 0.0), color=MUTED, stroke_width=2.5, dash_length=0.06)
+        l0 = Line(sx.c2p(-1, 0), sx.c2p(2.5, 0), color=MUTED, stroke_width=3)
+        low = polyline(sx, [(-1, 2.0), (1, 0), (2.5, 0)], ORANGE, 5)
+        s_lab = VGroup(tex(r"\text{margin }m", 22, MUTED).next_to(sx.c2p(2.5, 0), DOWN, buff=0.08),
+                       tex(r"\zeta", 26, MUTED).next_to(sx.c2p(-1, 2.4), LEFT, buff=0.08),
+                       label("allowed slacks", 22, GREEN).move_to(sx.c2p(1.6, 1.7)))
         self.show(b1)
         self.until_phrase("gives each point a slack")
-        self.show(b2, b3)
+        self.play(FadeIn(b2), FadeIn(sx), FadeIn(s_lab[:2]), run_time=0.8)
+        self.until_phrase("at least one minus the margin")
+        self.play(FadeIn(b3), Create(l1), run_time=0.7)
+        self.until_phrase("and at least zero")
+        self.play(Create(l0), FadeIn(feas), FadeIn(s_lab[2]), run_time=0.8)
         self.until_phrase("the smallest allowed slack")
-        self.show(b4)
+        self.play(FadeIn(b4), Create(low), run_time=0.9)
         self.until_phrase("Substituting it removes")
         self.show(b5)
         self.until_phrase("What is left is unconstrained")
         self.play(soft_wiggle(hline), run_time=1.0)
         self.finish_beat()
+        self.slack_bits = VGroup(sx, feas, l1, l0, low, s_lab)
 
     def part_golden(self):
         # 9) golden ratio search: bracket, two inner points, cut beyond the worse
@@ -494,7 +576,11 @@ class OptimGoldenBrentNarrated(NarratedScene, HouseScene):
                       tex(r"\theta_1\approx" + num(GOLD_X, 5) + r",\quad g\approx" + num(GOLD_F, 5), 32, ORANGE),
                       label("(the sheet's printed output)", 22, MUTED))
         sb = self.panel(*stop, top=tb.get_bottom()[1] - 0.35)
-        self.play(Indicate(rows[3], color=ORANGE), Indicate(rows[4], color=ORANGE), run_time=1.0)
+        won = tex(r"\text{won in steps 4 and 5}", 24, ORANGE).next_to(best[1], UP, buff=0.9)   # clear of the values
+        won.add_background_rectangle(color=BG, opacity=1, buff=0.04)
+        self.until_phrase("won twice")
+        self.play(Indicate(rows[3], color=ORANGE), Indicate(rows[4], color=ORANGE), FadeIn(won, shift=0.1 * UP),
+                  Indicate(best[1], color=ORANGE, scale_factor=1.8), run_time=1.0)
         self.until_phrase("the solution's test stops")
         self.show(stop[0])
         self.until_phrase("Theta sub one is about")
@@ -516,24 +602,38 @@ class OptimGoldenBrentNarrated(NarratedScene, HouseScene):
                                                                             RIGHT, buff=0.12).shift(0.3 * DOWN)
         err = tex(r"\text{error}\approx" + num(abs(GOLD_X - T_STAR), 3) + r">0.01", 32, RED)
         eb = self.panel(err, top=sb.get_bottom()[1] - 0.3)
+        # the bracket shaded on the plot: "the minimum is somewhere in here", which is all the run knows
+        lo_b, hi_b = GOLD[-1]["new_lx"], GOLD[-1]["new_rx"]
+        shade = Rectangle(width=z["ax"].c2p(hi_b, 0)[0] - z["ax"].c2p(lo_b, 0)[0],
+                          height=z["ax"].c2p(0, z["yr"][1])[1] - z["ax"].c2p(0, z["yr"][0])[1], stroke_width=0,
+                          fill_color=ORANGE, fill_opacity=0.12)
+        shade.move_to(z["ax"].c2p((lo_b + hi_b) / 2, (z["yr"][0] + z["yr"][1]) / 2))
+        # between the true-minimiser label (top) and the error arrow (g = 33)
+        shade_t = label("the minimum is somewhere in here", 22, ORANGE).move_to(z["ax"].c2p((lo_b + hi_b) / 2, 34.6))
+        shade_t.add_background_rectangle(color=BG, opacity=0.9, buff=0.04)
+        # the returned point as a red line beside the true minimiser (an arrow 0.024 wide is 0.12 units: invisible)
+        e_arr = DashedLine(z["ax"].c2p(GOLD_X, z["yr"][0]), z["ax"].c2p(GOLD_X, 33.2), color=RED, stroke_width=2.5,
+                           dash_length=0.07)
+        e_lab = tex(r"\text{returned}", 22, RED).next_to(z["ax"].c2p(GOLD_X, 33.2), UP + LEFT, buff=0.05)
+        e_lab.add_background_rectangle(color=BG, opacity=0.9, buff=0.03)
         self.until_phrase("The bracket is still")
-        self.play(Create(meas), FadeIn(meas_t), run_time=0.8)
+        self.play(Create(meas), FadeIn(meas_t), FadeIn(shade), FadeIn(shade_t), run_time=0.8)
         self.until_phrase("the true minimizer is about")
         self.play(Create(star), FadeIn(star_t), run_time=0.8)
         self.until_phrase("That is an error")
-        self.show(err)
+        self.play(FadeIn(err, shift=0.08 * UP), Create(e_arr), FadeIn(e_lab), run_time=0.8)
         self.finish_beat()
 
         # 14) repaired run, side by side with the official one, on number lines
         self.beat("golden_repair")
         self.clear_all(run_time=0.6)
-        L = self.lanes(-3, 3, ["solution's stop", "lecture's rule"], [ORANGE, INK], [1.3, -0.6], 1.0, 0)
+        L = self.lanes(-3, 3, ["solution's stop", "lecture's rule"], [ORANGE, GREEN], [1.3, -0.6], 1.0, 0)
         rules = VGroup(row(label("solution:", 24, ORANGE), tex(r"\text{best unchanged}\Rightarrow\text{stop}", 30)),
-                       row(label("lecture:", 24, INK), tex(r"|x_{\text{best}}-x_{\text{new}}|<0.01\Rightarrow"
+                       row(label("lecture:", 24, GREEN), tex(r"|x_{\text{best}}-x_{\text{new}}|<0.01\Rightarrow"
                                                           r"\text{stop}", 30)))
         rules.arrange(RIGHT, buff=0.8).to_edge(UP, buff=1.05).align_to([-6.5, 0, 0], LEFT)
         self.play(*[FadeIn(l["group"]) for l in L], FadeIn(rules[0]), run_time=0.8)
-        bars = [self.lane_bar(L[0], -3, 3, ORANGE), self.lane_bar(L[1], -3, 3, INK)]
+        bars = [self.lane_bar(L[0], -3, 3, ORANGE), self.lane_bar(L[1], -3, 3, GREEN)]
         self.play(FadeIn(bars[0]), FadeIn(bars[1]), run_time=0.5)
         self.until_phrase("stop when the two inner points are closer")
         self.show(rules[1])
@@ -543,12 +643,12 @@ class OptimGoldenBrentNarrated(NarratedScene, HouseScene):
         counter, pdots = None, None
         for k in range(n_rep):
             s = REP[k]
-            anims = [bars[1].animate.become(self.lane_bar(L[1], s["new_lx"], s["new_rx"], INK))]
+            anims = [bars[1].animate.become(self.lane_bar(L[1], s["new_lx"], s["new_rx"], GREEN))]
             if k < n_off:
                 anims.append(bars[0].animate.become(self.lane_bar(L[0], GOLD[k]["new_lx"], GOLD[k]["new_rx"],
                                                                   ORANGE)))
             # the two inner points the rule compares, and their distance (Codex review 2: show what is tested)
-            new_dots = VGroup(*[self.lane_dot(L[1], x, INK) for x in (s["new_c1"], s["new_c2"])])
+            new_dots = VGroup(*[self.lane_dot(L[1], x, GREEN) for x in (s["new_c1"], s["new_c2"])])
             new_cnt = VGroup(tex(rf"\text{{step }}{k + 1}", 28),
                              tex(rf"\text{{evaluations: }}{k + 3}", 28),     # 2 to start, then 1 per step
                              tex(r"|x_{\text{best}}-x_{\text{new}}|=" + num(s["gap"], 4), 28))
@@ -562,17 +662,17 @@ class OptimGoldenBrentNarrated(NarratedScene, HouseScene):
                 stop_t = label("stopped: width 0.54", 24, ORANGE).next_to(L[0]["nl"], DOWN, buff=0.45)
                 self.play(FadeIn(stop_t), run_time=0.4)
         self.until_phrase("lands within")
-        L2 = self.lanes(-2.7, -2.1, ["solution's stop", "lecture's rule"], [ORANGE, INK], [1.3, -0.6], 0.1, 1)
+        L2 = self.lanes(-2.7, -2.1, ["solution's stop", "lecture's rule"], [ORANGE, GREEN], [1.3, -0.6], 0.1, 1)
         nb = [self.lane_bar(L2[0], GOLD[-1]["new_lx"], GOLD[-1]["new_rx"], ORANGE),
-              self.lane_bar(L2[1], REP[-1]["new_lx"], REP[-1]["new_rx"], INK)]
+              self.lane_bar(L2[1], REP[-1]["new_lx"], REP[-1]["new_rx"], GREEN)]
         tl = self.true_line(L2, T_STAR)
         res = VGroup(tex(num(GOLD_X, 3) + r",\ \text{error }" + num(abs(GOLD_X - T_STAR), 4), 26, ORANGE)
                      .next_to(L2[0]["nl"], DOWN, buff=0.45),
                      tex(r"\text{returned }" + num(REP_X, 4) + r",\ \text{error }" + num(abs(REP_X - T_STAR), 4),
-                         26, INK).next_to(L2[1]["nl"], DOWN, buff=0.45))
+                         26, GREEN).next_to(L2[1]["nl"], DOWN, buff=0.45))
         if REP_EVALS != len(REP) + 2:
             raise ValueError(f"evaluation count {REP_EVALS} does not match {len(REP)} steps")
-        ret = self.lane_dot(L2[1], REP_X, INK, r=0.09)
+        ret = self.lane_dot(L2[1], REP_X, GREEN, r=0.09)
         gap_t = tex(r"|x_{\text{best}}-x_{\text{new}}|\approx" + num(REP[-1]["gap"], 4) + r"<0.01\Rightarrow"
                     r"\text{stop}", 28).next_to(rules, DOWN, buff=0.25).align_to(rules, LEFT)
         self.play(FadeOut(VGroup(*[l["group"] for l in L])), FadeOut(stop_t), FadeOut(bars[0]), FadeOut(bars[1]),
@@ -601,7 +701,7 @@ class OptimGoldenBrentNarrated(NarratedScene, HouseScene):
                  r"\begin{pmatrix}a\\b\\c\end{pmatrix}=\begin{pmatrix}y_1\\y_2\\y_3\end{pmatrix}", 30)
         m3 = tex(r"x_j\ \text{distinct}\ \Rightarrow\ \begin{pmatrix}a\\b\\c\end{pmatrix}="
                  r"\Lambda^{-1}\begin{pmatrix}y_1\\y_2\\y_3\end{pmatrix}", 30)
-        mb = self.panel(label("(d) parabola through three points", 24, MUTED), m0, m1, m2, m3, top=2.45, buff=0.22)
+        mb = self.panel(label("a parabola through three points", 24, MUTED), m0, m1, m2, m3, top=2.45, buff=0.22)
         self.play(FadeIn(v["frame"]), Create(v["curve"]), FadeIn(v["name"]), FadeIn(mb[0]), run_time=1.0)
         # the red parabola appears when it is named, so the blue g is never taken for it (Codex review 2)
         self.until_phrase("a parabola")
@@ -654,7 +754,7 @@ class OptimGoldenBrentNarrated(NarratedScene, HouseScene):
             rows.append(tex(rf"{k + 1}\quad\text{{{prop}}}\quad[{num(s['new_lx'])},\ {num(s['new_rx'])}]", 28)
                         if s["kind"] == "golden" else
                         tex(rf"{k + 1}\quad{prop}\quad[{num(s['new_lx'])},\ {num(s['new_rx'])}]", 28))
-        tb = self.panel(label("(e) the sheet's simplified Brent", 24, MUTED), hdr, *rows, top=2.45, buff=0.18)
+        tb = self.panel(label("the sheet's simplified Brent", 24, MUTED), hdr, *rows, top=2.45, buff=0.18)
         br = self.bracket(v, -3, 3)
         self.show(tb[0], hdr, run_time=0.5)
         self.play(Create(br), run_time=0.5)
@@ -757,7 +857,7 @@ class OptimGoldenBrentNarrated(NarratedScene, HouseScene):
         rb = self.panel(r1, r2, r3, left=-6.5, top=2.6, buff=0.12)
         sheet_pts = [BRENT[0]["c1"], BRENT[0]["c2"]] + [s["vertex"] for s in BRENT[1:]]
         opt_pts = list(dict.fromkeys(OPT[:, 0]))                     # 13 distinct points (14 calls), in order
-        L = self.lanes(-3, 3, ["sheet's Brent", "R optimize()"], [ORANGE, INK], [0.6, -1.2], 1.0, 0)
+        L = self.lanes(-3, 3, ["sheet's Brent", "R optimize()"], [ORANGE, TEAL], [0.6, -1.2], 1.0, 0)
         # the lanes are on screen from the first words (Codex review 2: not a prose slide)
         self.play(*[FadeIn(l["group"]) for l in L], FadeIn(r1), run_time=0.7)
         self.until_phrase("accepts a parabola step only")
@@ -768,7 +868,7 @@ class OptimGoldenBrentNarrated(NarratedScene, HouseScene):
         per = max(0.2, (self._t0 + self._dur - self.renderer.time - 3.2) / len(opt_pts))
         cnt, dots = None, VGroup()
         for k in range(len(opt_pts)):
-            new = [self.lane_dot(L[1], opt_pts[k], INK)]
+            new = [self.lane_dot(L[1], opt_pts[k], TEAL)]
             if k < len(sheet_pts):
                 new.append(self.lane_dot(L[0], sheet_pts[k], ORANGE))
             dots.add(*new)
@@ -780,14 +880,15 @@ class OptimGoldenBrentNarrated(NarratedScene, HouseScene):
             self.play(*anims, run_time=per)
             cnt = new_cnt
         # zoom both lanes so the last, close evaluations separate (on [-3, 3] they collapse into one dot)
-        L2 = self.lanes(-2.8, -2.3, ["sheet's Brent", "R optimize()"], [ORANGE, INK], [0.6, -1.2], 0.1, 1)
-        dots2 = VGroup(*[self.lane_dot(L2[1], x, INK) for x in opt_pts if -2.8 <= x <= -2.3],
+        L2 = self.lanes(-2.8, -2.3, ["sheet's Brent", "R optimize()"], [ORANGE, TEAL], [0.6, -1.2], 0.1, 1)
+        dots2 = VGroup(*[self.lane_dot(L2[1], x, TEAL) for x in opt_pts if -2.8 <= x <= -2.3],
                        *[self.lane_dot(L2[0], x, ORANGE) for x in sheet_pts if -2.8 <= x <= -2.3])
         tl = self.true_line(L2, T_STAR)
+        # under each lane, right-aligned: above the top lane it ran into the true-minimiser label
         res = VGroup(tex(num(BRENT_X, 4) + r",\ \text{error }" + num(abs(BRENT_X - T_STAR), 4), 26, ORANGE)
-                     .next_to(L2[0]["nl"], UP, buff=0.5).align_to(L2[0]["nl"], RIGHT),
-                     tex(num(OPT_X, 4) + r",\ \text{error }" + num(abs(OPT_X - T_STAR), 4), 26, INK)
-                     .next_to(L2[1]["nl"], UP, buff=0.5).align_to(L2[1]["nl"], RIGHT))
+                     .next_to(L2[0]["nl"], DOWN, buff=0.5).align_to(L2[0]["nl"], RIGHT),
+                     tex(num(OPT_X, 4) + r",\ \text{error }" + num(abs(OPT_X - T_STAR), 4), 26, TEAL)
+                     .next_to(L2[1]["nl"], DOWN, buff=0.5).align_to(L2[1]["nl"], RIGHT))
         self.play(FadeOut(VGroup(*[l["group"] for l in L])), FadeOut(dots),
                   FadeIn(VGroup(*[l["group"] for l in L2])), FadeIn(dots2), run_time=0.9)
         self.play(Create(tl), FadeIn(res), run_time=0.7)
@@ -798,27 +899,40 @@ class OptimGoldenBrentNarrated(NarratedScene, HouseScene):
         self.beat("compare")
         self.clear_all(run_time=0.6)
         lo, hi = -2.48, -2.39
-        names = ["golden, sheet", "Brent, sheet", "golden, lecture rule", "R optimize()"]
+        names = ["golden, sheet", "Brent, sheet", "golden, lecture", "R optimize()"]
         xs = [GOLD_X, BRENT_X, REP_X, OPT_X]
-        cols = [ORANGE, ORANGE, INK, INK]
-        evals = ["10 calls", "22 calls", f"{REP_EVALS} evaluations",
-                 f"{len(set(OPT[:, 0]))} distinct points"]                # optimize: 14 calls, the last a repeat
-        L = self.lanes(lo, hi, names, cols, [1.5, 0.5, -0.5, -1.5], 0.03, 2, length=5.8)
+        cols = [ORANGE, ORANGE, GREEN, TEAL]
+        errs = [abs(x - T_STAR) for x in xs]
+        L = self.lanes(lo, hi, names, cols, [1.5, 0.5, -0.5, -1.5], 0.03, 2, length=4.2)
         band_l, band_r = L[0]["nl"].n2p(T_STAR - 0.01)[0], L[0]["nl"].n2p(T_STAR + 0.01)[0]
         band = Rectangle(width=band_r - band_l, height=3.6, stroke_width=0, fill_color=MUTED, fill_opacity=0.18)
         band.move_to([(band_l + band_r) / 2, 0.15, 0])
         tl = self.true_line(L, T_STAR)
-        band_t = tex(r"\pm0.01", 24, MUTED).next_to(band, DOWN, buff=0.08)
-        self.play(*[FadeIn(l["group"]) for l in L], FadeIn(band), FadeIn(band_t), Create(tl), run_time=1.0)
-        marks = []
-        for l, x, col, ev in zip(L, xs, cols, evals):
-            d = self.lane_dot(l, x, col, r=0.08)
-            t = tex(r"\text{" + ev + r"},\ \text{error }" + num(abs(x - T_STAR), 4), 22, col)
-            t.next_to(l["nl"], RIGHT, buff=0.2)
-            marks.append(VGroup(d, t))
-        self.play(FadeIn(marks[0]), FadeIn(marks[1]), run_time=0.7)
+        band_t = tex(r"\pm0.01", 24, MUTED).next_to(tl[1], LEFT, buff=0.3)    # under the band it met tick labels
+        dots = [self.lane_dot(l, x, col, r=0.08) for l, x, col in zip(L, xs, cols)]
+        # the errors as a bar chart (labels on the bars), the requested accuracy as a dashed line
+        bx = Axes(x_range=[0, 4, 1], y_range=[0, 0.03, 0.01], x_length=4.4, y_length=3.2, tips=False,
+                  axis_config={"color": MUTED, "stroke_width": 1.5, "include_ticks": False})
+        bx.align_to([2.1, 0, 0], LEFT).align_to([0, -1.75, 0], DOWN)
+        bars = [Rectangle(width=0.7, height=bx.c2p(0, e)[1] - bx.c2p(0, 0)[1], stroke_width=0, fill_color=col,
+                          fill_opacity=0.85).move_to(bx.c2p(k + 0.5, e / 2)) for k, (e, col) in enumerate(zip(errs, cols))]
+        vals = [tex(num(e, 4), 24, col).next_to(b, UP, buff=0.08) for e, col, b in zip(errs, cols, bars)]
+        short = ["golden\nsheet", "Brent\nsheet", "golden\nlecture", "optimize"]
+        bnames = [label(s, 20, col).next_to(bx.c2p(k + 0.5, 0), DOWN, buff=0.1) for k, (s, col) in
+                  enumerate(zip(short, cols))]
+        req = DashedLine(bx.c2p(0, 0.01), bx.c2p(4, 0.01), color=RED, stroke_width=2.5, dash_length=0.08)
+        req_t = tex(r"\text{requested }0.01", 24, RED).next_to(bx.c2p(4, 0.01), UP, buff=0.08).align_to(bx, RIGHT)
+        b_title = label("error of the returned point", 22, MUTED).next_to(bx, UP, buff=0.25).align_to(bx, LEFT)
+        self.play(*[FadeIn(l["group"]) for l in L], FadeIn(band), FadeIn(band_t), Create(tl), FadeIn(bx),
+                  FadeIn(b_title), Create(req), FadeIn(req_t), run_time=1.0)
+        self.play(*[FadeIn(d, scale=0.5) for d in dots[:2]],
+                  *[GrowFromEdge(b, DOWN) for b in bars[:2]], *[FadeIn(m) for m in vals[:2] + bnames[:2]],
+                  run_time=0.9)
         self.until_phrase("The repaired runs")
-        self.play(FadeIn(marks[2]), FadeIn(marks[3]), run_time=0.7)
+        self.play(*[FadeIn(d, scale=0.5) for d in dots[2:]],
+                  *[GrowFromEdge(b, DOWN) for b in bars[2:]], *[FadeIn(m) for m in vals[2:] + bnames[2:]],
+                  run_time=0.9)
+        self.play(Indicate(req, color=RED), run_time=0.8)
         self.until_phrase("On a smooth function")
         lec = row(label("smooth function (lecture):", 22, MUTED), tex(r"\approx45\ \text{golden vs.}\ \approx15\ "
                                                                      r"\text{Brent steps}", 28))
@@ -829,7 +943,7 @@ class OptimGoldenBrentNarrated(NarratedScene, HouseScene):
         # 22) takeaway card
         self.beat("takeaway")
         self.clear_all(run_time=0.6)
-        k1 = row(label("Golden ratio search", 26, ORANGE), label("single valley; bracket x 0.618 per step;", 24),
+        k1 = row(label("Golden ratio search", 26, ORANGE), label("single valley; bracket × 0.618 per step;", 24),
                  label("one new evaluation", 24))
         k2 = row(label("Stop when the inner points are close,", 24), label("not on an unchanged best point", 24, RED))
         k3 = row(label("Brent", 26, RED), label("vertex of a parabola through 3 points", 24),

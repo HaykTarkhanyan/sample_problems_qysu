@@ -1,7 +1,7 @@
 [
   {
     "key": "intro",
-    "text": "Sheet five, parts f and g: coordinate-wise search. The data are the fifty labelled points, and the objective is the linear SVM objective without intercept, with lambda equal to one. But now theta sub two is unknown too. Here is the contour map of f over both parameters."
+    "text": "Coordinate-wise search. The data are the fifty labelled points, and the objective is the linear SVM objective without intercept, with lambda equal to one. But now theta sub two is unknown too. Here is the contour map of f over both parameters."
   },
   {
     "key": "plan",
@@ -25,7 +25,7 @@
   },
   {
     "key": "zigzag",
-    "text": "Part g: the trace is an orthogonal zig zag. Every move is parallel to an axis, and every turn is a right angle."
+    "text": "What does the trace look like? An orthogonal zig zag. Every move is parallel to an axis, and every turn is a right angle."
   },
   {
     "key": "why_stuck",
@@ -41,7 +41,7 @@
   },
   {
     "key": "caution",
-    "text": "Here, exact searches do reach the minimum, but not on every function. On a non-smooth one, coordinate descent can stall at a corner where only a diagonal step would help. Sheet twelve, exercise two shows exactly that."
+    "text": "Here, exact searches do reach the minimum, but not on every function. On a non-smooth one, coordinate descent can stall at a corner where only a diagonal step would help. The function on the right does exactly that: from its diagonal, no single coordinate can improve."
   },
   {
     "key": "boundary",

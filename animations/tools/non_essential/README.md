@@ -9,12 +9,16 @@ Maintained and reusable, but not needed to build the videos. Run everything from
 | `codex_video_brief.md` | The brief every Codex video session gets: what to study, the two files to write, the owner's twelve review rules (from three review rounds of `FunctionLimitNarrated`), narration rules, manim gotchas, what to report. Edit it when the owner adds a rule, so every later session gets it. |
 | `codex_video_topics.toml` | The topics in book order, one `[[topic]]` each (key, scene class, PDF pages, the topic text). Add the next topic at the end. |
 | `make_yt_thumbnail.py` | A 1280x720 YouTube thumbnail for a narrated video: series, topic and subtitle on the video's background at the top, a strip of the plot from one frame below (`--crop`), Mardoto font as on umath. Use it for every new upload to the «Մաթեմատիկական անալիզ՝ անիմացիաներով» playlist (DECISIONS #37); about 1 s. |
+| `draft_narration.py` | Builds `media/narration_draft/<key>/` from a narration JSON: the real clip where the beat's text is unchanged, a silent clip of estimated length (measured characters per second) elsewhere. Render with `NARRATION_DRAFT=1` to check a scene's layout before or between voice runs (keys out of quota, text still changing). Well under a second. |
 | `optim_sheet5_data.R` | Writes the exact data of LMU optimization sheet 5 (R `set.seed(123)`, which numpy cannot reproduce) to `data/optim_sheet5_svm.csv` and the evaluation trace of R's `optimize()` to `data/optim_sheet5_optimize_trace.csv`; prints the official golden-ratio result. Rerun only if the data or the `optimize()` comparison change (`Rscript`, about 1 s). |
 | `optim_check.py` | Checks the Python port of sheet 5's official R code (`scenes/_optim.py`) against the 10 numbers printed in the solution, and prints every number the optimization videos use: exact minimisers (piecewise-quadratic line search, confirmed by a QP), repaired runs, exact coordinate descent. Rerun after any change to `_optim.py` (about 3 s). |
 
 ## History
 
 - 2026-12-04: `make_yt_thumbnail.py` added for the first two uploads to umath (DECISIONS #37).
+
+- 2026-12-05: `draft_narration.py` added when both voice keys ran out mid-revision (DECISIONS #39; it also serves the
+  silent-draft plan of #38).
 
 - 2026-12-04: `optim_sheet5_data.R` and `optim_check.py` added for the English LMU optimization videos (DECISIONS #36).
 

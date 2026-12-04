@@ -1,11 +1,11 @@
 [
   {
     "key": "intro",
-    "text": "Sheet five, exercise one, parts a to e: golden ratio search and Brent's method. The data are fifty points in the unit square, labelled plus one, shown as circles, or minus one, shown as crosses."
+    "text": "Golden ratio search and Brent's method, on a real example. The data are fifty points in the unit square, labelled plus one, shown as green circles, or minus one, shown as purple crosses."
   },
   {
     "key": "score",
-    "text": "A linear classifier without intercept scores a point by theta, transposed, times x. The score times the label is the signed margin. It is positive on the correct side of the boundary, which passes through the origin."
+    "text": "A linear classifier without intercept scores a point by theta, transposed, times x. The score is positive on one side of the boundary, which passes through the origin, and negative on the other. The score times the label is the signed margin: positive on the correct side."
   },
   {
     "key": "margin",
@@ -17,7 +17,7 @@
   },
   {
     "key": "space",
-    "text": "Now switch to parameter space: each point is one theta, and the contours show f. For parts a to e, we fix theta sub two at two, and search theta sub one between minus three and three, along this line."
+    "text": "Now switch to parameter space: each point is one theta, and the contours show f. For now, we fix theta sub two at two, and search theta sub one between minus three and three, along this line."
   },
   {
     "key": "convex_f",
@@ -25,15 +25,15 @@
   },
   {
     "key": "convex_a",
-    "text": "Part a: if f is convex, every slice, g sub c of x, equal to f of x and c, is convex. The weighted average of the points x comma c and y comma c stays on the line. So convexity of f there is exactly convexity of g sub c."
+    "text": "Why is the slice convex? If f is convex, every slice, g sub c of x, equal to f of x and c, is convex. The weighted average of the points x comma c and y comma c stays on the line. So convexity of f there is exactly convexity of g sub c: the chord lies above the curve."
   },
   {
     "key": "form",
-    "text": "Part b: the geometric form of the SVM gives each point a slack, zeta sub i, at least one minus the margin, and at least zero. For a fixed theta, the smallest allowed slack is exactly the hinge loss. Substituting it removes all fifty slacks and their constraints. What is left is unconstrained, and with theta sub two fixed, one variable on an interval."
+    "text": "And why this hinge form? The geometric form of the SVM gives each point a slack, zeta sub i, at least one minus the margin, and at least zero. For a fixed theta, the smallest allowed slack is exactly the hinge loss. Substituting it removes all fifty slacks and their constraints. What is left is unconstrained, and with theta sub two fixed, one variable on an interval."
   },
   {
     "key": "golden_idea",
-    "text": "Part c: golden ratio search keeps a bracket, from l to r, around the minimum, and compares two inner points. The minimum cannot lie beyond the worse one, so that piece is cut off."
+    "text": "Golden ratio search keeps a bracket, from l to r, around the minimum, and compares two inner points. The minimum cannot lie beyond the worse one, so that piece is cut off."
   },
   {
     "key": "golden_why",
@@ -57,7 +57,7 @@
   },
   {
     "key": "parabola",
-    "text": "Part d: a parabola, a x squared plus b x plus c, through three points with distinct x values gives three linear equations. The matrix rows are x squared, x, and one, and distinct x values make it invertible."
+    "text": "Brent's method needs one more tool: a parabola, a x squared plus b x plus c, through three points with distinct x values. That gives three linear equations. The matrix rows are x squared, x, and one, and distinct x values make it invertible."
   },
   {
     "key": "vertex",
@@ -65,7 +65,7 @@
   },
   {
     "key": "brent_start",
-    "text": "Part e, the sheet's simplified Brent. After one golden step, a parabola through the bracket ends and the inner point proposes about minus two point seven. It beats the inner point, so the bracket shrinks."
+    "text": "Now the sheet's simplified Brent method. After one golden step, a parabola through the bracket ends and the inner point proposes about minus two point seven. It beats the inner point, so the bracket shrinks."
   },
   {
     "key": "brent_more",

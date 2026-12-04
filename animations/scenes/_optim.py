@@ -11,11 +11,21 @@ from contourpy import contour_generator
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from manim import RIGHT, MathTex, Text, VGroup, VMobject  # noqa: E402
+from manim import RIGHT, ManimColor, MathTex, Text, VGroup, VMobject, interpolate_color  # noqa: E402
 
 from _template import BG, BLUE, FONT, INK, MUTED, ORANGE, RED, HouseScene, fit  # noqa: E402,F401  (re-exported)
 
 DATA = Path(__file__).resolve().parents[1] / "data"
+# extra colours for this series (owner, 2026-12-05: "use more colors when it helps"); light enough for BG
+GREEN = "#5fd38d"      # class +1, repaired runs, the unit vector v
+PURPLE = "#b48cff"     # class -1, tangent / zero-change directions, exact line searches
+TEAL = "#4cc9d6"       # low end of the level-curve ramp, small test steps, R's optimize()
+PINK = "#ff8fc7"       # high end of the level-curve ramp
+
+
+def level_color(t):
+    """Colour of a level curve at relative height t in [0, 1]: teal (low f) to pink (high f)."""
+    return interpolate_color(ManimColor(TEAL), ManimColor(PINK), float(np.clip(t, 0, 1)))
 TEXT_SIZE = 26
 TEX_SIZE = 36
 
@@ -44,14 +54,18 @@ def polyline(ax, pts, color=MUTED, width=2.0):
     return VMobject(color=color, stroke_width=width).set_points_as_corners([ax.c2p(x, y) for x, y in pts])
 
 
-def contour_lines(ax, f, x_range, y_range, levels, n=241, color=MUTED, width=1.6):
+def contour_lines(ax, f, x_range, y_range, levels, n=241, color=MUTED, width=1.6, ramp=False):
     """Level curves of f(X, Y) (a vectorised function of two grids) on the axes: {level: VGroup of curves}.
-    contourpy cuts the curves at the edge of the grid, so they stay inside the plotted window."""
+    contourpy cuts the curves at the edge of the grid, so they stay inside the plotted window. With ramp=True
+    each level gets its colour from level_color (lowest level teal, highest pink) instead of `color`."""
     xs, ys = np.linspace(*x_range, n), np.linspace(*y_range, n)
     gx, gy = np.meshgrid(xs, ys)
     gen = contour_generator(x=gx, y=gy, z=f(gx, gy), line_type="Separate")
-    return {lev: VGroup(*[polyline(ax, line, color, width) for line in gen.lines(lev) if len(line) > 1])
-            for lev in levels}
+    out = {}
+    for j, lev in enumerate(levels):
+        col = level_color(j / max(1, len(levels) - 1)) if ramp else color
+        out[lev] = VGroup(*[polyline(ax, line, col, width) for line in gen.lines(lev) if len(line) > 1])
+    return out
 
 
 # ---------- sheet 5: linear SVM without intercept, lambda = 1, data from the sheet's set.seed(123) ----------

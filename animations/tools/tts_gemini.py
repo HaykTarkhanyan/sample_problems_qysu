@@ -152,6 +152,11 @@ def beats(args):
     man_path = out_dir / "manifest.json"
     old = json.loads(man_path.read_text(encoding="utf-8")) if man_path.exists() else {}
     manifest = {"voice": args.voice, "model": args.model, "style": args.style, "beats": {}}
+    # start from the old entries, so a run that stops early (quota) keeps the beats it has not reached yet: an
+    # unchanged one is reused next time, a changed one still differs in text and is synthesized then. Without this
+    # a quota error on 2026-12-05 left manifests with only the beats before the failure (repaired by hand).
+    if old.get("voice") == args.voice and old.get("model") == args.model and old.get("style") == args.style:
+        manifest["beats"] = {b["key"]: old["beats"][b["key"]] for b in spec if b["key"] in old.get("beats", {})}
     for b in spec:
         wav = out_dir / f"{b['key']}.wav"
         prev = old.get("beats", {}).get(b["key"])
