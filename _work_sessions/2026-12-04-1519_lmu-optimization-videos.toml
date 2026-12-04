@@ -13,8 +13,7 @@ done = [
   "DECISIONS #36; lmu_optimization/README.md (exercise -> scene map); learning on the transient dvisvgm error",
 ]
 pending = [
-  "720p renders and one review page per video (media/review/optim_*.html) for the owner's review",
-  "Push fb1ca2c (and later commits) and watch the Pages run",
+  "Owner's review of the three 720p videos (pages open: animations/media/review/optim_gradient_narrated.html, optim_golden_brent_narrated.html, optim_coordinate_narrated.html; all render checks clean)",
   "Final 1080p renders after the owner's review (VM split render per DECISIONS #35 if wanted)",
   "Not done from Codex review 2: animating optimize()'s internals (bracket, step type, accept test) would need an instrumented Brent; per-search f values and winners in the coordinate video",
 ]
