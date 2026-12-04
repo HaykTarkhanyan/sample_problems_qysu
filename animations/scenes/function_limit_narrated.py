@@ -12,7 +12,7 @@ Steps (from animations/):
     uv run python tools/level_narration.py media/narration/function_limit/      # same loudness for every beat
     uv run python tools/render_check.py scenes/function_limit_narrated.py FunctionLimitNarrated
     uv run python tools/render_check.py scenes/function_limit_narrated.py FunctionLimitNarrated --quality f --strict
-Video length follows the narration (4:19). Render time, measured 2026-11-28 on one core: 2-5 min at -ql, 7-15 min
+Video length follows the narration (4:43 since 2026-12-04). Render time, measured on one core: 2-5 min at -ql, 7-15 min
 at 1080p30 (--quality f, DECISIONS #31; 15 min for the 4:19 version, ~10 MB). The only --strict warning is manim's "Some options were not used"
 notice, printed whenever a sound track is muxed in.
 """
@@ -24,8 +24,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # sibling modules below
 
 from manim import (  # noqa: E402
-    DOWN, LEFT, RIGHT, UP, Arrow, Axes, Circle, Circumscribe, Create, DashedLine, Dot, DoubleArrow, FadeIn, FadeOut,
-    GrowArrow, GrowFromCenter, Indicate, LaggedStart, Line, MathTex, Rectangle, RoundedRectangle,
+    DOWN, LEFT, RIGHT, TAU, UP, Arrow, Axes, Circle, Circumscribe, Create, DashedLine, Dot, DoubleArrow, FadeIn,
+    FadeOut, GrowArrow, GrowFromCenter, Indicate, LaggedStart, Line, MathTex, Rectangle, RoundedRectangle,
     SurroundingRectangle, Transform, ValueTracker, VGroup, Wiggle, always_redraw,
 )
 
@@ -76,6 +76,13 @@ def dec(v, digits=2):
 def step(v, s=0.05):
     """Readouts move in steps of s, so a sweep compiles a few dozen LaTeX strings instead of one per frame."""
     return round(v / s) * s
+
+
+def soft_wiggle(mob, scale_value=1.1):
+    """A calm wiggle: one sway each way per call and a smaller swell. Owner, 2026-12-04: manim's default (6 shakes,
+    here in about 1 s, swelling up to 2.2x) was too harsh and too quick. Run times stay as they were, so no timing
+    in the video moves."""
+    return Wiggle(mob, scale_value=min(scale_value, 1.5), rotation_angle=0.006 * TAU, n_wiggles=2)
 
 
 class FunctionLimitNarrated(NarratedScene, HouseScene):
@@ -198,7 +205,7 @@ class FunctionLimitNarrated(NarratedScene, HouseScene):
         self.until_phrase("Զրո կետում հարաբերությունը որոշված չէ")
         undef = tex(r"f(0)=\ ?", 34, RED).next_to(hole, UP, buff=0.35)
         self.play(Circumscribe(hole, Circle, color=RED, buff=0.12, stroke_width=5), FadeIn(undef), run_time=1.2)
-        self.play(Wiggle(hole, scale_value=2.0), Wiggle(undef), run_time=1.2)
+        self.play(soft_wiggle(hole, scale_value=2.0), soft_wiggle(undef), run_time=1.2)
         self.finish_beat()
         self.play(FadeOut(undef), run_time=0.4)
 
@@ -232,7 +239,7 @@ class FunctionLimitNarrated(NarratedScene, HouseScene):
                                  .move_to([PANEL_X, 0.9, 0]))
         eps_pick = tex(r"\varepsilon>0", 34, ORANGE).move_to([PANEL_X, 0.9, 0])
         self.play(FadeIn(eps_pick), run_time=0.6)
-        self.play(Wiggle(eps_pick, scale_value=1.4), run_time=1.0)
+        self.play(soft_wiggle(eps_pick, scale_value=1.4), run_time=1.0)
         # "within eps of 1": two arrows of length eps from the line y = 1, shown as the voice says it
         self.until_phrase("մեկից պետք է տարբերվեն")
         x0 = 1.75                                  # the curve is far below the band there
@@ -240,7 +247,7 @@ class FunctionLimitNarrated(NarratedScene, HouseScene):
                                   max_tip_length_to_length_ratio=0.25) for s in (1, -1)])
         e_labs = VGroup(*[tex(r"\varepsilon", 34, ORANGE).next_to(a, RIGHT, buff=0.1) for a in e_arrows])
         self.play(GrowArrow(e_arrows[0]), GrowArrow(e_arrows[1]), FadeIn(e_labs), run_time=1.0)
-        self.play(Wiggle(e_labs, scale_value=1.5), run_time=1.0)
+        self.play(soft_wiggle(e_labs, scale_value=1.5), run_time=1.0)
         self.until_phrase("Դա նարնջագույն շերտն է")
         self.play(FadeIn(eb), run_time=0.8)
         self.until_phrase("մեկ հանած էպսիլոնից")
@@ -277,7 +284,7 @@ class FunctionLimitNarrated(NarratedScene, HouseScene):
         glow = VGroup(*[p.copy().set_stroke(RED, width=22, opacity=0.5) for p in piece
                         if p.get_stroke_color().to_hex().lower() == RED.lower()])
         self.play(FadeIn(gap), FadeIn(glow), run_time=0.8)
-        self.play(Wiggle(glow, scale_value=1.15), Circumscribe(dl_read, color=RED, buff=0.12, stroke_width=4),
+        self.play(soft_wiggle(glow, scale_value=1.15), Circumscribe(dl_read, color=RED, buff=0.12, stroke_width=4),
                   run_time=1.4)
         self.finish_beat()
 
@@ -285,7 +292,7 @@ class FunctionLimitNarrated(NarratedScene, HouseScene):
         dur = self.beat("delta_ok")
         self.play(FadeOut(glow), dl.animate.set_value(1.15), run_time=min(3.0, dur * 0.35))
         self.until_phrase("Զրո կետը չենք դիտարկում")
-        self.play(Circumscribe(hole, Circle, color=INK, buff=0.12, stroke_width=5), Wiggle(hole, scale_value=2.2),
+        self.play(Circumscribe(hole, Circle, color=INK, buff=0.12, stroke_width=5), soft_wiggle(hole, scale_value=2.2),
                   run_time=1.4)
         self.finish_beat()
 
@@ -315,23 +322,34 @@ class FunctionLimitNarrated(NarratedScene, HouseScene):
         defn.next_to(ax, DOWN, buff=0.5).set_x(0)   # ~11.8 units wide: centred on the frame, not under the axes
         segs = [VGroup(*defn[0:3]), VGroup(*defn[3:6]), VGroup(*defn[6:8]), VGroup(*defn[8:11])]
         gloss_y = defn.get_bottom()[1] - 0.34       # below the active-segment frame (buff 0.1)
-        glosses = [label(w, 24, MUTED).move_to([m.get_center()[0], gloss_y, 0]) for w, m in
-                   (("ամեն", defn[0]), ("կա", defn[3]), ("եթե", segs[2]), ("ապա", defn[8]))]
+        # owner, 2026-12-04: "ցանկացած" for the quantifier, "գոյություն ունի" for "exists" (style guide A84). The two
+        # long words overlap when centred (-0.2 units at size 24), so they lean apart: the first ends at the right edge
+        # of "for all eps > 0", the second starts at the left edge of "exists delta > 0" (0.37 apart at size 22)
+        glosses = []
+        for w, m, edge in (("ցանկացած", segs[0], RIGHT), ("գոյություն ունի", segs[1], LEFT), ("եթե", segs[2], None),
+                           ("ապա", defn[8], None)):
+            g = label(w, 22, MUTED).move_to([m.get_center()[0], gloss_y, 0])
+            glosses.append(g.align_to(m, edge) if edge is not None else g)
         # what each piece means in the picture: the band, the window, the x-interval without 0, the curve in the band
         e, d = eps.get_value(), dl.get_value()
+
+        def x_link():   # 0 < |x - 0| < delta: the interval on the x-axis with 0 cut out
+            return VGroup(Line(ax.c2p(-d, 0), ax.c2p(d, 0), color=BLUE, stroke_width=12),
+                          Circle(radius=0.1, color=BLUE, stroke_width=4).set_fill(BG, opacity=1).move_to(ax.c2p(0, 0)))
+
         links = [
             VGroup(*[Line(ax.c2p(-XR, 1 + s * e), ax.c2p(XR, 1 + s * e), color=ORANGE, stroke_width=10) for s in (1, -1)],
                    SurroundingRectangle(eps_read.copy(), color=ORANGE, buff=0.12, stroke_width=5)),
             VGroup(self.window(ax, d, 0, 1.3).set_fill(BLUE, opacity=0.12).set_stroke(BLUE, width=8),
                    SurroundingRectangle(dl_read.copy(), color=BLUE, buff=0.12, stroke_width=5)),
-            VGroup(Line(ax.c2p(-d, 0), ax.c2p(d, 0), color=BLUE, stroke_width=12),
-                   Circle(radius=0.1, color=BLUE, stroke_width=4).set_fill(BG, opacity=1).move_to(ax.c2p(0, 0))),
+            x_link(),
             VGroup(ax.plot(sinc, x_range=[-d, -0.01], color=ORANGE, stroke_width=20).set_stroke(opacity=0.65),
                    ax.plot(sinc, x_range=[0.01, d], color=ORANGE, stroke_width=20).set_stroke(opacity=0.65)),
         ]
         frame, shown = None, None
-        for seg, gloss, link, phrase in zip(segs, glosses, links, ("Ամեն դրական էպսիլոնի", "կա դրական դելտա",
-                                                                   "եթե իքսը տարբեր է", "ապա ֆունկցիայի արժեքն")):
+        for seg, gloss, link, phrase in zip(segs, glosses, links, ("Ցանկացած դրական էպսիլոնի",
+                                                                   "գոյություն ունի դրական դելտա",
+                                                                   "եթե իքսը տարբեր է", "ապա ֆունկցիայի արժեքը")):
             self.until_phrase(phrase)
             box = SurroundingRectangle(seg, color=INK, buff=0.1, stroke_width=2)
             gone = [FadeOut(shown)] if shown is not None else []
@@ -341,10 +359,19 @@ class FunctionLimitNarrated(NarratedScene, HouseScene):
             else:
                 self.play(FadeIn(seg), FadeIn(gloss), Transform(frame, box), FadeIn(link), *gone, run_time=0.8)
             shown = link
+        # owner, 2026-12-04: say that x != 0 came from a = 0 in this example; in general the point a is left out
+        self.until_phrase("Մեր օրինակում")
+        self.play(FadeOut(shown), Circumscribe(here, color=INK, buff=0.12, stroke_width=4), run_time=1.0)
+        self.until_phrase("Ահա թե ինչու")
+        shown = x_link()
+        self.play(Transform(frame, SurroundingRectangle(segs[2], color=INK, buff=0.1, stroke_width=2)),
+                  FadeIn(shown), run_time=0.8)
+        self.until_phrase("Ընդհանուր դեպքում")
+        self.play(Indicate(defn[6], color=BLUE, scale_factor=1.15), run_time=1.2)
         self.until_phrase("Կարգը կարևոր է")
         self.play(FadeOut(frame), FadeOut(shown), run_time=0.3)
-        self.play(Wiggle(defn[1], scale_value=1.9), run_time=1.1)
-        self.play(Wiggle(defn[4], scale_value=1.9), run_time=1.1)
+        self.play(soft_wiggle(defn[1], scale_value=1.9), run_time=1.1)
+        self.play(soft_wiggle(defn[4], scale_value=1.9), run_time=1.1)
         self.finish_beat()
 
         # beat 8: a jump; is there any A? With eps = 1/2 the band (width 1) never holds both sides (2 apart)
@@ -382,7 +409,7 @@ class FunctionLimitNarrated(NarratedScene, HouseScene):
         d_lab = tex("2", 32, INK).next_to(d_arrow, RIGHT, buff=0.12)
         self.play(GrowFromCenter(w_arrow), FadeIn(w_lab), run_time=0.9)
         self.play(Create(guides), GrowFromCenter(d_arrow), FadeIn(d_lab), run_time=1.1)
-        self.play(Wiggle(VGroup(w_lab, d_lab), scale_value=1.6), run_time=1.0)
+        self.play(soft_wiggle(VGroup(w_lab, d_lab), scale_value=1.6), run_time=1.0)
         self.until_phrase("Ոչ մի Ա սահման չէ")
         self.play(Circumscribe(aread, color=ORANGE, buff=0.12, stroke_width=4), run_time=1.1)
         self.finish_beat()
@@ -428,7 +455,7 @@ class FunctionLimitNarrated(NarratedScene, HouseScene):
         self.play(LaggedStart(*[Create(p) for p in p1], lag_ratio=0.15), run_time=2.0)
         self.play(FadeIn(fx_lab), Create(fx_arrow), Indicate(VGroup(*[p[1] for p in p1]), color=ORANGE,
                                                               scale_factor=1.5), run_time=1.2)
-        self.play(Wiggle(fx_lab, scale_value=1.5), run_time=1.0)
+        self.play(soft_wiggle(fx_lab, scale_value=1.5), run_time=1.0)
         m2 = seq_marks(SEQ2, INK)
         p2 = projections(SEQ2, INK)
         self.until_phrase("Մեկը սահմանն է")
@@ -478,7 +505,7 @@ class FunctionLimitNarrated(NarratedScene, HouseScene):
                   run_time=dur * 0.08)
         self.until_phrase("Երկու հաջորդականությունն էլ ձգտում են զրոյի")
         self.play(GrowArrow(to_zero), FadeIn(to_zero_lab), run_time=1.2)
-        self.play(Wiggle(to_zero_lab, scale_value=1.4), run_time=1.0)
+        self.play(soft_wiggle(to_zero_lab, scale_value=1.4), run_time=1.0)
         self.finish_beat()
 
         # beat 11: one-sided limits on the jump: -1 from the left, 1 from the right
@@ -526,13 +553,13 @@ class FunctionLimitNarrated(NarratedScene, HouseScene):
         self.play(FadeIn(frame), FadeIn(row_c), FadeIn(row_h), FadeIn(src), run_time=0.9)
         self.until_phrase("համարժեք են")
         self.play(FadeIn(equiv), run_time=0.6)
-        self.play(Wiggle(equiv, scale_value=1.3), run_time=1.0)
+        self.play(soft_wiggle(equiv, scale_value=1.3), run_time=1.0)
         self.until_phrase("Կոշիի սահմանումը խաղ է")
         self.play(Circumscribe(row_c, color=INK, buff=0.12, stroke_width=3), run_time=1.0)
         self.until_phrase("նախ էպսիլոն")
-        self.play(Wiggle(cau[1], scale_value=1.9), run_time=0.9)
+        self.play(soft_wiggle(cau[1], scale_value=1.9), run_time=0.9)
         self.until_phrase("հետո դելտա")
-        self.play(Wiggle(cau[3], scale_value=1.9), run_time=0.9)
+        self.play(soft_wiggle(cau[3], scale_value=1.9), run_time=0.9)
         self.until_phrase("Հայնեինը հարմար գործիք է")
         self.play(Circumscribe(row_h, color=ORANGE, buff=0.12, stroke_width=3), run_time=1.0)
         self.finish_beat()

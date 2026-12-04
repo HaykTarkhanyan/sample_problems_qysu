@@ -2,6 +2,14 @@
 
 Topics cut from current work so they are not lost.
 
+- **Quantifier wording in the other narrated videos (owner, 2026-12-04: "all but not now"):** A84 of the style guide
+  (∀ = «ցանկացած», ∃ = «գոյություն ունի», not «ամեն», «կա») was applied only to FunctionLimitNarrated. A rough count
+  on 2026-12-04 found «ամեն» or «կա» in 15 other `animations/narration/*.hy.json` files (1-9 places each; check each
+  one, «ամեն անգամ» and «Կա նաև» are not quantifiers). The 11 Codex videos have no voice yet, so their fix is
+  text only; sequence_limit, monotone_e, bolzano_weierstrass and cantor_staircase need their changed beats re-voiced.
+  Also say «փոքրատառ ա» / «մեծատառ Ա» wherever a and A are named together. The gentle wiggle (`soft_wiggle` in
+  `function_limit_narrated.py`) waits for the owner to see it in the re-rendered video before it goes everywhere.
+
 - **Publishing the narrated videos (DECISIONS #32):** the site embeds videos `muted` (DECISIONS #17, AUTHORING.md),
   which suits the silent ones; a narrated video played muted shows bands and arrows with no explanation. When
   FunctionLimitNarrated, SequenceLimitNarrated (and later narrated ones) go on a page: drop `muted` for them, add
