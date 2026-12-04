@@ -737,12 +737,13 @@ class OptimGoldenBrentNarrated(NarratedScene, HouseScene):
         y = self.lane_y(m) + 0.3
         meas = DoubleArrow([m["ax"].c2p(T_STAR, 0)[0], y, 0], [m["ax"].c2p(BRENT_X, 0)[0], y, 0], buff=0,
                            color=INK, stroke_width=2.5, tip_length=0.12)
-        printed = tex(r"\theta_1\approx" + num(BRENT_X, 6) + r",\ g\approx" + num(BRENT_F, 6)
-                      + r"\ \ \text{(sheet's output)}", 26, ORANGE)
+        # two rows: on one line it was 5.7 units wide and left the frame at 720p (render check 2026-12-04)
+        printed = VGroup(tex(r"\theta_1\approx" + num(BRENT_X, 6) + r",\ g\approx" + num(BRENT_F, 6), 26, ORANGE),
+                         label("(the sheet's printed output)", 22, MUTED)).arrange(DOWN, aligned_edge=LEFT, buff=0.1)
         err = tex(r"\text{error}\approx" + num(abs(BRENT_X - T_STAR), 4) + r">0.01", 30, RED)
         # the result takes the callouts' place (below them it would leave the frame)
-        VGroup(printed, err).arrange(DOWN, aligned_edge=LEFT, buff=0.16).align_to(callouts, UP).align_to(
-            callouts, LEFT)
+        res_rows = VGroup(printed, err).arrange(DOWN, aligned_edge=LEFT, buff=0.16)
+        fit(res_rows, 6.8 - PL).align_to(callouts, UP).align_to(callouts, LEFT)
         self.play(FadeOut(callouts), Create(star), FadeIn(star_t), Create(meas), FadeIn(printed), FadeIn(err),
                   run_time=0.9)
         self.finish_beat()

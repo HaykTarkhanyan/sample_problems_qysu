@@ -199,10 +199,12 @@ class OptimCoordinateNarrated(NarratedScene, HouseScene):
             self.play(FadeOut(line), run_time=per * 0.3)
         # the sheet's printed result at its printed precision (Codex review 2)
         t1, t2, fv = OFFICIAL[-1]
-        printed = tex(r"\boldsymbol\theta\approx(" + num(t1, 6) + r",\ " + num(t2, 6) + r"),\ f\approx" + num(fv, 6)
-                      + r"\ \ \text{(sheet's output)}", 26, ORANGE)
-        self.set_readout(VGroup(self.readout(10, fv), printed).arrange(DOWN, aligned_edge=LEFT, buff=0.12)
-                         .align_to([PL, 0, 0], LEFT).align_to([0, -2.55, 0], UP))
+        # the printed result on its own row: next to the readout it reached x = 7.79 (render check 2026-12-04)
+        printed = tex(r"\boldsymbol\theta\approx(" + num(t1, 6) + r",\ " + num(t2, 6) + r"),\ f\approx" + num(fv, 6),
+                      26, ORANGE)
+        note = label("(the sheet's printed output)", 22, MUTED)
+        final = VGroup(self.readout(10, fv), printed, note).arrange(DOWN, aligned_edge=LEFT, buff=0.1)
+        self.set_readout(fit(final, 6.8 - PL).align_to([PL, 0, 0], LEFT).align_to([0, -2.4, 0], UP))
         self.finish_beat()
 
         # 7) part g: the orthogonal zig-zag
