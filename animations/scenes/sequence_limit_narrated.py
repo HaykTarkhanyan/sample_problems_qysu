@@ -519,6 +519,12 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         tag = label(f"Օրինակ {number}", 28, MUTED).move_to([PANEL_X, 2.8, 0]) if number is not None else VGroup()
         return ax, VGroup(deco, zero, names, tag), pts, name
 
+    def why_lines(self, lines, top=1.5, size=30, dx=0.1):
+        """Why the example's limit is what it is, one line each, in the panel under the name (a viewer's feedback,
+        2026-12-04: the examples named the limit without saying why). Faded by settle(), whose readouts sit there."""
+        g = VGroup(*[tex(s, size, INK) for s in lines]).arrange(DOWN, buff=0.25)
+        return g.move_to([PANEL_X + dx, top - g.height / 2, 0])
+
     def settle(self, ax, f, a, eps, n, y0, y1, pts, extra_play=()):
         """Band around a, the N marker, judged dots and readouts, all at once."""
         b = self.band(ax, a, eps)
@@ -540,6 +546,16 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         self.play(Create(ax), FadeIn(deco), run_time=0.8)          # the plot frame from the first words
         self.until_phrase("Առաջինը՝ մեկ բաժանած էն")
         self.play(FadeIn(pts), FadeIn(name), run_time=1.0)
+        # why 0: one divided by ever larger numbers (10, 100, 1000), before the proof
+        why = self.why_lines([r"n=10:\ \ x_n=0{,}1", r"n=100:\ \ x_n=0{,}01", r"n=1000:\ \ x_n=0{,}001"], size=28)
+        self.until_phrase("տասի դեպքում")
+        self.play(FadeIn(why[0]), Indicate(pts[9], color=ORANGE, scale_factor=2.0), run_time=0.9)
+        self.until_phrase("հարյուրի դեպքում")
+        self.play(FadeIn(why[1]), run_time=0.6)
+        self.until_phrase("հազարի դեպքում")
+        self.play(FadeIn(why[2]), run_time=0.6)
+        self.until_phrase("ուստի սպասում ենք")
+        self.play(Circumscribe(why, color=INK, buff=0.12, stroke_width=3), run_time=1.0)
         l1a = ctex(r"\left|\frac1n-0\right|<\varepsilon", 38)
         l1b = ctex(r"\iff\ n>1/\varepsilon", 38)   # no \frac around an isolated eps (ctex)
         row1 = VGroup(l1a, l1b).arrange(RIGHT, buff=0.3).next_to(ax, DOWN, buff=0.55).set_x(-1.0)
@@ -555,7 +571,7 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         self.play(soft_wiggle(l2, scale_value=1.3), run_time=0.9)
         self.until_phrase("դա տասնմեկ է")
         self.play(FadeIn(l3), run_time=0.5)
-        self.settle(ax, recip, 0, 0.1, 11, -0.3, 1.05, pts)
+        self.settle(ax, recip, 0, 0.1, 11, -0.3, 1.05, pts, extra_play=[FadeOut(why)])
         self.finish_beat()
 
     # beat 11: (1 + (-1)^n)/n: 0 at odd n, 2/n at even n; zigzag; below 2/n; N = [2/eps] + 1
@@ -572,8 +588,14 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         self.play(Create(ax), FadeIn(deco), FadeIn(name), run_time=1.0)
         self.until_phrase("որի համարիչը")              # the formula is now said aloud (owner, 2026-12-04)
         self.play(Circumscribe(name, color=BLUE, buff=0.12, stroke_width=4), run_time=1.2)
-        self.until_phrase("Կենտ համարներով անդամները զրո են")
+        # why 0: (-1)^n is -1 for odd n (term 0) and 1 for even n (term 2/n, which shrinks)
+        why = self.why_lines([r"(-1)^n=-1\ \Rightarrow\ x_n=0", r"(-1)^n=1\ \Rightarrow\ x_n=\frac2n"])
+        self.until_phrase("Կենտ էն-ի դեպքում")
+        self.play(FadeIn(why[0]), run_time=0.7)
+        self.until_phrase("կենտ համարներով անդամները զրո են")
         self.play(LaggedStart(*[FadeIn(d) for d in odd], lag_ratio=0.15), run_time=1.6)
+        self.until_phrase("Զույգ էն-ի դեպքում")
+        self.play(FadeIn(why[1]), run_time=0.7)
         self.until_phrase("զույգ համարներով անդամները")
         self.play(LaggedStart(*[FadeIn(d) for d in even], lag_ratio=0.15), run_time=1.6)
         self.until_phrase("Հաջորդականությունը ցատկոտում է")
@@ -587,7 +609,7 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         rule = ctex(r"N=[2/\varepsilon]+1,\quad \varepsilon=0{,}2\ \Rightarrow\ N=11", 38)
         rule.next_to(bound, RIGHT, buff=0.7)
         self.play(FadeIn(rule), run_time=0.6)
-        self.settle(ax, f, 0, 0.2, 11, -0.3, 1.1, VGroup(odd, even))
+        self.settle(ax, f, 0, 0.2, 11, -0.3, 1.1, VGroup(odd, even), extra_play=[FadeOut(why)])
         self.finish_beat()
 
     # beat 12: n/(n+1) -> 1, a limit that is not 0, as simple as example 1 (owner, 2026-12-04: the n-th root of 5 with
@@ -606,6 +628,12 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         self.play(Circumscribe(name, color=BLUE, buff=0.12, stroke_width=4), run_time=1.2)
         self.until_phrase("Անդամներն աճում են")
         self.play(LaggedStart(*[FadeIn(d) for d in pts], lag_ratio=0.08), Create(one), run_time=2.0)
+        # why 1: numerator and denominator differ by one (9/10, 99/100)
+        why = self.why_lines([r"\frac{9}{10}=0{,}9", r"\frac{99}{100}=0{,}99"])
+        self.until_phrase("ինը տասներորդ")
+        self.play(FadeIn(why[0]), Indicate(pts[8], color=ORANGE, scale_factor=2.0), run_time=0.9)
+        self.until_phrase("իննսունինը հարյուրերորդ")
+        self.play(FadeIn(why[1]), run_time=0.6)
         self.until_phrase("Այստեղ շերտը մեկի շուրջն է")
         b = self.band(ax, 1, 0.1)
         arrows = VGroup(*[Arrow(ax.c2p(3.5, 1), ax.c2p(3.5, 1 + s * 0.1), buff=0, color=ORANGE, stroke_width=5,
@@ -628,7 +656,7 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         self.play(soft_wiggle(l2, scale_value=1.3), run_time=0.9)
         self.until_phrase("դա տասն է")
         self.play(FadeIn(l3), run_time=0.5)
-        self.settle(ax, f, 1, 0.1, 10, 0, 1.2, pts)
+        self.settle(ax, f, 1, 0.1, 10, 0, 1.2, pts, extra_play=[FadeOut(why)])
         self.remove(b)
         self.finish_beat()
 
@@ -654,12 +682,20 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         envs = VGroup(*[DashedVMobject(ax.plot(lambda x, s=s: s * 0.8 ** x, x_range=[1, NMAX + 1], color=INK,
                                                stroke_width=2), num_dashes=40) for s in (1, -1)])
         self.play(Create(envs), run_time=1.0)
+        # why 0: each term is the previous one times -0,8, so the modulus keeps 8/10 of itself at every step
+        why = self.why_lines([r"|x_1|=0{,}8", r"|x_2|=0{,}64", r"|x_3|\approx0{,}51"], top=1.25)
+        self.until_phrase("մոդուլն ամեն քայլում")
+        self.play(FadeIn(why[0]), run_time=0.6)
+        self.until_phrase("վաթսունչորս")
+        self.play(FadeIn(why[1]), run_time=0.6)
+        self.until_phrase("հիսունմեկ")
+        self.play(FadeIn(why[2]), run_time=0.6)
         self.until_phrase("Անհավասարությունը լոգարիթմելով")
         r = math.log10(0.1) / math.log10(0.8)
         rule = ctex(rf"|q|^n<\varepsilon\iff n>\lg\varepsilon/\lg|q|\approx{dec(r, 1)},\quad"
                     rf"\varepsilon=0{{,}}1\ \Rightarrow\ N=11", 36).next_to(ax, DOWN, buff=0.55).set_x(-1.0)
         self.play(FadeIn(rule), run_time=0.8)
-        self.settle(ax, f, 0, 0.1, 11, -0.9, 0.75, pts)
+        self.settle(ax, f, 0, 0.1, 11, -0.9, 0.75, pts, extra_play=[FadeOut(why)])
         self.finish_beat()
 
     # beat 14: (-1)^n: is there any a? eps = 1/2: the band (width 1) never holds both 1 and -1 (2 apart)

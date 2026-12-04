@@ -16,9 +16,11 @@ Newest first. Superseded entries stay, marked as such.
   to a plain render, identical .srt, audio a constant 21 ms later (AAC encoder delay). But 844 s against 589 s plain:
   each chunk ran 1.6-2.6x slower than the same animations in the plain render, while a render uses only ~1.5 cores
   (measured), so the likely limit is the laptop's power budget, not its core count.
-- **Alternatives rejected:** Colab (CPU-only renderer, ~2 vCPUs, DECISIONS #31); manim's own cache (not tried yet; may
-  help small re-renders more than splitting, a cheap test); a faster x264 preset via `--encoder-option preset=...`
-  (not tried yet; larger files); a VM without splitting (no faster for one video).
+- **Alternatives rejected:** Colab (CPU-only renderer, ~2 vCPUs, DECISIONS #31); manim's own cache (tested the same
+  day on FunctionLimitNarrated: a cold render with caching took 917 s against 589 s, and a re-render with no change
+  at all reused only animations 0-3 and drew the rest again, so its fingerprints are not stable for these
+  always_redraw scenes; rejected, see _learnings); a faster x264 preset via `--encoder-option preset=...` (not tried
+  yet; larger files); a VM without splitting (no faster for one video).
 - **What would change this:** a VM run with `split` set that is not clearly faster than a plain render on the same VM
   (then drop the split path); the cache or a faster preset giving a similar gain with less machinery.
 

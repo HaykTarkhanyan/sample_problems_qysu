@@ -49,6 +49,13 @@ export PATH=/root/.local/bin:$PATH
 mkdir -p /root/w && cd /root/w
 gcloud storage cp gs://$B/code.tar.gz .
 tar xzf code.tar.gz
+# narrated scenes need their voice clips, which live in the gitignored media/: gs://$B/$OUT/narration.tar.gz holds
+# media/narration/<scene>/ (WAVs + manifest.json) relative to animations/
+if gcloud storage ls "gs://$B/$OUT/narration.tar.gz" > /dev/null 2>&1; then
+  gcloud storage cp "gs://$B/$OUT/narration.tar.gz" .
+  tar xzf narration.tar.gz -C animations
+  echo "==== narration clips: $(ls animations/media/narration/*/*.wav | wc -l) ===="
+fi
 cd $W
 export UV_PROJECT_ENVIRONMENT=/opt/venv       # one shared venv; every scene runs in its own copy of animations/
 uv sync --frozen --python 3.12
