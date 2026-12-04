@@ -1,7 +1,7 @@
 """Narrated long video: the limit of a sequence (Musoyan, part 1, 2.1.1-2.1.2). The terms of 1/n on a number line and
 as dots (n, x_n); the eps-N game (an N that fails, the search for one that works, eps shrinking first so the old N
 fails); the definition built piece by piece and linked to the plot; the neighbourhood form (only finitely many terms
-outside, counted); four examples with their N (example 3 with the binomial step on screen); (-1)^n with no limit (no a works); sqrt(n) -> +inf;
+outside, counted); four examples with their N (example 3 = n/(n+1) -> 1, a nonzero limit); (-1)^n with no limit (no a works); sqrt(n) -> +inf;
 convergent and divergent; uniqueness; why 1/n > 0 but the limit is 0. Built with the owner's feedback on
 FunctionLimitNarrated from the start (DECISIONS #32, #33): every picture appears when the voice names it.
 
@@ -12,7 +12,7 @@ Steps (from animations/):
     uv run python tools/level_narration.py media/narration/sequence_limit/
     uv run python tools/render_check.py scenes/sequence_limit_narrated.py SequenceLimitNarrated
     uv run python tools/render_check.py scenes/sequence_limit_narrated.py SequenceLimitNarrated --quality f --strict
-Video length follows the narration (8:16 since 2026-12-04). Render time on one core: 11.4 min at -ql (7:23 version),
+Video length follows the narration (8:19 since 2026-12-04). Render time on one core: 11.4 min at -ql (7:23 version),
 19.8 min at 1080p30 (8:16 version, 21 MB, measured 2026-12-04); tools/split_render.py renders it in parallel chunks.
 Owner's review of 2026-12-04 applied (DECISIONS #35 for the split tool). --strict also lists "ValueTracker ... outside the frame": an animated tracker is an invisible
 point at x = its value, not content; and manim's "Some options were not used" notice (sound track muxed).
@@ -211,6 +211,9 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         # 0, 1 and the ticks 1/2 .. 1/5 under the line (owner, 2026-12-04); past 1/5 the ticks are under 0.3 apart
         self.nl_labels = VGroup(tex("0", 28, MUTED).next_to(self.nl.n2p(0), DOWN, buff=0.15),
                                 tex("1", 28, MUTED).next_to(self.nl.n2p(1), DOWN, buff=0.15))
+        for v in (0, 1):                                  # ticks at 0 and 1 too (owner, 2026-12-04)
+            p = self.nl.n2p(v)
+            self.nl_labels.add(Line(p + DOWN * 0.08, p + UP * 0.08, color=MUTED, stroke_width=2))
         for k in range(2, 6):
             p = self.nl.n2p(1 / k)
             self.nl_labels.add(Line(p + DOWN * 0.08, p + UP * 0.08, color=MUTED, stroke_width=2),
@@ -368,17 +371,17 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         self.beat("definition")
         here = tex("a=0", 30, MUTED).move_to([PANEL_X, -0.45, 0])
         self.play(FadeIn(here), run_time=0.5)
-        # owner, 2026-12-04: "N = N(eps)" in the formula may confuse; the dependence is said in words and shown on the
-        # readouts instead
-        parts = [r"\forall", r"\varepsilon", r">0", r"\ \ \exists", r"N", r"\in\mathbb{N}:", r"\quad n>", r"N",
-                 r"\ \Rightarrow\ ", r"|x_n-a|<", r"\varepsilon"]
+        # owner, 2026-12-04 (second round): keep N = N(eps) in the formula and say why it is written so, with the
+        # game's numbers (eps = 0,3 -> N = 3, eps = 0,05 -> N = 20)
+        parts = [r"\forall", r"\varepsilon", r">0", r"\ \ \exists", r"N", r"=N(", r"\varepsilon",
+                 r")\in\mathbb{N}:", r"\quad n>", r"N", r"\ \Rightarrow\ ", r"|x_n-a|<", r"\varepsilon"]
         defn = MathTex(*parts, font_size=42, color=INK)
-        for i in (1, 10):
+        for i in (1, 6, 12):
             defn[i].set_color(ORANGE)
-        for i in (4, 7):
+        for i in (4, 5, 9):
             defn[i].set_color(BLUE)
         fit(defn.next_to(ax, DOWN, buff=0.55).set_x(0))
-        segs = [VGroup(*defn[0:3]), VGroup(*defn[3:6]), VGroup(*defn[6:8]), VGroup(*defn[8:11])]
+        segs = [VGroup(*defn[0:3]), VGroup(*defn[3:8]), VGroup(*defn[8:10]), VGroup(*defn[10:13])]
         gy = defn.get_bottom()[1] - 0.34
         # "ցանկացած" / "գոյություն ունի" (style guide A84) are too long to centre under their pieces without touching:
         # the first ends at the right edge of "for all eps > 0", the second starts at the left edge of "exists N"
@@ -401,7 +404,7 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         ]
         frame, shown = None, None
         for seg, gloss, link, phrase in zip(segs, glosses, links, ("Ցանկացած դրական էպսիլոնի", "գոյություն ունի մեծ էն",
-                                                                   "եթե համարը մեծ է", "ապա անդամը տարբերվում է")):
+                                                                   "եթե համարը մեծ է", "ապա իքս էն անդամը")):
             self.until_phrase(phrase)
             box = SurroundingRectangle(seg, color=INK, buff=0.1, stroke_width=2)
             gone = [FadeOut(shown)] if shown is not None else []
@@ -415,13 +418,21 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         self.until_phrase("Մեր օրինակում")
         self.play(FadeOut(frame), FadeOut(shown), Circumscribe(here, color=INK, buff=0.12, stroke_width=4), run_time=1.0)
         self.until_phrase("ընդհանուր դեպքում")
-        self.play(Indicate(defn[9], color=ORANGE, scale_factor=1.15), run_time=1.2)
+        self.play(Indicate(defn[11], color=ORANGE, scale_factor=1.15), run_time=1.2)
         self.until_phrase("Կարգը կարևոր է")
         self.play(soft_wiggle(defn[1], scale_value=1.9), run_time=1.0)
         self.play(soft_wiggle(defn[4], scale_value=1.9), run_time=1.0)
-        self.until_phrase("կախված է էպսիլոնից")       # the game's readouts: eps went down, N went up
-        self.play(Circumscribe(self.eps_read, color=ORANGE, buff=0.12), Circumscribe(self.n_read_m, color=BLUE, buff=0.12),
-                  run_time=1.2)
+        self.until_phrase("գրում ենք մեծ էն էպսիլոնից")
+        n_of_eps = VGroup(*defn[4:8])
+        self.play(Circumscribe(n_of_eps, color=BLUE, buff=0.08, stroke_width=3), run_time=1.1)
+        # the game's two rounds, in the panel under "a = 0" (eps orange, N blue)
+        rounds = VGroup(ctex(r"\varepsilon=0{,}3\ \Rightarrow\ N=3", 28),
+                        ctex(r"\varepsilon=0{,}05\ \Rightarrow\ N=20", 28)).arrange(DOWN, buff=0.18)
+        rounds.move_to([PANEL_X, -1.3, 0])
+        self.until_phrase("Խաղում")
+        self.play(FadeIn(rounds[0]), run_time=0.7)
+        self.until_phrase("պետք եղավ քսանը")
+        self.play(FadeIn(rounds[1]), Circumscribe(self.n_read_m, color=BLUE, buff=0.12), run_time=1.0)
         self.finish_beat()
 
     # beat 8: |x_n - a| < eps without the modulus: the eps-neighbourhood of a on a number line
@@ -579,58 +590,46 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         self.settle(ax, f, 0, 0.2, 11, -0.3, 1.1, VGroup(odd, even))
         self.finish_beat()
 
-    # beat 12: the n-th root of 5 tends to 1; band around 1; the binomial step on screen (owner, 2026-12-04):
-    # 5^(1/n) = 1 + alpha_n, 5 = (1 + alpha_n)^n >= 1 + n alpha_n, so alpha_n <= 4/n; N = 21 works, smaller ones too
+    # beat 12: n/(n+1) -> 1, a limit that is not 0, as simple as example 1 (owner, 2026-12-04: the n-th root of 5 with
+    # Newton's binomial was too complex here): |x_n - 1| = 1/(n+1) < eps iff n + 1 > 1/eps; N = [1/eps]; eps = 0,1 -> 10
     def example_3(self, head):
         self.beat("ex3")
 
         def f(k):
-            return 5 ** (1 / k)
+            return k / (k + 1)
 
-        ax, deco, pts, name = self.example_axes(head, f, [0, 5.4, 1], (1, 2, 3, 4, 5), r"x_n=\sqrt[n]{5}",
+        ax, deco, pts, name = self.example_axes(head, f, [0, 1.2, 0.25], (0.25, 0.5, 0.75, 1.0), r"x_n=\frac{n}{n+1}",
                                                 on_axis=True, number=3)
-        self.until_phrase("հինգի էներորդ աստիճանի արմատը")
         one = DashedLine(ax.c2p(0, 1), ax.c2p(NMAX + 1, 1), color=MUTED, stroke_width=1.5, dash_length=0.08)
-        self.play(Create(ax), FadeIn(deco), FadeIn(pts), FadeIn(name), Create(one), run_time=1.2)
+        self.play(Create(ax), FadeIn(deco), FadeIn(name), run_time=1.0)
+        self.until_phrase("որի համարիչը էն է")
+        self.play(Circumscribe(name, color=BLUE, buff=0.12, stroke_width=4), run_time=1.2)
+        self.until_phrase("Անդամներն աճում են")
+        self.play(LaggedStart(*[FadeIn(d) for d in pts], lag_ratio=0.08), Create(one), run_time=2.0)
         self.until_phrase("Այստեղ շերտը մեկի շուրջն է")
-        b = self.band(ax, 1, 0.2)
-        arrows = VGroup(*[Arrow(ax.c2p(3.5, 1), ax.c2p(3.5, 1 + s * 0.2), buff=0, color=ORANGE, stroke_width=5,
+        b = self.band(ax, 1, 0.1)
+        arrows = VGroup(*[Arrow(ax.c2p(3.5, 1), ax.c2p(3.5, 1 + s * 0.1), buff=0, color=ORANGE, stroke_width=5,
                                 max_tip_length_to_length_ratio=0.35) for s in (1, -1)])
         self.play(FadeIn(b), GrowArrow(arrows[0]), GrowArrow(arrows[1]), run_time=0.9)
         self.play(soft_wiggle(b, scale_value=1.05), run_time=0.9)
-        # three rows under the plot, each shown as the voice reaches it
-        sub = MathTex(r"\sqrt[n]{5}=1+\alpha_n,\quad \alpha_n>0", font_size=36, color=INK)
-        binom = MathTex(r"5=(1+\alpha_n)^n", r"=1+n\alpha_n", r"+\tfrac{n(n-1)}{2}\alpha_n^2+\dots+\alpha_n^n",
-                        r"\ \ge\ 1+n\alpha_n", font_size=36, color=INK)
-        conc = MathTex(r"\Rightarrow\ \ \alpha_n\le\frac4n", font_size=36, color=INK)
-        rule = ctex(r"N=[4/\varepsilon]+1=21", 36)
-        sub.next_to(ax, DOWN, buff=0.6).set_x(-1.0)
-        fit(binom.next_to(sub, DOWN, buff=0.3).set_x(-1.0))
-        row3 = VGroup(conc, rule).arrange(RIGHT, buff=1.0).next_to(binom, DOWN, buff=0.3).set_x(-1.0)
-        self.until_phrase("Արմատը գրենք")
-        self.play(FadeIn(sub), FadeOut(arrows), run_time=0.8)
-        self.until_phrase("Նյուտոնի երկանդամի բանաձևով")
-        self.play(FadeIn(binom[0]), run_time=0.7)
-        self.until_phrase("իսկ դա մեծ է կամ հավասար")
-        self.play(FadeIn(binom[1]), FadeIn(binom[2]), run_time=0.8)
-        self.play(FadeIn(binom[3]), run_time=0.6)
-        self.until_phrase("մնացած գումարելիները դրական են")
-        self.play(Indicate(binom[2], color=ORANGE, scale_factor=1.1), run_time=1.2)
-        self.until_phrase("Ուրեմն ալֆա էն-ը չի գերազանցում")
-        self.play(FadeIn(conc), run_time=0.7)
-        self.until_phrase("բավական է, որ էն-ը մեծ լինի չորս")
-        self.play(FadeIn(rule), run_time=0.6)
-        judged, mk, nr = self.settle(ax, f, 1, 0.2, 21, 0, 5.4, pts)
+        # two rows under the plot, as in example 1, each part shown as the voice reaches it
+        l1a = ctex(r"\left|\frac{n}{n+1}-1\right|=\frac{1}{n+1}<\varepsilon", 38)
+        l1b = ctex(r"\iff\ n+1>1/\varepsilon", 38)
+        row1 = VGroup(l1a, l1b).arrange(RIGHT, buff=0.3).next_to(ax, DOWN, buff=0.55).set_x(-1.0)
+        l2 = ctex(r"N=[1/\varepsilon]", 38)
+        l3 = ctex(r"\varepsilon=0{,}1\ \Rightarrow\ N=10", 38)
+        row2 = VGroup(l2, l3).arrange(RIGHT, buff=0.8).next_to(row1, DOWN, buff=0.35).set_x(-1.0)
+        self.until_phrase("տարբերության մոդուլը")
+        self.play(FadeIn(l1a), FadeOut(arrows), run_time=0.8)
+        self.until_phrase("Այն փոքր է էպսիլոնից")
+        self.play(FadeIn(l1b), run_time=0.7)
+        self.until_phrase("ամբողջ մասը")
+        self.play(FadeIn(l2), run_time=0.7)
+        self.play(soft_wiggle(l2, scale_value=1.3), run_time=0.9)
+        self.until_phrase("դա տասն է")
+        self.play(FadeIn(l3), run_time=0.5)
+        self.settle(ax, f, 1, 0.1, 10, 0, 1.2, pts)
         self.remove(b)
-        self.until_phrase("Իրականում հարմար են նաև ավելի փոքր համարներ")
-        n_min = smallest_n(f, 1, 0.2)
-        alt = VGroup(DashedLine(ax.c2p(n_min, 0), ax.c2p(n_min, 5.4), color=MUTED, stroke_width=3, dash_length=0.1),
-                     tex(str(n_min), 28, MUTED).next_to(ax.c2p(n_min, 5.4), RIGHT, buff=0.08).shift(DOWN * 0.2))
-        alt_read = tex(rf"N_{{\min}}={n_min}", 30, MUTED).move_to([PANEL_X, -0.45, 0])
-        self.play(Create(alt), FadeIn(alt_read), run_time=0.9)
-        self.play(soft_wiggle(alt_read, scale_value=1.4), run_time=0.9)
-        self.until_phrase("կարևորն այն է")
-        self.play(Circumscribe(nr, color=BLUE, buff=0.12, stroke_width=4), run_time=1.0)
         self.finish_beat()
 
     # beat 13: (-0,8)^n: signs alternate, the modulus shrinks; n > lg eps / lg|q|
