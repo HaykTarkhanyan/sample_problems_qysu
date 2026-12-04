@@ -8,8 +8,11 @@ Maintained and reusable, but not needed to build the videos. Run everything from
 | `codex_video_prompt.py` | Prepares one Codex session that writes a narrated video: brief + topic into a prompt file, the book pages rendered at 140 dpi, and the exact `codex exec` command. `--list` shows which topics already have a scene. Use it to continue the series with Codex. |
 | `codex_video_brief.md` | The brief every Codex video session gets: what to study, the two files to write, the owner's twelve review rules (from three review rounds of `FunctionLimitNarrated`), narration rules, manim gotchas, what to report. Edit it when the owner adds a rule, so every later session gets it. |
 | `codex_video_topics.toml` | The topics in book order, one `[[topic]]` each (key, scene class, PDF pages, the topic text). Add the next topic at the end. |
+| `make_yt_thumbnail.py` | A 1280x720 YouTube thumbnail for a narrated video: series, topic and subtitle on the video's background at the top, a strip of the plot from one frame below (`--crop`), Mardoto font as on umath. Use it for every new upload to the «Մաթեմատիկական անալիզ՝ անիմացիաներով» playlist (DECISIONS #37); about 1 s. |
 
 ## History
+
+- 2026-12-04: `make_yt_thumbnail.py` added for the first two uploads to umath (DECISIONS #37).
 
 - 2026-11-28: moved here from the session scratchpad, where they were written while 11 videos (2.2.4 to 4.1.7)
   were written by Codex. The scratchpad versions had absolute paths; these use paths relative to the repo and

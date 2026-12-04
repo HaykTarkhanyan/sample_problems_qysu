@@ -2,6 +2,29 @@
 
 Newest first. Superseded entries stay, marked as such.
 
+## 37. Narrated analysis videos go to umath, Unlisted, in the playlist «Մաթեմատիկական անալիզ՝ անիմացիաներով»
+
+- **Date / status:** 2026-12-04, active (owner: "use pw open youtube studio create playlist called math analysis
+  animated ... upload this 2 videos set thumbails and descriptions and chapters", "open in umath"; Q10 Unlisted, Q11
+  the Armenian playlist name, Q12 keep the AI-voice credit line, Q9 "this kind of reference is fine" for the
+  function-limit video's «ապացույցը Մուսոյանի գրքում է»).
+- **Decision:** finished narrated videos are uploaded to Համալսարանական մաթեմատիկա (umath,
+  `UCMFONp28jEDHXDBWJyRVYcA`) through Studio in Playwright (the upload dialog finished as Unlisted, "not made for
+  kids"), then get their description with chapters, thumbnail and playlist place through the YouTube API
+  (`timestamp_generation_agentic/scripts/yt_publish.py --channel umath`). Playlist `PLAxCTlxqLo38`, Unlisted, course
+  order. Titles `<topic> | Մաթեմատիկական անալիզ՝ անիմացիաներով`; descriptions follow umath's layout (summary, «⏳
+  Թեմաներ» with MM:SS chapters at the beat starts, nested one level with 4 spaces, a credits line saying the voice is
+  AI, «👇» playlist link) and are kept in `animations/youtube/<key>.txt`; thumbnails from
+  `tools/non_essential/make_yt_thumbnail.py`. First uploads: sequence limit `krFDLeP9nrA` (9:38, 19 chapters parsed),
+  function limit `k4dCtKPiE5M` (4:44, 12 chapters parsed); privacy, titles and descriptions read back through the API.
+- **Why:** umath is the owner's university-math channel; the timestamp repo's convention is to finish Studio uploads
+  as Unlisted and publish later; the API cannot upload for us (an unaudited API project's uploads are locked to
+  private), so Studio uploads and the API sets the rest, where its text is exact and checkable.
+- **Alternatives rejected:** the Playwright profile of this repo (signed in only to the GCP trial account); signing
+  in there by hand (owner: open "a regular one like in timestamp_generation_agentic"); an English playlist name.
+- **What would change this:** the owner making the playlist public (one switch per video and the playlist in
+  Studio), or moving the series to another channel.
+
 ## 35. Split rendering of one long video (tools/split_render.py): no gain on the laptop, 4x faster on a VM
 
 - **Date / status:** 2026-12-04, active (owner: "do we have faster way for doing renders", then "yes write the split
