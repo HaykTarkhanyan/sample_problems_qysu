@@ -84,7 +84,7 @@ render_one() {                                # $1 = file.py:Class
   fi
   local st=$?
   mkdir -p /root/results/$c
-  cp media/videos/${f%.py}/1080p30/$c.mp4 /root/results/$c/ 2>/dev/null
+  cp media/videos/${f%.py}/1080p30/$c.mp4 media/videos/${f%.py}/1080p30/$c.srt /root/results/$c/ 2>/dev/null
   cp media/checks/$c/* /root/results/$c/ 2>/dev/null
   cp /root/results/$c.render.txt /root/results/$c/render.txt
   echo "==== $c: exit $st in $(( $(date +%s) - t0 )) s ===="

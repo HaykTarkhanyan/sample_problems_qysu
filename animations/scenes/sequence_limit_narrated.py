@@ -12,7 +12,7 @@ Steps (from animations/):
     uv run python tools/level_narration.py media/narration/sequence_limit/
     uv run python tools/render_check.py scenes/sequence_limit_narrated.py SequenceLimitNarrated
     uv run python tools/render_check.py scenes/sequence_limit_narrated.py SequenceLimitNarrated --quality f --strict
-Video length follows the narration (8:19 since 2026-12-04). Render time on one core: 11.4 min at -ql (7:23 version),
+Video length follows the narration (9:37 since 2026-12-04). Render time on one core: 11.4 min at -ql (7:23 version),
 19.8 min at 1080p30 (8:16 version, 21 MB, measured 2026-12-04); tools/split_render.py renders it in parallel chunks.
 Owner's review of 2026-12-04 applied (DECISIONS #35 for the split tool). --strict also lists "ValueTracker ... outside the frame": an animated tracker is an invisible
 point at x = its value, not content; and manim's "Some options were not used" notice (sound track muxed).

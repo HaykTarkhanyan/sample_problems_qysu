@@ -26,7 +26,7 @@ Manim Community Edition scenes for the course pages. A finished video is copied 
 | `scenes/prob_buffon.py`, `scenes/prob_function_density.py`, `scenes/prob_convolution.py` | `ProbBuffon`, `ProbFunctionDensity`, `ProbConvolution` | probability lectures 4 (#buffon), 12 (#functions), 16 (#sums): Buffon's needle as a point of [0, pi] x [0, d/2]; the density of g(xi) through F and the sand picture; convolution as a sweeping line and sliding windows. Silent long-form like the analysis series, list and reasons in `probability/VIDEOS.md`, helper `scenes/_prob.py` | `media/videos/<scene>/`, not on the site yet | see `probability/VIDEOS.md` | |
 | `scenes/cantor_staircase_narrated.py` | `CantorStaircaseNarrated` | the Cantor staircase with Armenian narration (6 beats, Gemini TTS voice Sadaltager) and an `.srt` subtitle file; first narrated prototype, not on a page | `media/videos/cantor_staircase_narrated/720p30/` | 76 s | see below |
 | `scenes/function_limit_narrated.py` | `FunctionLimitNarrated` | narrated intro to the limit of a function (DECISIONS #32): the eps-delta game on sin x / x (a delta that fails, one that works, eps shrinking), Cauchy's definition, a jump with no limit, Heine's sequences, sin(1/x), one-sided limits; 12 beats, clips levelled with `tools/level_narration.py`; owner's reviews applied 2026-11-28 (three rounds) and 2026-12-04 (quantifier wording, a vs A, gentle wiggles) | `media/videos/function_limit_narrated/` | 4:43 | |
-| `scenes/sequence_limit_narrated.py` | `SequenceLimitNarrated` | narrated long video, limit of a sequence (Musoyan 2.1.1-2.1.2): eps-N game, definition linked to the plot, neighbourhoods, four examples with N (example 3 = n/(n+1) -> 1), (-1)^n, sqrt(n), uniqueness step by step; 19 beats; shared plot helpers (dots, band, N marker; `seq_axes(on_axis=True)` puts the n labels on the axis); owner's review 2026-12-04 applied | `media/videos/sequence_limit_narrated/` | 8:19 | |
+| `scenes/sequence_limit_narrated.py` | `SequenceLimitNarrated` | narrated long video, limit of a sequence (Musoyan 2.1.1-2.1.2): eps-N game, definition linked to the plot, neighbourhoods, four examples with N (example 3 = n/(n+1) -> 1), (-1)^n, sqrt(n), uniqueness step by step; 19 beats; shared plot helpers (dots, band, N marker; `seq_axes(on_axis=True)` puts the n labels on the axis); owner's review 2026-12-04 applied | `media/videos/sequence_limit_narrated/` | 9:37 | |
 | `scenes/limit_arithmetic_narrated.py` | `LimitArithmeticNarrated` | narrated long video, properties of limits (Musoyan 2.1.2-2.1.7): a sum of n terms each -> 0 that tends to 1 as the hook, bounded, infinitesimals, the arithmetic theorem, geometric series, indeterminate forms, inequalities, the squeeze theorem; 16 beats; subclasses SequenceLimitNarrated | `media/videos/limit_arithmetic_narrated/` | ~6:00 | |
 | `scenes/monotone_e_narrated.py` | `MonotoneENarrated` | narrated long video, monotone sequences and e (Musoyan 2.2.1-2.2.3): compound interest hook, theorem 2.1 with sup and the eps-n_0 proof, 5^n/n!, e via the binomial expansion, the faster series; 18 beats; subclasses SequenceLimitNarrated for its helpers | `media/videos/monotone_e_narrated/` | ~6:00 | |
 
@@ -64,6 +64,13 @@ earlier figure of about 100 s did not reproduce):
 uv run manim -qm --disable_caching scenes/spline_smoothness.py SplineSmoothness
 cp media/videos/spline_smoothness/720p30/SplineSmoothness.mp4 ../site/assets/video/spline-smoothness.mp4
 ```
+
+**Fast path for a long video (DECISIONS #35):** render it on a GCP VM in parallel chunks with
+`tools/split_render.py`: `cloud/gce_render.sh` with metadata `split=6` on an `n2-custom-8-16384` (gcp-compute skill
+for the launch). A narrated scene also needs its clips in the bucket as `<out>/narration.tar.gz`
+(`tar --force-local -czf narration.tar.gz -C animations media/narration/<scene>`). Measured 2026-12-04: the 9:37
+sequence video in 9.5 min door to door (render 301 s) against about 23 min on the laptop, for about $0.05 of trial
+credit. Splitting on the laptop itself is slower than one plain render (see the split tool's docstring).
 
 Preview a single frame quickly with `-ql -s` (last frame as PNG, ~20 s). `media/` and `.venv/` are gitignored.
 For a moment in the middle, render with `-ql` and pull frames from the MP4 with PyAV (installed with manim):

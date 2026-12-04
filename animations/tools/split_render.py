@@ -37,8 +37,10 @@ bit-identical to a plain render, the same .srt, audio 21 ms later (AAC encoder d
 against 589 s for the plain render. Each chunk ran 1.6-2.6x slower than the same animations in the plain render
 (0-75: 697 s against 426 s; 76-131: 440 s against 144 s), although a render uses only about 1-1.5 cores (measured:
 1.5 cores at steady state, x264 encodes in a thread of its own). Likely cause, not measured: the laptop's power limit
-(i7-1165G7, 15-28 W) lowers the clock when two renders run, so total throughput barely grows. Use it on a VM with
-many cores; whether it pays off there is not measured yet. Runtime: plan pass ~1 min plus ~40 s copying the caches on
+(i7-1165G7, 15-28 W) lowers the clock when two renders run, so total throughput barely grows. On a VM it pays:
+SequenceLimitNarrated (9:37) on an n2-custom-8-16384 with --jobs 6 took 301 s (plan 54 s, 18 chunks 217 s, join
+29 s) against 1207 s for a plain render on the laptop, same 17315 frames (cloud/gce_render.sh with `split=6`,
+DECISIONS #35). Runtime: plan pass ~1 min plus ~40 s copying the caches on
 Windows, then the chunks, then ~40 s to join. The run logs progress with an ETA every 30 s and its total time at the
 end. Needs ffmpeg and ffprobe on PATH.
 Do not start it while another manim process writes into media/Tex (the caches are copied from there).

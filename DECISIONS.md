@@ -2,10 +2,14 @@
 
 Newest first. Superseded entries stay, marked as such.
 
-## 35. Split rendering of one long video (tools/split_render.py): built and correct, no gain on the laptop
+## 35. Split rendering of one long video (tools/split_render.py): no gain on the laptop, 4x faster on a VM
 
-- **Date / status:** 2026-12-04, active, experimental (owner: "do we have faster way for doing renders", then "yes
-  write the split tool")
+- **Date / status:** 2026-12-04, active (owner: "do we have faster way for doing renders", then "yes write the split
+  tool", then "try with vm pls"). **VM result, same day:** SequenceLimitNarrated (9:37, 1080p30) on an
+  n2-custom-8-16384 with `split=6` (18 chunks, 6 at a time) took 301 s (plan pass 54 s, chunks 217 s, join 29 s)
+  against 1207 s for a plain render of the same video on the laptop; door to door 9.5 min (VM setup 2.7 min, frame
+  checks 32 s, download about 1 min) against about 23 min; identical frame count (17315); about $0.05 of trial credit.
+  So the fast path for a single video is now the VM with `split` set; the laptop keeps plain `render_check.py`.
 - **Decision:** a long narrated scene can be rendered as K chunks of animations in parallel (`manim -n first,last`
   per chunk, own media folder each) and joined without re-encoding, with the narration and subtitles laid back on
   from a planning pass. manim's clock is patched so a skipped animation advances by whole frames, as a rendered one
@@ -21,8 +25,8 @@ Newest first. Superseded entries stay, marked as such.
   at all reused only animations 0-3 and drew the rest again, so its fingerprints are not stable for these
   always_redraw scenes; rejected, see _learnings); a faster x264 preset via `--encoder-option preset=...` (not tried
   yet; larger files); a VM without splitting (no faster for one video).
-- **What would change this:** a VM run with `split` set that is not clearly faster than a plain render on the same VM
-  (then drop the split path); the cache or a faster preset giving a similar gain with less machinery.
+- **What would change this:** the trial credit or the 16-vCPU quota running out (then the laptop path only); a faster
+  x264 preset giving a similar gain on the laptop with less machinery (not tested yet).
 
 ## 34. Narrated videos are written by Codex; Antigravity is not used
 

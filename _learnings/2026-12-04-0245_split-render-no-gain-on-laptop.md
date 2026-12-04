@@ -27,3 +27,8 @@ Copying `media/Tex` and `media/texts` (about 5000 small files, 28 MB) took about
 constant 21 ms later at start, middle and end (AAC's 1024-sample encoder delay at 48 kHz).
 
 **Consequence.** Do not split on the laptop. Test it on a VM before relying on it (DECISIONS #35).
+
+**Update the same morning: on a VM it pays.** SequenceLimitNarrated (9:37, 1080p30) on an n2-custom-8-16384 with
+`split=6` (18 chunks, 6 at a time): 301 s in all (plan pass 54 s with every formula compiled from scratch, chunks
+217 s, join 29 s) against 1207 s for a plain render of the same video on the laptop, same 17315 frames. Door to door
+9.5 min including VM setup (2.7 min) and download. So the limit on the laptop is the laptop, not the method.
