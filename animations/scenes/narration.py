@@ -15,7 +15,14 @@ A missing manifest or beat raises at once (no silent narration gaps).
 import json
 from pathlib import Path
 
-from manim import Scene, config
+from manim import TAU, Scene, Wiggle, config
+
+
+def soft_wiggle(mob, scale_value=1.1):
+    """A calm wiggle: one sway each way per call and a smaller swell. Owner, 2026-12-04: manim's default (6 shakes,
+    in these videos usually within about 1 s, swelling up to 2.2x) was too harsh and too quick. The run time comes
+    from self.play(..., run_time=...), so swapping it for Wiggle moves no timing."""
+    return Wiggle(mob, scale_value=min(scale_value, 1.5), rotation_angle=0.006 * TAU, n_wiggles=2)
 
 
 class NarratedScene(Scene):

@@ -1,7 +1,7 @@
 """Narrated long video: the limit of a sequence (Musoyan, part 1, 2.1.1-2.1.2). The terms of 1/n on a number line and
 as dots (n, x_n); the eps-N game (an N that fails, the search for one that works, eps shrinking first so the old N
 fails); the definition built piece by piece and linked to the plot; the neighbourhood form (only finitely many terms
-outside, counted); the book's four examples with their N(eps); (-1)^n with no limit (no a works); sqrt(n) -> +inf;
+outside, counted); four examples with their N (example 3 with the binomial step on screen); (-1)^n with no limit (no a works); sqrt(n) -> +inf;
 convergent and divergent; uniqueness; why 1/n > 0 but the limit is 0. Built with the owner's feedback on
 FunctionLimitNarrated from the start (DECISIONS #32, #33): every picture appears when the voice names it.
 
@@ -12,8 +12,9 @@ Steps (from animations/):
     uv run python tools/level_narration.py media/narration/sequence_limit/
     uv run python tools/render_check.py scenes/sequence_limit_narrated.py SequenceLimitNarrated
     uv run python tools/render_check.py scenes/sequence_limit_narrated.py SequenceLimitNarrated --quality f --strict
-Video length follows the narration (7:23). Render time, measured 2026-11-28 on one core: 11.4 min at -ql, 16.5 min
-at 1080p30 (18.9 MB). --strict also lists "ValueTracker ... outside the frame": an animated tracker is an invisible
+Video length follows the narration (8:16 since 2026-12-04). Render time on one core: 11.4 min at -ql (7:23 version),
+19.8 min at 1080p30 (8:16 version, 21 MB, measured 2026-12-04); tools/split_render.py renders it in parallel chunks.
+Owner's review of 2026-12-04 applied (DECISIONS #35 for the split tool). --strict also lists "ValueTracker ... outside the frame": an animated tracker is an invisible
 point at x = its value, not content; and manim's "Some options were not used" notice (sound track muxed).
 """
 import math
@@ -28,13 +29,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # sibling modules belo
 from manim import (  # noqa: E402
     DOWN, LEFT, RIGHT, UP, Arrow, Axes, Circle, Circumscribe, Create, Cross, DashedLine, DashedVMobject, Dot,
     DoubleArrow, FadeIn, FadeOut, GrowArrow, GrowFromCenter, Indicate, LaggedStart, Line, MathTex, NumberLine,
-    Rectangle, RoundedRectangle, SurroundingRectangle, Transform, ValueTracker, VGroup, VMobject, Wiggle,
-    always_redraw,
+    Rectangle, RoundedRectangle, SurroundingRectangle, Transform, ValueTracker, VGroup, VMobject, always_redraw,
 )
 
 from _analysis import BG, BLUE, INK, MUTED, ORANGE, RED, fit, label, tex, title  # noqa: E402
 from _template import HouseScene  # noqa: E402
-from narration import NarratedScene  # noqa: E402
+from narration import NarratedScene, soft_wiggle  # noqa: E402
 
 SOURCE = "Վ. Մուսոյան, Մաթեմատիկական անալիզ, մաս 1, կետեր 2.1.1-2.1.2"
 NMAX = 40                                  # terms shown
@@ -87,14 +87,23 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         if gone:
             self.play(*[FadeOut(m) for m in gone], run_time=run_time)
 
-    def seq_axes(self, head, y_range, y_labels, y_length=4.3, digits=None):
-        """Axes for dots (n, x_n): n = 1..NMAX across, tick labels at the bottom, y labels left of the y-axis."""
+    def seq_axes(self, head, y_range, y_labels, y_length=4.3, digits=None, on_axis=False):
+        """Axes for dots (n, x_n): n = 1..NMAX across, tick labels at the bottom, y labels left of the y-axis.
+        With on_axis, the n labels sit under the x-axis itself (y = 0) with tick marks: owner, 2026-12-04, the labels
+        at the bottom of the plot floated away from the axis line. Off by default, so the videos that subclass this
+        one keep their look until they are re-reviewed."""
         ax = Axes(x_range=[0, NMAX + 1, 5], y_range=y_range, x_length=9.6, y_length=y_length, tips=False,
                   axis_config={"color": MUTED, "include_ticks": False})
         ax.next_to(head, DOWN, buff=0.45).set_x(-1.0)
         deco = VGroup()
+        y_axis_at = min(max(0, y_range[0]), y_range[1])     # where manim draws the x-axis: y = 0, or the nearest end
         for n in (1, 10, 20, 30, 40):
-            deco.add(tex(str(n), 24, MUTED).next_to(ax.c2p(n, y_range[0]), DOWN, buff=0.12))
+            if on_axis:
+                deco.add(VGroup(tex(str(n), 24, MUTED).next_to(ax.c2p(n, y_axis_at), DOWN, buff=0.14),
+                                Line(ax.c2p(n, y_axis_at) + DOWN * 0.07, ax.c2p(n, y_axis_at) + UP * 0.07,
+                                     color=MUTED, stroke_width=2)))
+            else:
+                deco.add(tex(str(n), 24, MUTED).next_to(ax.c2p(n, y_range[0]), DOWN, buff=0.12))
         for v in y_labels:
             txt = dec(v, digits) if digits is not None else (str(int(v)) if float(v).is_integer() else dec(v))
             deco.add(tex(txt, 24, MUTED).next_to(ax.c2p(0, v), LEFT, buff=0.15),
@@ -199,13 +208,20 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
     def intro(self, head):
         self.beat("hook")
         self.nl = NumberLine(x_range=[-0.35, 1.1, 0.25], length=11.5, color=MUTED, include_ticks=False).move_to([0, 0.7, 0])
+        # 0, 1 and the ticks 1/2 .. 1/5 under the line (owner, 2026-12-04); past 1/5 the ticks are under 0.3 apart
         self.nl_labels = VGroup(tex("0", 28, MUTED).next_to(self.nl.n2p(0), DOWN, buff=0.15),
                                 tex("1", 28, MUTED).next_to(self.nl.n2p(1), DOWN, buff=0.15))
+        for k in range(2, 6):
+            p = self.nl.n2p(1 / k)
+            self.nl_labels.add(Line(p + DOWN * 0.08, p + UP * 0.08, color=MUTED, stroke_width=2),
+                               tex(rf"\tfrac1{k}", 28, MUTED).next_to(p, DOWN, buff=0.15))
         self.nl_pts = VGroup(*[Dot(self.nl.n2p(1 / k), radius=0.06, color=BLUE) for k in range(1, NMAX + 1)])
         self.nl_names = VGroup(*[tex(f"x_{k}", 28, BLUE).next_to(self.nl.n2p(1 / k), UP, buff=0.15)
                                  for k in range(1, 5)])
-        self.play(Create(self.nl), FadeIn(self.nl_labels), run_time=0.8)
-        self.until_phrase("առաջին քառասուն անդամն է")
+        # the sequence is named and its terms start to appear with the first words (owner, 2026-12-04: the line stood
+        # empty while the voice said "the terms of 1/n")
+        self.seq_name = tex(r"x_n=\frac1n", 36, BLUE).move_to([PANEL_X, 2.1, 0])
+        self.play(Create(self.nl), FadeIn(self.nl_labels), FadeIn(self.seq_name), run_time=0.8)
         self.play(LaggedStart(*[FadeIn(p) for p in self.nl_pts], lag_ratio=0.12), FadeIn(self.nl_names),
                   run_time=4.0)
         self.until_phrase("Անդամները գնալով ավելի են մոտենում զրոյին")
@@ -216,7 +232,7 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         ring = Circle(radius=0.13, color=RED, stroke_width=4).move_to(self.nl.n2p(0))
         not0 = tex(r"x_n\neq0", 32, RED).next_to(self.nl.n2p(0), UP, buff=0.5)
         self.play(Create(ring), FadeIn(not0), run_time=0.8)
-        self.play(Wiggle(not0, scale_value=1.4), run_time=1.0)
+        self.play(soft_wiggle(not0, scale_value=1.4), run_time=1.0)
         self.until_phrase("Ի՞նչ է ճշգրիտ նշանակում")
         q = tex(r"\lim_{n\to\infty}x_n=0\ \ ?", 44, INK).move_to([0, -1.9, 0])
         self.play(FadeIn(q), run_time=0.8)
@@ -232,29 +248,29 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         self.play(FadeIn(maps[0]), run_time=0.6)
         for i, phrase in ((0, "Առաջին անդամը մեկն է"), (1, "երկրորդը՝ մեկ երկրորդը"), (2, "երրորդը՝ մեկ երրորդը")):
             self.until_phrase(phrase)
-            anims = [Wiggle(self.nl_names[i], scale_value=1.6)]
+            anims = [soft_wiggle(self.nl_names[i], scale_value=1.6)]
             if i > 0:
                 anims.append(FadeIn(maps[i]))
             self.play(*anims, run_time=0.9)
         self.until_phrase("ընդհանուր անդամը՝ մեկ բաժանած էն")
         self.play(FadeIn(maps[3]), FadeIn(maps[4]), run_time=0.7)
-        self.play(Wiggle(maps[4], scale_value=1.4), run_time=0.9)
+        self.play(soft_wiggle(maps[4], scale_value=1.4), run_time=0.9)
         self.until_phrase("Ավելի պարզ է անդամները կետերով պատկերել")
-        ax, deco, names = self.seq_axes(head, [-0.4, 1.05, 0.25], (0.25, 0.5, 0.75, 1.0))
+        ax, deco, names = self.seq_axes(head, [-0.4, 1.05, 0.25], (0.25, 0.5, 0.75, 1.0), on_axis=True)
         zero = tex("0", 24, MUTED).next_to(ax.c2p(0, 0), LEFT, buff=0.15)
         pts = self.dots(ax, recip)
-        name = tex(r"x_n=\frac1n", 36, BLUE).move_to([PANEL_X, 2.1, 0])
+        name = self.seq_name                       # on screen since the hook
         self.play(FadeOut(maps), FadeOut(self.nl_labels), FadeOut(self.nl_names), Create(ax), run_time=0.9)
         self.play(LaggedStart(*[Transform(a, b) for a, b in zip(self.nl_pts, pts)], lag_ratio=0.04),
-                  FadeOut(self.nl), FadeIn(name), run_time=2.4)
+                  FadeOut(self.nl), run_time=2.4)
         self.remove(self.nl_pts)
         self.add(pts)
         self.until_phrase("հորիզոնականով համարը")
         self.play(FadeIn(deco[:5]), FadeIn(names[0]), run_time=0.6)
-        self.play(Wiggle(names[0], scale_value=1.8), run_time=0.8)
+        self.play(soft_wiggle(names[0], scale_value=1.8), run_time=0.8)
         self.until_phrase("ուղղաձիգով՝ արժեքը")
         self.play(FadeIn(deco[5:]), FadeIn(zero), FadeIn(names[1]), run_time=0.6)
-        self.play(Wiggle(names[1], scale_value=1.8), run_time=0.8)
+        self.play(soft_wiggle(names[1], scale_value=1.8), run_time=0.8)
         deco.add(zero)
         self.finish_beat()
         return ax, deco, names, pts, name
@@ -267,13 +283,13 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         eps_pick = tex(r"\varepsilon>0", 34, ORANGE).move_to([PANEL_X, 0.9, 0])
         self.until_phrase("Դուք ընտրում եք ցանկացած դրական էպսիլոն")
         self.play(FadeIn(eps_pick), run_time=0.6)
-        self.play(Wiggle(eps_pick, scale_value=1.5), run_time=0.9)
+        self.play(soft_wiggle(eps_pick, scale_value=1.5), run_time=0.9)
         self.until_phrase("անդամները զրոյից պետք է տարբերվեն")
         e_arrows = VGroup(*[Arrow(ax.c2p(2.5, 0), ax.c2p(2.5, s * 0.3), buff=0, color=ORANGE, stroke_width=5,
                                   max_tip_length_to_length_ratio=0.25) for s in (1, -1)])
         e_labs = VGroup(*[tex(r"\varepsilon", 32, ORANGE).next_to(a, RIGHT, buff=0.08) for a in e_arrows])
         self.play(GrowArrow(e_arrows[0]), GrowArrow(e_arrows[1]), FadeIn(e_labs), run_time=0.9)
-        self.play(Wiggle(e_labs, scale_value=1.6), run_time=0.9)
+        self.play(soft_wiggle(e_labs, scale_value=1.6), run_time=0.9)
         eb = always_redraw(lambda: self.band(ax, 0, eps.get_value()))
         eb_labs = always_redraw(lambda: self.band_labels(ax, 0, eps.get_value()))
         self.until_phrase("Դա նարնջագույն շերտն է")
@@ -296,7 +312,7 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         self.play(FadeOut(e_arrows), FadeOut(e_labs), run_time=0.4)
         self.until_phrase("գտնել մի համար")
         self.play(FadeIn(n_pick), run_time=0.6)
-        self.play(Wiggle(n_pick, scale_value=1.5), run_time=0.9)
+        self.play(soft_wiggle(n_pick, scale_value=1.5), run_time=0.9)
         marker = always_redraw(lambda: self.n_marker(ax, nt.get_value(), y0, y1))
         region = always_redraw(lambda: tex("n>N", 30, BLUE).move_to(
             ax.c2p((nt.get_value() + NMAX + 1) / 2, 0.82)))
@@ -309,7 +325,7 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         self.until_phrase("Չի ստացվում")
         halo = self.glow(view)
         self.play(FadeIn(halo), Circumscribe(n_read, color=RED, buff=0.12, stroke_width=4), run_time=1.0)
-        self.play(Wiggle(halo, scale_value=1.3), run_time=1.0)
+        self.play(soft_wiggle(halo, scale_value=1.3), run_time=1.0)
         self.finish_beat()
 
         # beat 5: N moves right until every term after it is inside; the ones before N are finitely many
@@ -322,7 +338,7 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
                          for k in range(1, smallest_n(recip, 0, 0.3) + 1)])
         fin = label("վերջավոր քանակով", 26, MUTED).move_to(ax.c2p(9, 0.78))
         self.play(Create(greys), FadeIn(fin), run_time=0.9)
-        self.play(Wiggle(greys, scale_value=1.3), run_time=1.0)
+        self.play(soft_wiggle(greys, scale_value=1.3), run_time=1.0)
         self.finish_beat()
         self.play(FadeOut(greys), FadeOut(fin), run_time=0.4)
 
@@ -334,7 +350,7 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
                 self.until_phrase("Հին մեծ էն-ն այլևս չի բավականացնում")
                 halo = self.glow(view)
                 self.play(FadeIn(halo), run_time=0.5)
-                self.play(Wiggle(halo, scale_value=1.25), run_time=0.9)
+                self.play(soft_wiggle(halo, scale_value=1.25), run_time=0.9)
                 self.until_phrase("Փնտրում ենք նոր")
                 self.play(FadeOut(halo), nt.animate.set_value(smallest_n(recip, 0, target)), run_time=2.4)
             else:
@@ -352,18 +368,25 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         self.beat("definition")
         here = tex("a=0", 30, MUTED).move_to([PANEL_X, -0.45, 0])
         self.play(FadeIn(here), run_time=0.5)
-        parts = [r"\forall", r"\varepsilon", r">0", r"\ \ \exists", r"N", r"=N(", r"\varepsilon",
-                 r")\in\mathbb{N}:", r"\quad n>", r"N", r"\ \Rightarrow\ ", r"|x_n-a|<", r"\varepsilon"]
+        # owner, 2026-12-04: "N = N(eps)" in the formula may confuse; the dependence is said in words and shown on the
+        # readouts instead
+        parts = [r"\forall", r"\varepsilon", r">0", r"\ \ \exists", r"N", r"\in\mathbb{N}:", r"\quad n>", r"N",
+                 r"\ \Rightarrow\ ", r"|x_n-a|<", r"\varepsilon"]
         defn = MathTex(*parts, font_size=42, color=INK)
-        for i in (1, 6, 12):
+        for i in (1, 10):
             defn[i].set_color(ORANGE)
-        for i in (4, 5, 9):
+        for i in (4, 7):
             defn[i].set_color(BLUE)
         fit(defn.next_to(ax, DOWN, buff=0.55).set_x(0))
-        segs = [VGroup(*defn[0:3]), VGroup(*defn[3:8]), VGroup(*defn[8:10]), VGroup(*defn[10:13])]
+        segs = [VGroup(*defn[0:3]), VGroup(*defn[3:6]), VGroup(*defn[6:8]), VGroup(*defn[8:11])]
         gy = defn.get_bottom()[1] - 0.34
-        glosses = [label(w, 24, MUTED).move_to([m.get_center()[0], gy, 0]) for w, m in   # under each whole piece:
-                   (("ամեն", segs[0]), ("գոյություն ունի", segs[1]), ("եթե", segs[2]), ("ապա", segs[3]))]  # no overlap
+        # "ցանկացած" / "գոյություն ունի" (style guide A84) are too long to centre under their pieces without touching:
+        # the first ends at the right edge of "for all eps > 0", the second starts at the left edge of "exists N"
+        glosses = []
+        for w, m, edge in (("ցանկացած", segs[0], RIGHT), ("գոյություն ունի", segs[1], LEFT), ("եթե", segs[2], None),
+                           ("ապա", segs[3], None)):
+            g = label(w, 22, MUTED).move_to([m.get_center()[0], gy, 0])
+            glosses.append(g.align_to(m, edge) if edge is not None else g)
         e, n = eps.get_value(), int(round(nt.get_value()))
         links = [
             VGroup(*[Line(ax.c2p(0, s * e), ax.c2p(NMAX + 1, s * e), color=ORANGE, stroke_width=9) for s in (1, -1)],
@@ -377,8 +400,8 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
             self.glow(view, color=ORANGE),
         ]
         frame, shown = None, None
-        for seg, gloss, link, phrase in zip(segs, glosses, links, ("Ամեն դրական էպսիլոնի", "գոյություն ունի մեծ էն",
-                                                                   "եթե համարը մեծ է", "ապա անդամն ա թվից")):
+        for seg, gloss, link, phrase in zip(segs, glosses, links, ("Ցանկացած դրական էպսիլոնի", "գոյություն ունի մեծ էն",
+                                                                   "եթե համարը մեծ է", "ապա անդամը տարբերվում է")):
             self.until_phrase(phrase)
             box = SurroundingRectangle(seg, color=INK, buff=0.1, stroke_width=2)
             gone = [FadeOut(shown)] if shown is not None else []
@@ -388,12 +411,17 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
             else:
                 self.play(FadeIn(seg), FadeIn(gloss), Transform(frame, box), FadeIn(link), *gone, run_time=0.8)
             shown = link
+        # owner, 2026-12-04: the limit 0 belongs to this example only; in general a is any number
+        self.until_phrase("Մեր օրինակում")
+        self.play(FadeOut(frame), FadeOut(shown), Circumscribe(here, color=INK, buff=0.12, stroke_width=4), run_time=1.0)
+        self.until_phrase("ընդհանուր դեպքում")
+        self.play(Indicate(defn[9], color=ORANGE, scale_factor=1.15), run_time=1.2)
         self.until_phrase("Կարգը կարևոր է")
-        self.play(FadeOut(frame), FadeOut(shown), run_time=0.3)
-        self.play(Wiggle(defn[1], scale_value=1.9), run_time=1.0)
-        self.play(Wiggle(defn[4], scale_value=1.9), run_time=1.0)
-        self.until_phrase("կախված է էպսիլոնից")
-        self.play(Wiggle(VGroup(*defn[5:8]), scale_value=1.5), run_time=1.1)
+        self.play(soft_wiggle(defn[1], scale_value=1.9), run_time=1.0)
+        self.play(soft_wiggle(defn[4], scale_value=1.9), run_time=1.0)
+        self.until_phrase("կախված է էպսիլոնից")       # the game's readouts: eps went down, N went up
+        self.play(Circumscribe(self.eps_read, color=ORANGE, buff=0.12), Circumscribe(self.n_read_m, color=BLUE, buff=0.12),
+                  run_time=1.2)
         self.finish_beat()
 
     # beat 8: |x_n - a| < eps without the modulus: the eps-neighbourhood of a on a number line
@@ -429,7 +457,7 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         alabs = VGroup(*[tex(r"\varepsilon", 30, ORANGE).next_to(a, UP, buff=0.08) for a in arrows])
         name = label("a կետի ε շրջակայք", 30, ORANGE).move_to([0, -2.3, 0])
         self.play(GrowArrow(arrows[0]), GrowArrow(arrows[1]), FadeIn(alabs), FadeIn(name), run_time=1.0)
-        self.play(Wiggle(name, scale_value=1.3), run_time=1.0)
+        self.play(soft_wiggle(name, scale_value=1.3), run_time=1.0)
         self.finish_beat()
 
     # beat 9: every neighbourhood holds all terms from some index on: only finitely many outside, counted
@@ -456,7 +484,7 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         self.add(pts)
         self.until_phrase("ցանկացած շրջակայքից դուրս կարող են լինել")
         self.play(FadeIn(names), run_time=0.6)
-        self.play(Wiggle(names, scale_value=1.4), run_time=1.0)
+        self.play(soft_wiggle(names, scale_value=1.4), run_time=1.0)
         counter = always_redraw(lambda: label(
             f"շրջակայքից դուրս՝ {sum(1 for k in range(1, NMAX + 1) if 1 / k >= eps.get_value())} անդամ", 30, RED)
             .move_to([0, -1.3, 0]))
@@ -471,12 +499,14 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         self.finish_beat()
 
     # helper for the examples: axes, dots, name; returns what the example needs
-    def example_axes(self, head, f, y_range, y_labels, name_tex, digits=None):
-        ax, deco, names = self.seq_axes(head, y_range, y_labels, y_length=3.6, digits=digits)
+    def example_axes(self, head, f, y_range, y_labels, name_tex, digits=None, on_axis=False, number=None):
+        """With `number`, "Օրինակ <number>" stands above the name and comes with the axes (owner, 2026-12-04)."""
+        ax, deco, names = self.seq_axes(head, y_range, y_labels, y_length=3.6, digits=digits, on_axis=on_axis)
         zero = tex("0", 24, MUTED).next_to(ax.c2p(0, 0), LEFT, buff=0.15) if y_range[0] < 0 < y_range[1] else VGroup()
         pts = self.dots(ax, f)
         name = tex(name_tex, 36, BLUE).move_to([PANEL_X, 2.1, 0])
-        return ax, VGroup(deco, zero, names), pts, name
+        tag = label(f"Օրինակ {number}", 28, MUTED).move_to([PANEL_X, 2.8, 0]) if number is not None else VGroup()
+        return ax, VGroup(deco, zero, names, tag), pts, name
 
     def settle(self, ax, f, a, eps, n, y0, y1, pts, extra_play=()):
         """Band around a, the N marker, judged dots and readouts, all at once."""
@@ -491,17 +521,18 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         self.play(Circumscribe(nr, color=BLUE, buff=0.12, stroke_width=4), run_time=1.0)
         return judged, mk, nr
 
-    # beat 10: 1/n, N(eps) = [1/eps] + 1; eps = 0,1 gives 11
+    # beat 10: 1/n, N = [1/eps] + 1; eps = 0,1 gives 11
     def example_1(self, head):
         self.beat("ex1")
-        ax, deco, pts, name = self.example_axes(head, recip, [-0.3, 1.05, 0.25], (0.25, 0.5, 0.75, 1.0), r"x_n=\frac1n")
+        ax, deco, pts, name = self.example_axes(head, recip, [-0.3, 1.05, 0.25], (0.25, 0.5, 0.75, 1.0), r"x_n=\frac1n",
+                                                on_axis=True, number=1)
         self.play(Create(ax), FadeIn(deco), run_time=0.8)          # the plot frame from the first words
         self.until_phrase("Առաջինը՝ մեկ բաժանած էն")
         self.play(FadeIn(pts), FadeIn(name), run_time=1.0)
         l1a = ctex(r"\left|\frac1n-0\right|<\varepsilon", 38)
         l1b = ctex(r"\iff\ n>1/\varepsilon", 38)   # no \frac around an isolated eps (ctex)
         row1 = VGroup(l1a, l1b).arrange(RIGHT, buff=0.3).next_to(ax, DOWN, buff=0.55).set_x(-1.0)
-        l2 = ctex(r"N(\varepsilon)=[1/\varepsilon]+1", 38)
+        l2 = ctex(r"N=[1/\varepsilon]+1", 38)
         l3 = ctex(r"\varepsilon=0{,}1\ \Rightarrow\ N=11", 38)
         row2 = VGroup(l2, l3).arrange(RIGHT, buff=0.8).next_to(row1, DOWN, buff=0.35).set_x(-1.0)
         self.until_phrase("Պետք է, որ մեկ բաժանած էն-ը փոքր լինի")
@@ -510,7 +541,7 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         self.play(FadeIn(l1b), run_time=0.7)
         self.until_phrase("ամբողջ մասը գումարած մեկ")
         self.play(FadeIn(l2), run_time=0.7)
-        self.play(Wiggle(l2, scale_value=1.3), run_time=0.9)
+        self.play(soft_wiggle(l2, scale_value=1.3), run_time=0.9)
         self.until_phrase("դա տասնմեկ է")
         self.play(FadeIn(l3), run_time=0.5)
         self.settle(ax, recip, 0, 0.1, 11, -0.3, 1.05, pts)
@@ -524,11 +555,13 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
             return (1 + (-1) ** k) / k
 
         ax, deco, _, name = self.example_axes(head, f, [-0.3, 1.1, 0.25], (0.25, 0.5, 0.75, 1.0),
-                                              r"x_n=\frac{1+(-1)^n}{n}")
+                                              r"x_n=\frac{1+(-1)^n}{n}", on_axis=True, number=2)
         odd = VGroup(*[Dot(ax.c2p(k, 0), radius=0.055, color=BLUE) for k in range(1, NMAX + 1, 2)])
         even = VGroup(*[Dot(ax.c2p(k, 2 / k), radius=0.055, color=BLUE) for k in range(2, NMAX + 1, 2)])
         self.play(Create(ax), FadeIn(deco), FadeIn(name), run_time=1.0)
-        self.until_phrase("կենտ համարներով անդամները զրո են")
+        self.until_phrase("որի համարիչը")              # the formula is now said aloud (owner, 2026-12-04)
+        self.play(Circumscribe(name, color=BLUE, buff=0.12, stroke_width=4), run_time=1.2)
+        self.until_phrase("Կենտ համարներով անդամները զրո են")
         self.play(LaggedStart(*[FadeIn(d) for d in odd], lag_ratio=0.15), run_time=1.6)
         self.until_phrase("զույգ համարներով անդամները")
         self.play(LaggedStart(*[FadeIn(d) for d in even], lag_ratio=0.15), run_time=1.6)
@@ -540,20 +573,22 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         bound = ctex(r"0\le x_n\le\frac2n", 38).next_to(ax, DOWN, buff=0.55).set_x(-3.0)
         self.play(Create(env), FadeIn(bound), run_time=1.0)
         self.until_phrase("բավական է, որ էն-ը մեծ լինի երկու")
-        rule = ctex(r"N(\varepsilon)=[2/\varepsilon]+1,\quad \varepsilon=0{,}2\ \Rightarrow\ N=11", 38)
+        rule = ctex(r"N=[2/\varepsilon]+1,\quad \varepsilon=0{,}2\ \Rightarrow\ N=11", 38)
         rule.next_to(bound, RIGHT, buff=0.7)
         self.play(FadeIn(rule), run_time=0.6)
         self.settle(ax, f, 0, 0.2, 11, -0.3, 1.1, VGroup(odd, even))
         self.finish_beat()
 
-    # beat 12: the n-th root of 5 tends to 1; band around 1; 5^(1/n) - 1 < 4/n; the book's N = 21 is generous
+    # beat 12: the n-th root of 5 tends to 1; band around 1; the binomial step on screen (owner, 2026-12-04):
+    # 5^(1/n) = 1 + alpha_n, 5 = (1 + alpha_n)^n >= 1 + n alpha_n, so alpha_n <= 4/n; N = 21 works, smaller ones too
     def example_3(self, head):
         self.beat("ex3")
 
         def f(k):
             return 5 ** (1 / k)
 
-        ax, deco, pts, name = self.example_axes(head, f, [0, 5.4, 1], (1, 2, 3, 4, 5), r"x_n=\sqrt[n]{5}")
+        ax, deco, pts, name = self.example_axes(head, f, [0, 5.4, 1], (1, 2, 3, 4, 5), r"x_n=\sqrt[n]{5}",
+                                                on_axis=True, number=3)
         self.until_phrase("հինգի էներորդ աստիճանի արմատը")
         one = DashedLine(ax.c2p(0, 1), ax.c2p(NMAX + 1, 1), color=MUTED, stroke_width=1.5, dash_length=0.08)
         self.play(Create(ax), FadeIn(deco), FadeIn(pts), FadeIn(name), Create(one), run_time=1.2)
@@ -562,22 +597,38 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         arrows = VGroup(*[Arrow(ax.c2p(3.5, 1), ax.c2p(3.5, 1 + s * 0.2), buff=0, color=ORANGE, stroke_width=5,
                                 max_tip_length_to_length_ratio=0.35) for s in (1, -1)])
         self.play(FadeIn(b), GrowArrow(arrows[0]), GrowArrow(arrows[1]), run_time=0.9)
-        self.play(Wiggle(b, scale_value=1.05), run_time=0.9)
-        self.until_phrase("Նյուտոնի երկանդամի բանաձևից")
-        ineq = ctex(r"\sqrt[n]{5}-1<\frac4n", 38).next_to(ax, DOWN, buff=0.55).set_x(-3.2)
-        self.play(FadeIn(ineq), FadeOut(arrows), run_time=0.7)
+        self.play(soft_wiggle(b, scale_value=1.05), run_time=0.9)
+        # three rows under the plot, each shown as the voice reaches it
+        sub = MathTex(r"\sqrt[n]{5}=1+\alpha_n,\quad \alpha_n>0", font_size=36, color=INK)
+        binom = MathTex(r"5=(1+\alpha_n)^n", r"=1+n\alpha_n", r"+\tfrac{n(n-1)}{2}\alpha_n^2+\dots+\alpha_n^n",
+                        r"\ \ge\ 1+n\alpha_n", font_size=36, color=INK)
+        conc = MathTex(r"\Rightarrow\ \ \alpha_n\le\frac4n", font_size=36, color=INK)
+        rule = ctex(r"N=[4/\varepsilon]+1=21", 36)
+        sub.next_to(ax, DOWN, buff=0.6).set_x(-1.0)
+        fit(binom.next_to(sub, DOWN, buff=0.3).set_x(-1.0))
+        row3 = VGroup(conc, rule).arrange(RIGHT, buff=1.0).next_to(binom, DOWN, buff=0.3).set_x(-1.0)
+        self.until_phrase("Արմատը գրենք")
+        self.play(FadeIn(sub), FadeOut(arrows), run_time=0.8)
+        self.until_phrase("Նյուտոնի երկանդամի բանաձևով")
+        self.play(FadeIn(binom[0]), run_time=0.7)
+        self.until_phrase("իսկ դա մեծ է կամ հավասար")
+        self.play(FadeIn(binom[1]), FadeIn(binom[2]), run_time=0.8)
+        self.play(FadeIn(binom[3]), run_time=0.6)
+        self.until_phrase("մնացած գումարելիները դրական են")
+        self.play(Indicate(binom[2], color=ORANGE, scale_factor=1.1), run_time=1.2)
+        self.until_phrase("Ուրեմն ալֆա էն-ը չի գերազանցում")
+        self.play(FadeIn(conc), run_time=0.7)
         self.until_phrase("բավական է, որ էն-ը մեծ լինի չորս")
-        rule = ctex(r"N(\varepsilon)=[4/\varepsilon]+1=21", 38).next_to(ineq, RIGHT, buff=0.8)
         self.play(FadeIn(rule), run_time=0.6)
         judged, mk, nr = self.settle(ax, f, 1, 0.2, 21, 0, 5.4, pts)
         self.remove(b)
-        self.until_phrase("Գրքի մեծ էն-ը պահուստով է")
+        self.until_phrase("Իրականում հարմար են նաև ավելի փոքր համարներ")
         n_min = smallest_n(f, 1, 0.2)
         alt = VGroup(DashedLine(ax.c2p(n_min, 0), ax.c2p(n_min, 5.4), color=MUTED, stroke_width=3, dash_length=0.1),
                      tex(str(n_min), 28, MUTED).next_to(ax.c2p(n_min, 5.4), RIGHT, buff=0.08).shift(DOWN * 0.2))
         alt_read = tex(rf"N_{{\min}}={n_min}", 30, MUTED).move_to([PANEL_X, -0.45, 0])
         self.play(Create(alt), FadeIn(alt_read), run_time=0.9)
-        self.play(Wiggle(alt_read, scale_value=1.4), run_time=0.9)
+        self.play(soft_wiggle(alt_read, scale_value=1.4), run_time=0.9)
         self.until_phrase("կարևորն այն է")
         self.play(Circumscribe(nr, color=BLUE, buff=0.12, stroke_width=4), run_time=1.0)
         self.finish_beat()
@@ -590,9 +641,9 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
             return (-0.8) ** k
 
         ax, deco, pts, name = self.example_axes(head, f, [-0.9, 0.75, 0.25], (-0.75, -0.5, -0.25, 0.25, 0.5),
-                                                r"x_n=(-0{,}8)^n")
-        name.move_to([PANEL_X, 2.4, 0])
-        gen = tex(r"q^n\to0,\quad |q|<1", 34, INK).move_to([PANEL_X, 1.8, 0])   # above the x-axis end label "n"
+                                                r"x_n=(-0{,}8)^n", on_axis=True, number=4)
+        name.move_to([PANEL_X, 2.2, 0])                                        # below "Օրինակ 4" (y 2.8)
+        gen = tex(r"q^n\to0,\quad |q|<1", 34, INK).move_to([PANEL_X, 1.6, 0])   # above the x-axis end label "n"
         self.until_phrase("մեկից փոքր մոդուլով թվի")
         self.play(Create(ax), FadeIn(deco), FadeIn(gen), run_time=1.0)
         self.until_phrase("Վերցնենք մինուս զրո ամբողջ ութ")
@@ -619,7 +670,7 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         def f(k):
             return (-1) ** k
 
-        ax, deco, names = self.seq_axes(head, [-1.6, 1.6, 0.5], (-1, 1), y_length=4.3)
+        ax, deco, names = self.seq_axes(head, [-1.6, 1.6, 0.5], (-1, 1), y_length=4.3, on_axis=True)
         pts = self.dots(ax, f)
         name = tex(r"x_n=(-1)^n", 36, BLUE).move_to([PANEL_X + 0.3, 2.3, 0])
         firsts = VGroup(*[tex(f"x_{k}", 26, BLUE).next_to(ax.c2p(k, f(k)), UP if f(k) > 0 else DOWN, buff=0.12)
@@ -630,9 +681,9 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         self.play(LaggedStart(*[FadeIn(d) for d in pts[4:]], lag_ratio=0.05), run_time=1.2)
         rx = PANEL_X + 0.3
         a_ask = tex(r"a=\ ?", 34, ORANGE).move_to([rx, 1.4, 0])
-        self.until_phrase("Ստուգենք՝ կա՞ որևէ ա թիվ")
+        self.until_phrase("Ստուգենք՝ գոյություն ունի՞ որևէ ա թիվ")
         self.play(FadeIn(a_ask), run_time=0.6)
-        self.play(Wiggle(a_ask, scale_value=1.5), run_time=0.9)
+        self.play(soft_wiggle(a_ask, scale_value=1.5), run_time=0.9)
         a, nt = ValueTracker(1.0), ValueTracker(10)
         b = always_redraw(lambda: self.band(ax, a.get_value(), 0.5))
         mk = always_redraw(lambda: self.n_marker(ax, nt.get_value(), -1.6, 1.6))
@@ -652,7 +703,7 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         d_lab = tex("2", 30, INK).next_to(d_arrow, RIGHT, buff=0.1)
         self.play(GrowFromCenter(w_arrow), FadeIn(w_lab), run_time=0.8)
         self.play(GrowFromCenter(d_arrow), FadeIn(d_lab), run_time=0.8)
-        self.play(Wiggle(VGroup(w_lab, d_lab), scale_value=1.6), run_time=0.9)
+        self.play(soft_wiggle(VGroup(w_lab, d_lab), scale_value=1.6), run_time=0.9)
         self.until_phrase("Ինչ ա էլ ընտրենք")
         self.play(FadeOut(w_arrow), FadeOut(w_lab), run_time=0.3)
         for target, rt in ((0.0, 1.1), (-1.0, 1.1), (0.4, 1.0)):
@@ -672,7 +723,7 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         def f(k):
             return math.sqrt(k)
 
-        ax, deco, names = self.seq_axes(head, [0, 6.8, 1], (1, 2, 3, 4, 5, 6), y_length=4.3)
+        ax, deco, names = self.seq_axes(head, [0, 6.8, 1], (1, 2, 3, 4, 5, 6), y_length=4.3, on_axis=True)
         pts = self.dots(ax, f)
         name = tex(r"x_n=\sqrt n", 36, BLUE).move_to([PANEL_X, 2.1, 0])
         self.until_phrase("Սահմանը կարող է լինել նաև անվերջ")
@@ -681,7 +732,7 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         to_inf = tex(r"x_n\to+\infty", 36, INK).move_to([PANEL_X, 1.3, 0])
         self.until_phrase("ձգտում է պլյուս անվերջության")
         self.play(FadeIn(to_inf), run_time=0.6)
-        self.play(Wiggle(to_inf, scale_value=1.4), run_time=0.9)
+        self.play(soft_wiggle(to_inf, scale_value=1.4), run_time=0.9)
         E, nt = ValueTracker(3.0), ValueTracker(9)
         e_line = always_redraw(lambda: VGroup(
             Line(ax.c2p(0, E.get_value()), ax.c2p(NMAX + 1, E.get_value()), color=ORANGE, stroke_width=4),
@@ -727,53 +778,82 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         self.play(FadeIn(finite), run_time=0.7)
         self.until_phrase("կոչվում է զուգամետ")
         self.play(FadeIn(left_h), run_time=0.6)
-        self.play(Wiggle(left_h, scale_value=1.4), run_time=0.8)
+        self.play(soft_wiggle(left_h, scale_value=1.4), run_time=0.8)
         self.until_phrase("հակառակ դեպքում՝ տարամետ")
         self.play(FadeIn(right_h), run_time=0.6)
-        self.play(Wiggle(right_h, scale_value=1.4), run_time=0.8)
+        self.play(soft_wiggle(right_h, scale_value=1.4), run_time=0.8)
         self.until_phrase("առաջին չորսը զուգամետ են")
         self.play(LaggedStart(*[FadeIn(m) for m in left], lag_ratio=0.3), run_time=1.4)
         self.until_phrase("իսկ մինուս մեկի էներորդ աստիճանը")
         self.play(LaggedStart(*[FadeIn(m) for m in right], lag_ratio=0.5), run_time=1.2)
         self.finish_beat()
 
-    # beat 17: uniqueness: two limits a, b; eps = (b - a)/2; the two bands do not meet
+    # beat 17: uniqueness by contradiction, step by step (owner, 2026-12-04: explain it better). Two limits a < b,
+    # eps = (b - a)/2: the bands do not meet; after N_1 every term is in a's band, after N_2 in b's band; after the
+    # larger of the two a term would have to be in both. No real sequence is drawn: none has two limits (the old
+    # version drew 1/n, whose x_1 = 1 also sat above the plot, next to the title).
     def unique(self, head):
         self.beat("unique")
-        ax, deco, names = self.seq_axes(head, [-0.35, 0.85, 0.2], (0.2, 0.4, 0.6, 0.8), y_length=4.3)
+        ax, deco, names = self.seq_axes(head, [-0.35, 0.85, 0.2], (0.2, 0.4, 0.6, 0.8), y_length=4.3, on_axis=True)
         zero = tex("0", 24, MUTED).next_to(ax.c2p(0, 0), LEFT, buff=0.15)
-        pts = self.dots(ax, recip)
-        self.play(Create(ax), FadeIn(deco), FadeIn(zero), FadeIn(names), FadeIn(pts), run_time=1.0)
-        a_v, b_v = 0.0, 0.4
+        names[0].shift(DOWN * 0.32)          # "n" under the axis end: the label "a" goes there (they overlapped)
+        ask = VGroup(MathTex(r"\lim x_n=", r"a", font_size=32, color=INK),
+                     MathTex(r"\lim x_n=", r"b", r"\ ?", font_size=32, color=INK)).arrange(DOWN, buff=0.15,
+                                                                                         aligned_edge=LEFT)
+        ask[0][1].set_color(ORANGE)
+        ask[1][1].set_color(RED)
+        ask.move_to([PANEL_X, 2.25, 0])
+        self.play(Create(ax), FadeIn(deco), FadeIn(zero), FadeIn(names), FadeIn(ask), run_time=1.0)
+        a_v, b_v, e_v, n1, n2 = 0.0, 0.4, 0.2, 12, 22
         lines = VGroup(*[VGroup(DashedLine(ax.c2p(0, v), ax.c2p(NMAX + 1, v), color=c, stroke_width=2.5, dash_length=0.1),
                                 tex(t, 32, c).next_to(ax.c2p(NMAX + 1, v), RIGHT, buff=0.1))
                          for v, t, c in ((a_v, "a", ORANGE), (b_v, "b", RED))])
-        self.until_phrase("Ենթադրենք՝ ունի ա և բե սահմանները")
+        self.until_phrase("Ենթադրենք՝ ա-ն և բե-ն")
         self.play(Create(lines), run_time=0.9)
         self.until_phrase("Վերցնենք էպսիլոնը նրանց հեռավորության կեսը")
         dist = DoubleArrow(ax.c2p(36, a_v), ax.c2p(36, b_v), color=INK, buff=0, stroke_width=4,
                            max_tip_length_to_length_ratio=0.12)
         dist_l = tex(r"b-a", 28, INK).next_to(dist, LEFT, buff=0.1)
-        eq = tex(r"\varepsilon=\frac{b-a}{2}", 36, ORANGE).move_to([PANEL_X, 1.6, 0])
+        eq = tex(r"\varepsilon=\frac{b-a}{2}", 34, ORANGE).move_to([PANEL_X, 1.25, 0])
         self.play(GrowFromCenter(dist), FadeIn(dist_l), FadeIn(eq), run_time=0.9)
-        band_a, band_b = self.band(ax, a_v, 0.2), self.band(ax, b_v, 0.2, color=RED, opacity=0.16)
+        band_a, band_b = self.band(ax, a_v, e_v), self.band(ax, b_v, e_v, color=RED, opacity=0.16)
+        self.until_phrase("Այդ դեպքում ա-ի և բե-ի շուրջ շերտերը")
         self.play(FadeIn(band_a), FadeIn(band_b), FadeOut(dist), FadeOut(dist_l), run_time=0.9)
-        self.until_phrase("Այդ երկու շերտերը չեն հատվում")
-        seam = Line(ax.c2p(0, 0.2), ax.c2p(NMAX + 1, 0.2), color=INK, stroke_width=5)
+        self.until_phrase("չեն հատվում")
+        seam = Line(ax.c2p(0, a_v + e_v), ax.c2p(NMAX + 1, a_v + e_v), color=INK, stroke_width=5)
         self.play(Create(seam), run_time=0.7)
-        self.play(Wiggle(seam, scale_value=1.05), run_time=0.9)
-        self.until_phrase("բոլոր անդամները պետք է լինեն երկու շերտում էլ")
-        mk = self.n_marker(ax, 5, -0.35, 0.85)
-        judged = self.dots(ax, recip, a_v, 0.2, 5)
-        c1 = tex(r"|x_n-a|<\varepsilon", 32, ORANGE).move_to([PANEL_X, 0.6, 0])
-        c2 = tex(r"|x_n-b|<\varepsilon", 32, RED).move_to([PANEL_X, -0.05, 0])
-        self.play(FadeIn(mk), FadeOut(pts), FadeIn(judged), FadeIn(c1), FadeIn(c2), run_time=1.0)
+        self.play(soft_wiggle(seam, scale_value=1.05), run_time=0.9)
+
+        def marker(n, name, color):
+            return VGroup(DashedLine(ax.c2p(n, -0.35), ax.c2p(n, 0.85), color=color, stroke_width=3, dash_length=0.1),
+                          tex(name, 28, color).next_to(ax.c2p(n, 0.85), RIGHT, buff=0.06).shift(DOWN * 0.2))
+
+        def condition(n_tex, ineq, color, y):
+            return VGroup(tex(n_tex, 30, color), tex(ineq, 30, color)).arrange(DOWN, buff=0.1).move_to([PANEL_X, y, 0])
+
+        m1, m2 = marker(n1, "N_1", ORANGE), marker(n2, "N_2", RED)
+        c1 = condition(r"n>N_1", r"|x_n-a|<\varepsilon", ORANGE, 0.15)
+        c2 = condition(r"n>N_2", r"|x_n-b|<\varepsilon", RED, -0.85)
+        self.until_phrase("Քանի որ ա-ն սահման է")
+        self.play(Create(m1), FadeIn(c1), run_time=0.9)
+        self.until_phrase("Քանի որ բե-ն էլ է սահման")
+        self.play(Create(m2), FadeIn(c2), run_time=0.9)
+        # after the larger N: one term x_n would have to be in the orange band and in the red one
+        self.until_phrase("Այս երկու համարներից մեծից հետո")
+        lo, hi = ax.c2p(n2, -0.35), ax.c2p(NMAX + 1, 0.85)
+        region = Rectangle(width=hi[0] - lo[0], height=hi[1] - lo[1], stroke_width=0, fill_color=INK,
+                           fill_opacity=0.08).move_to((lo + hi) / 2)
+        region_l = tex(r"n>\max(N_1,N_2)", 28, INK).move_to(ax.c2p((n2 + NMAX + 1) / 2, 0.73))
+        probe = Dot(ax.c2p(31, 0.08), radius=0.09, color=ORANGE)
+        probe_l = always_redraw(lambda: tex("x_n", 28, INK).next_to(probe, RIGHT, buff=0.1))
+        self.play(FadeIn(region), FadeIn(region_l), FadeIn(probe), FadeIn(probe_l), run_time=0.8)
+        self.play(probe.animate.move_to(ax.c2p(31, 0.32)).set_color(RED), run_time=1.0)
+        self.play(probe.animate.move_to(ax.c2p(31, 0.08)).set_color(ORANGE), run_time=1.0)
         self.until_phrase("Դա անհնար է")
-        cross = Cross(c2, stroke_color=RED, stroke_width=6)
-        self.play(Create(cross), run_time=0.6)
-        self.play(Wiggle(VGroup(c2, cross), scale_value=1.3), run_time=0.9)
+        cross = Cross(probe, stroke_color=RED, stroke_width=6).scale(2.5)
+        self.play(Create(cross), Indicate(seam, color=INK, scale_factor=1.0), run_time=1.0)  # 1.2x covered "0,20"
         self.until_phrase("սահմանը միակն է")
-        verdict = label("սահմանը միակն է", 28, INK).move_to([PANEL_X, -0.9, 0])
+        verdict = label("սահմանը միակն է", 28, INK).move_to([PANEL_X, -1.75, 0])
         self.play(FadeIn(verdict), run_time=0.5)
         self.play(Circumscribe(verdict, color=INK, buff=0.12, stroke_width=3), run_time=1.0)
         self.finish_beat()
@@ -781,7 +861,7 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
     # beat 18: 1/n > 0 but lim = 0: limits keep only non-strict inequalities
     def strict(self, head):
         self.beat("strict")
-        ax, deco, names = self.seq_axes(head, [-0.2, 1.05, 0.25], (0.25, 0.5, 0.75, 1.0), y_length=4.3)
+        ax, deco, names = self.seq_axes(head, [-0.2, 1.05, 0.25], (0.25, 0.5, 0.75, 1.0), y_length=4.3, on_axis=True)
         zero = tex("0", 24, MUTED).next_to(ax.c2p(0, 0), LEFT, buff=0.15)
         pts = self.dots(ax, recip, base=ORANGE)
         self.play(Create(ax), FadeIn(deco), FadeIn(zero), FadeIn(names), FadeIn(pts), run_time=1.0)
@@ -792,7 +872,7 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         axis_hl = Line(ax.c2p(0, 0), ax.c2p(NMAX + 1, 0), color=RED, stroke_width=6)
         lim = tex(r"\lim x_n=0", 34, RED).move_to([PANEL_X, 0.9, 0])
         self.play(Create(axis_hl), FadeIn(lim), run_time=0.9)
-        self.play(Wiggle(lim, scale_value=1.4), run_time=0.9)
+        self.play(soft_wiggle(lim, scale_value=1.4), run_time=0.9)
         self.until_phrase("եթե բոլոր անդամները մեծ են ինչ-որ թվից")
         no = tex(r"x_n>p\ \not\Rightarrow\ a>p", 32, RED).move_to([PANEL_X, 0.0, 0])
         self.play(FadeIn(no), run_time=0.7)
@@ -824,9 +904,9 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         self.until_phrase("Սահմանը խաղ է")
         self.play(FadeIn(row1), run_time=0.7)
         self.until_phrase("նախ էպսիլոն")
-        self.play(Wiggle(d[1], scale_value=1.9), run_time=0.9)
+        self.play(soft_wiggle(d[1], scale_value=1.9), run_time=0.9)
         self.until_phrase("հետո մեծ էն")
-        self.play(Wiggle(d[3], scale_value=1.9), run_time=0.9)
+        self.play(soft_wiggle(d[3], scale_value=1.9), run_time=0.9)
         self.until_phrase("Շրջակայքերի լեզվով")
         self.play(FadeIn(row2), run_time=0.7)
         self.play(Circumscribe(row2, color=ORANGE, buff=0.1, stroke_width=3), run_time=1.0)

@@ -24,14 +24,14 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # sibling modules below
 
 from manim import (  # noqa: E402
-    DOWN, LEFT, RIGHT, TAU, UP, Arrow, Axes, Circle, Circumscribe, Create, DashedLine, Dot, DoubleArrow, FadeIn,
-    FadeOut, GrowArrow, GrowFromCenter, Indicate, LaggedStart, Line, MathTex, Rectangle, RoundedRectangle,
-    SurroundingRectangle, Transform, ValueTracker, VGroup, Wiggle, always_redraw,
+    DOWN, LEFT, RIGHT, UP, Arrow, Axes, Circle, Circumscribe, Create, DashedLine, Dot, DoubleArrow, FadeIn, FadeOut,
+    GrowArrow, GrowFromCenter, Indicate, LaggedStart, Line, MathTex, Rectangle, RoundedRectangle,
+    SurroundingRectangle, Transform, ValueTracker, VGroup, always_redraw,
 )
 
 from _analysis import BG, BLUE, INK, MUTED, ORANGE, RED, fit, label, tex, title  # noqa: E402
 from _template import HouseScene  # noqa: E402
-from narration import NarratedScene  # noqa: E402
+from narration import NarratedScene, soft_wiggle  # noqa: E402
 
 SOURCE = "Վ. Մուսոյան, Մաթեմատիկական անալիզ, մաս 1, կետեր 2.5.2-2.5.4"
 XR = 2.3                                   # sin x / x is drawn on [-XR, XR]
@@ -76,13 +76,6 @@ def dec(v, digits=2):
 def step(v, s=0.05):
     """Readouts move in steps of s, so a sweep compiles a few dozen LaTeX strings instead of one per frame."""
     return round(v / s) * s
-
-
-def soft_wiggle(mob, scale_value=1.1):
-    """A calm wiggle: one sway each way per call and a smaller swell. Owner, 2026-12-04: manim's default (6 shakes,
-    here in about 1 s, swelling up to 2.2x) was too harsh and too quick. Run times stay as they were, so no timing
-    in the video moves."""
-    return Wiggle(mob, scale_value=min(scale_value, 1.5), rotation_angle=0.006 * TAU, n_wiggles=2)
 
 
 class FunctionLimitNarrated(NarratedScene, HouseScene):
