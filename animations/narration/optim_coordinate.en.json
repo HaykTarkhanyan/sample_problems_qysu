@@ -1,0 +1,54 @@
+[
+  {
+    "key": "intro",
+    "text": "Sheet five, parts f and g: coordinate-wise search. The data are the fifty labelled points, and the objective is the linear SVM objective without intercept, with lambda equal to one. But now theta sub two is unknown too. Here is the contour map of f over both parameters."
+  },
+  {
+    "key": "plan",
+    "text": "Start at zero comma zero, and alternate: a golden search over theta sub one with theta sub two fixed, then over theta sub two with theta sub one fixed, ten searches in all, each on minus three to three, with the sheet's stopping test. Each slice of a convex function is convex, so golden search is valid in each."
+  },
+  {
+    "key": "search1",
+    "text": "Search one runs along the line theta sub two equals zero. Its probes close in, then the same probe wins twice, and the sheet's test stops, with the bracket still wide. It returns minus one point five eight, and f drops from fifty to about thirty seven point nine."
+  },
+  {
+    "key": "search2",
+    "text": "Search two runs vertically through that point, and returns one point five eight. f drops to about thirty two point five."
+  },
+  {
+    "key": "search3",
+    "text": "Search three, horizontal again, returns minus two point one two, with f about twenty nine point seven four."
+  },
+  {
+    "key": "stuck",
+    "text": "Searches four to ten return the points they start from. Nothing changes."
+  },
+  {
+    "key": "zigzag",
+    "text": "Part g: the trace is an orthogonal zig zag. Every move is parallel to an axis, and every turn is a right angle."
+  },
+  {
+    "key": "why_stuck",
+    "text": "Why did it freeze? With the solution's early stop, a search can only return one of the few probes it visits, marked on the axes, and the next search returns the same point. The true minimum is at about minus two point one nine five, one point six five two, with f about twenty nine point six four seven."
+  },
+  {
+    "key": "repair",
+    "text": "With the repaired golden search, which uses the lecture's stopping rule, the zig zag goes on, with steps that shrink overall. After the sheet's ten searches, f is about twenty nine point seven zero."
+  },
+  {
+    "key": "slow",
+    "text": "Still not there. The level curves are tilted: the two parameters are coupled, and moves parallel to the axes cannot follow the diagonal valley. Even with exact line searches, the distance to the minimum first drops below zero point zero zero one at search twenty seven."
+  },
+  {
+    "key": "caution",
+    "text": "Here, exact searches do reach the minimum, but not on every function. On a non-smooth one, coordinate descent can stall at a corner where only a diagonal step would help. Sheet twelve, exercise two shows exactly that."
+  },
+  {
+    "key": "boundary",
+    "text": "Back in data space, the minimizer gives this decision boundary. With lambda equal to one, the regularization is strong: thirty seven points have a margin below one, two lie exactly on it, and seven are misclassified."
+  },
+  {
+    "key": "takeaway",
+    "text": "To sum up. Coordinate-wise search turns one problem in two variables into a chain of problems in one variable, tracing an orthogonal zig zag. It is only as good as its line searches, slow when the parameters are coupled, and it can stall on non-smooth functions."
+  }
+]

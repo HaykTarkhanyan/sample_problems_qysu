@@ -1,0 +1,90 @@
+[
+  {
+    "key": "intro",
+    "text": "Sheet five, exercise one, parts a to e: golden ratio search and Brent's method. The data are fifty points in the unit square, labelled plus one, shown as circles, or minus one, shown as crosses."
+  },
+  {
+    "key": "score",
+    "text": "A linear classifier without intercept scores a point by theta, transposed, times x. The score times the label is the signed margin. It is positive on the correct side of the boundary, which passes through the origin."
+  },
+  {
+    "key": "margin",
+    "text": "The hinge loss is the maximum of zero and one minus the margin. A margin of one point five costs nothing. A margin of zero point five costs zero point five, and minus zero point five costs one point five."
+  },
+  {
+    "key": "objective",
+    "text": "The objective f adds the fifty hinge losses to the squared length of theta, with lambda equal to one."
+  },
+  {
+    "key": "space",
+    "text": "Now switch to parameter space: each point is one theta, and the contours show f. For parts a to e, we fix theta sub two at two, and search theta sub one between minus three and three, along this line."
+  },
+  {
+    "key": "convex_f",
+    "text": "Golden ratio search needs a single valley, and a convex function has one. And f is convex: the squared length is convex, each hinge loss is a maximum of affine functions, and sums keep convexity."
+  },
+  {
+    "key": "convex_a",
+    "text": "Part a: if f is convex, every slice, g sub c of x, equal to f of x and c, is convex. The weighted average of the points x comma c and y comma c stays on the line. So convexity of f there is exactly convexity of g sub c."
+  },
+  {
+    "key": "form",
+    "text": "Part b: the geometric form of the SVM gives each point a slack, zeta sub i, at least one minus the margin, and at least zero. For a fixed theta, the smallest allowed slack is exactly the hinge loss. Substituting it removes all fifty slacks and their constraints. What is left is unconstrained, and with theta sub two fixed, one variable on an interval."
+  },
+  {
+    "key": "golden_idea",
+    "text": "Part c: golden ratio search keeps a bracket, from l to r, around the minimum, and compares two inner points. The minimum cannot lie beyond the worse one, so that piece is cut off."
+  },
+  {
+    "key": "golden_why",
+    "text": "Where do the inner points go? Shrink by the same factor phi in every step, and reuse the kept point. That gives phi squared plus phi minus one equals zero, so phi is about zero point six one eight."
+  },
+  {
+    "key": "golden_run",
+    "text": "The solution's run. Step one compares minus zero point seven one with plus zero point seven one, and cuts off the right part. Steps two, three and four cut at minus zero point seven one, minus one point five eight, and minus two point one two. In step five, the right point wins for the first time."
+  },
+  {
+    "key": "golden_stop",
+    "text": "The best point, minus two point four six, won twice, so it did not move, and the solution's test stops. Theta sub one is about minus two point four five nine, and f about twenty nine point nine one."
+  },
+  {
+    "key": "golden_caveat",
+    "text": "But an unchanged winner is normal in golden search. It proves nothing. The bracket is still about zero point five four wide, and the true minimizer is about minus two point four three five. That is an error of zero point zero two four, more than the requested zero point zero one."
+  },
+  {
+    "key": "golden_repair",
+    "text": "The repaired run uses the lecture's stopping rule: stop when the two inner points are closer than zero point zero one. It also reuses the kept value, so each step needs one new evaluation. It takes eleven steps and thirteen evaluations, and lands within about zero point zero zero seven."
+  },
+  {
+    "key": "parabola",
+    "text": "Part d: a parabola, a x squared plus b x plus c, through three points with distinct x values gives three linear equations. The matrix rows are x squared, x, and one, and distinct x values make it invertible."
+  },
+  {
+    "key": "vertex",
+    "text": "If a is positive, the lowest point is at minus b over two a: Brent's next guess. Near a smooth minimum, the parabola fits well. Our slice has corners, so here it is only an approximation."
+  },
+  {
+    "key": "brent_start",
+    "text": "Part e, the sheet's simplified Brent. After one golden step, a parabola through the bracket ends and the inner point proposes about minus two point seven. It beats the inner point, so the bracket shrinks."
+  },
+  {
+    "key": "brent_more",
+    "text": "The next vertices are about minus two point three one, and minus two point four one. See how far the parabola's prediction can be from the real f: the corners at work."
+  },
+  {
+    "key": "brent_stop",
+    "text": "The fourth vertex, about minus two point four five seven, is predicted at twenty nine point eight eight, but really scores twenty nine point nine one one, worse than the best, twenty nine point nine zero three. The best point stays, the same test stops, and the result, minus two point four zero nine, is off by zero point zero two six."
+  },
+  {
+    "key": "brent_repair",
+    "text": "The full Brent method, in R's optimize, accepts a parabola step only inside the bracket, and shorter than half the step before last. Otherwise it takes a golden step, and it stops on the bracket width. It evaluates thirteen distinct points, and lands within about zero point zero zero one three."
+  },
+  {
+    "key": "compare",
+    "text": "Side by side: the solution's runs miss by zero point zero two four and zero point zero two six. The repaired runs, with thirteen distinct points each, are within zero point zero one, and optimize ends closer. On a smooth function the gap is much bigger: the lecture's example needs forty five golden steps, but only fifteen Brent steps."
+  },
+  {
+    "key": "takeaway",
+    "text": "To sum up. Golden ratio search shrinks a bracket by zero point six one eight per step, with one new evaluation, and should stop when its two inner points are close, not on an unchanged best point. Brent jumps to a parabola's vertex, needs golden steps as a safeguard, and is fastest near a smooth minimum."
+  }
+]
