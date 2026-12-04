@@ -1,0 +1,22 @@
+title = "Lean / Riemann hypothesis explainer: research, design, Codex review (session started in ughegh_amprop)"
+date = "2026-12-04"
+time = "20:37"
+areas = ["lean_riemann", "_knowledge", "_claude_inbox", "DECISIONS.md"]
+
+done = [
+  "Researched the 20 Nov 2026 release (Alpöge with Claude, 17,374,215 lines of Lean) from primary sources: Alpöge's note, Sutherland's check logs, the Lean FRO statement, the Xena post (Buzzard's four questions), Mathlib's RiemannHypothesis and riemannZeta_one; fact sheet _knowledge/lean_riemann_facts.md with [P]/[S]/[V] tags",
+  "Hayk's brief: Q1 ~10 min, mostly Lean; Q2 all Manim; Q3 TTS only for the final, a silent draft with text on screen first, no spending now; then 'prep all and save in the saple_mprobelms_qysu'",
+  "Design lean_riemann/PLAN.md: 24 beats, 6,800 characters (voice measured at 12.0 chars/s on the 10 manifests here), draft mode (draft manifest + NarratedScene change), Lean snippets checked in a real Lean before use",
+  "Codex review (gpt-6.1-sol xhigh, web search): 25 findings, all verified against sources and code, all applied; report kept as lean_riemann/CODEX_REVIEW.md",
+  "DECISIONS #38; _claude_inbox note for the next session here",
+]
+pending = [
+  "Hayk's comments on lean_riemann/PLAN.html, then his approval (Q4)",
+  "[V] items: Schoenfeld's exact bound and range, when Mathlib got RiemannHypothesis, Platt-Trudgian, the Clay prize year and amount",
+]
+next = [
+  "After approval: a build plan; mpmath pinned; tools/draft_manifest.py and the NarratedScene draft mode; Lean snippets run for real; the Armenian narration and the scene; a silent draft render (no paid calls until Hayk says so)",
+]
+files = ["lean_riemann/PLAN.md", "lean_riemann/PLAN.html", "lean_riemann/CODEX_REVIEW.md", "_knowledge/lean_riemann_facts.md", "_claude_inbox/2026-12-04-2140_lean_riemann_video.md"]
+commits = ["61144e9 design, fact sheet, DECISIONS #38, inbox note"]
+notes = "No site files changed, so the Pages workflow (paths: site/**) did not run."
