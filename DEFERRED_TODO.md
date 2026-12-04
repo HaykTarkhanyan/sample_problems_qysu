@@ -2,6 +2,21 @@
 
 Topics cut from current work so they are not lost.
 
+- **GCP quota requests (owner, 2026-12-04: "park this"; drafts reviewed by nobody yet).** Trial project
+  `project-313180ba-2c4a-4140-982`. On 4 Dec the Cloud Quotas API (enabled that day) said `isEligible: true` for both
+  CPUs (all regions, now 16) and GPUs (all regions, now 0). Google's free-trial page lists quota increases and GPUs as
+  restricted during the trial, and forum reports say GPU requests from trial accounts are usually refused; upgrading
+  lifts that but ends the no-charge protection. Contact email for the requests: the GCP account's own address (owner
+  OK, Q8). Drafts:
+  - CPUs (all regions) 16 -> 32 (Q6 options: 32 / 48): "I run short CPU batch jobs for my university work at LMU
+    Munich: rendering math teaching videos with Manim (CPU only) and statistics experiments. Every job runs on VMs in
+    europe-west1 that delete themselves after a few hours at most. With 16 vCPUs only one job fits at a time; 32 would
+    let two run side by side. Expected use: a few hours per week."
+  - GPUs (all regions) 0 -> 1 and NVIDIA L4 (or T4) in europe-west1 0 -> 1 (Q7): "Fine-tuning and evaluating small
+    open models (embedding models and small language models) for my thesis at LMU Munich. One GPU at a time, on a
+    short-lived VM in europe-west1 that deletes itself when the job ends. Expected use: a few hours per week."
+  Submit through the console (IAM & Admin > Quotas > Edit) or the Cloud Quotas API (`quotaPreferences`).
+
 - **Quantifier wording in the other narrated videos (owner, 2026-12-04: "all but not now"):** A84 of the style guide
   (∀ = «ցանկացած», ∃ = «գոյություն ունի», not «ամեն», «կա») was applied only to FunctionLimitNarrated. A rough count
   on 2026-12-04 found «ամեն» or «կա» in 15 other `animations/narration/*.hy.json` files (1-9 places each; check each
