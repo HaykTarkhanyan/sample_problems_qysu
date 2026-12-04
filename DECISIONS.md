@@ -2,6 +2,24 @@
 
 Newest first. Superseded entries stay, marked as such.
 
+## 38. The Lean / Riemann hypothesis explainer is built here in Manim, TTS-voiced, with a silent draft first
+
+- **Date / status:** 2026-12-04, active, design not yet approved (owner, in a session started in ughegh_amprop: Q1 "10
+  min ... but mostly just explain lean", Q2 all Manim, Q3 "only tts, but just do text on screen first in any place or
+  no text at all, dont spend money now", then "prep all and save in the saple_mprobelms_qysu and i later work on it
+  there, that folder is more suitable").
+- **Decision:** a ~10 min general-audience video in `animations/` (key `lean_riemann`), planned in
+  `lean_riemann/PLAN.md` with facts in `_knowledge/lean_riemann_facts.md`; first a silent draft with the narration
+  text on screen (a draft manifest with estimated lengths), the Gemini TTS voice only after the owner says so; no
+  paid calls until then.
+- **Why:** the maths (prime staircase, zeta zeros) and Lean code suit Manim, and this repo's narrated pipeline already
+  made 4-10 min videos with this voice; the draft mode lets the whole video be reviewed for free and re-times itself
+  when the voice arrives.
+- **Alternatives rejected:** the ughegh_amprop Remotion pipeline with Manim clips (two toolchains, each clip timed by
+  hand); all Remotion (maths drawn by hand in SVG); voicing a TTS draft right away (owner: no spending now).
+- **What would change this:** the owner choosing his own voice, a different channel's look, or the draft mode costing
+  more to build than it saves in review rounds.
+
 ## 37. Narrated analysis videos go to umath, Unlisted, in the playlist «Մաթեմատիկական անալիզ՝ անիմացիաներով»
 
 - **Date / status:** 2026-12-04, active (owner: "use pw open youtube studio create playlist called math analysis

@@ -1,0 +1,344 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Video: how a proof can be checked before people fully understand it (Lean and the Riemann hypothesis)</title><style>
+:root { color-scheme: light dark; --text: #1f2328; --muted: #59636e; --line: #d1d9e0; --soft: #f6f8fa; --link: #0033a0; }
+@media (prefers-color-scheme: dark) { :root { --text: #e6edf3; --muted: #9198a1; --line: #3d444d; --soft: #161b22; --link: #79a6ff; } }
+body { margin: 0 auto; max-width: 980px; padding: 24px 16px 64px; color: var(--text); background: Canvas;
+       font: 16px/1.6 system-ui, "Segoe UI", sans-serif; }
+a { color: var(--link); }
+nav { background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 10px 18px; margin: 16px 0 24px; }
+nav ul { margin: 6px 0; padding-left: 18px; }
+nav ul ul { font-size: .93em; }
+nav a { text-decoration: none; }
+nav a.here { font-weight: 700; text-decoration: underline; }
+@media (min-width: 1280px) {
+  nav { position: fixed; top: 16px; left: 16px; width: 248px; max-height: calc(100vh - 32px); overflow-y: auto;
+        margin: 0; box-sizing: border-box; font-size: .9em; line-height: 1.4; }
+  nav li { margin: 4px 0; }
+  body { margin-left: max(288px, calc((100vw - 980px) / 2)); margin-right: auto; }
+}
+details { border-top: 1px solid var(--line); padding: 8px 0; }
+summary { cursor: pointer; font-size: 1.3em; font-weight: 650; padding: 4px 0; }
+.table { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: .94em; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: var(--soft); }
+code { background: var(--soft); border-radius: 4px; padding: 1px 5px; font-size: .9em; }
+pre { background: var(--soft); border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { padding: 0; }
+img { max-width: 100%; }
+</style></head><body><h1 id="video-how-a-proof-can-be-checked-before-people-fully-understand-it-lean-and-the-riemann-hypothesis">Video: how a proof can be checked before people fully understand it (Lean and the Riemann hypothesis)</h1>
+<p>Design for a ~10 min narrated Manim video, written 2026-12-04 with Hayk (a session started in <code>ughegh_amprop</code>, moved here because this repo has the Manim pipeline: "that folder is more suitable"). Facts and sources: <code>../_knowledge/lean_riemann_facts.md</code>. Codex reviewed the first version the same day (<code>CODEX_REVIEW.md</code>, 25 findings, all checked against the sources and the code and applied; see the last section). Status: <strong>design, waiting for Hayk's approval</strong>; nothing built yet.</p>
+<nav><strong>Contents</strong><ul><li><a href="#intent">Intent</a></li><li><a href="#goals-non-goals-anti-goals">Goals, non-goals, anti-goals</a></li><li><a href="#constraints">Constraints</a></li><li><a href="#approaches-q2-hayk-chose-a">Approaches (Q2, Hayk chose A)</a></li><li><a href="#decided-by-hayk">Decided by Hayk</a></li><li><a href="#the-beats-my-proposal">The beats (my proposal)</a></li><li><a href="#draft-mode-silent-free">Draft mode (silent, free)</a></li><li><a href="#lean-on-screen">Lean on screen</a></li><li><a href="#left-to-the-builder">Left to the builder</a></li><li><a href="#open-not-needed-yet">Open, not needed yet</a></li><li><a href="#codex-review-2026-12-04-what-changed">Codex review (2026-12-04): what changed</a></li></ul></nav><details open id="intent"><summary>Intent</summary>
+<p>On 20 Nov 2026 Levent Alpöge, who works at Anthropic, released with Claude (Anthropic's model) a proof of the Riemann hypothesis as 17.4 million lines of Lean and no paper. He wrote that he has not mastered the mathematics around it. Partial human guides appeared within a week, but no complete, independently understood account exists yet. Still, the Lean community stated "full confidence" a day after the release. The video answers: <strong>how can anyone be sure?</strong> The answer is mostly an explanation of Lean, a program that checks a formal proof step by step, and of the other things people still have to check: what the statement means and which axioms the proof rests on.</p>
+<p>Hayk's brief (Q1): ~10 min; quickly what happened, then why RH matters without assuming much maths, why we are sure it is right and what changes, "but mostly just explain lean".</p>
+</details><details open id="goals-non-goals-anti-goals"><summary>Goals, non-goals, anti-goals</summary>
+<ul>
+<li><strong>Goals:</strong> a viewer with school maths understands (1) what RH says and why people cared, (2) what Lean checks and why a proof too big to read can still be checked, (3) exactly what is trusted, what is checked by people, and what is still open.</li>
+<li><strong>Non-goals:</strong> the mathematics of the proof itself; teaching Lean programming; the analytic continuation of zeta.</li>
+<li><strong>Anti-goals:</strong>
+<ul>
+<li>hype ("AI solved maths", "mathematicians are finished");</li>
+<li>saying it is peer-reviewed or that the prize was given; the Clay prize has its own process (publication, two years after publication, general acceptance);</li>
+<li>"nobody understands any of it" (partial guides exist);</li>
+<li>Lean as a truth machine: Lean checks whether this proof establishes this statement; a rejected proof does not show the statement is false;</li>
+<li>"the kernel is the only thing to trust";</li>
+<li>an advert for Anthropic: Alpöge's employer is said on screen, Claude's part is attributed to the authors, and the verdicts come from outside voices (Lean FRO, Buzzard, Sutherland, Tao, Maynard, Radziwill's criticism);</li>
+<li>"RH breaks encryption" (no source); "primes become regular" (RH bounds the total drift, not the gaps);</li>
+<li>a formula or a term left unexplained.</li>
+</ul></li>
+</ul>
+</details><details open id="constraints"><summary>Constraints</summary>
+<ul>
+<li><strong>No paid calls yet</strong> (Hayk, Q3: "dont spend money now"): no TTS, no cloud render. First a silent draft with the narration text on screen (see "Draft mode").</li>
+<li>Final voice: TTS only (Q3), Gemini Sadaltager through <code>tools/tts_gemini.py</code>, then <code>soften_breaths.py</code> and <code>level_narration.py</code>.</li>
+<li>Manim 0.22.1 in <code>animations/</code>, house style <code>animations/AUTHORING.md</code> (palette BG / INK / MUTED / BLUE / RED / ORANGE only, Arial, layout, <code>HouseScene</code>), <code>NarratedScene</code>. Colours: BLUE = accepted / checked, RED = rejected, ORANGE = open or pending; no green anywhere.</li>
+<li>Renders: serial <code>-ql</code> (480p15) previews and a <code>-qm</code> (720p30) final on the laptop, or the GCP split render later. <code>render_check.py</code> has a fixed 1.5 MB budget for 720p (AUTHORING.md is for short page videos): give it a configurable size budget for this video and keep the strict layout checks.</li>
+<li>Add <code>mpmath</code> to <code>animations/pyproject.toml</code> (pinned with <code>==</code>, locked with uv) for the zeros and the prime-count curves; compute the data once, outside per-frame updaters.</li>
+<li>Armenian everywhere the viewer sees or hears it, through the <code>armenian-style-guide</code> skill and its lint, 0 errors.</li>
+<li><strong>Length:</strong> the voice speaks 12.0 characters a second (measured on the 10 manifests in <code>animations/media/narration/</code>: 11.5-12.5). Budget: <strong>6,800 characters ≈ 9:27 of speech + 24 × 0.35 s beat padding ≈ 9:35, leaving ~25 s for holds</strong>. Sections: hook 0:25, what happened 0:55, RH 2:00, Lean 4:00, verification 2:10, close 0:30.</li>
+<li>Every number on screen or in the voice is in the fact sheet with its source; [V] items are checked first or left out.</li>
+</ul>
+</details><details open id="approaches-q2-hayk-chose-a"><summary>Approaches (Q2, Hayk chose A)</summary>
+<ul>
+<li><strong>A. All Manim, on this repo's narrated pipeline (chosen).</strong> Maths and Lean code are Manim's strengths; the pipeline already made 4-10 min narrated videos with this voice. Cost: subtitles as an <code>.srt</code>, not burned-in captions.</li>
+<li>B. The <code>ughegh_amprop/03_shorts</code> Remotion pipeline with Manim clips for the maths: two toolchains, each clip timed to the voice by hand.</li>
+<li>C. All Remotion: the maths drawn by hand in SVG; weak for this topic.</li>
+</ul>
+</details><details open id="decided-by-hayk"><summary>Decided by Hayk</summary>
+<ul>
+<li>Q1: ~10 min; what happened (short), why RH matters (no maths assumed), why we are sure, what changes; most time on Lean. Q2: all Manim. Q3: TTS for the final; a draft with text on screen or no text first; no spending now.</li>
+<li>Location: this repo (scene in <code>animations/</code>, plan and notes in <code>lean_riemann/</code>).</li>
+</ul>
+</details><details open id="the-beats-my-proposal"><summary>The beats (my proposal)</summary>
+<p>Key <code>lean_riemann</code>, class <code>LeanRiemannNarrated</code>. Character budgets are targets.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>key</th>
+<th>content</th>
+<th>visual</th>
+<th>chars</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td><strong>hook (0:25)</strong></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>1</td>
+<td>hook</td>
+<td>a proof of RH released as 17 million lines; its author says he has not mastered it; the checkers say "full confidence". How?</td>
+<td>code lines racing, a counter to 17,374,215; the FRO quote card</td>
+<td>280</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>what happened (0:55)</strong></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td>release</td>
+<td>Alpöge, who works at Anthropic, the company that makes Claude, with Claude, 6 Oct to 16 Nov; 175,187 files; only Lean, no paper (his "250,000+ pages" joke); by the authors' account Claude did much of the final work</td>
+<td>a timeline; a file counter; a page stack that topples</td>
+<td>380</td>
+</tr>
+<tr>
+<td>3</td>
+<td>status</td>
+<td>Lean FRO statement the next day; Tao and Maynard; Radziwill: the symbols are valid, but "why?" is not answered; partial human guides already exist; no complete journal account yet; Clay: understanding will be "arduous", the prize has its own process</td>
+<td>quote cards; a status list, open items ORANGE</td>
+<td>300</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>why RH matters (2:00)</strong></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>4</td>
+<td>primes</td>
+<td>primes: the building blocks; they look random</td>
+<td>a 1-100 grid, primes lighting up</td>
+<td>220</td>
+</tr>
+<tr>
+<td>5</td>
+<td>counting</td>
+<td>how many primes below x? a smooth estimate (named li(x) on screen) follows the count, with drift</td>
+<td>the prime staircase against li(x)</td>
+<td>300</td>
+</tr>
+<tr>
+<td>6</td>
+<td>riemann</td>
+<td>Riemann's 9-page paper (1859, his only one on number theory): a function takes an input and gives an output; a zero is an input with output 0; here an input has two coordinates, so it is a point; zeta's zeros make the drift</td>
+<td>the staircase rebuilt by adding one wave per zero (mpmath)</td>
+<td>330</td>
+</tr>
+<tr>
+<td>7</td>
+<td>line</td>
+<td>RH: all the zeros of this kind (the ones at -2, -4, -6 excluded) have first coordinate ½; the dots are inputs, not primes; computers checked trillions; checking is not proving</td>
+<td>the strip with ½ marked, zeros on the line, a counter</td>
+<td>320</td>
+</tr>
+<tr>
+<td>8</td>
+<td>stakes</td>
+<td>RH puts a strong ceiling on how far the count can drift from li(x) (it does not make the gaps regular); results proved "if RH is true", e.g. Schoenfeld's bound (1976); Millennium Prize</td>
+<td>the allowed error envelope around li(x); a Schoenfeld card stamped «եթե»</td>
+<td>270</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Lean (4:00)</strong></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>9</td>
+<td>proof</td>
+<td>a proof: a chain of small steps, each following by the rules</td>
+<td>a chain of steps</td>
+<td>220</td>
+</tr>
+<tr>
+<td>10</td>
+<td>errors</td>
+<td>people miss broken links: Wiles 1993 (gap found through Katz's questions, fixed 1994); Kepler, referees "99% certain" (2003)</td>
+<td>a cracked link; a 99% gauge</td>
+<td>350</td>
+</tr>
+<tr>
+<td>11</td>
+<td>lean</td>
+<td>Lean: a statement is written as code, so is its proof, and the computer checks every step (de Moura, Microsoft Research, 2013; Lean 4, 2021)</td>
+<td>an editor window</td>
+<td>300</td>
+</tr>
+<tr>
+<td>12</td>
+<td>tiny</td>
+<td><code>2 + 2 = 4</code> with <code>rfl</code>: this proof accepted; with 5: this proof rejected (a failed proof does not show a statement false); <code>n + 0 = n</code> for every n, without listing numbers</td>
+<td>real code and messages; BLUE / RED labels "this proof accepted / rejected"</td>
+<td>330</td>
+</tr>
+<tr>
+<td>13</td>
+<td>sorry</td>
+<td><code>example : 2 + 2 = 5 := by sorry</code> compiles, with only a warning: <code>sorry</code> means "trust me"; so compiling is not enough: the final theorem's dependencies are searched for <code>sorryAx</code> and any unapproved axiom</td>
+<td>the warning, a "compiled" note in MUTED, then the axiom report with <code>sorryAx</code> in RED</td>
+<td>300</td>
+</tr>
+<tr>
+<td>14</td>
+<td>tactics</td>
+<td>people (or an AI) write big steps; Lean expands them into tiny ones; the kernel checks the tiny ones</td>
+<td>one line fanning out into a tree, a funnel into a small box</td>
+<td>330</td>
+</tr>
+<tr>
+<td>15</td>
+<td>kernel</td>
+<td>the kernel checks the formal derivation; it is small, so people can inspect it, and separately written checkers guard against a bug in one of them (de Bruijn); what the statement means and which axioms are used are checked as well</td>
+<td>a 17M-line tower beside a small box; two more boxes</td>
+<td>300</td>
+</tr>
+<tr>
+<td>16</td>
+<td>mathlib</td>
+<td>Mathlib: 297,871 theorems, 772 contributors; the RH statement was there before this proof (file by David Loeffler, 2023); read clause by clause</td>
+<td>library shelves; the definition, reformatted (below), clause by clause</td>
+<td>330</td>
+</tr>
+<tr>
+<td>17</td>
+<td>ai</td>
+<td>an AI can be confidently wrong; Lean does not care who wrote a step; that is why the proof came as Lean, not prose</td>
+<td>a writer producing lines, the kernel passing BLUE and stopping RED</td>
+<td>320</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>why we are sure (2:10)</strong></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>18</td>
+<td>four</td>
+<td>Buzzard's four questions: does the formal statement say what mathematicians mean? does it compile? does it prove exactly the trusted statement? does it exploit a kernel bug?</td>
+<td>a four-row checklist</td>
+<td>260</td>
+</tr>
+<tr>
+<td>19</td>
+<td>meaning</td>
+<td>the trick it guards against: redefine "prime" to mean "equal to 2", then "every prime equals 2" is proved; matching names or printed text is not enough; the comparison checks the meanings, against a file that imports only Mathlib</td>
+<td>the fake proof; trusted statement + definitions -&gt; comparison &lt;- submitted theorem + definitions</td>
+<td>300</td>
+</tr>
+<tr>
+<td>20</td>
+<td>statement</td>
+<td>the human part: ζ has no value at 1, but Mathlib's ζ is defined on all inputs, so it carries a conventional one there, about -0.98; were it 0, a carelessly written statement would be false; hence <code>s ≠ 1</code></td>
+<td>the definition with <code>s ≠ 1</code> highlighted; ζ(1) on a number line</td>
+<td>330</td>
+</tr>
+<tr>
+<td>21</td>
+<td>checkers</td>
+<td>different checkers, by different people, in different languages, all accept; one single-threaded check with default settings took about 48 hours and 82.6 GiB of RAM; only the three standard axioms, no assumed RH, no unfinished lemmas</td>
+<td>checker boxes turning BLUE one by one; the card "standard foundations only"</td>
+<td>340</td>
+</tr>
+<tr>
+<td>22</td>
+<td>open</td>
+<td>known: this formal statement has a checked formal proof; still open: a complete human account and the "why"; Alpöge expects big simplifications, Maynard calls one part "remarkably simple"</td>
+<td>two columns</td>
+<td>330</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>what changes (0:30)</strong></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>23</td>
+<td>changes</td>
+<td>results whose only remaining assumption was RH, like Schoenfeld's bound, now hold; turning the proof's ideas into new methods takes more work; the proof was already rewritten in two shorter editions (477,124 and 112,827 lines, 25 Nov)</td>
+<td>the «եթե» stamp leaving the Schoenfeld card; two bars branching from the original</td>
+<td>250</td>
+</tr>
+<tr>
+<td>24</td>
+<td>close</td>
+<td>takeaway: Lean checks whether this formal proof establishes this formal statement; "why is it true?" is still ours</td>
+<td>the takeaway card stays</td>
+<td>110</td>
+</tr>
+</tbody>
+</table></div>
+<p>Total 6,800 characters.</p>
+</details><details open id="draft-mode-silent-free"><summary>Draft mode (silent, free)</summary>
+<p>So the whole video can be watched before any voice is paid for:</p>
+<ul>
+<li><code>animations/tools/draft_manifest.py narration/&lt;key&gt;.hy.json media/narration/&lt;key&gt;/</code> writes a manifest in the shape of <code>tts_gemini.py</code>'s, with <code>"draft": true</code> at the top, <code>"seconds" = len(text) / 12.0</code> and no audio file per beat. It refuses to overwrite a manifest that has audio files.</li>
+<li><code>NarratedScene</code>: a beat without a file is allowed only when the manifest says <code>"draft": true</code>; in a final manifest a missing file stays an error. <code>say()</code> still returns at once. In draft mode it builds the beat's caption cues up front (sentences split at <code>։</code> followed by whitespace, keeping the punctuation and the character offsets; <code>՞</code> is part of a word; a long sentence is split again at word boundaries), pre-wrapped with measured Arial widths at size 24, at most two lines, never below size 22. A time-based updater shows the cue whose offset has been reached during the following plays and waits; it is removed when the next beat starts. The strip sits in a band at the bottom that the scene's layout never uses (the same band stays free in the final), and <code>fade_all</code> keeps it.</li>
+<li><code>add_subcaption</code> stays in both modes, so the <code>.srt</code> exists.</li>
+<li>Timing is approximate: <code>until_phrase</code> uses the phrase's share of the characters, and <code>until()</code> / <code>finish_beat()</code> can only add waits. Keep each beat's animations inside its estimated length (scale or cap run times); after the TTS run, check phrase sync and overruns with <code>render_check --holds</code> before the final. Replacing the manifest alone does not guarantee sync.</li>
+</ul>
+</details><details open id="lean-on-screen"><summary>Lean on screen</summary>
+<ul>
+<li><p>Manim's <code>Code</code> with <code>language="lean4"</code> (Pygments 2.21.0 here has <code>Lean4Lexer</code>, checked 2026-12-04) and a custom Pygments style limited to the house palette, background BG (Manim's default theme is <code>vim</code>).</p></li>
+<li><p>Every snippet and message is real: run each in the Lean web editor (<a href="https://live.lean-lang.org">https://live.lean-lang.org</a>, via Playwright) or a local Lean and copy the exact error and warning texts: <code>example : 2 + 2 = 4 := rfl</code>, the same with 5, <code>example (n : Nat) : n + 0 = n := rfl</code>, <code>example : 2 + 2 = 5 := by sorry</code>, the redefined-prime trick, and the <code>#print axioms</code> output (propext, Classical.choice, Quot.sound).</p></li>
+<li><p>The RH definition, reformatted with whitespace only and revealed one clause at a time, never shrunk below the size floor:</p>
+<pre class="lean"><code>def RiemannHypothesis : Prop :=
+  ∀ (s : ℂ)
+    (_ : riemannZeta s = 0)
+    (_ : ¬∃ n : ℕ, s = -2 * (n + 1))
+    (_ : s ≠ 1),
+    s.re = 1 / 2</code></pre></li>
+</ul>
+</details><details open id="left-to-the-builder"><summary>Left to the builder</summary>
+<p>The Armenian wording; beat splits within the budget; helper functions; which colour is which object beyond the accepted / rejected / open rule; whether the prime staircase uses Riemann's formula for pi(x) or a simpler weighted version (the voice names only what is drawn); how metaphors look (chains, funnels, towers are pictures, never dressed up as data).</p>
+</details><details open id="open-not-needed-yet"><summary>Open, not needed yet</summary>
+<ul>
+<li>Channel (umath, ughegh_amprop or another): decide at upload; the audience is fixed either way.</li>
+<li>Who writes it: a Claude session, or a Codex session (DECISIONS #34) with a separate explainer brief, not <code>codex_video_brief.md</code>: that one sets 15-20 beats, 4,000-5,200 characters, course colours (eps, delta) and forbids editing shared helpers, while this video needs 24 beats, 6,800 characters and the draft-mode change to <code>narration.py</code>.</li>
+<li>[V] items in the fact sheet: Schoenfeld's exact statement and range, when Mathlib got the RH definition, Platt-Trudgian, the Clay prize year and amount.</li>
+</ul>
+</details><details open id="codex-review-2026-12-04-what-changed"><summary>Codex review (2026-12-04): what changed</summary>
+<p>All 25 findings were checked (web claims by fetching the pages, code claims in the repo) and applied: the softer premise (Rubinstein's two guides exist); the kernel is not the only trust point; the Artin / weak Goldbach examples replaced with Schoenfeld's bound; the <code>sorry</code> beat shows that incomplete proofs compile; accepted / rejected <em>proofs</em>, not truths; a beat on meaning versus names (the redefined "prime"); what a function, a zero and the strip are; li(x) named and "orderly primes" dropped; Alpöge's employer on screen; Radziwill's criticism; status and Clay wording; total-line counts from Sutherland's audit as two branches; 48 hours as one configuration (9 h 8 min with an allocator setting); ζ(1) from the real <code>riemannZeta_one</code> lemma; the draft-mode design (explicit flag, non-blocking cues, <code>։</code> splitting, measured wrapping, honest timing); the reformatted definition; a separate brief; a "what changes" beat; one length budget; render sizes; no green, a palette code style; <code>mpmath</code> to be added.</p>
+</details><script>
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav a'));
+  var targets = links.map(function (a) { return document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))); });
+  links.forEach(function (a, i) {
+    a.addEventListener('click', function () {
+      for (var d = targets[i] && targets[i].closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
+    });
+  });
+  function mark() {
+    var here = -1;
+    targets.forEach(function (t, i) { if (t && t.getBoundingClientRect().top < 120) here = i; });
+    links.forEach(function (a, i) { a.classList.toggle('here', i === here); });
+  }
+  window.addEventListener('scroll', mark, { passive: true });
+  mark();
+})();
+</script></body></html>
