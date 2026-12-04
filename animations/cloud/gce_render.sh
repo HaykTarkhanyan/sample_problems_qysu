@@ -6,6 +6,8 @@
 # Metadata set by the launcher (see animations/cloud/README.md):
 #   bucket  bucket name without gs://          out    folder in the bucket, e.g. render_2026-11-27a
 #   scenes  "file.py:Class,file.py:Class,..."  jobs   renders at the same time (one core each)
+#   split   optional: chunks per scene for tools/split_render.py (keep jobs x split <= vCPUs); 0 or unset = one
+#           render_check process per scene, as before
 # Fonts: gs://$B/fonts/*.ttf (Arial from Windows; Armenian captions use font="Arial", Pango silently substitutes
 # another font if it is missing, so the script stops if fontconfig does not list Arial).
 
@@ -14,6 +16,7 @@ export HOME=/root
 META=http://metadata.google.internal/computeMetadata/v1/instance/attributes
 meta() { curl -s -H "Metadata-Flavor: Google" $META/$1; }
 B=$(meta bucket); OUT=$(meta out); SCENES=$(meta scenes); JOBS=$(meta jobs)
+SPLIT=$(curl -sf -H "Metadata-Flavor: Google" $META/split || echo 0)   # -f: a missing key is a 404, not its HTML
 W=/root/w/animations
 
 upload() {
@@ -33,7 +36,7 @@ nproc; free -g | head -2
 apt-get update -qq
 DEBIAN_FRONTEND=noninteractive apt-get install -y -qq curl git build-essential pkg-config fontconfig \
   libcairo2-dev libpango1.0-dev texlive-latex-base texlive-latex-extra texlive-fonts-recommended \
-  texlive-lang-english dvisvgm > /dev/null
+  texlive-lang-english dvisvgm ffmpeg > /dev/null
 echo "==== apt done $(date -u +%H:%M:%S) UTC ===="
 
 mkdir -p /usr/share/fonts/truetype/arial
@@ -66,7 +69,12 @@ render_one() {                                # $1 = file.py:Class
   rm -rf $d; mkdir -p $d; cp -r $W $d/        # media/ next to the scene file and logs/ in the parent folder)
   cd $d/animations
   local t0=$(date +%s)
-  $PY tools/render_check.py scenes/$f $c --quality f --holds > /root/results/$c.render.txt 2>&1
+  if [ "${SPLIT:-0}" -gt 1 ]; then            # one scene in SPLIT parallel chunks, then the usual checks
+    $PY tools/split_render.py scenes/$f $c --jobs $SPLIT --quality f > /root/results/$c.render.txt 2>&1 \
+      && $PY tools/render_check.py scenes/$f $c --quality f --holds --skip-render >> /root/results/$c.render.txt 2>&1
+  else
+    $PY tools/render_check.py scenes/$f $c --quality f --holds > /root/results/$c.render.txt 2>&1
+  fi
   local st=$?
   mkdir -p /root/results/$c
   cp media/videos/${f%.py}/1080p30/$c.mp4 /root/results/$c/ 2>/dev/null
@@ -77,7 +85,7 @@ render_one() {                                # $1 = file.py:Class
   gcloud storage cp /var/log/job.log "gs://$B/$OUT/job.log"
 }
 export -f render_one
-export B OUT PY W
+export B OUT PY W SPLIT
 ( while sleep 120; do echo "progress: $(ls /root/results/*.render.txt 2>/dev/null | wc -l) started, $(grep -l 'OK  total\|FAIL' /root/results/*.render.txt 2>/dev/null | wc -l) finished, $(date -u +%H:%M:%S) UTC"; done ) &
 PROGRESS=$!
 echo "$SCENES" | tr ',' '\n' | xargs -P "$JOBS" -I{} bash -c 'render_one {}'

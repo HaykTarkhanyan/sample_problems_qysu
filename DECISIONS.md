@@ -2,6 +2,26 @@
 
 Newest first. Superseded entries stay, marked as such.
 
+## 35. Split rendering of one long video (tools/split_render.py): built and correct, no gain on the laptop
+
+- **Date / status:** 2026-12-04, active, experimental (owner: "do we have faster way for doing renders", then "yes
+  write the split tool")
+- **Decision:** a long narrated scene can be rendered as K chunks of animations in parallel (`manim -n first,last`
+  per chunk, own media folder each) and joined without re-encoding, with the narration and subtitles laid back on
+  from a planning pass. manim's clock is patched so a skipped animation advances by whole frames, as a rendered one
+  does; without that the voice drifts by about half a frame per skipped animation. The VM script takes an optional
+  `split` setting. Plain `render_check.py` stays the default way to render.
+- **Why:** a render of one 4-8 min video takes 10-20 min on one process, and a VM alone only helps when several
+  videos render at once. Measured (FunctionLimitNarrated, 4:43, 2 chunks on the laptop): all 8497 frames bit-identical
+  to a plain render, identical .srt, audio a constant 21 ms later (AAC encoder delay). But 844 s against 589 s plain:
+  each chunk ran 1.6-2.6x slower than the same animations in the plain render, while a render uses only ~1.5 cores
+  (measured), so the likely limit is the laptop's power budget, not its core count.
+- **Alternatives rejected:** Colab (CPU-only renderer, ~2 vCPUs, DECISIONS #31); manim's own cache (not tried yet; may
+  help small re-renders more than splitting, a cheap test); a faster x264 preset via `--encoder-option preset=...`
+  (not tried yet; larger files); a VM without splitting (no faster for one video).
+- **What would change this:** a VM run with `split` set that is not clearly faster than a plain render on the same VM
+  (then drop the split path); the cache or a faster preset giving a similar gain with less machinery.
+
 ## 34. Narrated videos are written by Codex; Antigravity is not used
 
 - **Date / status:** 2026-11-29, active (owner: "we wont use antigravity anymore, its too small")
