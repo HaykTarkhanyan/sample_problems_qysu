@@ -1,0 +1,41 @@
+title = "Owner reviews of the function-limit and sequence-limit videos; split rendering (laptop: no gain, VM: 4x); cache rejected; continue-tomorrow feature"
+date = "2026-12-04"
+time = "01:25"
+areas = ["animations/scenes", "animations/narration", "animations/tools", "animations/cloud", "DECISIONS.md", "_learnings", "DEFERRED_TODO.md", "~/.claude/skills/aziz", "~/.claude/skills/gcp-compute", "~/.claude/CLAUDE.md", "armenian-lang-agents"]
+done = [
+  "FunctionLimitNarrated (now 4:43): quantifier wording ցանկացած / գոյություն ունի (style guide A84, pushed to armenian-lang-agents 31c51b9), փոքրատառ ա / մեծատառ Ա said apart, new sentences that x != 0 came from a = 0, glosses lean apart, gentle wiggles (soft_wiggle, now in scenes/narration.py); sent to Telegram Saved Messages",
+  "SequenceLimitNarrated (now 9:37), three owner rounds and one viewer's feedback: hook shows 1/n and ticks 0, 1/5..1/2, 1; definition keeps N = N(eps) and explains it with the game's numbers; 'իքս էն անդամը'; examples numbered, no book references, formulas said aloud, example 3 is n/(n+1) -> 1; every example now says why its limit is what it is (why_lines) before the eps-N proof; uniqueness step by step; n labels on the x-axis (seq_axes on_axis, opt-in); 03:04 audio break fixed (comma aside rephrased)",
+  "tools/split_render.py: plan pass with every animation skipped (clock patched to whole frames, sounds and subtitles recorded), parallel chunks, join without re-encoding. Correct (8497 frames bit-identical, same .srt, audio +21 ms AAC delay). Laptop: slower (844 s vs 589 s). VM n2-custom-8-16384 split=6: 301 s vs 1207 s laptop plain for the 9:37 video, 9.5 min door to door (DECISIONS #35)",
+  "manim cache tested and rejected: cold 917 s vs 589 s, an unchanged re-render redrew from animation 5 on (learning)",
+  "cloud/gce_render.sh: optional split setting, ffmpeg installed, narration.tar.gz fetched from the bucket for narrated scenes, .srt uploaded too",
+  "continue-tomorrow feature: ~/.claude/skills/aziz/scripts/continue_tomorrow.py (add/list/launch/drop, queue in 00_notes/notes/aziz/continue_queue.toml), aziz step 0 launches due sessions on account 2 via explorer.exe; global CLAUDE.md rule (notes a5d7d603, public 6ac99c5); skill backup efa830d0. Dry-run tested; a real launch is not tested yet",
+  "GCP: quota is now 16 vCPUs; Cloud Quotas API enabled, says increase requests are allowed for CPUs and GPUs; quota requests drafted and parked by the owner (DEFERRED_TODO); gcp-compute skill updated (backup da234ff3)",
+  "Voice spend: $0.029 (function limit) + $0.064 + $0.023 + $0.044 (sequence limit) = $0.160; VM: about $0.11 of trial credit (two runs, both VMs deleted)",
+]
+pending = [
+  "Owner review of the latest sequence-limit video (review page open; the start of example 3 has two softened breaths about 1 s apart, the pattern of the 03:04 break)",
+  "Q5: one real test launch of continue_tomorrow.py (opens a terminal window with an old session on account 2)",
+  "x264 preset test (medium / veryfast / ultrafast on animations 20-45) never ran: the session restarted during the cache test",
+  "Quantifier wording and the gentle wiggle in the other narrated videos (DEFERRED_TODO; owner: 'all but not now', wiggle after he has seen it)",
+  "GCP quota requests (CPUs 16 -> 32, one L4 GPU) parked with draft texts (DEFERRED_TODO)",
+  "Bucket gs://qysu-manim-313180 holds render_2026-12-04a/b (results, narration archives, logs): keep or verify and delete per gcp-compute rule 6",
+]
+next = [
+  "Apply the owner's comments on the sequence-limit video; render on the VM with split=6 (README fast path)",
+  "Then the remaining narrated videos in book order, with the brief's new rules (why-part, examples numbered, no book references)",
+]
+files = [
+  "animations/scenes/function_limit_narrated.py", "animations/scenes/sequence_limit_narrated.py", "animations/scenes/narration.py",
+  "animations/narration/function_limit.hy.json", "animations/narration/sequence_limit.hy.json",
+  "animations/tools/split_render.py", "animations/cloud/gce_render.sh", "animations/tools/non_essential/codex_video_brief.md",
+  "animations/README.md", "DECISIONS.md", "DEFERRED_TODO.md",
+  "_learnings/2026-12-04-0245_split-render-no-gain-on-laptop.md", "_learnings/2026-12-04-0955_manim-cache-useless-for-our-scenes.md",
+]
+commits = ["e1bcd9d", "dbd7582", "c906de7", "106dc93", "296d116", "55723b3", "d1f9a2b"]
+notes = [
+  "The article -ն right before a spoken letter is heard as part of the next word ('անդամն ա' -> 'անդամ նա'): keep -ը there even though the lint hints -ն (Codex brief rule)",
+  "Two softened breaths about 1 s apart at a comma aside sound like an audio break",
+  "A manim render uses about 1.5 cores (x264 in its own thread); two at once on the laptop each ran 1.6-2.6x slower, likely its power limit",
+  "GNU tar in Git Bash reads 'C:' as a remote host: use --force-local",
+  "The default Gemini voice key ran out at night (429 with a ~6.5 h delay); --key-name GEMINI_API_KEY worked; the default key was back in the morning",
+]
