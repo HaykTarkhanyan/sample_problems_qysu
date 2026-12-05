@@ -800,7 +800,7 @@ class SequenceLimitNarrated(NarratedScene, HouseScene):
         left_h = label("զուգամետ", 32, ORANGE)
         right_h = label("տարամետ", 32, RED)
         left = VGroup(*[MathTex(s, font_size=38, color=INK) for s in
-                        (r"\frac1n\to0", r"\frac{1+(-1)^n}{n}\to0", r"\sqrt[n]{5}\to1", r"(-0{,}8)^n\to0")])
+                        (r"\frac1n\to0", r"\frac{1+(-1)^n}{n}\to0", r"\frac{n}{n+1}\to1", r"(-0{,}8)^n\to0")])
         left.arrange(DOWN, buff=0.35, aligned_edge=LEFT)
         right = VGroup(VGroup(MathTex(r"(-1)^n", font_size=38, color=INK), label("սահմանը գոյություն չունի", 24, MUTED)
                               ).arrange(DOWN, buff=0.12, aligned_edge=LEFT),
