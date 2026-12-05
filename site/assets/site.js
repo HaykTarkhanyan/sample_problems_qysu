@@ -525,7 +525,16 @@
     head.append(top);
   }
 
+  // ---------- red notice at the top of every page: AI-written, almost no human review (owner, 2026-12-05) ----------
+  function setupAiBanner() {
+    if (document.querySelector(".ai-banner")) return;
+    const b = QYSU.el("div", { class: "ai-banner", role: "note" },
+      "Այս կայքի նյութը ստեղծել է Claude արհեստական բանականությունը, և մարդն այն գրեթե չի ստուգել։");
+    document.body.insertBefore(b, document.body.firstChild);
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
+    setupAiBanner();
     QYSU.math(document.body);
     setupTheme();
     setupTryMode();

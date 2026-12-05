@@ -111,6 +111,11 @@ code, .mono { font-family: Consolas, "Courier New", monospace; font-size: .92em;
 .nowrap { white-space: nowrap; }
 .c-blue { color: var(--blue); } .c-red { color: var(--red); } .c-orange { color: var(--orange-ink); } .c-green { color: var(--green); }
 
+/* Red notice above the header on every page (inserted by site.js). Fixed colours: white on a dark red reads in both
+   themes (the dark theme's --red is a light red). */
+.ai-banner { background: #b3000f; color: #fff; text-align: center; font-family: var(--sans); font-size: .88rem; font-weight: 600;
+  line-height: 1.35; padding: .45rem 1rem; }
+
 /* ---------- Header ---------- */
 .site-header {
   position: sticky; top: 0; z-index: 20;

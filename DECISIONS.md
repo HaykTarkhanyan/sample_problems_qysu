@@ -2,6 +2,19 @@
 
 Newest first. Superseded entries stay, marked as such.
 
+## 41. Every page of the site opens with a red notice: written by Claude, almost no human review
+
+- **Date / status:** 2026-12-05, active (owner: "On the website pls add a red banner on top saying content is generated
+  by claude and has been throughh almost zero human review").
+- **Decision:** `site.js` inserts «Այս կայքի նյութը ստեղծել է Claude արհեստական բանականությունը, և մարդն այն գրեթե չի
+  ստուգել։» as the first element of every page (`.ai-banner` in `site.css`: white on #b3000f in both themes, above the
+  sticky header, not dismissible).
+- **Why:** readers should know before they read; the pages were checked by scripts and AI reviewers, not by people.
+- **Alternatives rejected:** static HTML on each of the ~46 pages (one place is easier to keep consistent; every page
+  needs JavaScript for its formulas anyway); a dismissible notice (it would hide the warning for good after one click);
+  the dark theme's `--red` (a light red; white text would not read on it).
+- **What would change this:** pages getting a real human review (then say so on those pages), or the owner rewording it.
+
 ## 40. Mathematical analysis 1 gets site pages built around the narrated videos: clips, tasks after each, widgets, exercises
 
 - **Date / status:** 2026-12-05, active (deployed on the owner's "deploy it" the same day). Owner, after a professor's
