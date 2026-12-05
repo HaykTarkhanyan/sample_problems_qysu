@@ -69,6 +69,14 @@ try {
   const answerOnly = await page.evaluate(() => Array.from(document.querySelectorAll(".solution")).filter(s => !s.querySelector(":scope > .box.answer")).map(s => s.previousElementSibling?.className));
   ok(answerOnly.length === 0, `solutions without a direct .box.answer: ${answerOnly.length}`);
   interacted = true;
+  // every display formula fits its column at 360 px, with every solution and proof open (they do not widen the page)
+  const wideMath = await page.evaluate(() => {
+    document.querySelectorAll(".reveal-btn.primary").forEach(b => b.click());
+    document.querySelectorAll("details").forEach(d => { d.open = true; });
+    return Array.from(document.querySelectorAll(".katex-display")).filter(k => k.scrollWidth > k.clientWidth + 1)
+      .map(k => `${k.closest("[id]")?.id}: ${k.scrollWidth} > ${k.clientWidth}`);
+  });
+  ok(wideMath.length === 0, `display formulas wider than their column at 360 px: ${wideMath.join("; ")}`);
 
   // 5. W1 verdicts and input errors (task 1 numbers)
   const w = page.locator("#w1-s2");
@@ -86,6 +94,21 @@ try {
   await epsIn.fill("0,1"); await epsIn.press("Enter");
   await nIn.fill("1000"); await w.locator("button", { hasText: "Ստուգել" }).click();
   ok(await w.locator("svg circle").count() === 61, `W1: windowed view shows N-20..N+40 = 61 terms, got ${await w.locator("svg circle").count()}`);
+  // typing clears an old verdict
+  await nIn.fill("10"); await w.locator("button", { hasText: "Ստուգել" }).click();
+  await epsIn.pressSequentially("1");
+  ok((await out.textContent()) === "", "W1: typing in eps clears the old verdict");
+  await epsIn.fill("0,1"); await epsIn.press("Enter");
+  // the hardest allowed setting: (1+(-1)^n)/n, eps = 0,000001 needs N = 2 000 000, and it must be accepted (and fast)
+  await w.locator('.chip[data-seq="alt"]').click();
+  ok(await w.locator('.chip[data-seq="alt"]').getAttribute("aria-pressed") === "true" && await w.locator('.chip[data-seq="inv"]').getAttribute("aria-pressed") === "false", "W1: chips carry aria-pressed");
+  await epsIn.fill("0,000001"); await epsIn.press("Enter");
+  ok(/բավարար է/.test(await verdict(2000000)) && /բավարար չէ/.test(await verdict(1999999)), "W1: alt at 10^-6: N = 2 000 000 works, 1 999 999 does not");
+  await w.locator('.chip[data-seq="geom"]').click();
+  const t0 = Date.now();
+  await verdict(2000000);
+  ok(Date.now() - t0 < 3000, `W1: geom at N = 2 000 000 draws quickly (${Date.now() - t0} ms)`);
+  ok(/aria-label/.test(await w.locator("svg").evaluate(s => s.hasAttribute("aria-label") ? "aria-label" : "")), "W1: the plot has an accessible name");
 
   // 6. W2 errors and messages
   const f = page.locator("#w2-s7");
@@ -100,7 +123,10 @@ try {
   ok(/Առաջին անդամն/.test(await fset("sqrt(-1)", "0", "0,1")), "W2: sqrt(-1) not computable");
   ok(/n = 26/.test(await fset("-sqrt(n)", "-inf", "-5")), "W2: -sqrt(n) < -5 from n = 26");
   ok(/ապացույց չէ/.test(await f.locator(".ma-note").textContent()), "W2: the not-a-proof note");
-  ok(/n = 6 համարից/.test(await fset("sqrt(5-n)", "0", "0,1")), "W2: sqrt(5-n) stops at n = 6");
+  ok(/n = 6 համարով/.test(await fset("sqrt(5-n)", "0", "0,1")), "W2: sqrt(5-n) stops at n = 6");
+  ok(/n = 10-ից/.test(await fset("n/(n+1)", "1", "0,1")), "W2: n/(n+1), eps 0,1: n = 9 is on the edge, inside from n = 10 (exact)");
+  ok(/տիրույթը չափազանց մեծ/.test(await fset("10^308*(-1)^n", "0", "0,1")) && await f.locator("svg").count() === 0, "W2: an undrawable range is refused");
+  ok(/դրական թիվ/.test(await fset("1/n", "0", "1" + "0".repeat(320))), "W2: a non-finite eps is refused");
 
   // 7. answer fields
   const a = page.locator('[data-answer-n="s2"]');

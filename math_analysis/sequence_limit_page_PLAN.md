@@ -341,3 +341,18 @@ Paths are listed one by one (the checkers do not expand globs).
   P5 changed, P7(f) added, the N-for-all-eps wording, the W1 window rule, widget instances, explicit check paths, CSS
   in the file list, the HTTP review, a plain book citation, the S6 heading, the clip-boundary sentence. The video bug
   it found is Q20.
+- 2026-12-05: Codex (gpt-6.1-sol, xhigh) reviewed the **built page** (page, scripts, CSS, checks) against this plan, the
+  narration, the book and the problem book: 16 findings (5 major, 11 minor), report in
+  `math_analysis/reviews/2026-12-05_sequence_limit_page_codex.md`. All verified and applied: W2's band test is exact
+  (BigInt fractions for rational formulas; floating point only for sqrt, sin, ..., where a term within 1e-9 of the edge
+  is reported as undecided); the N limit is 2 000 000 (the alternating example at eps = 10^-6 needs it); (-0,8)^n no
+  longer builds million-digit powers for a huge N; model answers give N >= 1 (S3 now says the formulas are for
+  0 < eps < 1, S7 checks E <= -1, P4 splits at E = 0); three answers given away before the task were removed (the intro
+  sentence about the first thousand terms; task 6 (b) now asks whether decreasing moduli are enough; task 7 is now
+  (-1)^n + 1/n, since the clip had just shown (-1)^n); P8's hint no longer names the counterexample; the first
+  prediction's explanation no longer claims a false implication; W1 clears its verdict while typing, labels the band
+  by letter and shows three ticks around a large N; non-finite numbers and undrawable ranges are refused; `1/-2n` is
+  refused like `1/2n`; "from n on" became "at n" for a term that cannot be computed; chips carry aria-pressed and the
+  plots an accessible name; two display formulas split for 360 px; the checks compare the exact clip list and use a
+  relative tolerance, and the browser test checks every display formula with all solutions open. Checks after the
+  fixes: node 326 of 326, browser 45 of 45, site check and lint clean.

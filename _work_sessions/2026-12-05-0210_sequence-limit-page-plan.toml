@@ -1,7 +1,7 @@
-title = "A professor's feedback (learn by doing) -> plan for a sequence-limit site page with video clips, widgets and exercises; Codex review; stale formula fixed and the video re-uploaded"
+title = "A professor's feedback (learn by doing) -> sequence-limit site page with video clips, widgets and exercises: plan, two Codex reviews, built (waiting for the owner's review); stale formula fixed and the video re-uploaded"
 date = "2026-12-05"
 time = "02:10"
-end = "2026-12-05 16:20 (continues the 4 Dec session 2026-12-04-0125 after a compact; idle 02:30-15:20)"
+end = "2026-12-05 17:45 (continues the 4 Dec session 2026-12-04-0125 after a compact; idle 02:30-15:20)"
 areas = ["math_analysis", "animations/scenes", "DECISIONS.md", ".gitignore", "umath YouTube channel (Studio + API)", "GCP trial project (one VM)"]
 
 done = [
@@ -14,10 +14,16 @@ done = [
   "Q21: the course's problem book (Gevorgyan, Galstyan, Taslakyan, Mikayelyan, Navasardyan, part 1, YSU 2014) moved from new_downloads to math_analysis/books/ (gitignored, like probability/books/); chapter 2 mapped; the plan cites its numbers by topic (218-222, 227, 228, 230-233, 236-240, 243-245, 247, 249) and replaces P1, P5, P8, P9, which coincided with its problems 219, 243, 231, 249; its n >= n_0 convention noted",
   "Q22: the new section is «Մաթեմատիկական անալիզ 1»",
   "DECISIONS #37 revisited (re-upload; description recipe: only the text after '---')",
+  "Owner: 'Start building the webpage pls ... ill review later'. Built inline per math_analysis/sequence_limit_page_BUILD.md: site/math-analysis/index.html (landing), sequence-limit.html (12 clips of tubzaepMGuE at the chapter starts, 9 tasks, 2 widgets with 7 instances, 5 exact answer fields, 9 exercises, problem-book numbers, #exam), assets/js/ma-sequence-limit.js, assets/js/ytclip.js (click-to-load youtube-nocookie, 200 px minimum), 12 posters (frames 3 s before each clip ends), site.css (.brand .lim icon, .ytclip, inputs), site.js and build_search_index.mjs know 'math-analysis', hub card «Մաթեմատիկական անալիզ 1»",
+  "Checks written first (TDD): math_analysis/checks/sequence_limit_check.mjs (326 checks: exact smallest N by brute force, every number on the page, parser tables, exact band scan, clip list) and sequence_limit_browser.mjs (45 checks: no external request before a click, posters, try-mode and both reveal buttons, widget verdicts and errors, all 12 clips' iframes, keyboard, 360 px, every display formula with all solutions open). They caught: (n+1)/(2n) refused by the parser, clip frames 25 px too wide at 360 px (aspect-ratio + min-height)",
+  "Codex review of the built page (gpt-6.1-sol xhigh, ~25 min): 16 findings (5 major), all verified and applied: W2 now exact (n = 9 of n/(n+1) was called inside 1 +- 0,1), N limit 2 000 000 (alt at eps 10^-6 was unwinnable), (-0,8)^n at huge N no longer hangs, N >= 1 in model answers, three answers given away before the task, a hint naming its counterexample, a false implication in a predict explanation, stale verdicts, unreadable labels, non-finite inputs, 1/-2n, accessibility. Report math_analysis/reviews/2026-12-05_sequence_limit_page_codex.md",
+  "Deviations from the plan, noted in it: P4 (the first version repeated task 8), the icon (dots on an orange line; «lim» unreadable at 18 px). DECISIONS #40 and a CONVENTIONS section written (uncommitted, go with the site push)",
+  "All checks after the fixes: node 326/326, page browser test 45/45, check_site (whole site) clean, browser_check all 46 pages at 390 px (before the review fixes; the two section pages again after), Armenian lint 0 errors, search index current; looked at 1280 px light and 390 px dark",
 ]
 
 pending = [
-  "Owner's approval of (or comments on) the plan: http://127.0.0.1:8770/r/a02725846fda/ (math_analysis/sequence_limit_page_PLAN.comments.json). Nothing under site/ is built before that",
+  "OWNER REVIEW of the built page, locally (serve site/ with python -m http.server 8765 --bind 127.0.0.1, open http://127.0.0.1:8765/math-analysis/sequence-limit.html). The site files are UNCOMMITTED in the working tree on purpose (a push to main deploys): site/math-analysis/, site/assets/js/ma-sequence-limit.js, ytclip.js, site/assets/video/posters/, site/assets/search/math-analysis.js, site/assets/site.css, site.js, site/index.html, tools/build_search_index.mjs, CONVENTIONS.md, DECISIONS.md (#40). After the OK: commit them together and push (deploys; watch the Pages run)",
+  "Going live embeds the Unlisted video on a public page (Q15)",
   "Open plan question: send the page to the professor before linking it from the video's description?",
   "Delete the old upload krFDLeP9nrA later (owner Q23: kept for now with a pointer line, so old direct links still play)",
   "The professor and anyone else with the old direct link: the new link is https://youtu.be/tubzaepMGuE (or the playlist link); the Telegram Saved Messages copy is the old 8:19 cut",
@@ -26,16 +32,19 @@ pending = [
 ]
 
 next = [
-  "After the plan's approval: superpowers writing-plans for the build, then build in the plan's order (section scaffolding, ytclip.js, page text, W1/W2 + node checks, exercises, #exam, all checks, Codex review of the page), owner review locally, push only after the OK",
+  "Apply the owner's comments on the page; rerun both math_analysis checks, check_site, browser_check and the lint; then commit the site files with CONVENTIONS and DECISIONS #40 and push (the deploy)",
+  "Later pages of the section follow CONVENTIONS 'Mathematical analysis 1 pages' (function limit next, if wanted)",
 ]
 
 files = [
   "math_analysis/sequence_limit_page_PLAN.md", "math_analysis/sequence_limit_page_PLAN.html",
   "math_analysis/reviews/2026-12-05_sequence_limit_plan_codex.md", "math_analysis/books/ (gitignored)",
-  "animations/scenes/sequence_limit_narrated.py", "DECISIONS.md (#37)", ".gitignore",
+  "animations/scenes/sequence_limit_narrated.py", "DECISIONS.md (#37, #40 uncommitted)", ".gitignore", "math_analysis/sequence_limit_page_BUILD.md",
+  "math_analysis/checks/sequence_limit_check.mjs", "math_analysis/checks/sequence_limit_browser.mjs", "math_analysis/reviews/2026-12-05_sequence_limit_page_codex.md",
+  "site/math-analysis/* and site/assets/* (uncommitted until the owner's review)",
 ]
 
-commits = ["1ce58b4", "b503184", "51b40a7", "e89b8af", "90bcfae"]
+commits = ["1ce58b4", "b503184", "51b40a7", "e89b8af", "90bcfae", "a739fdd", "57b9d2c", "(this commit: checks, page review, plan history)"]
 
 spend = [
   "GCP: one n2-custom-8-16384 VM, ~13 min, about $0.07 of trial credit, deleted",
