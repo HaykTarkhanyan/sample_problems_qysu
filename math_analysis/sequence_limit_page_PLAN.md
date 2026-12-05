@@ -89,8 +89,9 @@ Anti-goals (a failure even if it works)
 | `math_analysis/reviews/` | Codex reports (this plan, later the built page) |
 | `math_analysis/README.md`, `CONVENTIONS.md`, `DECISIONS.md` | a "Mathematical analysis pages" section in CONVENTIONS; a DECISIONS entry (the section; YouTube clips instead of repo mp4s for long narrated videos, which DECISIONS #17 anticipated: "files growing past a few MB ... host them elsewhere"; the site placement #30 left open) |
 
-Course icon: a blue rounded square with a white «lim» (`span.lim`, styled in `site.css` like the other icons),
-favicon to match.
+Course icon: a blue rounded square with white dots closing in on an orange line, a convergent sequence (`span.lim`,
+styled in `site.css` like the other icons), favicon to match. (Built so instead of the first idea, a white «lim»,
+which is unreadable at 18 px.)
 
 ## 6. Page structure
 
@@ -175,7 +176,7 @@ feedback.
   d 4^(N+1) < p 5^(N+1) (a loop of at most ~70 steps for eps >= 10^-6). [1/eps] is computed as the integer d div p.
 - Pure functions on `window.MASEQ` for the node check: `parseEps`, `inside`, `works`, `smallestN`. The check compares
   `smallestN` and `works` with brute force (n up to 10^5) for a grid of eps values, and with the closed forms at
-  boundary cases (eps = 1/k exactly, eps = 0,512 and 0,5120001 for (-0,8)^n, eps = 10^-6).
+  boundary cases (eps = 1/k exactly, eps = 0,512 and 0,512001 for (-0,8)^n, eps = 10^-6).
 
 ### W2 «Ձեր հաջորդականությունը» (S7, P3, P9)
 
@@ -236,7 +237,7 @@ feedback.
 | P1 | find N | x_n = 2/n^2, eps = 0,01 | any N >= 14 (n^2 > 200 <=> n >= 15) |
 | P2 | find N | x_n = (2n+1)/(n+3), a = 2, eps = 0,1 | |x_n - 2| = 5/(n+3) < 0,1 <=> n > 47: any N >= 47 |
 | P3 | construct (professor) | a sequence that tends to 5; one whose terms are all different from 5 and lie alternately above and below 5; prove each limit with eps-N | e.g. 5 + 1/n; 5 + (-1)^n/n; for both |x_n - 5| = 1/n. Explored in W2, justified in writing |
-| P4 | define + draw (professor) | write the definition of x_n -> -inf; give an example, prove it, draw it in W2 | for every E there is N(E) with x_n < E for all n > N(E); e.g. -sqrt(n): N(E) = [E^2] for E < 0, N = 1 for E >= 0 |
+| P4 | prove an infinite limit | prove by the definition that 1 - n^2 -> -inf; the smallest N for E = -99 (built so: the first version repeated S7's task 8, which already asks for the definition of -inf and its picture) | E >= 1: any N; E < 1: N(E) = [sqrt(1 - E)]; E = -99: n^2 > 100, N = 10 |
 | P5 | negate + prove | prove that x_n = (-1)^n n/(n+1) tends to no real number a ((-1)^n itself is problem 243 of the problem book) | eps = 1/2: for a >= 0 take an odd n > N (x_n = -n/(n+1) <= -1/2, so |x_n - a| >= 1/2); for a < 0 an even n > N (x_n >= 2/3, so |x_n - a| > 1/2) |
 | P6 | prove | prove (2n+1)/(n+3) -> 2 by the definition | N = [5/eps] + 1 (then n > 5/eps > 5/eps - 3) |
 | P7 | true / false, with a reason | (a) an N that works for eps = 0,1 works for eps = 0,01; (b) an N that works for eps = 0,01 works for eps = 0,1; (c) changing finitely many terms keeps the limit; (d) x_n > 0 for all n and x_n -> a => a > 0; (e) if infinitely many terms lie in every neighbourhood of a, then x_n -> a; (f) if W2 shows all 1000 terms of a sequence inside the band 5 +- 0,01, the sequence tends to 5 | (a) false (1/n: N = 10); (b) true; (c) true; (d) false (1/n); (e) false ((-1)^n, a = 1); (f) false (5 + n/10^6 tends to +inf) |

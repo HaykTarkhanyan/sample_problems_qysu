@@ -134,7 +134,7 @@ img { max-width: 100%; }
 </tr>
 </tbody>
 </table></div>
-<p>Course icon: a blue rounded square with a white «lim» (<code>span.lim</code>, styled in <code>site.css</code> like the other icons), favicon to match.</p>
+<p>Course icon: a blue rounded square with white dots closing in on an orange line, a convergent sequence (<code>span.lim</code>, styled in <code>site.css</code> like the other icons), favicon to match. (Built so instead of the first idea, a white «lim», which is unreadable at 18 px.)</p>
 </details><details open id="6-page-structure"><summary>6. Page structure</summary>
 <p>Body: <code>&lt;body data-try-default data-two-step&gt;</code>, the probability pattern (DECISIONS #13): three key ideas at the top, predict blocks, folded hints, solutions hidden in try-mode, a closing <code>#exam</code> section. Scripts: <code>site.js</code>, <code>prob.js</code> (predict blocks, <code>#deep-btn</code>), <code>ytclip.js</code>, <code>ma-sequence-limit.js</code>. Proofs go in <code>details.deep</code>.</p>
 <p><strong>Reveal contract, for every task on the page (S1-S9, not only the exercises):</strong> the statement and any input or widget stay outside <code>.solution</code>; a folded hint (<code>details.extra.hint</code>) may stand between them and the solution; the model answer and its proof go inside <code>.solution</code>, with the short answer as a <strong>direct child</strong> <code>.box.answer</code> wherever «Միայն պատասխանը» should appear (<code>site.js</code> only offers that button for <code>:scope &gt; .box.answer</code>). Predictions use the existing <code>.predict</code> markup. Text after a task that would give its answer away goes inside that task's <code>.solution</code>.</p>
@@ -269,7 +269,7 @@ img { max-width: 100%; }
 <li>«Ստուգել» says whether N works <strong>for all n &gt; N</strong> (not only the plotted ones), and only after an attempt shows the smallest N that works.</li>
 <li><strong>Exact arithmetic everywhere.</strong> eps is kept as the typed decimal string and turned into a fraction p/d (integers, <code>BigInt</code>). One predicate <code>inside(seq, p, d, n)</code> decides band membership and is used by the colouring, by <code>works</code> and by the tests: 1/n: d &lt; p n; (1 + (-1)^n)/n: odd n always inside, even n: 2d &lt; p n; n/(n+1) (distance 1/(n+1)): d &lt; p (n+1); (-0,8)^n: d 4^n &lt; p 5^n. No floating point in any comparison (JavaScript gives |9/10 - 1| = 0.09999999999999998 &lt; 0,1, which would wrongly colour n = 9 green for eps = 0,1).</li>
 <li>Smallest N, closed forms (N &gt;= 1): 1/n: max(1, [1/eps]); (1 + (-1)^n)/n: max(1, 2[1/eps]) (the even terms 2/n = 1/k at n = 2k fail exactly when k &lt;= 1/eps); n/(n+1): max(1, [1/eps] - 1); (-0,8)^n: the smallest N &gt;= 1 with d 4^(N+1) &lt; p 5^(N+1) (a loop of at most ~70 steps for eps &gt;= 10^-6). [1/eps] is computed as the integer d div p.</li>
-<li>Pure functions on <code>window.MASEQ</code> for the node check: <code>parseEps</code>, <code>inside</code>, <code>works</code>, <code>smallestN</code>. The check compares <code>smallestN</code> and <code>works</code> with brute force (n up to 10^5) for a grid of eps values, and with the closed forms at boundary cases (eps = 1/k exactly, eps = 0,512 and 0,5120001 for (-0,8)^n, eps = 10^-6).</li>
+<li>Pure functions on <code>window.MASEQ</code> for the node check: <code>parseEps</code>, <code>inside</code>, <code>works</code>, <code>smallestN</code>. The check compares <code>smallestN</code> and <code>works</code> with brute force (n up to 10^5) for a grid of eps values, and with the closed forms at boundary cases (eps = 1/k exactly, eps = 0,512 and 0,512001 for (-0,8)^n, eps = 10^-6).</li>
 </ul>
 <h3 id="w2-ձեր-հաջորդականությունը-s7-p3-p9">W2 «Ձեր հաջորդականությունը» (S7, P3, P9)</h3>
 <ul>
@@ -329,9 +329,9 @@ img { max-width: 100%; }
 </tr>
 <tr>
 <td>P4</td>
-<td>define + draw (professor)</td>
-<td>write the definition of x_n -&gt; -inf; give an example, prove it, draw it in W2</td>
-<td>for every E there is N(E) with x_n &lt; E for all n &gt; N(E); e.g. -sqrt(n): N(E) = [E^2] for E &lt; 0, N = 1 for E &gt;= 0</td>
+<td>prove an infinite limit</td>
+<td>prove by the definition that 1 - n^2 -&gt; -inf; the smallest N for E = -99 (built so: the first version repeated S7's task 8, which already asks for the definition of -inf and its picture)</td>
+<td>E &gt;= 1: any N; E &lt; 1: N(E) = [sqrt(1 - E)]; E = -99: n^2 &gt; 100, N = 10</td>
 </tr>
 <tr>
 <td>P5</td>
