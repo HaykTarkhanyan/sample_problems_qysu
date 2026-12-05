@@ -13,7 +13,8 @@ done = [
   "DECISIONS #36; lmu_optimization/README.md (exercise -> scene map); learning on the transient dvisvgm error",
 ]
 pending = [
-  "VOICE FIRST (after ~09:00 on 2026-12-05, when the keys reset): 14 rewritten beats have no clip yet (gradient: gradient, descent, zero, curve, meaning, tangent_check; golden_brent: score, space, convex_a, form, golden_idea, parabola, brent_start; coordinate: caution). Run tts_gemini.py beats (default key or GEMINI_API_KEY) + soften_breaths + level_narration for the three narrations, then check_anchors, then render 720p (render_720.sh pattern) and open the three review pages",
+  "5 Dec 10:15-10:40: the 14 beats voiced (default key ran out after 13, the last on GEMINI_API_KEY; $0.062), all three rendered at 720p clean (5:07, 7:16, 3:45; 15.5 min) and opened on the review pages. Owner (Q12): review first, then one pass on his comments plus the remaining holds",
+  "Remaining still holds >= 4 s after round 1 (render_check --holds, capped at 40 pauses): gradient 10 (65 s), golden_brent 12 (69 s), coordinate 16 (91 s); the longest: function definition 8.3 s, zero-change direction 8.3 s, curve x~(t) 8.0 s, parabola vertex 8.3 s, golden_stop 7.4 s, compare 7.3 s, coordinate intro 6.4 s, search1 8.2 s, zigzag 7.8 s, why_stuck 8.0 s. Typical cause: the beat's last picture is done while the voice keeps talking; fix with highlights tied to later phrases",
   "Owner's round 1 (2026-12-05) applied in cf86a1e, see DECISIONS #39: more colour, no exercise numbers, a picture for every long hold; drafts with silent placeholders render clean (NARRATION_DRAFT=1)",
   "Final 1080p renders after the owner's review (VM split render per DECISIONS #35 if wanted)",
   "Not done from Codex review 2: animating optimize()'s internals (bracket, step type, accept test) would need an instrumented Brent; per-search f values and winners in the coordinate video",
@@ -28,7 +29,7 @@ files = [
   "animations/tools/non_essential/optim_sheet5_data.R", "animations/tools/non_essential/optim_check.py", "lmu_optimization/README.md",
   "DECISIONS.md", "animations/README.md", "_learnings/2026-12-04-1625_dvisvgm-error-can-be-transient.md",
 ]
-commits = ["fb1ca2c", "a81938d", "29c8e80", "cf86a1e"]
+commits = ["fb1ca2c", "a81938d", "29c8e80", "cf86a1e", "2f83aa7", "f160674"]
 notes = [
   "Gemini's English voice speaks about 650-800 characters a minute (Sadaltager, default style): budget scripts with that, the first drafts were 7.6, 12.3 and 4.7 min",
   "check_anchors.py only sees literal self.beat(\"...\") and until_phrase(\"...\"): unroll loops over beats",
