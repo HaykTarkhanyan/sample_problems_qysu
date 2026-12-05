@@ -328,6 +328,10 @@
     return out;
   }
   const textInput = (attrs) => Q.el("input", Object.assign({ type: "text", class: "ma-in", autocomplete: "off", spellcheck: "false" }, attrs));
+  /** A span with one TeX formula (labels like ε =, N =, xₙ =). */
+  const texSpan = src => { const s = Q.el("span"); Q.tex(s, src); return s; };
+  /** Put TeX into a button; the plain label stays as its accessible name (KaTeX's MathML reads oddly as a name). */
+  const texButton = (btn, src, label) => { Q.tex(btn, src); btn.setAttribute("aria-label", label); return btn; };
 
   // ---------- W1: eps and N ----------
   function epsN(root) {
@@ -346,17 +350,18 @@
     const out = Q.el("p", { class: "widget-out", "data-out": "text", "aria-live": "polite" });
     const press = (chip, on) => { chip.classList.toggle("on", on); chip.setAttribute("aria-pressed", String(on)); };
     Object.entries(SEQS).forEach(([key, s]) => {
-      const ch = Q.el("button", { type: "button", class: "chip", "data-seq": key, text: s.label });
+      // \dfrac: an inline \frac shrinks its numerator and denominator to script size, unreadable in a chip
+      const ch = texButton(Q.el("button", { type: "button", class: "chip ma-chip", "data-seq": key }), s.tex.replace(/\\frac/g, "\\dfrac"), s.label);
       press(ch, key === seq);
       ch.addEventListener("click", () => { seq = key; seqChips.querySelectorAll(".chip").forEach(c => press(c, c === ch)); verdict(null); draw(); });
       seqChips.appendChild(ch);
     });
     ["0,3", "0,1", "0,05", "0,01"].forEach(t => {
-      const ch = Q.el("button", { type: "button", class: "chip", text: "ε = " + t });
+      const ch = texButton(Q.el("button", { type: "button", class: "chip", "data-eps": t }), `\\varepsilon=${t.replace(",", "{,}")}`, "ε = " + t);
       ch.addEventListener("click", () => { epsIn.value = t; readEps(); });
       epsChips.appendChild(ch);
     });
-    const markEps = () => epsChips.querySelectorAll(".chip").forEach(c => press(c, !eps.error && c.textContent === "ε = " + eps.text));
+    const markEps = () => epsChips.querySelectorAll(".chip").forEach(c => press(c, !eps.error && c.dataset.eps === eps.text));
     function readEps() { eps = parseEps(epsIn.value); markEps(); verdict(null); draw(); }
     function readN() { const r = parseN(nIn.value); if (r.error) { verdict(r.error, true); return false; } N = r.n; verdict(null); draw(); return true; }
     epsIn.addEventListener("change", readEps);
@@ -418,8 +423,8 @@
     const head = root.querySelector(".widget-head");
     if (head) { head.id = head.id || `${root.id}-head`; }
     const group = Q.el("div", { role: "group", "aria-labelledby": head ? head.id : null },
-      seqChips, Q.el("div", { class: "widget-controls" }, Q.el("label", {}, "ε = ", epsIn), epsChips),
-      Q.el("div", { class: "widget-controls" }, Q.el("label", {}, "N = ", nIn), minus, plus, check, zoomBtn));
+      seqChips, Q.el("div", { class: "widget-controls" }, Q.el("label", {}, texSpan("\\varepsilon="), " ", epsIn), epsChips),
+      Q.el("div", { class: "widget-controls" }, Q.el("label", {}, texSpan("N="), " ", nIn), minus, plus, check, zoomBtn));
     root.append(group, plotHost, out);
     markEps();
     draw();
@@ -431,13 +436,17 @@
     const tIn = textInput({ value: root.dataset.target || "0", "aria-label": "սահման", size: 6 });
     const eIn = textInput({ value: root.dataset.eps || "0,1", "aria-label": "էպսիլոն կամ E", size: 6 });
     const lIn = textInput({ value: "200", "aria-label": "քանի անդամ", inputmode: "numeric", size: 5 });
-    const eLab = Q.el("span", { text: "ε = " });
+    const eLab = texSpan("\\varepsilon=");
+    let eLabKind = "eps";
     const go = Q.el("button", { class: "btn primary", type: "button", text: "Գծել" });
     const plotHost = Q.el("div", { "data-out": "plot" });
     const out = Q.el("p", { class: "widget-out", "data-out": "text", "aria-live": "polite" });
     const note = Q.el("p", { class: "widget-hint ma-note" });
     function fail(msg) { plotHost.innerHTML = ""; out.className = "widget-out ma-bad"; out.textContent = msg; note.textContent = ""; }
-    function syncLabel() { const t = parseTarget(tIn.value); eLab.textContent = t.kind === "num" || t.error ? "ε = " : "E = "; }
+    function syncLabel() {
+      const t = parseTarget(tIn.value), kind = t.kind === "num" || t.error ? "eps" : "E";
+      if (kind !== eLabKind) { Q.tex(eLab, kind === "eps" ? "\\varepsilon=" : "E="); eLabKind = kind; }
+    }
     function run() {
       syncLabel();
       const f = parseFormula(fIn.value);
@@ -508,7 +517,7 @@
     if (head) { head.id = head.id || `${root.id}-head`; }
     root.append(
       Q.el("div", { role: "group", "aria-labelledby": head ? head.id : null },
-        Q.el("div", { class: "widget-controls" }, Q.el("label", {}, "xₙ = ", fIn)),
+        Q.el("div", { class: "widget-controls" }, Q.el("label", {}, texSpan("x_n="), " ", fIn)),
         Q.el("div", { class: "widget-controls" }, Q.el("label", {}, "սահմանը՝ ", tIn), Q.el("label", {}, eLab, eIn),
           Q.el("label", {}, "անդամներ՝ ", lIn), go)),
       plotHost, out, note);
@@ -526,13 +535,13 @@
       const r = checkAnswer(key, inp.value);
       out.className = "ans-out" + (r ? " ma-good" : " ma-bad");
       if (r === null) out.textContent = N_MSG;
-      else if (r) out.textContent = `Ճիշտ է։ Հարմար է ցանկացած N ≥ ${Q.fmt(ANSWERS[key].smallest)}։`;
-      else out.textContent = "Ոչ. այս N-ից հետո դեռ կան շերտից դուրս անդամներ։ Փորձեք ավելի մեծ N։";
+      else if (r) setOut(out, `Ճիշտ է։ Հարմար է ցանկացած $N\\ge${ANSWERS[key].smallest}$։`);
+      else setOut(out, "Ոչ. այս $N$-ից հետո դեռ կան շերտից դուրս անդամներ։ Փորձեք ավելի մեծ $N$։");
     };
     btn.addEventListener("click", run);
     inp.addEventListener("keydown", e => { if (e.key === "Enter") run(); });
     inp.addEventListener("input", () => { out.textContent = ""; });
-    host.append(Q.el("label", {}, "Ձեր պատասխանը՝ N = ", inp), btn, out);
+    host.append(Q.el("label", {}, "Ձեր պատասխանը՝ ", texSpan("N="), " ", inp), btn, out);
   }
 
   Q.ready(() => {
