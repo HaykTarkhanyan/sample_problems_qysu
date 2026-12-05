@@ -131,7 +131,7 @@ closing segment, 553-578 s.
 
 ## 7. The clip player (`ytclip.js`)
 
-- Markup: `<div class="ytclip" data-id="<new id>" data-start="42" data-end="123" data-poster="../assets/video/posters/seq-s2.jpg">`
+- Markup: `<div class="ytclip" data-id="tubzaepMGuE" data-start="42" data-end="123" data-poster="../assets/video/posters/seq-s2.jpg">`
   with a caption «Տեսանյութ՝ 00:42-02:03». Before a click it shows only the local poster and a play button (a real
   `<button>`, keyboard-focusable): **no request to YouTube on page load**.
 - On click it inserts an iframe
@@ -312,9 +312,10 @@ Paths are listed one by one (the checkers do not expand globs).
 - **Q20, decided: fix and re-upload.** The convergent/divergent summary (beat `convergent`, around 08:06, inside S7's
   clip) listed $\sqrt[n]{5}\to1$, example 3 before round 2, while the narration says «Մեր օրինակներից առաջին չորսը
   զուգամետ են» and example 3 is now n/(n+1) -> 1. Fixed in `animations/scenes/sequence_limit_narrated.py` (commit
-  51b40a7), re-rendered on the VM, uploaded to umath as a new video that replaces `krFDLeP9nrA` in the playlist; the
-  old upload is deleted after the new one is checked. **The page uses the new video id**; the clip times stay (same
-  narration, same beat starts; checked against the new render).
+  51b40a7), re-rendered on the VM (407 s, 17315 frames as before), uploaded to umath as **`tubzaepMGuE`** (Unlisted;
+  title and description identical to the old upload, 19 chapters parsed at the same seconds), first in the playlist;
+  the old `krFDLeP9nrA` is out of the playlist. **The page uses `tubzaepMGuE`**; the clip times stay (duration
+  577.167 s and all 19 subtitle timings identical to the old render).
 - **Q21, decided: the course's problem book** is Gevorgyan et al., part 1 (section 4); its numbers go in 9.4.
 - **Q22, decided: «Մաթեմատիկական անալիզ 1»** for the hub card, the landing page and the kicker.
 - Open: should the page go to the professor for feedback before it is linked from the video's description?

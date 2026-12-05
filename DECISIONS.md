@@ -46,7 +46,11 @@ Newest first. Superseded entries stay, marked as such.
 - **Date / status:** 2026-12-04, active (owner: "use pw open youtube studio create playlist called math analysis
   animated ... upload this 2 videos set thumbails and descriptions and chapters", "open in umath"; Q10 Unlisted, Q11
   the Armenian playlist name, Q12 keep the AI-voice credit line, Q9 "this kind of reference is fine" for the
-  function-limit video's «ապացույցը Մուսոյանի գրքում է»).
+  function-limit video's «ապացույցը Մուսոյանի գրքում է»). Revisited 2026-12-05: the sequence-limit video was
+  re-uploaded as `tubzaepMGuE` after a stale formula (nth root of 5 for example 3) was found in its convergent
+  summary (owner Q20); the new upload replaces `krFDLeP9nrA` in the playlist, with the same title, description and
+  thumbnail. Description recipe: upload only the text after the `---` line of `animations/youtube/<key>.txt`
+  (`yt_publish.py set-description` strips only its own "🎬" header, not ours).
 - **Decision:** finished narrated videos are uploaded to Համալսարանական մաթեմատիկա (umath,
   `UCMFONp28jEDHXDBWJyRVYcA`) through Studio in Playwright (the upload dialog finished as Unlisted, "not made for
   kids"), then get their description with chapters, thumbnail and playlist place through the YouTube API
