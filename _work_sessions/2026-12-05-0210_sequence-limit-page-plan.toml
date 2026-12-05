@@ -1,0 +1,53 @@
+title = "A professor's feedback (learn by doing) -> plan for a sequence-limit site page with video clips, widgets and exercises; Codex review; stale formula fixed and the video re-uploaded"
+date = "2026-12-05"
+time = "02:10"
+end = "2026-12-05 16:20 (continues the 4 Dec session 2026-12-04-0125 after a compact; idle 02:30-15:20)"
+areas = ["math_analysis", "animations/scenes", "DECISIONS.md", ".gitignore", "umath YouTube channel (Studio + API)", "GCP trial project (one VM)"]
+
+done = [
+  "Read back the state after the compact; live API status of the two umath videos (Unlisted, 5 and 3 views, no comments, no captions)",
+  "A professor's feedback (students learn by solving, not watching; give tasks: visualise, prove, define x_n -> -inf, a sequence tending to 5): discussed; owner chose a site page with the video, text, interactive parts and problems; Q19 layout A (clips through the page); only the sequence-limit page for now",
+  "Plan math_analysis/sequence_limit_page_PLAN.md (+ .html for comments): 10 sections with clip times from the chapters, two widgets (eps-N game, 'your sequence' with a formula parser), 9 exercises, #exam, checks, build order. Every number recomputed with exact fractions first (caught '9 vs 10 terms outside the band')",
+  "Codex review of the plan (gpt-6.1-sol xhigh, 18 min, ~12% of the 5-hour window; prompt with the narration, the book pages, the site code, no findings of ours): 24 findings, all verified against sources and applied (exact BigInt arithmetic, N >= 1, closed form 2[1/eps] instead of my wrong [2/eps], W2 grammar and messages, answer leaks in the S8 predict and W2 examples, reveal contract, site.js search course list, page-specific browser test, YouTube 200 px minimum and playsinline, the book's infinite-limit form on printed p. 32). Report math_analysis/reviews/2026-12-05_sequence_limit_plan_codex.md",
+  "Codex found a real bug in the uploaded video: the convergent summary still listed nth root of 5 (example 3 before round 2). Q20 owner: fix and re-upload. Scene fixed (51b40a7), VM render (n2-custom-8-16384, split=6, 407 s, same 17315 frames, duration and subtitle timings identical), uploaded through Studio as tubzaepMGuE (Unlisted, not for kids), description/thumbnail through the API, first in PLAxCTlxqLo38, old krFDLeP9nrA out of the playlist; 19 chapters parsed at the same seconds; titles and descriptions compared through the API",
+  "Q23 owner: keep the old upload for now; its description now starts with a line pointing to the new link (linted)",
+  "Q21: the course's problem book (Gevorgyan, Galstyan, Taslakyan, Mikayelyan, Navasardyan, part 1, YSU 2014) moved from new_downloads to math_analysis/books/ (gitignored, like probability/books/); chapter 2 mapped; the plan cites its numbers by topic (218-222, 227, 228, 230-233, 236-240, 243-245, 247, 249) and replaces P1, P5, P8, P9, which coincided with its problems 219, 243, 231, 249; its n >= n_0 convention noted",
+  "Q22: the new section is «Մաթեմատիկական անալիզ 1»",
+  "DECISIONS #37 revisited (re-upload; description recipe: only the text after '---')",
+]
+
+pending = [
+  "Owner's approval of (or comments on) the plan: http://127.0.0.1:8770/r/a02725846fda/ (math_analysis/sequence_limit_page_PLAN.comments.json). Nothing under site/ is built before that",
+  "Open plan question: send the page to the professor before linking it from the video's description?",
+  "Delete the old upload krFDLeP9nrA later (owner Q23: kept for now with a pointer line, so old direct links still play)",
+  "The professor and anyone else with the old direct link: the new link is https://youtu.be/tubzaepMGuE (or the playlist link); the Telegram Saved Messages copy is the old 8:19 cut",
+  "Bucket gs://qysu-manim-313180: render_2026-12-05a (results + narration archive) joins the 4 Dec folders (Q16: keep, or verify from the bucket side and delete)",
+  "Still open from 4 Dec: owner review of LimitArithmeticNarrated and MonotoneENarrated (Q14), Q5 continue_tomorrow test, Q15 going public, Q17 captions",
+]
+
+next = [
+  "After the plan's approval: superpowers writing-plans for the build, then build in the plan's order (section scaffolding, ytclip.js, page text, W1/W2 + node checks, exercises, #exam, all checks, Codex review of the page), owner review locally, push only after the OK",
+]
+
+files = [
+  "math_analysis/sequence_limit_page_PLAN.md", "math_analysis/sequence_limit_page_PLAN.html",
+  "math_analysis/reviews/2026-12-05_sequence_limit_plan_codex.md", "math_analysis/books/ (gitignored)",
+  "animations/scenes/sequence_limit_narrated.py", "DECISIONS.md (#37)", ".gitignore",
+]
+
+commits = ["1ce58b4", "b503184", "51b40a7", "e89b8af", "90bcfae"]
+
+spend = [
+  "GCP: one n2-custom-8-16384 VM, ~13 min, about $0.07 of trial credit, deleted",
+  "Codex: one review, 5-hour window 10% -> 22% (resets 19:20), weekly 52%",
+  "YouTube Data API: roughly 300 units (description x3, thumbnail, playlist insert/update/delete, reads)",
+  "No voice calls",
+]
+
+notes = [
+  "yt_publish.py set-description strips only its own '🎬' header block; our animations/youtube/<key>.txt has 'title / --- / body', so pass only the body (the first try uploaded 1054 chars with the title and '---'; caught by the length, fixed to 967)",
+  "The problem book writes the limit with n >= n_0 (n_0 natural) and the infinite limits with E > 0; Musoyan and our video use n > N and any real E",
+  "The book's PDF has a broken text layer (both books): read pages as images with pdftoppm",
+  "YouTube can't replace a video's file: a fix means a new id; deleting or privating the old one breaks direct links (the playlist link survives), hence the pointer line",
+  "The watcher's serial-console reads go blank once the VM powers off; the bucket's job.log is the record (exit 0 at 15:04:59 UTC)",
+]
