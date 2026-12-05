@@ -2,6 +2,32 @@
 
 Newest first. Superseded entries stay, marked as such.
 
+## 40. Mathematical analysis 1 gets site pages built around the narrated videos: clips, tasks after each, widgets, exercises
+
+- **Date / status:** 2026-12-05, active (deployed on the owner's "deploy it" the same day). Owner, after a professor's
+  feedback that students learn by solving, not watching: "lets address this by creating a page in our webpage for math
+  anaylysus and there having a page for the sequence limit where we will embed the video but also have texts
+  interactive staff and problem for them to solve"; Q19 layout A (clips through the page); "only for the limit of
+  sequence one for now"; Q21 the course problem book; Q22 «Մաթեմատիկական անալիզ 1»; "Start building the webpage".
+- **Decision:** a new section `site/math-analysis/` (the existing `site/analysis/` is the Lebesgue course) with one
+  page per topic. The first page, `sequence-limit.html`, splits the umath video `tubzaepMGuE` into 12 clips at its
+  chapter starts; after each clip the student predicts, enters an N that the page checks exactly, negates the
+  definition, builds sequences, or proves; two widgets (the eps-N game on the video's four sequences, and a formula
+  plotter that says it is not a proof); nine exercises of our own and the course problem book's numbers by topic.
+  Clips are YouTube embeds loaded on click, not mp4 files in the repo.
+- **Why:** the video explains, but nothing in it makes the student act; the site's probability pattern (DECISIONS
+  #13: try-mode, predict blocks, hidden solutions) already does that. The video is 24 MB at 1080p, past the "few MB"
+  limit DECISIONS #17 set for repo videos, and a YouTube embed counts views on umath; loading only on click keeps the
+  page offline-friendly and makes no request to YouTube until the student asks for the clip. DECISIONS #30 left the
+  site placement open ("may cut the videos into shorter pieces"); this is that placement.
+- **Alternatives rejected:** tasks inside the video (most viewers never pause, and a video cannot check an answer);
+  the whole video on top with a workbook below (owner chose clips through the page; a student can watch passively and
+  never scroll); a full text lesson repeating the video (most text, repeats the video); the mp4 in `site/assets/video/`
+  (24 MB); an iframe on page load (requests to YouTube before any click, and the generic browser check fails offline).
+- **What would change this:** the owner's or the professor's review of the page; students not using the tasks
+  (no way to measure yet); YouTube embedding failing for many viewers (then a lower-resolution mp4 per clip); the
+  video being re-uploaded (new id: change `data-id` in one place, the node check compares the clip times).
+
 ## 39. The optimization videos get more colours, no exercise numbers, and a picture for every beat
 
 - **Date / status:** 2026-12-05, active (owner, after watching the 720p versions: "check for some overlaps or bad texts

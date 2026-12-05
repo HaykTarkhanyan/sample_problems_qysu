@@ -1,8 +1,17 @@
 # Mathematical analysis (Մաթեմատիկական անալիզ)
 
 Started 2026-11-27: silent Manim videos on the fundamental theorems of the first-year analysis course, built on
-V. Musoyan, *Մաթեմատիկական անալիզ*, part 1 (YSU press, 2018, 340 pp.). No site pages yet: the videos are reviewed
-on a local gallery page first and placed on the site afterwards (DECISIONS #30).
+V. Musoyan, *Մաթեմատիկական անալիզ*, part 1 (YSU press, 2018, 340 pp.). The videos are reviewed on a local gallery
+page first and placed on the site afterwards (DECISIONS #30).
+
+## Site pages (`site/math-analysis/`, DECISIONS #40)
+
+| page | built around | design / checks |
+|---|---|---|
+| `sequence-limit.html` (2026-12-05) | the umath video `tubzaepMGuE` (SequenceLimitNarrated), 12 clips | `sequence_limit_page_PLAN.md`, `_BUILD.md`; `checks/sequence_limit_check.mjs`, `checks/sequence_limit_browser.mjs`; reviews in `reviews/` |
+
+Rules for new pages: CONVENTIONS.md, "Mathematical analysis 1 pages". The course problem book (Gevorgyan et al.,
+part 1, 2014) is kept locally in `books/` (gitignored) and cited by problem number only.
 
 ## Source
 

@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="hy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%271%27 y=%271%27 width=%2730%27 height=%2730%27 rx=%277%27 fill=%27%230033A0%27/%3E%3Cpath d=%27M4 16H28%27 stroke=%27%23F2A800%27 stroke-width=%272.6%27/%3E%3Ccircle cx=%277%27 cy=%276%27 r=%272.8%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2712.5%27 cy=%2724.5%27 r=%272.6%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2718%27 cy=%2710.5%27 r=%272.4%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2723%27 cy=%2720%27 r=%272.2%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2727.5%27 cy=%2713.5%27 r=%272%27 fill=%27%23fff%27/%3E%3C/svg%3E">
+<title>Հաջորդականության սահմանը - Մաթեմատիկական անալիզ 1</title>
+<meta name="description" content="Հաջորդականության սահմանը՝ տեսանյութի հատվածներով, էպսիլոն և N խաղով, ինտերակտիվ նկարներով, առաջադրանքներով և վարժություններով (Մուսոյան, մաս 1, 2.1)։">
+<script>try{var t=localStorage.getItem("qysu-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script defer src="../assets/katex/katex.min.js"></script>
+<script defer src="../assets/katex/auto-render.min.js"></script>
+<script defer src="../assets/site.js"></script>
+<script defer src="../assets/js/prob.js"></script>
+<script defer src="../assets/js/ytclip.js"></script>
+<script defer src="../assets/js/ma-sequence-limit.js"></script>
+</head>
+<body data-try-default data-two-step>
+<header class="site-header"><div class="inner">
+  <a class="brand" href="index.html"><span class="lim" aria-hidden="true"></span>Մաթեմատիկական անալիզ 1</a>
+  <div class="header-actions">
+    <button class="btn" id="deep-btn" type="button" aria-pressed="false" title="Բացել կամ փակել բոլոր ապացույցները">∑ <span class="lbl">Ապացույցներ</span></button>
+    <button class="btn" id="try-btn" type="button" aria-pressed="false" title="Թաքցնել լուծումները՝ նախ ինքներդ փորձելու համար">✎ <span class="lbl">Փորձել ինքնուրույն</span></button>
+    <button class="btn" id="expand-btn" type="button" title="Բացել կամ փակել բոլոր բաժինները">⇕ <span class="lbl">Բոլոր բաժինները</span></button>
+    <button class="btn" id="theme-btn" type="button" aria-pressed="false" title="Մուգ / բաց ռեժիմ">◐</button>
+  </div>
+</div></header>
+
+<main class="page">
+  <div class="page-head">
+    <div class="kicker">Մաթեմատիկական անալիզ 1 · Մուսոյան 2.1</div>
+    <h1>Հաջորդականության սահմանը</h1>
+    <p class="subtitle">Դիտեք հատվածը, փորձեք ինքներդ, հետո ստուգեք</p>
+  </div>
+
+  <div class="layout">
+    <nav class="toc" aria-label="Բովանդակություն">
+      <div class="toc-title">Բովանդակություն</div>
+      <ol>
+        <li><a href="#intro">Ինչպես աշխատել այս էջով</a></li>
+        <li><a href="#s1">Ի՞նչ է նշանակում «ձգտում է»</a></li>
+        <li><a href="#s2">Խաղ՝ էպսիլոն և N</a></li>
+        <li><a href="#s3">Սահմանումը և նրա ժխտումը</a></li>
+        <li><a href="#s4">Շրջակայքեր</a></li>
+        <li><a href="#s5a">Օրինակ 1</a></li>
+        <li><a href="#s5b">Օրինակ 2</a></li>
+        <li><a href="#s5c">Օրինակ 3</a></li>
+        <li><a href="#s5d">Օրինակ 4</a></li>
+        <li><a href="#s6">Սահմանը գոյություն չունի</a></li>
+        <li><a href="#s7">Անվերջ սահման</a></li>
+        <li><a href="#s8">Միակություն և անհավասարություններ</a></li>
+        <li><a href="#practice">Վարժություններ</a></li>
+        <li><a href="#book">Խնդրագրքի խնդիրներ</a></li>
+        <li><a href="#exam">Ամփոփում և ինքնաստուգում</a></li>
+      </ol>
+    </nav>
+
+    <div class="content">
+
+<!-- ================================================================== -->
+<details class="sec" id="intro" open>
+<summary><h2>Ինչպես աշխատել այս էջով</h2></summary>
+<div class="sec-body">
+<p>Այս էջը հաջորդականության սահմանի մասին է (Վ. Մուսոյան, «Մաթեմատիկական անալիզ», մաս 1, §2.1)։ Այն կառուցված է
+«Համալսարանական մաթեմատիկա» ալիքի տեսանյութի շուրջ, բայց տեսանյութը միայն սկիզբն է. մաթեմատիկան սովորում են խնդիրներ
+լուծելով, ոչ թե նայելով։ Ամեն բաժնում նախ դիտեք տեսանյութի կարճ հատվածը, հետո ինքներդ կատարեք առաջադրանքը և միայն
+դրանից հետո բացեք լուծումը։</p>
+<div class="box idea"><div class="box-title">Երեք հիմնական գաղափար</div>
+<ol>
+  <li><strong>Սահմանը խաղ է՝ նախ $\varepsilon$, հետո $N$։</strong> Ցանկացած $\varepsilon\gt0$-ի համար պետք է գտնել համար,
+  որից հետո բոլոր անդամները $a$-ից տարբերվում են $\varepsilon$-ից փոքր չափով։ Այդ համարը կարող է կախված լինել
+  $\varepsilon$-ից։</li>
+  <li><strong>Սահմանի ցանկացած շրջակայքից դուրս կան միայն վերջավոր քանակով անդամներ։</strong> Սա նույն սահմանումն է՝ գրված
+  շրջակայքերի լեզվով։</li>
+  <li><strong>«Անդամներն ավելի ու ավելի են մոտենում $a$-ին» նախադասությունը սահմանում չէ։</strong> $\frac1n$-ի անդամներն ամեն
+  քայլում մոտենում են նաև $-1$-ին, բայց սահմանը $0$ է։</li>
+</ol>
+</div>
+<div class="note"><strong>Ինչպես է կառուցված էջը։</strong> «Փորձել ինքնուրույն» ռեժիմը միացված է. լուծումները թաքնված են,
+և ամեն առաջադրանքից հետո կա «Միայն պատասխանը» և «Ցույց տալ լուծումը» կոճակ։ Որոշ առաջադրանքներում պատասխանը կարող եք
+գրել դաշտում, և էջն ինքը կստուգի այն։ Տեսանյութի հատվածները բեռնվում են միայն սեղմելուց հետո. ամբողջ տեսանյութը
+(9:38)՝ <a href="https://youtu.be/tubzaepMGuE" target="_blank" rel="noopener">YouTube-ում</a>։</div>
+</div>
+</details>
+
+<!-- ================================================================== -->
+<details class="sec" id="s1" open>
+<summary><h2>Ի՞նչ է նշանակում «ձգտում է»</h2></summary>
+<div class="sec-body">
+<div class="ytclip" data-id="tubzaepMGuE" data-start="0" data-end="42" data-poster="../assets/video/posters/seq-s1.jpg" data-title="Հաջորդականության սահմանը"><a href="https://youtu.be/tubzaepMGuE?t=0">Տեսանյութ՝ 00:00-00:42</a></div>
+
+<div class="predict">
+<p><strong>Կանխատեսեք։</strong> $\frac1n$ հաջորդականության քանի՞ անդամ է գտնվում $(-0{,}1;\ 0{,}1)$ շերտից դուրս։</p>
+<div class="predict-opts"><button class="btn" type="button">9</button><button class="btn" type="button" data-ok>10</button><button class="btn" type="button">Անվերջ քանակով</button><button class="btn" type="button">Ոչ մեկը</button></div>
+<div class="predict-why">Տասը։ $\frac1n\lt0{,}1$ նշանակում է $n\gt10$, ուրեմն շերտից դուրս են $n=1,2,\dots,10$ համարներով
+անդամները։ $n=10$-ի դեպքում անդամը ճիշտ $0{,}1$ է, իսկ շերտի եզրը շերտին չի պատկանում, քանի որ անհավասարությունը խիստ է։
+«Ինը» պատասխանը բաց է թողնում հենց այդ եզրային անդամը, իսկ «անվերջ քանակով» պատասխանը սխալ է, քանի որ $n\gt10$ դեպքում
+բոլոր անդամները շերտում են։</div>
+</div>
+
+<p>Հաջորդականությունը բնական արգումենտի ֆունկցիա է՝ յուրաքանչյուր $n$ համարի համապատասխանում է $x_n$ թիվը։ Տեսանյութում
+այն պատկերվում է կետերով՝ հորիզոնականով համարը, ուղղաձիգով՝ արժեքը։ «Անդամները մոտենում են զրոյին» նախադասությունը
+դեռ սահմանում չէ. ինչքա՞ն մոտ և սկսած ո՞ր համարից։ Ճշգրիտ պատասխանը հաջորդ բաժնի խաղն է։</p>
+</div>
+</details>
+
+<!-- ================================================================== -->
+<details class="sec" id="s2" open>
+<summary><h2>Խաղ՝ էպսիլոն և N</h2></summary>
+<div class="sec-body">
+<div class="ytclip" data-id="tubzaepMGuE" data-start="42" data-end="123" data-poster="../assets/video/posters/seq-s2.jpg" data-title="Հաջորդականության սահմանը"><a href="https://youtu.be/tubzaepMGuE?t=42">Տեսանյութ՝ 00:42-02:03</a></div>
+
+<p>Խաղի կանոնը՝ դուք ընտրում եք $\varepsilon\gt0$ թիվը (նարնջագույն շերտի կես լայնությունը), իսկ մենք պետք է գտնենք $N$
+համար, որ $N$-ից մեծ <em>բոլոր</em> համարներով անդամները լինեն շերտում։ Հիմա խաղացեք ինքներդ։</p>
+
+<div class="widget" id="w1-s2" data-w="eps-n" data-seq="inv" data-eps="0,1">
+  <div class="widget-head">Էպսիլոն և N</div>
+  <p class="widget-hint">Ընտրեք $\varepsilon$, փոխեք $N$-ը (−/+ կոճակներով կամ գրելով) և սեղմեք «Ստուգել»։ Մոխրագույն կետերը
+  $n\le N$ համարներով անդամներն են. դրանք հաշվի չեն առնվում։ Կանաչը շերտում է, կարմիրը՝ դուրս։ Ստուգումը վերաբերում է
+  <em>բոլոր</em> $n\gt N$ անդամներին, ոչ միայն նկարվածներին։ Կոճակներով կարող եք ընտրել տեսանյութի չորս օրինակից որևէ մեկը։</p>
+</div>
+
+<div class="box problem" id="t1"><div class="box-title">Առաջադրանք 1</div>
+<p>$x_n=\frac1n$, $a=0$, $\varepsilon=0{,}01$։ Գտեք որևէ $N$, որ $n\gt N$ համարներով բոլոր անդամները լինեն շերտում։</p>
+</div>
+<div class="ans-n" data-answer-n="s2"></div>
+<details class="extra hint"><summary>Հուշում</summary><div class="inner"><p>Լուծեք $\frac1n\lt0{,}01$ անհավասարությունը
+$n$-ի նկատմամբ։</p></div></details>
+<div class="solution">
+<p>$\frac1n\lt0{,}01 \iff n\gt100$։ Ուրեմն հարմար է $N=100$-ը, ինչպես նաև ցանկացած ավելի մեծ թիվ։ Ամենափոքր հարմարը $100$-ն
+է. $N=99$-ի դեպքում $n=100$ համարով անդամը ճիշտ $0{,}01$ է և շերտում չէ։</p>
+<p>Նկատեք երկու բան։ Առաջին՝ հերթականությունը. նախ ընտրվում է $\varepsilon$-ը, հետո՝ $N$-ը, և $\varepsilon$-ը փոքրացնելիս
+$N$-ը սովորաբար մեծանում է ($\varepsilon=0{,}1$-ի դեպքում բավական էր $10$-ը)։ Երկրորդ՝ $N$-ը միակը չէ. եթե $N$-ը հարմար է,
+ցանկացած ավելի մեծ թիվ նույնպես հարմար է։</p>
+<div class="box answer"><span class="answer-label">Պատասխան՝</span> $N=100$ կամ ցանկացած ավելի մեծ թիվ</div>
+</div>
+</div>
+</details>
+
+<!-- ================================================================== -->
+<details class="sec" id="s3" open>
+<summary><h2>Սահմանումը և նրա ժխտումը</h2></summary>
+<div class="sec-body">
+<div class="ytclip" data-id="tubzaepMGuE" data-start="123" data-end="170" data-poster="../assets/video/posters/seq-s3.jpg" data-title="Հաջորդականության սահմանը"><a href="https://youtu.be/tubzaepMGuE?t=123">Տեսանյութ՝ 02:03-02:50</a></div>
+
+<div class="box def"><div class="box-title">Սահմանում</div>
+<p>$a$ թիվը կոչվում է $\{x_n\}$ հաջորդականության <strong>սահման</strong> (limit), եթե ցանկացած $\varepsilon\gt0$ թվի համար
+գոյություն ունի $N$ բնական թիվ այնպիսին, որ $n\gt N$ համարներով բոլոր անդամների համար $|x_n-a|\lt\varepsilon$։ Գրում են
+$\lim\limits_{n\to\infty}x_n=a$ կամ $x_n\to a$։</p>
+$$\begin{gathered}\forall\varepsilon\gt0\ \ \exists N\in\N\\ \forall n\gt N:\ \ |x_n-a|\lt\varepsilon\end{gathered}$$
+</div>
+<p>$N$-ը կախված է $\varepsilon$-ից, այդ պատճառով հաճախ գրում են $N(\varepsilon)$։ Տեսանյութի խաղում $\varepsilon=0{,}3$-ի համար
+բավական էր $N=3$, իսկ $\varepsilon=0{,}05$-ի համար՝ $N=20$։ Նշանները կոչվում են քվանտորներ (quantifier)՝ $\forall$
+(«ցանկացած») և $\exists$ («գոյություն ունի»)։</p>
+<p>Որքան փոքր է $\varepsilon$-ը, այնքան խիստ է պահանջը. փոքր $\varepsilon$-ի համար հարմար $N$-ը հարմար է նաև ավելի մեծ
+$\varepsilon$-ների համար։ Ուստի բավական է դիտարկել $0\lt\varepsilon\lt1$, և այս էջի բանաձևերը, օրինակ՝
+$N=\left[\frac1\varepsilon\right]$, գրված են այդ դեպքի համար (այդ դեպքում դրանք $1$-ից փոքր չեն)։</p>
+
+<div class="box problem" id="t2"><div class="box-title">Առաջադրանք 2՝ ժխտումը քայլ առ քայլ</div>
+<p>(ա) Սահմանման մեջ գտեք երեք քվանտորը և նրանց հերթականությունը։<br>
+(բ) Գրեք, թե ինչ է նշանակում «$a$-ն $\{x_n\}$-ի սահմանը <em>չէ</em>»։ Ժխտեք մեկ քայլով մեկ քվանտոր. «ցանկացածը» դառնում է
+«գոյություն ունի», «գոյություն ունին»՝ «ցանկացած», իսկ վերջում ժխտվում է անհավասարությունը։</p>
+</div>
+<details class="extra hint"><summary>Հուշում</summary><div class="inner"><p>Սկսեք այսպես՝ «գոյություն ունի $\varepsilon\gt0$,
+որ ցանկացած $N$-ի համար ...»։</p></div></details>
+<div class="solution">
+<p>(ա) $\forall\varepsilon\gt0$, հետո $\exists N$, հետո $\forall n\gt N$։ (բ) Ժխտումը՝</p>
+$$\begin{gathered}\exists\varepsilon\gt0\ \ \forall N\in\N\\ \exists n\gt N:\ \ |x_n-a|\ge\varepsilon\end{gathered}$$
+<p>Բառերով՝ գոյություն ունի այնպիսի շերտ, որ որքան էլ հեռու գնանք ($N$), դրանից հետո միշտ կգտնվի շերտից դուրս անդամ։
+Այս ձևակերպմամբ ենք ապացուցելու, որ $(-1)^n+\frac1n$-ը $1$-ի չի ձգտում (<a href="#s6">Բաժին</a>)։</p>
+<div class="box answer"><span class="answer-label">Պատասխան՝</span> $\exists\varepsilon\gt0\ \forall N\ \exists n\gt N:\ |x_n-a|\ge\varepsilon$</div>
+</div>
+</div>
+</details>
+
+<!-- ================================================================== -->
+<details class="sec" id="s4" open>
+<summary><h2>Շրջակայքեր</h2></summary>
+<div class="sec-body">
+<div class="ytclip" data-id="tubzaepMGuE" data-start="170" data-end="215" data-poster="../assets/video/posters/seq-s4.jpg" data-title="Հաջորդականության սահմանը"><a href="https://youtu.be/tubzaepMGuE?t=170">Տեսանյութ՝ 02:50-03:35</a></div>
+
+<div class="predict">
+<p><strong>Կանխատեսեք։</strong> Եթե $\frac1n$ հաջորդականության առաջին 1000 անդամը փոխարինենք ցանկացած թվերով (օրինակ՝
+բոլորը դարձնենք $7$), կփոխվի՞ սահմանը։</p>
+<div class="predict-opts"><button class="btn" type="button">Այո, կդառնա 7</button><button class="btn" type="button">Նայած, թե ինչ թվեր ենք դնում</button><button class="btn" type="button" data-ok>Ոչ, կմնա 0</button></div>
+<div class="predict-why">Ոչ։ Սահմանումը նայում է միայն $n\gt N$ անդամներին, և ամեն $\varepsilon$-ի համար կարող ենք վերցնել
+$N\ge1000$. դրանից հետո անդամները նույնն են, ինչ առաջ։ Վերջավոր քանակով անդամները սահմանի վրա չեն ազդում, որքան էլ մեծ
+լինեն, այնպես որ «նայած թվերին» պատասխանը նույնպես սխալ է։</div>
+</div>
+
+<p>$|x_n-a|\lt\varepsilon$ անհավասարությունը նույնն է, ինչ $a-\varepsilon\lt x_n\lt a+\varepsilon$, այսինքն՝ $x_n$-ը
+$(a-\varepsilon,\ a+\varepsilon)$ միջակայքում է, որը կոչվում է $a$ կետի <strong>$\varepsilon$-շրջակայք</strong>։ Ուրեմն
+սահմանն այսպես էլ կարելի է ձևակերպել՝ $a$-ի ցանկացած շրջակայք պարունակում է հաջորդականության բոլոր անդամները՝ սկսած
+ինչ-որ համարից։ Այլ կերպ ասած՝ ցանկացած շրջակայքից դուրս կարող են լինել միայն վերջավոր քանակով անդամներ։</p>
+</div>
+</details>
+
+<!-- ================================================================== -->
+<details class="sec" id="s5a" open>
+<summary><h2>Օրինակ 1՝ $\frac1n\to0$</h2></summary>
+<div class="sec-body">
+<div class="ytclip" data-id="tubzaepMGuE" data-start="215" data-end="268" data-poster="../assets/video/posters/seq-s5a.jpg" data-title="Հաջորդականության սահմանը"><a href="https://youtu.be/tubzaepMGuE?t=215">Տեսանյութ՝ 03:35-04:28</a></div>
+
+<div class="box problem" id="t3"><div class="box-title">Առաջադրանք 3</div>
+<p>$x_n=\frac1n$, $\varepsilon=0{,}01$։ Հարմա՞ր է $N=150$-ը։ Իսկ $N=50$-ը։</p>
+</div>
+<details class="extra hint"><summary>Հուշում</summary><div class="inner"><p>Գտեք, թե որ $n$-երի համար է $\frac1n\lt0{,}01$,
+և ստուգեք՝ արդյոք $N$-ից մեծ բոլոր համարներն այդ $n$-երի մեջ են։</p></div></details>
+<div class="solution">
+<p>$\frac1n\lt0{,}01\iff n\gt100$։ $N=150$-ի դեպքում բոլոր $n\gt150$ համարները $100$-ից մեծ են, ուրեմն այն հարմար է։ $N=50$-ի
+դեպքում $n=60$ համարով անդամը՝ $\frac1{60}\approx0{,}017$, շերտից դուրս է, ուրեմն այն հարմար չէ։</p>
+<p>Տեսանյութի ապացույցը վերցնում է $N=\left[\frac1\varepsilon\right]+1$ (քառակուսի փակագծերն ամբողջ մասն են)։ Դա ճիշտ է,
+բայց միակ ընտրությունը չէ. $N=\left[\frac1\varepsilon\right]$-ն նույնպես հարմար է, որովհետև $n\gt\left[\frac1\varepsilon\right]$
+նշանակում է $n\ge\left[\frac1\varepsilon\right]+1\gt\frac1\varepsilon$։ $\varepsilon=0{,}1$-ի դեպքում տեսանյութը վերցնում է $11$-ը,
+իսկ ամենափոքր հարմարը $10$-ն է։ Ապացույցում պետք չէ գտնել ամենափոքր $N$-ը. բավական է որևէ հարմար $N$։</p>
+<div class="box answer"><span class="answer-label">Պատասխան՝</span> $N=150$՝ այո, $N=50$՝ ոչ</div>
+</div>
+</div>
+</details>
+
+<!-- ================================================================== -->
+<details class="sec" id="s5b" open>
+<summary><h2>Օրինակ 2՝ $\frac{1+(-1)^n}{n}\to0$</h2></summary>
+<div class="sec-body">
+<div class="ytclip" data-id="tubzaepMGuE" data-start="268" data-end="311" data-poster="../assets/video/posters/seq-s5b.jpg" data-title="Հաջորդականության սահմանը"><a href="https://youtu.be/tubzaepMGuE?t=268">Տեսանյութ՝ 04:28-05:11</a></div>
+
+<div class="widget" id="w1-s5b" data-w="eps-n" data-seq="alt" data-eps="0,4">
+  <div class="widget-head">Էպսիլոն և N՝ ցատկոտող հաջորդականություն</div>
+  <p class="widget-hint">Նույն խաղը $\frac{1+(-1)^n}{n}$ հաջորդականության համար։ Կենտ համարներով անդամները զրո են, զույգերը՝
+  $\frac2n$։</p>
+</div>
+
+<div class="box problem" id="t4"><div class="box-title">Առաջադրանք 4</div>
+<p>Վերևի նկարում $\varepsilon=0{,}4$ է։ Գտեք <em>ամենափոքր</em> $N$-ը, որի դեպքում $n\gt N$ համարներով բոլոր անդամները
+շերտում են։</p>
+</div>
+<details class="extra hint"><summary>Հուշում</summary><div class="inner"><p>Կենտ համարներով անդամները զրո են։ Նայեք
+զույգերին՝ $x_{2k}=\frac1k$։</p></div></details>
+<div class="solution">
+<p>Կենտ $n$-երի դեպքում $x_n=0$, և այդ անդամները միշտ շերտում են։ Զույգ $n=2k$-ի դեպքում $x_n=\frac2n=\frac1k$, և
+$\frac1k\lt0{,}4\iff k\gt2{,}5$։ Ուրեմն շերտից դուրս են միայն $x_2=1$ և $x_4=0{,}5$ անդամները, և ամենափոքր հարմար $N$-ը
+$4$-ն է։ Տեսանյութի պայմանը ($n\gt\frac2\varepsilon$) նույնպես հարմար $N$ է տալիս, բայց ոչ ամենափոքրը։ Ընդհանուր դեպքում
+ամենափոքր հարմարը $2\left[\frac1\varepsilon\right]$-ն է։</p>
+<div class="box answer"><span class="answer-label">Պատասխան՝</span> $N=4$</div>
+</div>
+</div>
+</details>
+
+<!-- ================================================================== -->
+<details class="sec" id="s5c" open>
+<summary><h2>Օրինակ 3՝ $\frac{n}{n+1}\to1$</h2></summary>
+<div class="sec-body">
+<div class="ytclip" data-id="tubzaepMGuE" data-start="311" data-end="367" data-poster="../assets/video/posters/seq-s5c.jpg" data-title="Հաջորդականության սահմանը"><a href="https://youtu.be/tubzaepMGuE?t=311">Տեսանյութ՝ 05:11-06:07</a></div>
+
+<div class="widget" id="w1-s5c" data-w="eps-n" data-seq="ratio" data-eps="0,1">
+  <div class="widget-head">Էպսիլոն և N՝ շերտը մեկի շուրջ</div>
+  <p class="widget-hint">Այստեղ սահմանը $1$ է, և շերտը $1$-ի շուրջ է։ Փորձեք մի քանի $\varepsilon$ և նկատեք, թե ինչպես է փոխվում
+  ամենափոքր հարմար $N$-ը։</p>
+</div>
+
+<div class="box problem" id="t5"><div class="box-title">Առաջադրանք 5</div>
+<p>$x_n=\frac{n}{n+1}$, $a=1$, $\varepsilon=0{,}001$։ Գտեք որևէ հարմար $N$։</p>
+</div>
+<div class="ans-n" data-answer-n="s5c"></div>
+<details class="extra hint"><summary>Հուշում</summary><div class="inner"><p>$|x_n-1|$-ը բերեք մեկ կոտորակի։</p></div></details>
+<div class="solution">
+<p>$\left|\frac{n}{n+1}-1\right|=\frac1{n+1}\lt0{,}001\iff n+1\gt1000\iff n\gt999$։ Հարմար է $N=999$-ը և ցանկացած ավելի մեծ
+թիվ։ Տեսանյութը վերցնում է $N=\left[\frac1\varepsilon\right]$, որն այստեղ $1000$ է. այն նույնպես հարմար է։</p>
+<div class="box answer"><span class="answer-label">Պատասխան՝</span> $N=999$ կամ ցանկացած ավելի մեծ թիվ</div>
+</div>
+</div>
+</details>
+
+<!-- ================================================================== -->
+<details class="sec" id="s5d" open>
+<summary><h2>Օրինակ 4՝ $(-0{,}8)^n\to0$</h2></summary>
+<div class="sec-body">
+<div class="ytclip" data-id="tubzaepMGuE" data-start="367" data-end="412" data-poster="../assets/video/posters/seq-s5d.jpg" data-title="Հաջորդականության սահմանը"><a href="https://youtu.be/tubzaepMGuE?t=367">Տեսանյութ՝ 06:07-06:52</a></div>
+
+<div class="widget" id="w1-s5d" data-w="eps-n" data-seq="geom" data-eps="0,1">
+  <div class="widget-head">Էպսիլոն և N՝ նշանափոխ անդամներ</div>
+  <p class="widget-hint">$(-0{,}8)^n$-ի անդամները հերթով դրական և բացասական են։ Փոքր $\varepsilon$-ի դեպքում օգտվեք «Խոշորացնել
+  շերտը» կոճակից։</p>
+</div>
+
+<div class="box problem" id="t6"><div class="box-title">Առաջադրանք 6՝ երեք քայլով</div>
+<p>(ա) <em>Նկար։</em> Վերևի նկարում դիտեք $(-0{,}8)^n$-ը $\varepsilon=0{,}1$-ի և $\varepsilon=0{,}01$-ի համար։<br>
+(բ) <em>Բառերով։</em> Ամեն անդամի մոդուլը փոքր է նախորդից։ Բավակա՞ն է արդյոք դա, որ հաջորդականությունը ձգտի զրոյի։ Եթե
+ոչ, բերեք հակաօրինակ և բացատրեք, թե ինչն է $(-0{,}8)^n$-ի դեպքում ապահովում զրոյի ձգտելը։<br>
+(գ) <em>Ապացույց։</em> $\varepsilon=0{,}01$-ի համար գտեք հարմար $N$ և ապացուցեք, որ այն հարմար է։</p>
+</div>
+<div class="ans-n" data-answer-n="s5d"></div>
+<details class="extra hint"><summary>Հուշում</summary><div class="inner"><p>$|(-0{,}8)^n|=0{,}8^n$։ Լոգարիթմեք
+$0{,}8^n\lt0{,}01$ անհավասարությունը և հիշեք, որ $\ln0{,}8$-ը բացասական է։</p></div></details>
+<div class="solution">
+<p>(բ) Ոչ. $1+\frac1n$-ի անդամները դրական են և ամեն քայլում փոքրանում են, բայց հաջորդականությունը ձգտում է $1$-ի, ոչ թե
+զրոյի։ $(-0{,}8)^n$-ի դեպքում մոդուլն ամեն քայլում դառնում է նախորդի $0{,}8$ մասը, այսինքն՝ փոքրանում է նույն
+հարաբերությամբ, և այդ կրճատումը, կրկնվելով, մոդուլը դարձնում է որքան ասես փոքր (ինչպես տեսանյութում)։</p>
+<p>(գ) $0{,}8^n\lt0{,}01\iff n\ln0{,}8\lt\ln0{,}01\iff n\gt\frac{\ln0{,}01}{\ln0{,}8}\approx20{,}6$ (բաժանելիս անհավասարության
+նշանը շրջվում է, քանի որ $\ln0{,}8\lt0$)։ Ուրեմն հարմար է $N=20$-ը. $n\gt20$ նշանակում է $n\ge21\gt20{,}6$։ Ստուգում՝
+$0{,}8^{20}\approx0{,}0115$-ը դեռ շերտից դուրս է, իսկ $0{,}8^{21}\approx0{,}0092$-ը՝ ներսում։ Տեսանյութը $\varepsilon=0{,}1$-ի
+համար վերցնում է $N=11$-ը. այնտեղ ամենափոքր հարմարը $10$-ն է։</p>
+<div class="box answer"><span class="answer-label">Պատասխան՝</span> $N=20$ կամ ցանկացած ավելի մեծ թիվ</div>
+</div>
+</div>
+</details>
+
+<!-- ================================================================== -->
+<details class="sec" id="s6" open>
+<summary><h2>Սահմանը գոյություն չունի</h2></summary>
+<div class="sec-body">
+<div class="ytclip" data-id="tubzaepMGuE" data-start="412" data-end="445" data-poster="../assets/video/posters/seq-s6.jpg" data-title="Հաջորդականության սահմանը"><a href="https://youtu.be/tubzaepMGuE?t=412">Տեսանյութ՝ 06:52-07:25</a></div>
+
+<div class="box problem" id="t7"><div class="box-title">Առաջադրանք 7</div>
+<p>Տեսանյութում ցույց տրվեց, որ $(-1)^n$-ը սահման չունի։ Օգտվելով <a href="#s3">սահմանման ժխտումից</a>՝ ապացուցեք, որ
+$x_n=(-1)^n+\frac1n$ հաջորդականությունը չի ձգտում $1$-ի։</p>
+</div>
+<details class="extra hint"><summary>Հուշում</summary><div class="inner"><p>Պետք է գտնել մեկ $\varepsilon$, որի դեպքում
+ցանկացած $N$-ից հետո կգտնվի շերտից դուրս անդամ։ Նայեք կենտ համարներին։</p></div></details>
+<div class="solution">
+<p>Վերցնենք $\varepsilon=1$։ Ցանկացած $N$-ի համար $n=2N+1$ համարը $N$-ից մեծ է և կենտ, հետևաբար $x_n=-1+\frac1n$ և
+$|x_n-1|=2-\frac1n\ge1$։ Ժխտման բոլոր պայմանները կատարված են, ուրեմն $1$-ը սահման չէ։ Իրականում այս հաջորդականությունը
+ոչ մի թվի չի ձգտում. այդ տեսակի ապացույցը <a href="#p5">Վարժություն 5</a>-ում է՝ մեկ այլ հաջորդականության համար։</p>
+<div class="box answer"><span class="answer-label">Պատասխան՝</span> $\varepsilon=1$ և $n=2N+1$. $|x_n-1|=2-\frac1n\ge1$</div>
+</div>
+</div>
+</details>
+
+<!-- ================================================================== -->
+<details class="sec" id="s7" open>
+<summary><h2>Անվերջ սահման</h2></summary>
+<div class="sec-body">
+<div class="ytclip" data-id="tubzaepMGuE" data-start="445" data-end="489" data-poster="../assets/video/posters/seq-s7.jpg" data-title="Հաջորդականության սահմանը"><a href="https://youtu.be/tubzaepMGuE?t=445">Տեսանյութ՝ 07:25-08:09</a></div>
+
+<p>Վերջավոր սահման ունեցող հաջորդականությունը կոչվում է <strong>զուգամետ</strong>, հակառակ դեպքում՝ <strong>տարամետ</strong>։
+Ուշադրություն՝ $\sqrt n\to+\infty$ հաջորդականությունը տարամետ է. անվերջ սահմանը վերջավոր սահման չէ։</p>
+
+<div class="box problem" id="t8"><div class="box-title">Առաջադրանք 8</div>
+<p>Տեսանյութը սահմանեց $x_n\to+\infty$-ը։ Ինքներդ գրեք, թե ինչ է նշանակում $x_n\to-\infty$, և պատկերեք այն ներքևի նկարում.
+գրեք մի հաջորդականություն, որ ձգտում է $-\infty$-ի, որպես սահման գրեք <code>-inf</code>, և փոխեք $E$-ն։</p>
+</div>
+<div class="widget" id="w2-s7" data-w="formula" data-formula="1/n" data-target="0" data-eps="0,1">
+  <div class="widget-head">Ձեր հաջորդականությունը</div>
+  <p class="widget-hint">Գրեք բանաձև $n$-ով, սահմանը (թիվ, <code>+inf</code> կամ <code>-inf</code>) և $\varepsilon$-ը (անվերջ
+  սահմանի դեպքում՝ $E$-ն), ապա սեղմեք «Գծել» կամ Enter։ Գրելաձևի օրինակներ՝ <code>2n</code>, <code>abs(n-3)</code>,
+  <code>(n+1)/(2n)</code>, <code>sqrt(n)</code>, <code>(-1)^n</code>։</p>
+</div>
+<details class="extra hint"><summary>Հուշում</summary><div class="inner"><p>Վերցրեք $+\infty$-ի սահմանումը և շրջեք
+անհավասարությունը։</p></div></details>
+<div class="solution">
+<div class="box def"><div class="box-title">Սահմանում (Մուսոյան, էջ 32)</div>
+<p>$x_n\to-\infty$, եթե ցանկացած $E$ թվի համար գոյություն ունի $N(E)$ բնական թիվ այնպիսին, որ $n\gt N(E)$ համարներով
+բոլոր անդամների համար $x_n\lt E$։</p>
+</div>
+<p>Տեսանյութում ասվում է «ցանկացած թվի համար, որքան էլ այն մեծ լինի»։ Գիրքը գրում է ցանկացած $E$, և դա նույնն է. եթե
+$x_n$-ը որոշ համարից հետո փոքր է $-100$-ից, ապա փոքր է նաև ցանկացած ավելի մեծ $E$-ից, այնպես որ բավական է ստուգել միայն
+$E\le-1$ թվերը։ Օրինակ՝ $x_n=-\sqrt n$. $E\le-1$-ի դեպքում $-\sqrt n\lt E\iff n\gt E^2$, ուստի հարմար է
+$N(E)=\left[E^2\right]$ (այն $1$-ից փոքր չէ)։ Նկարում գրեք <code>-sqrt(n)</code>, սահմանը՝ <code>-inf</code>, և $E=-5$. $n=25$ անդամը ճիշտ $-5$ է,
+իսկ $n\gt25$ անդամները $-5$-ից փոքր են։</p>
+<p><strong>Ստուգեք ձեր պատասխանը՝</strong></p>
+<ol>
+  <li>նախ $E$, հետո $N$,</li>
+  <li>$N$-ը կարող է կախված լինել $E$-ից,</li>
+  <li>պայմանը վերաբերում է <em>բոլոր</em> $n\gt N$ համարներին,</li>
+  <li>անհավասարությունը $x_n\lt E$ է, ոչ թե $|x_n|\gt E$։</li>
+</ol>
+<p>$|x_n|\to+\infty$ պայմանն այլ բան է. այդպիսի հաջորդականությունը կոչվում է <strong>անվերջ մեծ</strong> (Մուսոյան, 2.1.4)։
+Օրինակ՝ $(-1)^n n$-ն անվերջ մեծ է, բայց չի ձգտում ո՛չ $+\infty$-ի, ո՛չ $-\infty$-ի։</p>
+<div class="box answer"><span class="answer-label">Պատասխան՝</span> $\forall E\ \exists N(E)\in\N\ \forall n\gt N(E):\ x_n\lt E$</div>
+</div>
+</div>
+</details>
+
+<!-- ================================================================== -->
+<details class="sec" id="s8" open>
+<summary><h2>Միակություն և անհավասարություններ</h2></summary>
+<div class="sec-body">
+<div class="ytclip" data-id="tubzaepMGuE" data-start="489" data-end="553" data-poster="../assets/video/posters/seq-s8.jpg" data-title="Հաջորդականության սահմանը"><a href="https://youtu.be/tubzaepMGuE?t=489">Տեսանյութ՝ 08:09-09:13</a></div>
+
+<div class="box thm"><div class="box-title">Թեորեմ (սահմանի միակություն)</div>
+<p>Զուգամետ հաջորդականությունն ունի միայն մեկ սահման։</p>
+</div>
+<details class="deep"><summary>Ճշգրիտ ձևակերպում և ապացույց</summary><div class="inner">
+<p>Դիցուք $x_n\to a$ և $x_n\to b$, ընդ որում $a\ne b$։ Վերցնենք $\varepsilon=\frac{|a-b|}2$։ Այդ դեպքում $(a-\varepsilon,\ a+\varepsilon)$
+և $(b-\varepsilon,\ b+\varepsilon)$ միջակայքերը չեն հատվում։ Քանի որ $x_n\to a$, գոյություն ունի $N_1$, որ $n\gt N_1$ դեպքում
+$x_n$-ն առաջին միջակայքում է, իսկ քանի որ $x_n\to b$, գոյություն ունի $N_2$, որ $n\gt N_2$ դեպքում $x_n$-ը երկրորդ միջակայքում
+է։ $n\gt\max(N_1,N_2)$ համարով անդամը պետք է լինի երկու միջակայքում էլ, ինչն անհնար է։ Ուրեմն $a=b$։ $\blacksquare$</p>
+</div></details>
+
+<div class="box problem" id="t9"><div class="box-title">Առաջադրանք 9</div>
+<p>Կառուցեք երկու հաջորդականություն, որոնց բոլոր անդամները մեծ են $3$-ից, այնպես, որ մեկը ձգտի $3$-ի, իսկ մյուսը՝ $4$-ի։
+Ապացուցեք երկու սահմանն էլ։</p>
+</div>
+<details class="extra hint"><summary>Հուշում</summary><div class="inner"><p>Վերցրեք $\frac1n$-ը և տեղաշարժեք այն։ Ստուգեք
+$n=1$-ը. անդամը պետք է <em>խիստ</em> մեծ լինի $3$-ից։</p></div></details>
+<div class="solution">
+<p>$x_n=3+\frac1n$. բոլոր անդամները մեծ են $3$-ից, և $|x_n-3|=\frac1n\lt\varepsilon$, երբ $n\gt\left[\frac1\varepsilon\right]$։
+$y_n=4+\frac1n$. $|y_n-4|=\frac1n$, նույն $N$-ը։ ($4-\frac1n$-ը պայմանին չի համապատասխանում. $n=1$-ի դեպքում այն ճիշտ $3$
+է։)</p>
+<p>Առաջին օրինակը ցույց է տալիս, որ $x_n\gt3$ անհավասարությունից չի հետևում, որ $\lim x_n\gt3$։ Սահմանային անցումը պահպանում է
+միայն ոչ խիստ անհավասարությունը՝</p>
+<div class="box thm"><div class="box-title">Թեորեմ (սահմանային անցում անհավասարությունում)</div>
+<p>Եթե $x_n\to a$ և որոշ համարից սկսած բոլոր $n$-երի համար $x_n\ge b$, ապա $a\ge b$։ Եթե նույնիսկ $x_n\gt b$, սահմանի մասին
+կարող ենք պնդել միայն $a\ge b$։</p>
+</div>
+<div class="box answer"><span class="answer-label">Պատասխան՝</span> օրինակ՝ $3+\frac1n\to3$ և $4+\frac1n\to4$</div>
+</div>
+</div>
+</details>
+
+<!-- ================================================================== -->
+<details class="sec" id="practice" open>
+<summary><h2>Վարժություններ</h2></summary>
+<div class="sec-body">
+<p class="muted">Վարժությունները դասավորված են հեշտից դժվար։ Առաջին երկուսի պատասխանը կարող եք գրել դաշտում։</p>
+
+<div class="box problem" id="p1"><div class="box-title">Վարժություն 1</div>
+<p>$x_n=\frac2{n^2}$, $\varepsilon=0{,}01$։ Գտեք որևէ $N$, որ $n\gt N$ համարներով բոլոր անդամների համար $|x_n|\lt0{,}01$։</p>
+</div>
+<div class="ans-n" data-answer-n="p1"></div>
+<details class="extra hint"><summary>Հուշում</summary><div class="inner"><p>Անհավասարությունը բերեք $n^2$-ի համար պայմանի։</p></div></details>
+<div class="solution">
+<p>$\frac2{n^2}\lt0{,}01\iff n^2\gt200\iff n\ge15$, քանի որ $14^2=196$, իսկ $15^2=225$։ Ուրեմն ամենափոքր հարմարը $N=14$-ն է,
+և հարմար է ցանկացած ավելի մեծ $N$։</p>
+<div class="box answer"><span class="answer-label">Պատասխան՝</span> $N=14$ կամ ցանկացած ավելի մեծ թիվ</div>
+</div>
+
+<div class="box problem" id="p2"><div class="box-title">Վարժություն 2</div>
+<p>$x_n=\frac{2n+1}{n+3}$, $a=2$, $\varepsilon=0{,}1$։ Գտեք որևէ հարմար $N$։</p>
+</div>
+<div class="ans-n" data-answer-n="p2"></div>
+<details class="extra hint"><summary>Հուշում</summary><div class="inner"><p>Նախ հաշվեք $|x_n-2|$-ը։</p></div></details>
+<div class="solution">
+<p>$|x_n-2|=\left|\frac{2n+1-2n-6}{n+3}\right|=\frac5{n+3}\lt0{,}1\iff n+3\gt50\iff n\gt47$։ Ամենափոքր հարմարը $N=47$-ն է։</p>
+<div class="box answer"><span class="answer-label">Պատասխան՝</span> $N=47$ կամ ցանկացած ավելի մեծ թիվ</div>
+</div>
+
+<div class="box problem" id="p3"><div class="box-title">Վարժություն 3</div>
+<p>(ա) Բերեք հաջորդականության օրինակ, որ ձգտում է $5$-ի։ (բ) Բերեք օրինակ, որի բոլոր անդամները տարբեր են $5$-ից և հերթով
+գտնվում են $5$-ից վեր և վար։ Երկու դեպքում էլ սահմանն ապացուցեք $\varepsilon$-$N$ լեզվով։ Ձեր օրինակները կարող եք դիտել
+ներքևի նկարում, բայց նկարն ապացույց չէ։</p>
+</div>
+<div class="widget" id="w2-p3" data-w="formula" data-formula="(n+1)/(2n)" data-target="0,5" data-eps="0,05">
+  <div class="widget-head">Ձեր հաջորդականությունը</div>
+  <p class="widget-hint">Գրեք ձեր օրինակը, սահմանը՝ <code>5</code>, և $\varepsilon$-ը։ Սկզբում ցույց է տրված
+  $\frac{n+1}{2n}\to\frac12$ հաջորդականությունը։</p>
+</div>
+<details class="extra hint"><summary>Հուշում</summary><div class="inner"><p>Վերցրեք զրոյի ձգտող հաջորդականություն և
+գումարեք $5$։ (բ)-ի համար պետք է նշանափոխ, զրոյի ձգտող հաջորդականություն։</p></div></details>
+<div class="solution">
+<p>(ա) $x_n=5+\frac1n$. $|x_n-5|=\frac1n\lt\varepsilon$, երբ $n\gt\left[\frac1\varepsilon\right]$։ (բ) $x_n=5+\frac{(-1)^n}{n}$.
+կենտ համարներով անդամները $5$-ից փոքր են, զույգերը՝ մեծ, և կրկին $|x_n-5|=\frac1n$։ Կան նաև շատ ուրիշ պատասխաններ, օրինակ՝
+$5+(-0{,}5)^n$։</p>
+<div class="box answer"><span class="answer-label">Պատասխան՝</span> օրինակ՝ $5+\frac1n$ և $5+\frac{(-1)^n}{n}$</div>
+</div>
+
+<div class="box problem" id="p4"><div class="box-title">Վարժություն 4</div>
+<p>Սահմանումով ապացուցեք, որ $x_n=1-n^2\to-\infty$։ $E=-99$-ի համար գտեք ամենափոքր հարմար $N$-ը։</p>
+</div>
+<details class="extra hint"><summary>Հուշում</summary><div class="inner"><p>$1-n^2\lt E$ անհավասարությունը լուծեք $n$-ի
+նկատմամբ։ Առանձին դիտարկեք $E\gt0$ դեպքը։</p></div></details>
+<div class="solution">
+<p>Եթե $E\gt0$, ապա $1-n^2\le0\lt E$ բոլոր $n$-երի համար, և հարմար է ցանկացած $N$, օրինակ՝ $N=1$։ Եթե $E\le0$, ապա
+$1-n^2\lt E\iff n^2\gt1-E\iff n\gt\sqrt{1-E}$, հետևաբար հարմար է $N(E)=\left[\sqrt{1-E}\right]$ (այն $1$-ից փոքր չէ, քանի
+որ $1-E\ge1$)։ $E=-99$-ի դեպքում $n^2\gt100\iff n\ge11$, այսինքն՝ ամենափոքր հարմարը $N=10$-ն է։</p>
+<div class="box answer"><span class="answer-label">Պատասխան՝</span> $N(E)=\left[\sqrt{1-E}\right]$, երբ $E\le0$, և $N=1$, երբ $E\gt0$. $E=-99$-ի դեպքում $N=10$</div>
+</div>
+
+<div class="box problem" id="p5"><div class="box-title">Վարժություն 5</div>
+<p>Ապացուցեք, որ $x_n=(-1)^n\frac{n}{n+1}$ հաջորդականությունը ոչ մի $a$ իրական թվի չի ձգտում։</p>
+</div>
+<details class="extra hint"><summary>Հուշում</summary><div class="inner"><p>Կենտ համարներով անդամները $-\frac12$-ից փոքր կամ
+հավասար են, զույգերը՝ $\frac23$-ից մեծ կամ հավասար։ Վերցրեք $\varepsilon=\frac12$ և առանձին դիտարկեք $a\ge0$ և $a\lt0$
+դեպքերը։</p></div></details>
+<div class="solution">
+<p>Վերցնենք $\varepsilon=\frac12$ և ֆիքսենք ցանկացած $N$։ Եթե $a\ge0$, վերցնենք կենտ $n\gt N$. այդ դեպքում
+$x_n=-\frac{n}{n+1}\le-\frac12$, ուստի $|x_n-a|=a+\frac{n}{n+1}\ge\frac12$։ Եթե $a\lt0$, վերցնենք զույգ $n\gt N$. այդ դեպքում
+$x_n=\frac{n}{n+1}\ge\frac23$, ուստի $|x_n-a|\gt\frac23\gt\frac12$։ Երկու դեպքում էլ ժխտման պայմանները կատարված են, ուրեմն ոչ
+մի $a$ սահման չէ։</p>
+<div class="box answer"><span class="answer-label">Պատասխան՝</span> $\varepsilon=\frac12$. $a\ge0$-ի դեպքում կենտ, $a\lt0$-ի դեպքում զույգ $n\gt N$</div>
+</div>
+
+<div class="box problem" id="p6"><div class="box-title">Վարժություն 6</div>
+<p>Սահմանումով ապացուցեք, որ $\frac{2n+1}{n+3}\to2$։</p>
+</div>
+<details class="extra hint"><summary>Հուշում</summary><div class="inner"><p>Վարժություն 2-ի հաշվարկը կատարեք ընդհանուր
+$\varepsilon$-ի համար։ Կարող եք $\frac5{n+3}$-ը փոխարինել ավելի մեծ, բայց պարզ արտահայտությամբ։</p></div></details>
+<div class="solution">
+<p>$|x_n-2|=\frac5{n+3}\lt\frac5n$։ Վերցնենք $N=\left[\frac5\varepsilon\right]+1$։ Եթե $n\gt N$, ապա $n\gt\frac5\varepsilon$,
+ուստի $|x_n-2|\lt\frac5n\lt\varepsilon$։ Կարելի էր վերցնել նաև ավելի փոքր $N$, բայց ապացույցի համար դա պետք չէ։</p>
+<div class="box answer"><span class="answer-label">Պատասխան՝</span> օրինակ՝ $N=\left[\frac5\varepsilon\right]+1$</div>
+</div>
+
+<div class="box problem" id="p7"><div class="box-title">Վարժություն 7՝ ճիշտ է, թե սխալ</div>
+<p>Պատասխանը հիմնավորեք կամ բերեք հակաօրինակ։</p>
+<p>(ա) Եթե $N$-ը հարմար է $\varepsilon=0{,}1$-ի համար, ապա այն հարմար է նաև $\varepsilon=0{,}01$-ի համար։<br>
+(բ) Եթե $N$-ը հարմար է $\varepsilon=0{,}01$-ի համար, ապա այն հարմար է նաև $\varepsilon=0{,}1$-ի համար։<br>
+(գ) Վերջավոր քանակով անդամներ փոխելիս սահմանը չի փոխվում։<br>
+(դ) Եթե բոլոր $n$-երի համար $x_n\gt0$ և $x_n\to a$, ապա $a\gt0$։<br>
+(ե) Եթե $a$-ի ցանկացած շրջակայքում կան անվերջ քանակով անդամներ, ապա $x_n\to a$։<br>
+(զ) Եթե նկարում հաջորդականության առաջին 1000 անդամը $5\pm0{,}01$ շերտում է, ապա $x_n\to5$։</p>
+</div>
+<div class="solution">
+<p>(ա) Սխալ է. $\frac1n$-ի համար $N=10$-ը հարմար է $0{,}1$-ի համար, բայց $0{,}01$-ի համար պետք է առնվազն $100$։
+(բ) Ճիշտ է. $|x_n-a|\lt0{,}01$-ից հետևում է $|x_n-a|\lt0{,}1$։ (գ) Ճիշտ է՝ վերցնում ենք փոխված համարներից մեծ $N$։
+(դ) Սխալ է. $\frac1n\gt0$, բայց սահմանը $0$ է (կարելի է պնդել միայն $a\ge0$)։ (ե) Սխալ է. $(-1)^n$-ի համար $1$-ի ցանկացած
+շրջակայքում կան անվերջ քանակով անդամներ, բայց սահմանը գոյություն չունի։ Սահմանը պահանջում է <em>բոլոր</em> անդամները՝
+սկսած ինչ-որ համարից։ (զ) Սխալ է. $5+\frac{n}{10^6}$-ի առաջին 1000 անդամը շերտում է (ամենամեծ շեղումը $0{,}001$ է), բայց
+հաջորդականությունը ձգտում է $+\infty$-ի։ Վերջավոր քանակով անդամներ դիտելով սահման չենք ապացուցում։</p>
+<div class="box answer"><span class="answer-label">Պատասխան՝</span> (ա) սխալ, (բ) ճիշտ, (գ) ճիշտ, (դ) սխալ, (ե) սխալ, (զ) սխալ</div>
+</div>
+
+<div class="box problem" id="p8"><div class="box-title">Վարժություն 8</div>
+<p>Ապացուցեք, որ եթե $x_n\to a$, ապա $\frac{x_n+x_{n+1}}2\to a$։ Ճի՞շտ է արդյոք հակադարձ պնդումը։</p>
+</div>
+<details class="extra hint"><summary>Հուշում</summary><div class="inner"><p>Եթե $n\gt N$, ապա $n+1\gt N$ նույնպես։ Հակադարձի
+համար մտածեք՝ կարո՞ղ են հարևան անդամները միմյանց «չեզոքացնել»։</p></div></details>
+<div class="solution">
+<p>Դիցուք $\varepsilon\gt0$, և $N$-ն այնպիսին է, որ $n\gt N$ դեպքում $|x_n-a|\lt\varepsilon$։ Այդ դեպքում $n\gt N$-ի համար
+$n+1\gt N$ նույնպես, և</p>
+$$\begin{gathered}\left|\frac{x_n+x_{n+1}}2-a\right|\\ \le\frac{|x_n-a|+|x_{n+1}-a|}2\lt\varepsilon.\end{gathered}$$
+<p>Հակադարձը ճիշտ չէ. $x_n=(-1)^n$-ի դեպքում $\frac{x_n+x_{n+1}}2=0$ բոլոր $n$-երի համար, բայց $x_n$-ը սահման չունի։</p>
+<div class="box answer"><span class="answer-label">Պատասխան՝</span> նույն $N$-ը հարմար է. հակադարձը սխալ է՝ $(-1)^n$</div>
+</div>
+
+<div class="box problem" id="p9"><div class="box-title">Վարժություն 9՝ երեք քայլով</div>
+<p>$x_n=\frac{2n+\cos n}{n}$։ (ա) Դիտեք հաջորդականությունը ներքևի նկարում։ (բ) Բառերով բացատրեք, թե ինչու է այն ձգտում
+$2$-ի։ (գ) Ապացուցեք դա։</p>
+</div>
+<div class="widget" id="w2-p9" data-w="formula" data-formula="abs(n-3)" data-target="+inf" data-eps="20">
+  <div class="widget-head">Ձեր հաջորդականությունը</div>
+  <p class="widget-hint">Գրեք $x_n$-ը (<code>cos(n)</code>-ը կոսինուսն է), սահմանը և $\varepsilon$-ը։ Սկզբում ցույց է տրված
+  $|n-3|\to+\infty$ հաջորդականությունը՝ $E=20$-ով։</p>
+</div>
+<details class="extra hint"><summary>Հուշում</summary><div class="inner"><p>$x_n=2+\frac{\cos n}{n}$, իսկ $|\cos n|\le1$։</p></div></details>
+<div class="solution">
+<p>(բ) $x_n=2+\frac{\cos n}{n}$. երկրորդ գումարելիի համարիչը մնում է $-1$-ի և $1$-ի միջև, իսկ հայտարարն աճում է, ուստի այն
+ձգտում է զրոյի։ (գ) $|x_n-2|=\frac{|\cos n|}{n}\le\frac1n\lt\varepsilon$, երբ $n\gt\left[\frac1\varepsilon\right]$, ուստի
+$N=\left[\frac1\varepsilon\right]$-ը հարմար է։</p>
+<div class="box answer"><span class="answer-label">Պատասխան՝</span> $|x_n-2|\le\frac1n$, $N=\left[\frac1\varepsilon\right]$</div>
+</div>
+</div>
+</details>
+
+<!-- ================================================================== -->
+<details class="sec" id="book" open>
+<summary><h2>Խնդրագրքի խնդիրներ</h2></summary>
+<div class="sec-body">
+<p>Գ. Գևորգյան, Լ. Գալստյան, Ա. Թասլաքյան, Գ. Միքայելյան, Կ. Նավասարդյան, «Մաթեմատիկական անալիզի խնդրագիրք», առաջին մաս
+(ԵՊՀ, 2014), գլուխ 2։ Խնդրագրքում սահմանումը գրված է $n\ge n_0$ տեսքով, ոչ թե $n\gt N$. դա նույն սահմանումն է՝
+$n_0=N+1$։</p>
+<ul>
+  <li><strong>Սահմանումով ապացուցել</strong> (բաժիններ 2-5)՝ 218-222, ապա 223-226։ 218ա-ն տեսանյութի երրորդ օրինակն է, 221բ-ն՝
+  չորրորդը։</li>
+  <li><strong>Տրված $\varepsilon$-ի համար գտնել համարները</strong> (բաժիններ 2, 4)՝ 227։</li>
+  <li><strong>Վերջավոր քանակով անդամները դեր չեն խաղում</strong> (բաժին 4)՝ 228, 230։</li>
+  <li><strong>$|x_n|$-ը և անհավասարությունները</strong> (բաժին 8)՝ 231, 232, 233։</li>
+  <li><strong>Տարամիտություն</strong> (բաժին 6)՝ 243-245։</li>
+  <li><strong>Անվերջ սահման և անվերջ մեծ հաջորդականություններ</strong> (բաժին 7)՝ 240 ($4\sqrt n-n$), 247, իսկ $|x_n|\to\infty$-ի
+  համար՝ 236-239։</li>
+  <li><strong>Երեք քայլով՝ նկար, բառեր, ապացույց</strong> (Օրինակ 4, Վարժություն 9)՝ 249։</li>
+</ul>
+</div>
+</details>
+
+<!-- ================================================================== -->
+<details class="sec" id="exam" open>
+<summary><h2>Ամփոփում և ինքնաստուգում</h2></summary>
+<div class="sec-body">
+<div class="ytclip" data-id="tubzaepMGuE" data-start="553" data-end="578" data-poster="../assets/video/posters/seq-s10.jpg" data-title="Հաջորդականության սահմանը"><a href="https://youtu.be/tubzaepMGuE?t=553">Տեսանյութ՝ 09:13-09:38</a></div>
+
+<h3>Ամբողջ թեման մեկ աղյուսակում</h3>
+<div class="table-wrap"><table class="tbl">
+<thead><tr><th>պնդում</th><th>նշանակում է</th></tr></thead>
+<tbody>
+<tr><td>$x_n\to a$</td><td>$\forall\varepsilon\gt0\ \exists N\ \forall n\gt N:\ |x_n-a|\lt\varepsilon$</td></tr>
+<tr><td>նույնը՝ շրջակայքերով</td><td>$a$-ի ցանկացած շրջակայքից դուրս կան միայն վերջավոր քանակով անդամներ</td></tr>
+<tr><td>$a$-ն սահման չէ</td><td>$\exists\varepsilon\gt0\ \forall N\ \exists n\gt N:\ |x_n-a|\ge\varepsilon$</td></tr>
+<tr><td>$x_n\to+\infty$</td><td>$\forall E\ \exists N\ \forall n\gt N:\ x_n\gt E$</td></tr>
+<tr><td>$x_n\to-\infty$</td><td>$\forall E\ \exists N\ \forall n\gt N:\ x_n\lt E$</td></tr>
+<tr><td>անվերջ մեծ</td><td>$|x_n|\to+\infty$</td></tr>
+<tr><td>զուգամետ / տարամետ</td><td>ունի վերջավոր սահման / չունի</td></tr>
+</tbody></table></div>
+
+<div class="box method"><div class="box-title">Տիպիկ սխալներ</div>
+<ul>
+  <li><strong>$N$-ն ընտրել $\varepsilon$-ից առաջ։</strong> Սահմանումը թույլ է տալիս, որ $N$-ը կախված լինի $\varepsilon$-ից. չի
+  պահանջվում, որ մեկ $N$-ը հարմար լինի բոլոր $\varepsilon$-ների համար։ $\varepsilon$-ը փոքրացնելիս $N$-ը կարող է մեծանալ։</li>
+  <li><strong>Մտածել, որ $N$-ը պետք է ամենափոքրը լինի։</strong> Ցանկացած հարմար $N$ բավական է, իսկ ավելի մեծ $N$-ը նույնպես
+  հարմար է։</li>
+  <li><strong>«Մոտենում է $a$-ին» նախադասությունն ընդունել որպես սահմանում։</strong> $\frac1n$-ն ամեն քայլում մոտենում է նաև
+  $-1$-ին։</li>
+  <li><strong>«Շերտում անվերջ քանակով անդամներ կան»-ը շփոթել «$N$-ից հետո բոլոր անդամները շերտում են»-ի հետ։</strong> $(-1)^n$-ը
+  $1$-ի ցանկացած շրջակայքում ունի անվերջ քանակով անդամներ, բայց $1$-ը սահման չէ։</li>
+  <li><strong>Սահմանային անցումից հետո պահել խիստ անհավասարությունը։</strong> $\frac1n\gt0$, բայց $\lim\frac1n=0$։</li>
+  <li><strong>Առաջին անդամների նկարը համարել ապացույց։</strong> Նկարը միայն հուշում է, թե ինչ ապացուցել։</li>
+</ul>
+</div>
+
+<h3>Ինքնաստուգման հարցեր</h3>
+<details class="extra"><summary>Ի՞նչ է նշանակում $N(\varepsilon)$ գրառումը</summary><div class="inner">
+<p>Որ $N$-ը կախված է $\varepsilon$-ից. ամեն $\varepsilon$-ի համար այն իրենն է։ $\frac1n$-ի համար, օրինակ, հարմար է
+$N(\varepsilon)=\left[\frac1\varepsilon\right]$։</p></div></details>
+<details class="extra"><summary>Կարո՞ղ է զուգամետ հաջորդականության բոլոր անդամները տարբեր լինել սահմանից</summary><div class="inner">
+<p>Այո. $\frac1n$-ի ոչ մի անդամ զրո չէ, բայց սահմանը զրո է։</p></div></details>
+<details class="extra"><summary>Կարո՞ղ է մեկ $N$ հարմար լինել բոլոր $\varepsilon$-ների համար</summary><div class="inner">
+<p>Միայն այն դեպքում, երբ $N$-ից հետո բոլոր անդամները հավասար են $a$-ին։ Եթե որևէ $n\gt N$ համարի համար $|x_n-a|=d\gt0$, ապա
+$\varepsilon=\frac d2$-ի համար այդ $N$-ը հարմար չէ։</p></div></details>
+<details class="extra"><summary>Ձգտո՞ւմ է արդյոք $(-1)^n n$-ը $+\infty$-ի</summary><div class="inner">
+<p>Ոչ. կենտ համարներով անդամները բացասական են, այնպես որ ոչ մի $N$-ից հետո բոլոր անդամները $E=0$-ից մեծ չեն։ Այն անվերջ մեծ է՝
+$|x_n|=n\to+\infty$։</p></div></details>
+<details class="extra"><summary>Քանի՞ սահման կարող է ունենալ հաջորդականությունը</summary><div class="inner">
+<p>Առավելագույնը մեկ (միակության թեորեմը, <a href="#s8">բաժինը</a>)։ Ընդ որում սահմանը կարող է գոյություն չունենալ, ինչպես
+$(-1)^n$-ի դեպքում։</p></div></details>
+
+<h3>Որտեղ կարդալ և դիտել ավելին</h3>
+<p>Գիրքը՝ Վ. Մուսոյան, «Մաթեմատիկական անալիզ», մաս 1, §2.1, էջ 29-40։ Ամբողջական դասախոսությունները «Համալսարանական մաթեմատիկա»
+ալիքում (Կ. Քեռյան)՝ <a href="https://youtu.be/Ao7id8AkAnA?t=767" target="_blank" rel="noopener">2.1.1</a>,
+<a href="https://youtu.be/Ao7id8AkAnA?t=3411" target="_blank" rel="noopener">2.1.2</a>,
+<a href="https://youtu.be/_ZQXNsWRSOw?t=2378" target="_blank" rel="noopener">2.1.7</a>, իսկ անվերջ մեծ հաջորդականությունների
+մասին՝ <a href="https://youtu.be/tRgEJi9612k?t=4056" target="_blank" rel="noopener">2.1.4</a>։</p>
+
+<h3>Ինչ է հաջորդը</h3>
+<p>Գրքում հաջորդում են զուգամետ հաջորդականությունների հատկությունները (2.1.2-2.1.7)՝ սահմանափակություն, թվաբանական
+գործողություններ, անորոշություններ։ Այդ էջը դեռ պատրաստ չէ։</p>
+</div>
+</details>
+
+      <nav class="pager" aria-label="Թեմաներ">
+        <a class="btn" href="index.html">Բոլոր թեմաները</a>
+      </nav>
+    </div><!-- /content -->
+  </div><!-- /layout -->
+</main>
+
+<footer class="site-footer">
+  Նյութը գրվել է արհեստական բանականության օգնությամբ՝ Մուսոյանի գրքի և «Համալսարանական մաթեմատիկա» ալիքի տեսանյութի հիման
+  վրա։ Սխալ նկատելու դեպքում գրեք <a href="https://github.com/HaykTarkhanyan/sample_problems_qysu/issues">GitHub-ում</a>։
+</footer>
+<button class="btn to-top" id="to-top" type="button" aria-label="Դեպի վեր">↑</button>
+</body>
+</html>

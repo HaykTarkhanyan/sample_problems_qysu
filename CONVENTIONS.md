@@ -298,3 +298,26 @@ widget, etc.).
 - Before deploying a new or changed page with Python cells: `node tools/browser_check.mjs --python
   site/numerical/<page>.html` (every Run button clicked in a real browser; a cell passes when its status ends in
   «մվ»). `run_page_blocks.py` runs the same code in CPython, which is not Pyodide.
+
+## Mathematical analysis 1 pages (`site/math-analysis/`)
+
+- One page per topic of V. Musoyan, *Մաթեմատիկական անալիզ*, part 1, built around a narrated umath video (DECISIONS
+  #40): `sequence-limit.html` + `assets/js/ma-sequence-limit.js` (loaded after `prob.js` and `ytclip.js`). Brand icon
+  `<span class="lim">` and the matching favicon (a sequence closing in on an orange line; copy both from
+  `sequence-limit.html`). Design and build notes in `math_analysis/sequence_limit_page_PLAN.md` / `_BUILD.md`.
+- Page pattern = probability (DECISIONS #13) with one addition: **watch, try, check.** Every section opens with a clip
+  of the video (`<div class="ytclip" data-id data-start data-end data-poster data-title>`, times = the chapter starts
+  of `animations/youtube/<key>.txt`), then a predict block or a task, then text. Clips load only on click
+  (`assets/js/ytclip.js`, youtube-nocookie, `playsinline=1`, min-height 200 px); posters are local frames cut from our
+  render 3 s before each clip ends (`ffmpeg -ss T -frames:v 1 -vf scale=720:-1 -q:v 5`).
+- Reveal contract for every task, not only the exercises: statement, answer field (`<div class="ans-n"
+  data-answer-n="key">`) and widgets outside `.solution`; a folded hint may follow; the model answer goes inside
+  `.solution` with the short answer as a direct child `.box.answer`. Text that would answer a task goes in its solution.
+- Answer fields accept every correct N (N is not unique), never only the one from a formula; every band comparison
+  is exact (BigInt fractions).
+- Our own exercises do not copy the course problem book (Gevorgyan et al., part 1, 2014; local copy in
+  `math_analysis/books/`, gitignored); a «Խնդրագրքի խնդիրներ» section cites its numbers by topic and says once that
+  it writes n >= n_0 where the book and the video write n > N.
+- Checks: `node math_analysis/checks/sequence_limit_check.mjs` (every number, the widget functions, clip times against
+  the chapters, ~2 s) and `node math_analysis/checks/sequence_limit_browser.mjs` (no external request before a click,
+  reveal buttons, widget verdicts and errors, every clip's iframe, 360 px; ~20 s).
