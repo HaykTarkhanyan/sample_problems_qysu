@@ -1,41 +1,95 @@
-title = "Owner reviews of the function-limit and sequence-limit videos; split rendering (laptop: no gain, VM: 4x); cache rejected; continue-tomorrow feature"
+title = "Narrated analysis videos: four owner reviews, two Codex revisions, split rendering (laptop no gain, VM 4x), manim cache rejected, first uploads to umath, continue-tomorrow feature"
 date = "2026-12-04"
 time = "01:25"
-areas = ["animations/scenes", "animations/narration", "animations/tools", "animations/cloud", "DECISIONS.md", "_learnings", "DEFERRED_TODO.md", "~/.claude/skills/aziz", "~/.claude/skills/gcp-compute", "~/.claude/CLAUDE.md", "armenian-lang-agents"]
+end = "2026-12-05 02:05 (one long session, resumed once after a restart around 03:25; a few hours idle in between)"
+areas = [
+  "animations/scenes", "animations/narration", "animations/tools", "animations/tools/non_essential", "animations/cloud",
+  "animations/youtube", "DECISIONS.md", "DEFERRED_TODO.md", "_learnings",
+  "~/.claude/skills/aziz", "~/.claude/skills/gcp-compute", "~/.claude/CLAUDE.md",
+  "armenian-lang-agents (style guide)", "timestamp_generation_agentic (read and used, not changed)",
+  "%LOCALAPPDATA%/ms-playwright-mcp (browser profiles)",
+]
+
 done = [
-  "FunctionLimitNarrated (now 4:43): quantifier wording ցանկացած / գոյություն ունի (style guide A84, pushed to armenian-lang-agents 31c51b9), փոքրատառ ա / մեծատառ Ա said apart, new sentences that x != 0 came from a = 0, glosses lean apart, gentle wiggles (soft_wiggle, now in scenes/narration.py); sent to Telegram Saved Messages",
-  "SequenceLimitNarrated (now 9:37), three owner rounds and one viewer's feedback: hook shows 1/n and ticks 0, 1/5..1/2, 1; definition keeps N = N(eps) and explains it with the game's numbers; 'իքս էն անդամը'; examples numbered, no book references, formulas said aloud, example 3 is n/(n+1) -> 1; every example now says why its limit is what it is (why_lines) before the eps-N proof; uniqueness step by step; n labels on the x-axis (seq_axes on_axis, opt-in); 03:04 audio break fixed (comma aside rephrased)",
-  "tools/split_render.py: plan pass with every animation skipped (clock patched to whole frames, sounds and subtitles recorded), parallel chunks, join without re-encoding. Correct (8497 frames bit-identical, same .srt, audio +21 ms AAC delay). Laptop: slower (844 s vs 589 s). VM n2-custom-8-16384 split=6: 301 s vs 1207 s laptop plain for the 9:37 video, 9.5 min door to door (DECISIONS #35)",
-  "manim cache tested and rejected: cold 917 s vs 589 s, an unchanged re-render redrew from animation 5 on (learning)",
-  "cloud/gce_render.sh: optional split setting, ffmpeg installed, narration.tar.gz fetched from the bucket for narrated scenes, .srt uploaded too",
-  "continue-tomorrow feature: ~/.claude/skills/aziz/scripts/continue_tomorrow.py (add/list/launch/drop, queue in 00_notes/notes/aziz/continue_queue.toml), aziz step 0 launches due sessions on account 2 via explorer.exe; global CLAUDE.md rule (notes a5d7d603, public 6ac99c5); skill backup efa830d0. Dry-run tested; a real launch is not tested yet",
-  "GCP: quota is now 16 vCPUs; Cloud Quotas API enabled, says increase requests are allowed for CPUs and GPUs; quota requests drafted and parked by the owner (DEFERRED_TODO); gcp-compute skill updated (backup da234ff3)",
-  "Voice spend: $0.029 (function limit) + $0.064 + $0.023 + $0.044 (sequence limit) = $0.160; VM: about $0.11 of trial credit (two runs, both VMs deleted)",
+  # function-limit video
+  "FunctionLimitNarrated, owner's review (01:50 and 3:32 comments): «ցանկացած» / «գոյություն ունի» for the quantifiers in the Cauchy, shrink, jump and Heine beats; «փոքրատառ ա» / «մեծատառ Ա» said apart; new sentences that x != 0 came from a = 0 and that in general the point a itself is left out (with the a = 0, A = 1 label circled and the punctured interval shown again); glosses lean apart so «ցանկացած» and «գոյություն ունի» do not overlap (measured with a static layout probe first); every Wiggle replaced by a gentle one. 4 beats re-voiced ($0.029); video 4:19 -> 4:43. Commit e1bcd9d",
+  "Style guide A84 recorded and pushed (armenian-lang-agents 31c51b9): the quantifiers are ∀ = «ցանկացած», ∃ = «գոյություն ունի»; A83 points to it",
+  # sequence-limit video, four rounds
+  "SequenceLimitNarrated round 1 (14 owner comments): hook shows x_n = 1/n and the terms from the first words, ticks 1/2..1/5; «անդամն ա» (heard as «անդամ նա») -> «անդամը տարբերվում է ա թվից»; N(eps) taken out; gentle wiggles (soft_wiggle moved to scenes/narration.py); the 03:04 audio break fixed (the comma aside «Կամ, որ նույնն է,» made two pauses that the breath softening turned into a gap); no book references; 'the limit 0 belongs to this example' sentence; example 2's formula read aloud; example numbers on screen; example 3's binomial step line by line; n labels with ticks on the x-axis (seq_axes on_axis, opt-in so the ~10 subclass videos keep their look); 'a' no longer on the 'n' label; uniqueness rebuilt step by step (N_1, N_2, region n > max, one term in both bands, crossed; also removed a stray x_1 dot by the title). 8 beats ($0.064). Commit dbd7582",
+  "SequenceLimitNarrated round 2: N = N(eps) back in the definition, explained with the game's numbers (eps = 0,3 -> N = 3, eps = 0,05 -> N = 20, shown in the panel); «իքս էն անդամը» where a formula is read; ticks at 0 and 1; example 3 replaced by n/(n+1) -> 1 (Newton's binomial was too complex); the uniqueness seam no longer grows over '0,20'. 3 beats ($0.023, second key). Commit 106dc93",
+  "SequenceLimitNarrated round 3 (a viewer's feedback via the owner): every example says why its limit is what it is before the eps-N proof (why_lines panel: 1/n at n = 10, 100, 1000; odd/even terms of (1+(-1)^n)/n; 9/10, 99/100 for n/(n+1); |(-0,8)^n| = 0,8, 0,64, ~0,51). 4 beats ($0.044). Commit 296d116; the VM render then caught example 2's lines touching the right edge, fixed in 55723b3. Video now 9:37",
+  "Both narrated videos sent to Telegram Saved Messages (function limit 4:43; sequence limit 8:19 version)",
+  # split rendering
+  "tools/split_render.py: plan pass with every animation skipped (manim's clock patched so a skipped animation advances by whole frames, as a rendered one does; sounds and subtitles recorded even while skipped), chunks of animations rendered in parallel processes with their own media folders and TeX caches, joined without re-encoding, narration WAV and .srt laid back on. Fatal checks: chunk clocks against the plan, frame counts, durations, no audio in chunks. Quick review found one real bug before the first run (chunks carried their own audio placed at global times, which would have shifted the join) and fixed it. Commit c906de7",
+  "Split correctness on FunctionLimitNarrated: all 8497 frames bit-identical to a plain render (ffmpeg framemd5), identical .srt, audio a constant 21 ms later (AAC encoder delay). Laptop speed: 844 s against 589 s plain (each chunk 1.6-2.6x slower; one render uses ~1.5 cores, so likely the laptop's power limit). DECISIONS #35, learning 2026-12-04-0245",
+  "VM test (GCP trial, n2-custom-8-16384, split=6, 18 chunks): SequenceLimitNarrated 9:37 rendered in 301 s against 1207 s plain on the laptop, door to door 9.5 min against ~22 min, identical frame count 17315; a second run (the edge fix) 370 s render. cloud/gce_render.sh gained the split setting, ffmpeg, narration.tar.gz from the bucket and .srt upload. About $0.11 of trial credit, both VMs deleted. README fast-path paragraph. Commits 296d116, d1f9a2b",
+  "manim's cache tested and rejected: cold 917 s against 589 s plain, and an unchanged re-render reused only animations 0-3. Also found: with the cache on, a voice clip added right after a cached animation is dropped (manager.add_sound checks a skip flag a cached play leaves on); the fix was reverted with the cache. DECISIONS #35, learning 2026-12-04-0955",
+  # Codex revisions
+  "Codex (gpt-6.1-sol, xhigh, two sessions in parallel, ~30 min each) revised LimitArithmeticNarrated and MonotoneENarrated to every rule of the brief and the owner's 4 Dec comments (given as a numbered list, plus the viewer's): why-parts, numbered examples read aloud, no book references, A84 wording, ticked axes, gentle wiggles, step-by-step proofs. limit_arithmetic: 20 beats (12 changed, 4 added, incl. worked 0/0 examples and a no-limit case), 8:06; monotone_e: 20 beats (13 changed, 2 added: why 5^n/n! -> 0, the series error bound; E/e pair renamed M; one bound corrected to <=), 7:49",
+  "Checked here before voice and render: py_compile, anchors (141 and 113, 0 problems), Armenian lint 0 errors, a scan for forbidden patterns (book, «ամեն»/«կա» quantifiers, -ն before a spoken letter, comma asides), the spoken numbers recomputed, and a skip-everything pass through each scene with the new clips (349 and 290 animations). Voice $0.098 + $0.089 (4 monotone beats re-voiced because last week's text fixes had made their clips stale). Commit 8a3dd69",
+  "Both rendered on the laptop (the other session's VM held all 16 vCPUs): 1560 s and 926 s, layout clean; review pages opened",
+  # YouTube
+  "YouTube (owner: 'open in umath'): this repo's Playwright profile had only the GCP trial account; Playwright MCP keeps one profile per project folder (ms-playwright-mcp/mcp-chrome-<sha256(path)[:7]>), so the timestamp_generation_agentic profile (3879b98, signed in to the account managing Metric, umath, 509 Academy, Ուղեղամպրոպ) was copied over this repo's (477cdfa); the old one kept as mcp-chrome-477cdfa_eabaxtimail_2026-12-04. Studio switched to umath by the account menu, CHANNEL_ID checked",
+  "Uploaded through Studio, finished as Unlisted, not made for kids: sequence limit krFDLeP9nrA (9:38), function limit k4dCtKPiE5M (4:44). Through the API (timestamp_generation_agentic/scripts/yt_publish.py --channel umath): Unlisted playlist PLAxCTlxqLo38 «Մաթեմատիկական անալիզ՝ անիմացիաներով» in course order, descriptions in umath's layout with chapters at the beat starts (19 and 12, all parsed by YouTube) and an AI-voice credits line, thumbnails. Everything read back through the API (privacy, titles, descriptions identical to animations/youtube/*.txt, playlist order). DECISIONS #37, commit 8d3f02a",
+  "tools/non_essential/make_yt_thumbnail.py: series, topic and subtitle at the top, a strip of the plot below (--crop), Mardoto font (the first layout, frame on the right, hid the plot behind the fade)",
+  # cross-repo features
+  "Continue-tomorrow feature: ~/.claude/skills/aziz/scripts/continue_tomorrow.py (add / list / launch / drop; queue 00_notes/notes/aziz/continue_queue.toml); aziz step 0 opens due sessions on account 2 with --resume through explorer.exe and checks the process chain; global CLAUDE.md rule (00_notes a5d7d603, public copy claude-setup 6ac99c5); skill backup 00_notes efa830d0. Dry run tested (refused this still-open session, account-2 login check passed)",
+  "GCP quota: now 16 vCPUs (was 12); Cloud Quotas API enabled, says increase requests are allowed for CPUs and GPUs; requests drafted (CPUs 16 -> 32, one L4) and parked by the owner (DEFERRED_TODO); gcp-compute skill updated (00_notes da234ff3)",
+  "Codex brief updated each round: A84 wording, letters said apart, soft_wiggle, why-parts, simplest example, N(eps) explained, «իքս էն անդամը», ticks, standalone (a pointer to the book for a proof the video does not give is fine), -ն before a spoken letter, comma asides",
 ]
+
 pending = [
-  "Owner review of the latest sequence-limit video (review page open; the start of example 3 has two softened breaths about 1 s apart, the pattern of the 03:04 break)",
+  "Owner review of LimitArithmeticNarrated (http://127.0.0.1:8770/r/4ea03817d80b/) and MonotoneENarrated (http://127.0.0.1:8770/r/fcc8b53e4a72/); then upload both to the playlist with the DECISIONS #37 recipe",
+  "Wording questions for that review: monotone_e example_why «համարիչինը՝ մնում հինգ» (Codex itself suggested «իսկ համարիչում միշտ հինգով ենք բազմապատկում»); limit_arithmetic terms «անվերջ մեծ», «հակադարձ», «անորոշություն» (not in the glossary, kept from last week)",
+  "Sequence-limit example 3 starts with two softened breaths about 1 s apart: listen for an audio break",
   "Q5: one real test launch of continue_tomorrow.py (opens a terminal window with an old session on account 2)",
-  "x264 preset test (medium / veryfast / ultrafast on animations 20-45) never ran: the session restarted during the cache test",
-  "Quantifier wording and the gentle wiggle in the other narrated videos (DEFERRED_TODO; owner: 'all but not now', wiggle after he has seen it)",
-  "GCP quota requests (CPUs 16 -> 32, one L4 GPU) parked with draft texts (DEFERRED_TODO)",
-  "Bucket gs://qysu-manim-313180 holds render_2026-12-04a/b (results, narration archives, logs): keep or verify and delete per gcp-compute rule 6",
+  "The playlist and both videos are Unlisted; making them public is the owner's call (Studio, per video and the playlist)",
+  "This repo's Playwright browser now has the channel-managing login (manager access to all four channels); swap the eabaxtimail backup folder back if the owner wants this repo's browser away from the channels (browser closed first)",
+  "Quantifier wording, letters said apart and the gentle wiggle in the other narrated videos (DEFERRED_TODO; owner: 'all but not now', wiggle after he has seen it)",
+  "GCP quota requests parked with draft texts (DEFERRED_TODO)",
+  "x264 preset test (medium / veryfast / ultrafast) never ran; less important now that the VM is the fast path",
+  "Bucket gs://qysu-manim-313180: render_2026-12-04a and b hold results, narration archives and logs, c only a narration archive (the VM run for c did not happen); keep, or verify from the bucket side and delete (gcp-compute rule 6)",
 ]
+
 next = [
-  "Apply the owner's comments on the sequence-limit video; render on the VM with split=6 (README fast path)",
-  "Then the remaining narrated videos in book order, with the brief's new rules (why-part, examples numbered, no book references)",
+  "Apply the owner's comments on the two Codex-revised videos; render on the VM with split (README fast path) when the quota is free, else on the laptop; upload to the playlist",
+  "Continue the Codex revisions in course order (BolzanoWeierstrassNarrated next, then the 11 Codex-written videos that still need voice), with the brief's rules",
 ]
+
 files = [
   "animations/scenes/function_limit_narrated.py", "animations/scenes/sequence_limit_narrated.py", "animations/scenes/narration.py",
-  "animations/narration/function_limit.hy.json", "animations/narration/sequence_limit.hy.json",
-  "animations/tools/split_render.py", "animations/cloud/gce_render.sh", "animations/tools/non_essential/codex_video_brief.md",
-  "animations/README.md", "DECISIONS.md", "DEFERRED_TODO.md",
+  "animations/scenes/limit_arithmetic_narrated.py (Codex)", "animations/scenes/monotone_e_narrated.py (Codex)",
+  "animations/narration/{function_limit,sequence_limit,limit_arithmetic,monotone_e}.hy.json",
+  "animations/tools/split_render.py", "animations/cloud/gce_render.sh",
+  "animations/tools/non_essential/make_yt_thumbnail.py", "animations/tools/non_essential/codex_video_brief.md",
+  "animations/tools/non_essential/README.md", "animations/youtube/{sequence_limit,function_limit,playlist_description}.txt",
+  "animations/README.md", "DECISIONS.md (#35, #37)", "DEFERRED_TODO.md",
   "_learnings/2026-12-04-0245_split-render-no-gain-on-laptop.md", "_learnings/2026-12-04-0955_manim-cache-useless-for-our-scenes.md",
+  "_learnings/2026-12-04-1630_playwright-profile-per-project-folder.md",
+  "~/.claude/skills/aziz/scripts/continue_tomorrow.py", "~/.claude/skills/aziz/SKILL.md", "~/.claude/skills/gcp-compute/SKILL.md", "~/.claude/CLAUDE.md",
 ]
-commits = ["e1bcd9d", "dbd7582", "c906de7", "106dc93", "296d116", "55723b3", "d1f9a2b"]
+
+commits = [
+  "e1bcd9d", "dbd7582", "c906de7", "106dc93", "296d116", "55723b3", "d1f9a2b", "6ce4750", "8a3dd69", "8d3f02a",
+  "armenian-lang-agents 31c51b9", "00_notes a5d7d603 efa830d0 da234ff3", "claude-setup 6ac99c5",
+]
+
+spend = [
+  "Voice (Gemini TTS): $0.029 + $0.064 + $0.023 + $0.044 + $0.098 + $0.089 = $0.347 (the ledger's 4 Dec total also holds the other session's calls). The default key ran out twice (night and afternoon); --key-name GEMINI_API_KEY covered the rest",
+  "GCP: two n2-custom-8-16384 runs, about 19 VM-minutes, about $0.11 of trial credit, both VMs deleted",
+  "Codex: two gpt-6.1-sol sessions, 5-hour window at 45% afterwards (reset 19:34), weekly 39% (reset Thu 10 Dec 12:45), the free reset unused",
+  "YouTube Data API: about 400 units (playlist, 2 inserts, 2 descriptions, 2 thumbnails, reads)",
+]
+
 notes = [
-  "The article -ն right before a spoken letter is heard as part of the next word ('անդամն ա' -> 'անդամ նա'): keep -ը there even though the lint hints -ն (Codex brief rule)",
+  "An article -ն right before a spoken letter is heard as part of the next word («անդամն ա» -> «անդամ նա»); keep -ը there although the lint hints -ն",
   "Two softened breaths about 1 s apart at a comma aside sound like an audio break",
-  "A manim render uses about 1.5 cores (x264 in its own thread); two at once on the laptop each ran 1.6-2.6x slower, likely its power limit",
+  "A manim render uses about 1.5 cores (x264 in its own thread); splitting pays only on a machine with spare cores and power (VM)",
+  "manim -n skips animations by adding their exact duration, but a rendered animation advances by whole frames: a split without the clock patch drifts by ~half a frame per skipped animation",
   "GNU tar in Git Bash reads 'C:' as a remote host: use --force-local",
-  "The default Gemini voice key ran out at night (429 with a ~6.5 h delay); --key-name GEMINI_API_KEY worked; the default key was back in the morning",
+  "The project's vCPU quota is shared with other sessions: check instances and usage before sizing a VM (on the second try the other session's n2-standard-16 held all 16)",
+  "Studio's 'still checking your content' notice after Save: 'Publish anyway' finished the uploads as Unlisted; 'Published' in Studio means the upload dialog is finished, not Public",
+  "New YouTube playlist ids are 13 characters (PLAxCTlxqLo38), not the old 34",
+  "Mistake to avoid: I first said the Codex sessions took 4.5 hours; the usage check before the launch showed it had been 14:33, not 10:30, so they took ~30 min. Read the clock again after a gap in the conversation",
+  "Another session worked in this repo in parallel (optimization videos, DECISIONS #36, #38, #39): my last commit staged only my own lines of DECISIONS.md and non_essential/README.md through git hash-object / update-index",
 ]
