@@ -1,7 +1,7 @@
 title = "A professor's feedback (learn by doing) -> sequence-limit site page with video clips, widgets and exercises: plan, two Codex reviews, built (waiting for the owner's review); stale formula fixed and the video re-uploaded"
 date = "2026-12-05"
 time = "02:10"
-end = "2026-12-05 17:45 (continues the 4 Dec session 2026-12-04-0125 after a compact; idle 02:30-15:20)"
+end = "2026-12-05 18:08 (continues the 4 Dec session 2026-12-04-0125 after a compact; idle 02:30-15:20)"
 areas = ["math_analysis", "animations/scenes", "DECISIONS.md", ".gitignore", "umath YouTube channel (Studio + API)", "GCP trial project (one VM)"]
 
 done = [
@@ -18,12 +18,12 @@ done = [
   "Checks written first (TDD): math_analysis/checks/sequence_limit_check.mjs (326 checks: exact smallest N by brute force, every number on the page, parser tables, exact band scan, clip list) and sequence_limit_browser.mjs (45 checks: no external request before a click, posters, try-mode and both reveal buttons, widget verdicts and errors, all 12 clips' iframes, keyboard, 360 px, every display formula with all solutions open). They caught: (n+1)/(2n) refused by the parser, clip frames 25 px too wide at 360 px (aspect-ratio + min-height)",
   "Codex review of the built page (gpt-6.1-sol xhigh, ~25 min): 16 findings (5 major), all verified and applied: W2 now exact (n = 9 of n/(n+1) was called inside 1 +- 0,1), N limit 2 000 000 (alt at eps 10^-6 was unwinnable), (-0,8)^n at huge N no longer hangs, N >= 1 in model answers, three answers given away before the task, a hint naming its counterexample, a false implication in a predict explanation, stale verdicts, unreadable labels, non-finite inputs, 1/-2n, accessibility. Report math_analysis/reviews/2026-12-05_sequence_limit_page_codex.md",
   "Deviations from the plan, noted in it: P4 (the first version repeated task 8), the icon (dots on an orange line; «lim» unreadable at 18 px). DECISIONS #40 and a CONVENTIONS section written (uncommitted, go with the site push)",
+  "DEPLOYED on the owner's \"deploy it\": commit 6303a5c (24 files), Pages run 47545586913 succeeded (QA, search rebuild, browser smoke test, deploy); live https://hayktarkhanyan.github.io/sample_problems_qysu/math-analysis/sequence-limit.html checked: pages and assets 200, hub card links it, 12 clips, 7 widget plots, 5 answer fields, no KaTeX errors, no iframe before a click, a clip plays from 00:42 on the live site",
   "All checks after the fixes: node 326/326, page browser test 45/45, check_site (whole site) clean, browser_check all 46 pages at 390 px (before the review fixes; the two section pages again after), Armenian lint 0 errors, search index current; looked at 1280 px light and 390 px dark",
 ]
 
 pending = [
-  "OWNER REVIEW of the built page, locally (serve site/ with python -m http.server 8765 --bind 127.0.0.1, open http://127.0.0.1:8765/math-analysis/sequence-limit.html). The site files are UNCOMMITTED in the working tree on purpose (a push to main deploys): site/math-analysis/, site/assets/js/ma-sequence-limit.js, ytclip.js, site/assets/video/posters/, site/assets/search/math-analysis.js, site/assets/site.css, site.js, site/index.html, tools/build_search_index.mjs, CONVENTIONS.md, DECISIONS.md (#40). After the OK: commit them together and push (deploys; watch the Pages run)",
-  "Going live embeds the Unlisted video on a public page (Q15)",
+  "The page is live and embeds the Unlisted video tubzaepMGuE, so the video is now reachable from the site; making the video and the playlist Public is still the owner's call (Q15)",
   "Open plan question: send the page to the professor before linking it from the video's description?",
   "Delete the old upload krFDLeP9nrA later (owner Q23: kept for now with a pointer line, so old direct links still play)",
   "The professor and anyone else with the old direct link: the new link is https://youtu.be/tubzaepMGuE (or the playlist link); the Telegram Saved Messages copy is the old 8:19 cut",
