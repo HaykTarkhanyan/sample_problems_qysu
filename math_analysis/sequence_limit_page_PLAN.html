@@ -1,0 +1,428 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sequence-limit page on the site: plan</title><style>
+:root { color-scheme: light dark; --text: #1f2328; --muted: #59636e; --line: #d1d9e0; --soft: #f6f8fa; --link: #0033a0; }
+@media (prefers-color-scheme: dark) { :root { --text: #e6edf3; --muted: #9198a1; --line: #3d444d; --soft: #161b22; --link: #79a6ff; } }
+body { margin: 0 auto; max-width: 980px; padding: 24px 16px 64px; color: var(--text); background: Canvas;
+       font: 16px/1.6 system-ui, "Segoe UI", sans-serif; }
+a { color: var(--link); }
+nav { background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 10px 18px; margin: 16px 0 24px; }
+nav ul { margin: 6px 0; padding-left: 18px; }
+nav ul ul { font-size: .93em; }
+nav a { text-decoration: none; }
+nav a.here { font-weight: 700; text-decoration: underline; }
+@media (min-width: 1280px) {
+  nav { position: fixed; top: 16px; left: 16px; width: 248px; max-height: calc(100vh - 32px); overflow-y: auto;
+        margin: 0; box-sizing: border-box; font-size: .9em; line-height: 1.4; }
+  nav li { margin: 4px 0; }
+  body { margin-left: max(288px, calc((100vw - 980px) / 2)); margin-right: auto; }
+}
+details { border-top: 1px solid var(--line); padding: 8px 0; }
+summary { cursor: pointer; font-size: 1.3em; font-weight: 650; padding: 4px 0; }
+.table { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: .94em; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: var(--soft); }
+code { background: var(--soft); border-radius: 4px; padding: 1px 5px; font-size: .9em; }
+pre { background: var(--soft); border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { padding: 0; }
+img { max-width: 100%; }
+</style></head><body><h1 id="sequence-limit-page-on-the-site-plan">Sequence-limit page on the site: plan</h1>
+<p>Status: revised 2026-12-05 after a Codex review (24 findings, all verified and applied; section 14). Waiting for the owner. Nothing is built yet.</p>
+<nav><strong>Contents</strong><ul><li><a href="#1-why">1. Why</a></li><li><a href="#2-owner-decisions-so-far-2026-12-05">2. Owner decisions so far (2026-12-05)</a></li><li><a href="#3-goals-non-goals-anti-goals">3. Goals, non-goals, anti-goals</a></li><li><a href="#4-audience-and-sources">4. Audience and sources</a></li><li><a href="#5-files">5. Files</a></li><li><a href="#6-page-structure">6. Page structure</a></li><li><a href="#7-the-clip-player-ytclipjs">7. The clip player (ytclip.js)</a></li><li><a href="#8-widgets">8. Widgets</a><ul><li><a href="#w1-էպսիլոն-և-n-s2-s5b-s5c-s5d">W1 «Էպսիլոն և N» (S2, S5b, S5c, S5d)</a></li><li><a href="#w2-ձեր-հաջորդականությունը-s7-p3-p9">W2 «Ձեր հաջորդականությունը» (S7, P3, P9)</a></li></ul></li><li><a href="#9-content-rules">9. Content rules</a><ul><li><a href="#91-conventions-as-in-the-video-and-the-book">9.1 Conventions (as in the video and the book)</a></li><li><a href="#92-armenian">9.2 Armenian</a></li><li><a href="#93-exercises-s9-easy---hard">9.3 Exercises (S9), easy -&gt; hard</a></li><li><a href="#94-the-exam-section">9.4 The #exam section</a></li></ul></li><li><a href="#10-checks-before-the-owner-sees-it">10. Checks before the owner sees it</a></li><li><a href="#11-build-order">11. Build order</a></li><li><a href="#12-questions-for-the-owner">12. Questions for the owner</a></li><li><a href="#13-risks">13. Risks</a></li><li><a href="#14-review-history">14. Review history</a></li></ul></nav><details open id="1-why"><summary>1. Why</summary>
+<p>A professor wrote to the owner about the narrated videos (verbatim):</p>
+<blockquote>
+<p>Ողջույն, Հայկ ջան։ Կեցցե՛ս, լավ բան ես անում, շատ գովելի է։ Մի խնդիր եմ տեսնում - մաթեմատիկան անելով, խնդիր լուծելով պիտի սովորեն. միայն նայելով արդյունք չի լինի։ Դա ինչպե՞ս է կարելի փոխանցել ուսանողներին։ Առաջին հերթին գուցե արժի խնդիրներ տալ վիդեոների մեջ, ասել, որ այս կերպ վիզուալիզացրեք, փորձեք այդ կերպ ապացուցել։ Հետո՝ խիստ մաթեմատիկորեն։ Հետո՝ փորձեք սահմանել, օրինակ. x_n -&gt; -\infty, ու դա էլ պատկերեք։ Հետո՝ բերեք հաջորդականության օրինակ, որ 5-ի է ձգտում։ Եվ այլն։ Կարճ ասած՝ action պիտի լինի, առանց դրա շատ արդյունք կարող է չլինի։ 3blue1brown-ի վիդեոները շատ ընտիր են, բայց, իմ կարծիքով, արդեն մաթեմ իմացողների, հասկացողների համար։</p>
+</blockquote>
+<p>In short: students learn by solving, not by watching. Give tasks: visualise it this way, try to prove it that way, then rigorously; define x_n -&gt; -inf yourself and draw it; give a sequence that tends to 5. There must be action.</p>
+</details><details open id="2-owner-decisions-so-far-2026-12-05"><summary>2. Owner decisions so far (2026-12-05)</summary>
+<ul>
+<li>The tasks go on a <strong>site page</strong>, not into the video: "creating a page in our webpage for math analysis and there having a page for the sequence limit where we will embed the video but also have texts interactive staff and problem for them to solve".</li>
+<li><strong>Layout A (Q19): clips through the page.</strong> Each section opens with a 1-2 minute part of the uploaded video, then a task or prediction, then a short text and the check ("watch, try, check").</li>
+<li><strong>Only the sequence-limit page for now</strong> ("pls do only for the limit of sequence one for now"). The section gets a landing page and a hub card only because the page needs a home.</li>
+</ul>
+</details><details open id="3-goals-non-goals-anti-goals"><summary>3. Goals, non-goals, anti-goals</summary>
+<p>Goals</p>
+<ul>
+<li>A student who works through the page has done things with the definition: picked N for a given eps, negated the definition one quantifier at a time, built sequences with a given limit and justified them, written the definition of x_n -&gt; -inf and drawn it, proved limits rigorously.</li>
+<li>Every section follows watch -&gt; try -&gt; check. The video does the explaining; the page makes the student act.</li>
+<li>Numeric answers are checked by the page; written answers (definitions, proofs) get a model answer plus a checklist.</li>
+</ul>
+<p>Non-goals</p>
+<ul>
+<li>No other topics (function limit, properties of limits, ...) in this round.</li>
+<li>No new voice; a re-render only if the owner decides so for the bug in section 12, Q20.</li>
+<li>No Python cells (Pyodide).</li>
+</ul>
+<p>Anti-goals (a failure even if it works)</p>
+<ul>
+<li>A page that repeats the video in text, so the student reads instead of doing.</li>
+<li>Tasks whose answers are visible before the attempt: in the clip just before, in a widget's example input, or in plain text under the task.</li>
+<li>A checker that rejects a correct N because it is not the one from a formula (N is not unique; 9.1).</li>
+<li>A plot, or the widget, presented as a proof or as a check that a construction is right.</li>
+</ul>
+</details><details open id="4-audience-and-sources"><summary>4. Audience and sources</summary>
+<ul>
+<li>First-year YSU students of Mathematical analysis 1, working from V. Musoyan, <em>Մաթեմատիկական անալիզ</em>, part 1 (2018), section 2.1 (printed pp. 29-40 = PDF pp. 30-41). The finite limit and <strong>the signed infinite limits</strong> are both in 2.1.1 (the infinite ones on printed p. 32); 2.1.4 defines an <em>infinitely large</em> sequence, |x_n| -&gt; inf, which is a different notion ((-1)^n n is infinitely large but tends to neither +inf nor -inf). The book has no exercise sections, so all exercises are ours (as on the probability pages, DECISIONS #12). The book is not online, so the page cites it in plain text (no link).</li>
+<li>umath viewers who arrive from the link in the video's description.</li>
+<li>The video's narration: <code>animations/narration/sequence_limit.hy.json</code> (19 beats). Its chapters (= beat starts): <code>animations/youtube/sequence_limit.txt</code>.</li>
+<li>Full lectures on umath (Karen Keryan; from <code>opus_4_8_musoyan_qrs/video_links.json</code>): 2.1.1 <code>https://youtu.be/Ao7id8AkAnA?t=767</code>, 2.1.2 <code>https://youtu.be/Ao7id8AkAnA?t=3411</code>, 2.1.7 <code>https://youtu.be/_ZQXNsWRSOw?t=2378</code>; further material on infinitely large sequences (2.1.4) <code>https://youtu.be/tRgEJi9612k?t=4056</code>.</li>
+</ul>
+</details><details open id="5-files"><summary>5. Files</summary>
+<div class="table"><table>
+<thead>
+<tr>
+<th>path</th>
+<th>what</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>site/math-analysis/index.html</code></td>
+<td>landing page of the new section «Մաթեմատիկական անալիզ», one card (this page)</td>
+</tr>
+<tr>
+<td><code>site/math-analysis/sequence-limit.html</code></td>
+<td>the page</td>
+</tr>
+<tr>
+<td><code>site/assets/js/ma-sequence-limit.js</code></td>
+<td>its widgets (one IIFE, <code>window.QYSU</code> helpers, pure functions on <code>window.MASEQ</code>)</td>
+</tr>
+<tr>
+<td><code>site/assets/js/ytclip.js</code></td>
+<td>the clip player (section 7); shared so later pages reuse it</td>
+</tr>
+<tr>
+<td><code>site/assets/site.js</code></td>
+<td><code>courseFromPath()</code> learns <code>"math-analysis"</code>, so the search button appears</td>
+</tr>
+<tr>
+<td><code>site/assets/site.css</code></td>
+<td><code>.brand .lim</code> icon, <code>.ytclip</code> (poster, play button, focus style, responsive frame with min-height 200 px)</td>
+</tr>
+<tr>
+<td><code>site/assets/search/math-analysis.js</code></td>
+<td>generated by <code>node tools/build_search_index.mjs</code> (run locally too, not only in CI)</td>
+</tr>
+<tr>
+<td><code>site/assets/video/posters/seq-*.jpg</code></td>
+<td>one poster per clip, cut from our 1080p render with ffmpeg (~720 px wide, ~30-60 KB each)</td>
+</tr>
+<tr>
+<td><code>site/index.html</code></td>
+<td>a new hub card «Մաթեմատիկական անալիզ» (the «Իրական անալիզ» card stays; <code>site/analysis/</code> is that course)</td>
+</tr>
+<tr>
+<td><code>tools/build_search_index.mjs</code></td>
+<td>add <code>"math-analysis"</code> to <code>COURSES</code></td>
+</tr>
+<tr>
+<td><code>math_analysis/checks/sequence_limit_check.mjs</code></td>
+<td>every number on the page and every widget function against brute force or exact arithmetic (node, &lt; 5 s)</td>
+</tr>
+<tr>
+<td><code>math_analysis/checks/sequence_limit_browser.mjs</code></td>
+<td>page-specific browser test with <code>playwright-core</code> from <code>tools/node_modules</code> (section 10)</td>
+</tr>
+<tr>
+<td><code>math_analysis/reviews/</code></td>
+<td>Codex reports (this plan, later the built page)</td>
+</tr>
+<tr>
+<td><code>math_analysis/README.md</code>, <code>CONVENTIONS.md</code>, <code>DECISIONS.md</code></td>
+<td>a "Mathematical analysis pages" section in CONVENTIONS; a DECISIONS entry (the section; YouTube clips instead of repo mp4s for long narrated videos, which DECISIONS #17 anticipated: "files growing past a few MB ... host them elsewhere"; the site placement #30 left open)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Course icon: a blue rounded square with a white «lim» (<code>span.lim</code>, styled in <code>site.css</code> like the other icons), favicon to match.</p>
+</details><details open id="6-page-structure"><summary>6. Page structure</summary>
+<p>Body: <code>&lt;body data-try-default data-two-step&gt;</code>, the probability pattern (DECISIONS #13): three key ideas at the top, predict blocks, folded hints, solutions hidden in try-mode, a closing <code>#exam</code> section. Scripts: <code>site.js</code>, <code>prob.js</code> (predict blocks, <code>#deep-btn</code>), <code>ytclip.js</code>, <code>ma-sequence-limit.js</code>. Proofs go in <code>details.deep</code>.</p>
+<p><strong>Reveal contract, for every task on the page (S1-S9, not only the exercises):</strong> the statement and any input or widget stay outside <code>.solution</code>; a folded hint (<code>details.extra.hint</code>) may stand between them and the solution; the model answer and its proof go inside <code>.solution</code>, with the short answer as a <strong>direct child</strong> <code>.box.answer</code> wherever «Միայն պատասխանը» should appear (<code>site.js</code> only offers that button for <code>:scope &gt; .box.answer</code>). Predictions use the existing <code>.predict</code> markup. Text after a task that would give its answer away goes inside that task's <code>.solution</code>.</p>
+<p>Top of the page: kicker «Մաթեմատիկական անալիզ · Մուսոյան 2.1», h1 «Հաջորդականության սահմանը», one line on how to use the page («Դիտեք հատվածը, փորձեք ինքներդ, հետո ստուգեք»), a link to the whole video on YouTube, the three key ideas:</p>
+<ol type="1">
+<li>the limit is a game: eps first, then an N that may depend on eps;</li>
+<li>outside any neighbourhood of the limit there are only finitely many terms;</li>
+<li>"the terms get closer and closer to a" is not the definition (1/n gets closer to -1 at every step, too).</li>
+</ol>
+<p>Clip times are the chapter starts in seconds. S1-S8 end at the start of the closing beat, 553 s; S10 plays the closing segment, 553-578 s.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>section</th>
+<th>clip (s)</th>
+<th>the student does</th>
+<th>then the page shows (inside the task's <code>.solution</code> where it answers the task)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1</td>
+<td>«Ի՞նչ է նշանակում «ձգտում է»»</td>
+<td>0-42</td>
+<td>predict: how many terms of 1/n lie outside the band (-0,1; 0,1)? (10: n = 1..10, since 1/10 = 0,1 is not &lt; 0,1)</td>
+<td>the sequence as a function of n, the dot plot</td>
+</tr>
+<tr>
+<td>S2</td>
+<td>«Խաղ՝ էպսիլոն և N»</td>
+<td>42-123</td>
+<td>W1 (1/n); task: an N for eps = 0,01 (any N &gt;= 100)</td>
+<td>why the order matters; N may depend on eps</td>
+</tr>
+<tr>
+<td>S3</td>
+<td>«Սահմանումը»</td>
+<td>123-170</td>
+<td>scaffolded: (1) mark the three quantifiers ∀eps ∃N ∀n&gt;N in the definition; (2) negate one step at a time («ցանկացած» &lt;-&gt; «գոյություն ունի», the inequality last)</td>
+<td>definition box (A84 wording), N = N(eps), the full negation</td>
+</tr>
+<tr>
+<td>S4</td>
+<td>«Շրջակայքեր»</td>
+<td>170-215</td>
+<td>predict: does changing the first 1000 terms change the limit? (no)</td>
+<td>the neighbourhood form, finitely many outside</td>
+</tr>
+<tr>
+<td>S5a</td>
+<td>«Օրինակ 1՝ 1/n»</td>
+<td>215-268</td>
+<td>task: is N = 150 good for eps = 0,01? is N = 50? (yes; no: e.g. n = 60)</td>
+<td>the proof; the video takes [1/eps] + 1, and [1/eps] also works</td>
+</tr>
+<tr>
+<td>S5b</td>
+<td>«Օրինակ 2»</td>
+<td>268-311</td>
+<td>W1 ((1 + (-1)^n)/n): the smallest N for eps = 0,4 (4; the video's sufficient N &gt; 2/eps gives 5)</td>
+<td>odd/even split; the smallest N is 2[1/eps]</td>
+</tr>
+<tr>
+<td>S5c</td>
+<td>«Օրինակ 3՝ n/(n+1)»</td>
+<td>311-367</td>
+<td>W1 (n/(n+1)); task: an N for eps = 0,001 (any N &gt;= 999)</td>
+<td>the proof with</td>
+</tr>
+<tr>
+<td>S5d</td>
+<td>«Օրինակ 4՝ (-0,8)^n»</td>
+<td>367-412</td>
+<td>three stages (the professor's): see it in W1, say in words why, then prove: an N for eps = 0,01 (any N &gt;= 20)</td>
+<td>the log step</td>
+</tr>
+<tr>
+<td>S6</td>
+<td>«Սահմանը գոյություն չունի՝ (-1)^n»</td>
+<td>412-445</td>
+<td>task: show that (-1)^n does not tend to 1, with the negation from S3</td>
+<td>eps = 1 and odd n; the video's argument that no a works is left for P5</td>
+</tr>
+<tr>
+<td>S7</td>
+<td>«Անվերջ սահման»</td>
+<td>445-489</td>
+<td>task: write the definition of x_n -&gt; -inf (the video gave only +inf) and draw it in W2</td>
+<td>the book's form (9.1), the picture, a checklist</td>
+</tr>
+<tr>
+<td>S8</td>
+<td>«Միակություն և անհավասարություններ»</td>
+<td>489-553</td>
+<td>task: two sequences whose terms are all greater than 3, one tending to 3 and one to 4, each limit justified</td>
+<td>e.g. 3 + 1/n and 4 + 1/n (4 - 1/n fails: it equals 3 at n = 1); the theorem with the hypothesis x_n -&gt; a; uniqueness proof in <code>details.deep</code></td>
+</tr>
+<tr>
+<td>S9</td>
+<td>«Խնդիրներ»</td>
+<td>-</td>
+<td>P1-P9 (9.3), easy -&gt; hard</td>
+<td>hints folded, solutions hidden in try-mode</td>
+</tr>
+<tr>
+<td>S10</td>
+<td>«Ինքնաստուգում» (<code>#exam</code>)</td>
+<td>553-578</td>
+<td>self-check questions with folded answers</td>
+<td>summary table, typical mistakes, links to the lectures, the book in plain text</td>
+</tr>
+</tbody>
+</table></div>
+</details><details open id="7-the-clip-player-ytclipjs"><summary>7. The clip player (<code>ytclip.js</code>)</summary>
+<ul>
+<li>Markup: <code>&lt;div class="ytclip" data-id="krFDLeP9nrA" data-start="42" data-end="123" data-poster="../assets/video/posters/seq-s2.jpg"&gt;</code> with a caption «Տեսանյութ՝ 00:42-02:03». Before a click it shows only the local poster and a play button (a real <code>&lt;button&gt;</code>, keyboard-focusable): <strong>no request to YouTube on page load</strong>.</li>
+<li>On click it inserts an iframe <code>https://www.youtube-nocookie.com/embed/&lt;id&gt;?start=&lt;s&gt;&amp;end=&lt;e&gt;&amp;autoplay=1&amp;rel=0&amp;playsinline=1</code> (<code>allow="autoplay; encrypted-media; picture-in-picture"</code>, <code>allowfullscreen</code>, an Armenian <code>title</code>). The frame is 16:9 but at least 200 px high (YouTube requires a 200 x 200 px viewport; 16:9 at 316 px would be 178 px); the video letterboxes.</li>
+<li>One clip plays at a time: starting one turns the others back into posters.</li>
+<li>A plain link under every clip, always visible («Բացել YouTube-ում»), to <code>https://youtu.be/&lt;id&gt;?t=&lt;s&gt;</code>, for phones, blocked embeds and <code>file://</code> copies (YouTube needs an HTTP Referer; without it the embed can fail with error 153).</li>
+<li>The text and widgets work offline; the clips need a connection.</li>
+<li>Posters: frames from <code>animations/media/videos/sequence_limit_narrated/1080p30/SequenceLimitNarrated.mp4</code> at each clip's start + 2 s (<code>ffmpeg -ss T -i ... -frames:v 1 -vf scale=720:-1 -q:v 5</code>).</li>
+</ul>
+</details><details open id="8-widgets"><summary>8. Widgets</summary>
+<p>At most two kinds (CONVENTIONS: a widget earns its place only when doing something teaches the idea). Each use on the page is its <strong>own instance</strong> with a unique id (<code>w1-s2</code>, <code>w1-s5b</code>, <code>w1-s5c</code>, <code>w1-s5d</code>, <code>w2-s7</code>, <code>w2-p3</code>, <code>w2-p9</code>), initialised from data attributes (<code>data-seq</code>, <code>data-eps</code>, <code>data-target</code>); changing any input clears the previous feedback.</p>
+<h3 id="w1-էպսիլոն-և-n-s2-s5b-s5c-s5d">W1 «Էպսիլոն և N» (S2, S5b, S5c, S5d)</h3>
+<ul>
+<li>Sequences: 1/n, (1 + (-1)^n)/n, n/(n+1), (-0,8)^n (the video's four examples; targets 0, 0, 1, 0). Each instance starts on its section's sequence; the student can switch.</li>
+<li>eps: chips 0,3 / 0,1 / 0,05 / 0,01 and a field; accepted range 0 &lt; eps &lt; 1 with at most 6 decimals, decimal comma or dot; anything else gets an Armenian message and no verdict.</li>
+<li>N: a natural number &gt;= 1 (field and -/+ buttons); fractional, zero or negative input is rejected with a message.</li>
+<li>Plot: the band a +- eps, a vertical line at N; terms with n &gt; N green inside the band, red outside; n &lt;= N grey («դրանք մեզ չեն հետաքրքրում»). Window: n = 1..max(40, N + 40) while that is at most 300 terms; beyond that, a labelled window n = N - 20 .. N + 40 with the omitted start marked «...». A vertical zoom button for small eps.</li>
+<li>«Ստուգել» says whether N works <strong>for all n &gt; N</strong> (not only the plotted ones), and only after an attempt shows the smallest N that works.</li>
+<li><strong>Exact arithmetic everywhere.</strong> eps is kept as the typed decimal string and turned into a fraction p/d (integers, <code>BigInt</code>). One predicate <code>inside(seq, p, d, n)</code> decides band membership and is used by the colouring, by <code>works</code> and by the tests: 1/n: d &lt; p n; (1 + (-1)^n)/n: odd n always inside, even n: 2d &lt; p n; n/(n+1) (distance 1/(n+1)): d &lt; p (n+1); (-0,8)^n: d 4^n &lt; p 5^n. No floating point in any comparison (JavaScript gives |9/10 - 1| = 0.09999999999999998 &lt; 0,1, which would wrongly colour n = 9 green for eps = 0,1).</li>
+<li>Smallest N, closed forms (N &gt;= 1): 1/n: max(1, [1/eps]); (1 + (-1)^n)/n: max(1, 2[1/eps]) (the even terms 2/n = 1/k at n = 2k fail exactly when k &lt;= 1/eps); n/(n+1): max(1, [1/eps] - 1); (-0,8)^n: the smallest N &gt;= 1 with d 4^(N+1) &lt; p 5^(N+1) (a loop of at most ~70 steps for eps &gt;= 10^-6). [1/eps] is computed as the integer d div p.</li>
+<li>Pure functions on <code>window.MASEQ</code> for the node check: <code>parseEps</code>, <code>inside</code>, <code>works</code>, <code>smallestN</code>. The check compares <code>smallestN</code> and <code>works</code> with brute force (n up to 10^5) for a grid of eps values, and with the closed forms at boundary cases (eps = 1/k exactly, eps = 0,512 and 0,5120001 for (-0,8)^n, eps = 10^-6).</li>
+</ul>
+<h3 id="w2-ձեր-հաջորդականությունը-s7-p3-p9">W2 «Ձեր հաջորդականությունը» (S7, P3, P9)</h3>
+<ul>
+<li>The student types a formula in n, a target (a number, <code>+inf</code> or <code>-inf</code>) and eps for a finite target or E for an infinite one (the book's letter: x_n &gt; E for +inf, x_n &lt; E for -inf; the line y = E is drawn and the correct side shaded).</li>
+<li>Initial state: a sequence the page has already treated (1/n, target 0, eps 0,1). Syntax examples under the field are unrelated to any task: <code>2n</code>, <code>abs(n-3)</code>, <code>(n+1)/(2n)</code>. The examples that answer P3 and P4 appear only in their model answers.</li>
+<li>Plot: terms n = 1..L, L = 200 by default, up to 1000 (a field). With j = the last displayed index whose term is outside the band (or on the wrong side of E), the message is:
+<ul>
+<li>j &lt; L: «Ցուցադրված անդամներից n = j+1-ից մինչև n = L բոլորը շերտում են» (if N were j, these would satisfy the condition);</li>
+<li>j = L: «Վերջին ցուցադրված անդամը դեռ շերտից դուրս է»;</li>
+<li>plus always: «Սա ապացույց չէ. մենք տեսնում ենք միայն առաջին L անդամը» with the actual L (wording via the style guide).</li>
+</ul></li>
+<li><strong>Parser</strong> (our own, no <code>eval</code>, complete input consumed or an error): numbers with decimal comma or dot; the variable <code>n</code>; <code>+ - * / ^</code> and parentheses; functions <code>sqrt abs sin cos ln exp</code> written with parentheses (<code>sqrt(n)</code>), radians; constants <code>pi</code>, <code>e</code>. Precedence: <code>^</code> highest and right-associative (<code>2^3^2 = 512</code>), unary minus below <code>^</code> (<code>-2^2 = -4</code>), and <code>^</code> accepts a signed exponent (<code>2^-3 = 1/8</code>); then <code>* /</code> left to right, then <code>+ -</code>. Implicit multiplication only for a number directly before <code>n</code>, a function or <code>(</code> (<code>5n</code>, <code>2(n+1)</code>, <code>3sqrt(n)</code>); <code>1/2n</code> is rejected with «Գրեք 1/(2n) կամ n/2».</li>
+<li>Evaluation: doubles, but any non-finite intermediate or final value (NaN, ±Infinity: <code>sqrt(-1)</code>, <code>ln(0)</code>, overflow) makes that term «չհաշվարկվող»: the plot stops before it, the message says from which n, and such a term never counts as inside the band. Old results are cleared on any error.</li>
+<li>The node check runs a table of formulas against hand-computed values (the precedence cases above, <code>n/2^n</code> at n = 50 and n = 1000, <code>(5n+1)/n</code>), a table of syntax errors and a table of evaluation failures.</li>
+</ul>
+</details><details open id="9-content-rules"><summary>9. Content rules</summary>
+<h3 id="91-conventions-as-in-the-video-and-the-book">9.1 Conventions (as in the video and the book)</h3>
+<ul>
+<li>Finite limit: for every eps &gt; 0 there is a natural number N (N = 1, 2, ...) such that |x_n - a| &lt; eps for all n &gt; N. Strict n &gt; N and strict &lt; eps, as the video and the book say (printed p. 29). <strong>N is not unique</strong>: any larger N also works, and the page says so where the video's formula is not the smallest (example 1: the video takes [1/eps] + 1 = 11 for eps = 0,1, the smallest is 10; example 3: the video takes [1/eps] = 10, the smallest is 9). Answer fields accept every N that works.</li>
+<li>Infinite limits, the book's form (printed p. 32): x_n -&gt; +inf if for every number E there is a natural N(E) such that n &gt; N(E) =&gt; x_n &gt; E; x_n -&gt; -inf likewise with x_n &lt; E. The video said "for every number, however large", so the page notes once that E may be any real number and that taking only large E gives the same notion.</li>
+<li>Convergent = has a finite limit, divergent otherwise (the book, printed p. 32).</li>
+<li>Notation: <span class="math inline"><em>x</em><sub><em>n</em></sub></span>, <span class="math inline">{<em>x</em><sub><em>n</em></sub>}</span>, <span class="math inline">lim<sub><em>n</em> → ∞</sub><em>x</em><sub><em>n</em></sub> = <em>a</em></span>, <span class="math inline"><em>x</em><sub><em>n</em></sub> → <em>a</em></span>, <span class="math inline"><em>N</em>(<em>ε</em>)</span>, <span class="math inline"><em>N</em>(<em>E</em>)</span>; <span class="math inline">[⋅]</span> for the integer part.</li>
+</ul>
+<h3 id="92-armenian">9.2 Armenian</h3>
+<ul>
+<li>Through the <code>armenian-style-guide</code> skill and its lint (0 errors). Quantifiers: «ցանկացած» / «գոյություն ունի» (A84); existence of a limit: «սահմանը գոյություն ունի / չունի» (A83). Terms as in the video and the book: «շրջակայք», «զուգամետ», «տարամետ», «սահմանային անցում», «անվերջ մեծ» (only for |x_n| -&gt; inf). «մեծ էն» is speech; the page writes <span class="math inline"><em>N</em></span>.</li>
+</ul>
+<h3 id="93-exercises-s9-easy---hard">9.3 Exercises (S9), easy -&gt; hard</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>id</th>
+<th>type</th>
+<th>task</th>
+<th>answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1</td>
+<td>find N</td>
+<td>x_n = 1/n^2, eps = 0,01</td>
+<td>any N &gt;= 10 (n^2 &gt; 100)</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>find N</td>
+<td>x_n = (2n+1)/(n+3), a = 2, eps = 0,1</td>
+<td></td>
+</tr>
+<tr>
+<td>P3</td>
+<td>construct (professor)</td>
+<td>a sequence that tends to 5; one whose terms are all different from 5 and lie alternately above and below 5; prove each limit with eps-N</td>
+<td>e.g. 5 + 1/n; 5 + (-1)^n/n; for both</td>
+</tr>
+<tr>
+<td>P4</td>
+<td>define + draw (professor)</td>
+<td>write the definition of x_n -&gt; -inf; give an example, prove it, draw it in W2</td>
+<td>for every E there is N(E) with x_n &lt; E for all n &gt; N(E); e.g. -sqrt(n): N(E) = [E^2] for E &lt; 0, N = 1 for E &gt;= 0</td>
+</tr>
+<tr>
+<td>P5</td>
+<td>negate + prove</td>
+<td>prove that (-1)^n tends to no real number a</td>
+<td>eps = 1: for a &gt;= 0 take odd n = 2N + 1 (</td>
+</tr>
+<tr>
+<td>P6</td>
+<td>prove</td>
+<td>prove (2n+1)/(n+3) -&gt; 2 by the definition</td>
+<td>N = [5/eps] + 1 (then n &gt; 5/eps &gt; 5/eps - 3)</td>
+</tr>
+<tr>
+<td>P7</td>
+<td>true / false, with a reason</td>
+<td>(a) an N that works for eps = 0,1 works for eps = 0,01; (b) an N that works for eps = 0,01 works for eps = 0,1; (c) changing finitely many terms keeps the limit; (d) x_n &gt; 0 for all n and x_n -&gt; a =&gt; a &gt; 0; (e) if infinitely many terms lie in every neighbourhood of a, then x_n -&gt; a; (f) if W2 shows all 1000 terms of a sequence inside the band 5 +- 0,01, the sequence tends to 5</td>
+<td>(a) false (1/n: N = 10); (b) true; (c) true; (d) false (1/n); (e) false ((-1)^n, a = 1); (f) false (5 + n/10^6 tends to +inf)</td>
+</tr>
+<tr>
+<td>P8</td>
+<td>prove</td>
+<td>x_n -&gt; a =&gt;</td>
+<td>x_n</td>
+</tr>
+<tr>
+<td>P9</td>
+<td>three stages (professor)</td>
+<td>x_n = n/2^n: see the plot in W2, explain in words why it tends to 0, then prove</td>
+<td>2^n &gt;= n^2 for n &gt;= 4 (induction) gives n/2^n &lt;= 1/n</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every exercise follows the reveal contract (section 6): statement in <code>.box.problem</code>, a folded hint that does not give the answer, the solution in <code>.solution</code> with a direct-child <code>.box.answer</code>. P1 and P2 have a number field checked by the page (any valid N accepted, exact arithmetic as in W1).</p>
+<h3 id="94-the-exam-section">9.4 The <code>#exam</code> section</h3>
+<ul>
+<li>Summary table: the eps-N form, the neighbourhood form, +inf, -inf, infinitely large (2.1.4, |x_n| -&gt; inf), convergent / divergent.</li>
+<li>Typical mistakes: choosing N before eps; thinking N must be the smallest; "terms get closer to a" taken as the definition; "infinitely many terms in the band" instead of "all terms after N"; strict inequalities kept in the limit; a plot of the first terms taken as proof. On N and eps the page says: «Սահմանումը թույլ է տալիս, որ N-ը կախված լինի էպսիլոնից. չի պահանջվում, որ մեկ N-ը աշխատի բոլոր էպսիլոնների համար» (wording via the style guide), and that N <strong>may</strong> grow as eps shrinks (one N works for every eps exactly when all terms after it equal a).</li>
+<li>Self-check questions with folded answers; links to the umath lectures (section 4); the book cited in plain text: Վ. Մուսոյան, Մաթեմատիկական անալիզ, մաս 1, §2.1, էջ 29-40.</li>
+</ul>
+</details><details open id="10-checks-before-the-owner-sees-it"><summary>10. Checks before the owner sees it</summary>
+<p>Paths are listed one by one (the checkers do not expand globs).</p>
+<ol type="1">
+<li><code>node math_analysis/checks/sequence_limit_check.mjs</code>: every number on the page (the smallest N values, the answers in 9.3, the predict answers, the clip times against <code>animations/youtube/sequence_limit.txt</code>) and the W1 / W2 pure functions (exact boundary cases, brute force, parser tables).</li>
+<li><code>node --check</code> on <code>ma-sequence-limit.js</code>, <code>ytclip.js</code> and <code>site.js</code>; <code>node tools/build_search_index.mjs</code>; <code>node tools/check_site.mjs site/math-analysis/index.html site/math-analysis/sequence-limit.html site/index.html</code> 0 errors, and the whole site (<code>node tools/check_site.mjs</code>) because <code>site.js</code> and <code>site.css</code> change; <code>node tools/browser_check.mjs</code> on the same three pages, then on all pages.</li>
+<li><code>node math_analysis/checks/sequence_limit_browser.mjs</code> (page-specific, headless Chrome over a local HTTP server): zero requests to any host other than the local server before interaction (successful ones count too, which the generic check does not see); every poster path loads; solutions hidden in try-mode and both reveal buttons work where promised; W1 gives the right verdict for a correct N, a wrong N and a larger valid N, and rejects 0 and 2,5; W2 shows an error for <code>1/2n</code> and <code>sqrt(-1)</code> and clears old results; clicking a second clip removes the first iframe; each iframe's <code>src</code> carries the right <code>start</code>, <code>end</code> and <code>playsinline=1</code>.</li>
+<li>Armenian lint 0 errors on the page and the script.</li>
+<li>A look in a real browser through <code>python -m http.server</code> (not <code>file://</code>) at 1280 px, 390 px and 360 px, both themes; <strong>every</strong> clip played once at its start and checked to stop at its end, the player's controls usable at 360 px.</li>
+<li>One independent math review of the built page (Codex), report in <code>math_analysis/reviews/</code>.</li>
+<li>Then the owner reviews it locally. <strong>Nothing is pushed under <code>site/</code> before the owner's OK</strong>: a push deploys the site, and the page makes the Unlisted video reachable from there (the owner's Q15 on going public).</li>
+</ol>
+</details><details open id="11-build-order"><summary>11. Build order</summary>
+<ol type="1">
+<li>Section scaffolding: <code>site/math-analysis/index.html</code>, hub card, icon CSS, <code>site.js</code> course, search-index course, CONVENTIONS section.</li>
+<li><code>ytclip.js</code> + its CSS + posters; one test clip on a blank copy of the page; the browser test's clip part.</li>
+<li>Page text S1-S8 with clips, predicts and tasks, following the reveal contract.</li>
+<li>W1 and W2 with their pure functions; the node check.</li>
+<li>S9 exercises, S10 <code>#exam</code>.</li>
+<li>All checks (section 10), Codex review of the page, verified findings applied.</li>
+<li>Owner review; push only after the OK; DECISIONS entry and session log.</li>
+</ol>
+</details><details open id="12-questions-for-the-owner"><summary>12. Questions for the owner</summary>
+<ul>
+<li><strong>Q20 (blocks the clip times): a bug in the uploaded video.</strong> The convergent/divergent summary (beat <code>convergent</code>, around 08:06, inside S7's clip) lists <span class="math inline">$\sqrt[n]{5}\to1$</span> as the third convergent example; that was example 3 before round 2, and the narration says «Մեր օրինակներից առաջին չորսը զուգամետ են» while example 3 is now n/(n+1) -&gt; 1 (<code>animations/scenes/sequence_limit_narrated.py:803</code>). Options: fix the one formula, re-render (VM ~10 min, no new voice), re-upload (a new video id; the old upload deleted or kept) and only then fix the clip ids; or keep the upload and add a note on the page under that clip.</li>
+<li>Does the course use a problem book (Demidovich or another)? If yes, a «Խնդրագրքի խնդիրներ» section with its numbers.</li>
+<li>Hub card name: «Մաթեմատիկական անալիզ» or «Մաթեմատիկական անալիզ 1»?</li>
+<li>Should the page go to the professor for feedback before it is linked from the video's description?</li>
+</ul>
+</details><details open id="13-risks"><summary>13. Risks</summary>
+<ul>
+<li>The page depends on the video id and its timing: a re-upload or a re-cut video means new clip times. They live only in the <code>data-start</code> / <code>data-end</code> attributes, and the node check compares them with <code>animations/youtube/sequence_limit.txt</code>.</li>
+<li>YouTube's <code>end</code> parameter stops playback, but the student can scrub past it; fine.</li>
+<li>An Unlisted video embedded on a public page is reachable by anyone who opens the page.</li>
+</ul>
+</details><details open id="14-review-history"><summary>14. Review history</summary>
+<ul>
+<li>2026-12-05: Codex (gpt-6.1-sol, xhigh) reviewed the first draft with the narration, the book pages and the site code: 24 findings (13 major, 11 minor), report in <code>math_analysis/reviews/2026-12-05_sequence_limit_plan_codex.md</code>. All were checked against the sources (the book's infinite limits on printed p. 32; <code>site.js</code> reveal and search code; <code>site.css</code>; the scene's <code>convergent</code> beat; style guide A83) and all were applied: exact arithmetic and a shared predicate in W1, N &gt;= 1, the closed form 2[1/eps], W2's messages, parser grammar and evaluation failures, examples that no longer give away P3/P4, the S8 task replaced (the clip just before states its answer), the reveal contract, search wiring, a page-specific browser test, the 200 px player height and <code>playsinline</code>, S3 scaffolded, P5 changed, P7(f) added, the N-for-all-eps wording, the W1 window rule, widget instances, explicit check paths, CSS in the file list, the HTTP review, a plain book citation, the S6 heading, the clip-boundary sentence. The video bug it found is Q20.</li>
+</ul>
+</details><script>
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav a'));
+  var targets = links.map(function (a) { return document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))); });
+  links.forEach(function (a, i) {
+    a.addEventListener('click', function () {
+      for (var d = targets[i] && targets[i].closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
+    });
+  });
+  function mark() {
+    var here = -1;
+    targets.forEach(function (t, i) { if (t && t.getBoundingClientRect().top < 120) here = i; });
+    links.forEach(function (a, i) { a.classList.toggle('here', i === here); });
+  }
+  window.addEventListener('scroll', mark, { passive: true });
+  mark();
+})();
+</script></body></html>
