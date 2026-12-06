@@ -2,6 +2,30 @@
 
 Newest first. Superseded entries stay, marked as such.
 
+## 42. Discrete math gets three narrated counting videos, one per problem, with pause prompts and a "your turn" card
+
+- **Date / status:** 2026-12-06, active (owner, after a shortlist of 10 ranked by how much an animated walkthrough
+  adds: "Videos can be longer as well, and more explantory as well and also include call to action as a follow up for
+  a student. I like your choices lets just narrow down to 3 and u start work on them afterwards"; "each topic gets its
+  own video"; "Once plans are done ask fable to review them, and think critically and pedagogically").
+- **Decision:** three Armenian narrated videos, one per problem, in course order: Practice 6 #8 (lattice paths through
+  a checkpoint, `LatticePathsNarrated`), Practice 6 #9 (stars and bars, `StarsBarsNarrated`), Practice 7 #12 (bounded
+  solutions by inclusion-exclusion, `BoundedSolutionsNarrated`). 9-11 min each, 2-3 pause prompts per video and a
+  closing «Ձեր հերթն է» card with 3-4 tasks. Written by Claude (as the optimization videos, #36; #34 covers the
+  analysis series), shared helpers in `animations/scenes/_discrete.py`, plan and number check in `discrete/videos/`.
+  The plan is reviewed by a Fable agent (the owner's choice), not Codex.
+- **Why:** these three gain most from animation of the 10 shortlisted (a matching between two kinds of objects, or a
+  picture that changes: path = word, boxes become bars, corners cut from a triangle of dots), their techniques come
+  back throughout the course, and they build on each other. Every focused problem already has a widget on its page,
+  so the videos are for the chain of reasoning, which a widget does not explain. Pause prompts and the tasks answer
+  the professor's point behind #40 (students learn by solving).
+- **Alternatives rejected:** one 8-minute video for all three problems (owner: each topic its own video); short silent
+  clips (the owner asked for longer, more explanatory videos); the Ramsey R(3,3) proof, the no-00 strings
+  recurrence, the 7, 77, 777 pigeonhole, Stirling numbers, empty-set boxes, anagram overcounting and
+  images/preimages (ranks 4-10, kept as candidates for later).
+- **What would change this:** the Fable review or the owner's review of the plan; students not using the pause prompts
+  or the tasks; the owner preferring the next candidates.
+
 ## 41. Every page of the site opens with a red notice: written by Claude, almost no human review
 
 - **Date / status:** 2026-12-05, active (owner: "On the website pls add a red banner on top saying content is generated

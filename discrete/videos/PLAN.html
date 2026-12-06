@@ -1,0 +1,459 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Discrete math: three narrated counting videos (plan)</title><style>
+:root { color-scheme: light dark; --text: #1f2328; --muted: #59636e; --line: #d1d9e0; --soft: #f6f8fa; --link: #0033a0; }
+@media (prefers-color-scheme: dark) { :root { --text: #e6edf3; --muted: #9198a1; --line: #3d444d; --soft: #161b22; --link: #79a6ff; } }
+body { margin: 0 auto; max-width: 980px; padding: 24px 16px 64px; color: var(--text); background: Canvas;
+       font: 16px/1.6 system-ui, "Segoe UI", sans-serif; }
+a { color: var(--link); }
+nav { background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 10px 18px; margin: 16px 0 24px; }
+nav ul { margin: 6px 0; padding-left: 18px; }
+nav ul ul { font-size: .93em; }
+nav a { text-decoration: none; }
+nav a.here { font-weight: 700; text-decoration: underline; }
+@media (min-width: 1280px) {
+  nav { position: fixed; top: 16px; left: 16px; width: 248px; max-height: calc(100vh - 32px); overflow-y: auto;
+        margin: 0; box-sizing: border-box; font-size: .9em; line-height: 1.4; }
+  nav li { margin: 4px 0; }
+  body { margin-left: max(288px, calc((100vw - 980px) / 2)); margin-right: auto; }
+}
+details { border-top: 1px solid var(--line); padding: 8px 0; }
+summary { cursor: pointer; font-size: 1.3em; font-weight: 650; padding: 4px 0; }
+.table { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: .94em; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: var(--soft); }
+code { background: var(--soft); border-radius: 4px; padding: 1px 5px; font-size: .9em; }
+pre { background: var(--soft); border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { padding: 0; }
+img { max-width: 100%; }
+</style></head><body><h1 id="discrete-math-three-narrated-counting-videos-plan">Discrete math: three narrated counting videos (plan)</h1>
+<p><strong>Status:</strong> draft for the owner's comments, 2026-12-06. Every number below is checked by brute force in <code>discrete/videos/check_plan_numbers.py</code> (run it from the repo root; 0 failures required).</p>
+<p><strong>The ask (owner, 2026-12-06):</strong> shortlist the discrete problems that gain most from an animated walkthrough, then "Videos can be longer as well, and more explantory as well and also include call to action as a follow up for a student. I like your choices lets just narrow down to 3 and u start work on them afterwards".</p>
+<p><strong>The three:</strong> the top three of the shortlist, which also form one short series in course order. Each video leans on the one before it, but each restates what it needs, so it also works on its own.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>problem</th>
+<th>answer</th>
+<th>scene key / class</th>
+<th>target length</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Practice 6, #8: lattice paths from O(0,0) to A(7,8) through (3,4)</td>
+<td>35 · 70 = 2450</td>
+<td><code>lattice_paths</code> / <code>LatticePathsNarrated</code></td>
+<td>9-10 min</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Practice 6, #9: 6 as a sum of three summands (ordered, zeros allowed)</td>
+<td>C(8,2) = 28</td>
+<td><code>stars_bars</code> / <code>StarsBarsNarrated</code></td>
+<td>9-10 min</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Practice 7, #12: x1+x2+x3 = 40 with 4 ≤ x1 ≤ 15, 9 ≤ x2 ≤ 18, 5 ≤ x3 ≤ 16</td>
+<td>55</td>
+<td><code>bounded_solutions</code> / <code>BoundedSolutionsNarrated</code></td>
+<td>10-11 min</td>
+</tr>
+</tbody>
+</table></div>
+<p>Working titles (Armenian, linted): «Ցանցային ճանապարհներ՝ բառեր և ստուգակետ», «Աստղեր և ձողիկներ՝ գումարելիների հաշվումը», «Եզրերով լուծումներ՝ աստղեր, ձողիկներ և կցման-արտաքսման սկզբունք». The notation follows the site pages (<code>site/discrete/p6-combinations.html</code> #p8, #p9; <code>p7-partitions.html</code> #p12): R and U for the steps, ⋆ and | for stars and bars, «եզր» for a bound, the shift y_i = x_i - (lower bound).</p>
+<nav><strong>Contents</strong><ul><li><a href="#the-format-all-three-share">The format all three share</a></li><li><a href="#video-1-ցանցային-ճանապարհներ-բառեր-և-ստուգակետ-practice-6-8">Video 1: «Ցանցային ճանապարհներ՝ բառեր և ստուգակետ» (Practice 6, #8)</a></li><li><a href="#video-2-աստղեր-և-ձողիկներ-գումարելիների-հաշվումը-practice-6-9">Video 2: «Աստղեր և ձողիկներ՝ գումարելիների հաշվումը» (Practice 6, #9)</a></li><li><a href="#video-3-եզրերով-լուծումներ-աստղեր-ձողիկներ-և-կցման-արտաքսման-սկզբունք-practice-7-12">Video 3: «Եզրերով լուծումներ՝ աստղեր, ձողիկներ և կցման-արտաքսման սկզբունք» (Practice 7, #12)</a></li><li><a href="#shared-visuals-animationsscenes_discretepy">Shared visuals: animations/scenes/_discrete.py</a></li><li><a href="#pipeline-and-checks">Pipeline and checks</a></li><li><a href="#open-questions">Open questions</a></li></ul></nav><details open id="the-format-all-three-share"><summary>The format all three share</summary>
+<p>Longer and more explanatory than the analysis intros, with the student doing something along the way.</p>
+<ol type="1">
+<li><strong>Hook:</strong> the real problem on screen in the first seconds, and why counting it by hand is hopeless.</li>
+<li><strong>A small case by hand</strong> that the viewer can do in their head.</li>
+<li><strong>The idea as a picture</strong> (a path is a word; boxes become bars; solutions are dots in a triangle).</li>
+<li><strong>Why it always works:</strong> the matching in both directions, not only "it gives the right number".</li>
+<li><strong>The count and the general formula</strong>, checked on the small case.</li>
+<li><strong>The actual problem, step by step</strong>, every number written on screen as it is said.</li>
+<li><strong>A check by a second road</strong> (the site's checks, plus one new one in video 3).</li>
+<li><strong>Common mistakes:</strong> each wrong line appears, turns red, and the voice says what it forgot.</li>
+<li><strong>Takeaway card</strong> in the plot's colours (stays a few seconds).</li>
+<li><strong>«Ձեր հերթն է» card (call to action):</strong> 3-4 tasks, easiest first, the last one a challenge; the voice reads each one; where the answers are (Q3); one line on the next video. The card stays on the last frame.</li>
+</ol>
+<p><strong>Pause prompts:</strong> 2-3 per video. A card «Կանգնեցրեք տեսանյութը և փորձեք» with the question, the voice asks it, a 3-second ring fills, then the answer comes. They are the only places the video waits on purpose.</p>
+<p>The owner's review rules for narrated videos apply in full (<code>animations/tools/non_essential/codex_video_brief.md</code>, rules 1-13 where they are not analysis-specific): every picture appears when the voice names it (<code>until_phrase</code>), emphasis with Circumscribe / Indicate / <code>soft_wiggle</code>, no beat opens on an empty screen, the closing card stays on the last frame, every number computed in the scene. Narration rules from the same brief: plural address, symbols spoken in words, no Latin letters in the narration text, no asides between two commas, lint 0 errors.</p>
+<p><strong>Colours (house palette only):</strong> the path / good objects BLUE, the second piece / emphasis ORANGE, the checkpoint and anything bad RED, counted-twice dots ORANGE with a glow, grid and labels MUTED. One colour keeps one meaning inside a video.</p>
+<p><strong>Length budget:</strong> the Armenian voice speaks about 700 characters a minute (measured on three manifests: sequence_limit 732, function_limit 706, monotone_e 690), so 9-10 min is about 6300-7000 characters of narration, plus the pause rings and holds.</p>
+</details><details open id="video-1-ցանցային-ճանապարհներ-բառեր-և-ստուգակետ-practice-6-8"><summary>Video 1: «Ցանցային ճանապարհներ՝ բառեր և ստուգակետ» (Practice 6, #8)</summary>
+<p><strong>Goal:</strong> the student sees why a path is a word and a word is a choice of positions (the idea behind every C(n,k) in the course), can count paths to any point two ways, and knows to cut at a checkpoint and multiply.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>beat</th>
+<th>voice (gist)</th>
+<th>screen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hook</code></td>
+<td>Streets of a city; walk from corner O to corner A, each block to the right or up. How many routes pass through the point (3,4)?</td>
+<td>7×8 grid, O and A; three monotone paths drawn one after another; (3,4) glows red; the problem as a formula row</td>
+</tr>
+<tr>
+<td><code>too_many</code></td>
+<td>Drawing them all is hopeless: there are thousands. We need to count without drawing.</td>
+<td>20 paths flicker fast, a counter runs, a question mark</td>
+</tr>
+<tr>
+<td><code>small</code></td>
+<td>Start small: from (0,0) to (2,2). <strong>Pause prompt:</strong> how many paths?</td>
+<td>zoomed 2×2 grid; pause card</td>
+</tr>
+<tr>
+<td><code>small_all</code></td>
+<td>All six, one by one.</td>
+<td>6 mini grids in two rows</td>
+</tr>
+<tr>
+<td><code>word</code></td>
+<td>Walk one path and write each step: R for right, U for up. Every path to (2,2) is a word with two R and two U.</td>
+<td>the path drawn step by step, letters appear under it in sync; each mini grid gets its word</td>
+</tr>
+<tr>
+<td><code>both_ways</code></td>
+<td>And back: any such word draws exactly one path. Paths and words match one to one («փոխմիարժեք համապատասխանություն»), so counting words counts paths.</td>
+<td>a typed word (UURR) draws its path; a double arrow ճանապարհ ⟷ բառ</td>
+</tr>
+<tr>
+<td><code>positions</code></td>
+<td>A word is fixed once we choose where the R's go: 4 places, choose 2. C(4,2) = 6.</td>
+<td>4 empty slots, two fill with R, the rest U; C(4,2) = 4·3/2 = 6</td>
+</tr>
+<tr>
+<td><code>general</code></td>
+<td>To reach (a,b): a right and b up steps, a+b in all, choose the a places of R: C(a+b, a). From O to A: 15 steps, C(15,7) = 6435.</td>
+<td>the formula with a, b coloured; back on the big grid, 6435</td>
+</tr>
+<tr>
+<td><code>pascal_rule</code></td>
+<td>A second way to see the same numbers: how many paths reach each point? The last step came from the left or from below, so the count is left + below; the edges are all 1.</td>
+<td>zoomed region 0..3 × 0..4 (spacing ~0.9 units so the numbers stay readable); arrows from the left and from below into one node</td>
+</tr>
+<tr>
+<td><code>pascal_fill</code></td>
+<td>Fill it in. <strong>Pause prompt:</strong> what number stands at (2,3)? It is 10. At (3,4) we get 35.</td>
+<td>numbers fill in diagonal waves; pause card at (2,3); 35 glows</td>
+</tr>
+<tr>
+<td><code>pascal_check</code></td>
+<td>35 = C(7,3): the two ways agree. Turned on its corner, these numbers are Pascal's triangle.</td>
+<td>35 = C(7,3); the grid rotates 45° so the rows 1 / 1 1 / 1 2 1 / 1 3 3 1 show</td>
+</tr>
+<tr>
+<td><code>split</code></td>
+<td>Now the checkpoint. Every path through (3,4) falls into two pieces: from O to (3,4), then from (3,4) to A.</td>
+<td>a path through (3,4): first piece BLUE, second ORANGE, the point RED</td>
+</tr>
+<tr>
+<td><code>leg1</code></td>
+<td>The first piece: 3 right and 4 up, C(7,3) = 35, the number we just found.</td>
+<td>the lower-left sub-grid lit; 35</td>
+</tr>
+<tr>
+<td><code>leg2</code></td>
+<td>The second piece is a path on its own grid starting at (3,4): 7-3 = 4 right, 8-4 = 4 up. C(8,4) = 70.</td>
+<td>the upper-right sub-grid lit, its own little axes; 70</td>
+</tr>
+<tr>
+<td><code>multiply</code></td>
+<td><strong>Pause prompt:</strong> add or multiply? Any first piece goes with any second piece, and the choice of one does not limit the other: product rule, 35 · 70 = 2450.</td>
+<td>pause card «Գումարե՞լ, թե՞ բազմապատկել»; first piece fixed while the second cycles, then the first changes; a 35 × 70 rectangle; 2450 boxed</td>
+</tr>
+<tr>
+<td><code>check</code></td>
+<td>Is it plausible? Of all 6435 paths, 2450 pass through (3,4), about 38 %: the point sits near the middle, where many paths go. Enumerating all 6435 by computer also gives 2450.</td>
+<td>a bar 2450 of 6435</td>
+</tr>
+<tr>
+<td><code>mistakes</code></td>
+<td>Three slips: adding, 35 + 70 = 105; ignoring the point, C(15,7) = 6435; counting the second piece from O, with 7 and 8 steps instead of 4 and 4.</td>
+<td>each wrong line appears, turns red, gets crossed out</td>
+</tr>
+<tr>
+<td><code>takeaway</code></td>
+<td>A path is a word; a word is a choice of places, C(a+b, a); through a point: cut it there and multiply.</td>
+<td>takeaway card</td>
+</tr>
+<tr>
+<td><code>your_turn</code></td>
+<td>Your turn (below). Next video: stars and bars, the same "choose the places" idea for sums.</td>
+<td>«Ձեր հերթն է» card</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>«Ձեր հերթն է» tasks</strong> (answers checked):</p>
+<ol type="1">
+<li>Practice 6, #1: bit strings of length 9 with 5 zeros and 4 ones. Hint: a path in disguise. Answer C(9,4) = 126.</li>
+<li>Paths from O to A that <strong>avoid</strong> (3,4). Answer 6435 - 2450 = 3985 (not given in the takeaway on purpose).</li>
+<li>Paths through both (2,2) and (5,5). Answer 6 · 20 · 10 = 1200.</li>
+<li>Challenge: paths through (3,4) <strong>or</strong> (5,2). Answer 2450 + 588 = 3038, because no monotone path visits both (from (5,2) to (3,4) needs a step to the left). Through (5,2) alone: 21 · 28 = 588.</li>
+</ol>
+</details><details open id="video-2-աստղեր-և-ձողիկներ-գումարելիների-հաշվումը-practice-6-9"><summary>Video 2: «Աստղեր և ձողիկներ՝ գումարելիների հաշվումը» (Practice 6, #9)</summary>
+<p><strong>Goal:</strong> the student sees why a row of stars and bars matches a solution one to one (the step nobody gets from the text), derives C(n+k-1, k-1), handles positive summands by a shift (needed in video 3), and knows when stars and bars does not apply (distinct objects, unordered sums).</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>beat</th>
+<th>voice (gist)</th>
+<th>screen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hook</code></td>
+<td>Six identical candies, three children, some may get none: in how many ways? Same as writing 6 as x1 + x2 + x3.</td>
+<td>6 stars drop into three boxes x1, x2, x3 -&gt; (2,1,3); the equation</td>
+</tr>
+<tr>
+<td><code>convention</code></td>
+<td>What counts as different: order matters (the children differ, so 1+2+3 is not 3+2+1) and zero is allowed, as in the lecture's 4 = x1 + x2, which has 5 solutions.</td>
+<td>the five solutions 4+0 ... 0+4</td>
+</tr>
+<tr>
+<td><code>list</code></td>
+<td>By hand first, sorted by x1: x1 = 0 leaves x2 + x3 = 6, 7 solutions; x1 = 1, 6; ... x1 = 6, 1. Total 7+6+5+4+3+2+1 = 28.</td>
+<td>each solution a dot, rows of 7, 6, ..., 1 build a <strong>triangle</strong> (the picture video 3 needs)</td>
+</tr>
+<tr>
+<td><code>doesnt_scale</code></td>
+<td>Fine for 6, but 20 split into 5 summands has 10626 solutions. We need a trick.</td>
+<td>the number 10626</td>
+</tr>
+<tr>
+<td><code>boxes_to_bars</code></td>
+<td>Put the boxes side by side: only the walls between them matter, two walls. Drop the outer walls and a row of 6 stars and 2 bars is left. ⋆⋆</td>
+<td>⋆</td>
+</tr>
+<tr>
+<td><code>read_row</code></td>
+<td>How to read a row: stars before the first bar are x1, between the bars x2, after the second bar x3.</td>
+<td>a highlight walks along the row</td>
+</tr>
+<tr>
+<td><code>zeros</code></td>
+<td>Zeros are two bars side by side, or a bar at an end. <strong>Pause prompt:</strong> which row is (0,6,0)? It is</td>
+<td>⋆⋆⋆⋆⋆⋆</td>
+</tr>
+<tr>
+<td><code>both_ways</code></td>
+<td>Every row gives exactly one solution, and every solution gives exactly one row: write x1 stars, a bar, x2 stars, a bar, x3 stars. One to one.</td>
+<td><strong>the key shot:</strong> the bars slide along the row, the readout (x1, x2, x3) updates, and the matching dot of the triangle lights up</td>
+</tr>
+<tr>
+<td><code>count_rows</code></td>
+<td>So count rows: 8 places, choose 2 for the bars, C(8,2) = 28, as the list said.</td>
+<td>8 slots, 2 chosen; 28 = 28 ✓ next to the triangle</td>
+</tr>
+<tr>
+<td><code>general</code></td>
+<td>n stars, k summands: k-1 bars, n+k-1 places, C(n+k-1, k-1). The lecture's example: C(5,1) = 5 ✓.</td>
+<td>the formula with n and k coloured</td>
+</tr>
+<tr>
+<td><code>same_as_paths</code></td>
+<td>You have seen this: star = a step right, bar = a step up, and the row is a lattice path from (0,0) to (6,2). C(8,2) again.</td>
+<td>the row folds into a path on a 6×2 grid</td>
+</tr>
+<tr>
+<td><code>positive</code></td>
+<td>Variant: every child gets at least one. <strong>Pause prompt:</strong> how many? Give each one candy first: 3 left, C(5,2) = 10. Or: bars only in the 5 gaps between stars, at most one per gap.</td>
+<td>pause card; stars with their 5 gaps; two bars drop into gaps</td>
+</tr>
+<tr>
+<td><code>identical_matters</code></td>
+<td>The stars must be identical. Six different books to three students is 3^6 = 729: each book picks its student.</td>
+<td>books 1..6, an arrow from each to a student</td>
+</tr>
+<tr>
+<td><code>unordered</code></td>
+<td>If order did not matter (4+1+1 the same as 1+4+1), it is a different, harder question: with positive parts only 3 are left, {4,1,1}, {3,2,1}, {2,2,2}. Our problem is the ordered one.</td>
+<td>the site's three-row table</td>
+</tr>
+<tr>
+<td><code>mistakes</code></td>
+<td>C(8,3) = 56 (as many bars as summands; it should be one fewer); forgetting that zero is allowed (10 instead of 28); stars and bars for different objects.</td>
+<td>wrong lines turn red</td>
+</tr>
+<tr>
+<td><code>takeaway</code></td>
+<td>Solutions are rows of stars and bars; C(n+k-1, k-1); "at least one" = give one first.</td>
+<td>takeaway card</td>
+</tr>
+<tr>
+<td><code>your_turn</code></td>
+<td>Your turn (below). Teaser: what if each summand is <strong>at most</strong> 3? That is the next video.</td>
+<td>«Ձեր հերթն է» card</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>«Ձեր հերթն է» tasks</strong> (answers checked):</p>
+<ol type="1">
+<li>Practice 6, #10: a shop sells three kinds of cakes; in how many ways can you buy 7? Answer C(9,2) = 36.</li>
+<li>x1 + x2 + x3 + x4 = 10, all x_i ≥ 0. Answer C(13,3) = 286.</li>
+<li>x1 + x2 + x3 + x4 = 12, all x_i ≥ 1. Answer C(11,3) = 165.</li>
+<li>Teaser (answered at the start of video 3): x1 + x2 + x3 = 6 with every x_i ≤ 3. Answer 10.</li>
+</ol>
+</details><details open id="video-3-եզրերով-լուծումներ-աստղեր-ձողիկներ-և-կցման-արտաքսման-սկզբունք-practice-7-12"><summary>Video 3: «Եզրերով լուծումներ՝ աստղեր, ձողիկներ և կցման-արտաքսման սկզբունք» (Practice 7, #12)</summary>
+<p><strong>Goal:</strong> inclusion-exclusion as something you can see: the solutions are dots in a triangle, each "too big" case is a corner cut off, corners that overlap were cut twice. Plus the shift for lower bounds, the +1 for "exceeds", and a second road that is new (not on the site).</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>beat</th>
+<th>voice (gist)</th>
+<th>screen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hook</code></td>
+<td>The system on screen. It looks heavy; with one picture, where every solution is a dot, it becomes three easy counts.</td>
+<td>the system</td>
+</tr>
+<tr>
+<td><code>recall</code></td>
+<td>From the last video: the 28 solutions of x1 + x2 + x3 = 6 sit in a triangle. A dot's distances to the three sides are x1, x2, x3; the corners are (6,0,0), (0,6,0), (0,0,6).</td>
+<td>the 28-dot triangle; one dot (2,1,3) with three coloured distance segments</td>
+</tr>
+<tr>
+<td><code>warmup</code></td>
+<td>The teaser: every x_i ≤ 3. "x1 too big" means x1 ≥ 4: give x1 four first, 2 left, C(4,2) = 6 dots, a small copy of the triangle in a corner. <strong>Pause prompt:</strong> how many dots in each corner? Three corners of 6, no dot in two corners (that needs 8 &gt; 6). 28 - 18 = 10.</td>
+<td>cut lines sweep in; corners red; 10 blue survivors</td>
+</tr>
+<tr>
+<td><code>shift</code></td>
+<td>Back to the system. First the lower bounds: hand out 4, 9 and 5 at the start, 18 used, 22 left. With y_i = x_i minus its lower bound, y1 + y2 + y3 = 22, all y_i ≥ 0.</td>
+<td>the equation transforms; 18 stars handed out</td>
+</tr>
+<tr>
+<td><code>shift_caps</code></td>
+<td>The upper bounds move too: y1 ≤ 15 - 4 = 11, y2 ≤ 18 - 9 = 9, y3 ≤ 16 - 5 = 11. Forgetting to move them is a classic slip.</td>
+<td>three caps, the subtractions written out</td>
+</tr>
+<tr>
+<td><code>big_triangle</code></td>
+<td>Without caps: C(24,2) = 276 dots, 23 on a side. The dot y = (6,6,10) is x = (10,15,15).</td>
+<td>276 dots grow row by row; one dot with its readout</td>
+</tr>
+<tr>
+<td><code>corner1</code></td>
+<td>"y1 too big" means y1 ≥ 12, not 11. The line y1 = 12 runs parallel to a side and cuts off a corner. Give y1 twelve first: 10 left, C(12,2) = 66 dots.</td>
+<td>the line sweeps in; corner red; 66</td>
+</tr>
+<tr>
+<td><code>corner2</code></td>
+<td>y2 ≥ 10: 12 left, C(14,2) = 91.</td>
+<td>second corner</td>
+</tr>
+<tr>
+<td><code>corner3</code></td>
+<td>y3 ≥ 12: 66 again.</td>
+<td>third corner</td>
+</tr>
+<tr>
+<td><code>subtract</code></td>
+<td>276 - 66 - 91 - 66 = 53. But is every dot in at most one corner?</td>
+<td>the subtraction; a question mark</td>
+</tr>
+<tr>
+<td><code>overlap</code></td>
+<td><strong>Pause prompt:</strong> which dots were cut twice? Corners 1 and 2 share one dot, (12,10,0): 12 + 10 already uses all 22. Corners 2 and 3 share (0,10,12). Corners 1 and 3 share none: 12 + 12 = 24 &gt; 22. Each shared dot was subtracted twice, so it is added back once.</td>
+<td>the two dots flash ORANGE with "-2", then "+1"</td>
+</tr>
+<tr>
+<td><code>triple</code></td>
+<td>All three at once would need 12 + 10 + 12 = 34 &gt; 22: none.</td>
+<td>the term 0</td>
+</tr>
+<tr>
+<td><code>formula</code></td>
+<td>The inclusion-exclusion principle: 276 - (66 + 91 + 66) + (1 + 1 + 0) - 0 = 55.</td>
+<td>the ledger built term by term, each term lighting its region</td>
+</tr>
+<tr>
+<td><code>survivors</code></td>
+<td>The 55 good dots form a smaller upside-down triangle, 10 on a side, rows of 1, 2, ..., 10. In x its corners are (15,18,7), (15,9,16), (6,18,16). Fixing x1 = 6, 7, ..., 15 gives 1, 2, ..., 10 solutions, the site's second check.</td>
+<td>survivors BLUE; rows highlighted in turn</td>
+</tr>
+<tr>
+<td><code>flip</code></td>
+<td>A second road: measure each x from its upper bound, u1 = 15 - x1, u2 = 18 - x2, u3 = 16 - x3. Then u1 + u2 + u3 = 49 - 40 = 9, and the old lower bounds become u1 ≤ 11, u2 ≤ 9, u3 ≤ 11, which a total of 9 can never break. Plain stars and bars: C(11,2) = 55. It works here because 9 is small; in general you need the corners.</td>
+<td>the upside-down triangle relabelled as a fresh 9-star triangle</td>
+</tr>
+<tr>
+<td><code>mistakes</code></td>
+<td>y2 ≥ 9 instead of ≥ 10; stopping at 53 without adding back; 40 instead of 22; caps not shifted.</td>
+<td>wrong lines turn red</td>
+</tr>
+<tr>
+<td><code>method</code></td>
+<td>The recipe: shift the lower bounds; stars and bars; subtract each cap broken (give it cap + 1 first); add back pairs; subtract triples; a negative remainder gives 0.</td>
+<td>numbered steps</td>
+</tr>
+<tr>
+<td><code>takeaway</code></td>
+<td>Solutions are dots; a broken cap cuts a corner; corners cut twice are added back.</td>
+<td>takeaway card</td>
+</tr>
+<tr>
+<td><code>your_turn</code></td>
+<td>Your turn (below).</td>
+<td>«Ձեր հերթն է» card</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>«Ձեր հերթն է» tasks</strong> (answers checked):</p>
+<ol type="1">
+<li>Three dice: in how many ways can the sum be 10? (Each die gives 1 to 6, the dice are told apart.) Answer 27.</li>
+<li>And a sum of 9? Answer 25. Both sums split into three parts in 6 unordered ways, yet 10 comes up more often: Galileo explained why about 400 years ago (his short note on dice, written around 1620). This ties back to ordered versus unordered in video 2.</li>
+<li>x1 + x2 + x3 + x4 = 20 with 1 ≤ x_i ≤ 7. Answer 969 - 880 + 60 = 149. Does the second road (the flip) avoid the corners here? No: the flipped total is 8, larger than a cap of 6.</li>
+</ol>
+</details><details open id="shared-visuals-animationsscenes_discretepy"><summary>Shared visuals: <code>animations/scenes/_discrete.py</code></summary>
+<ul>
+<li><code>Grid(a, b, unit)</code>: lines, nodes, O / A / coordinate labels; <code>node(x, y)</code> gives a point.</li>
+<li><code>path_mob(word, grid, color)</code> and <code>draw_path(word)</code>: the path and its R / U letters written in sync.</li>
+<li><code>Slots(n)</code>: n boxes in a row for "choose the places" (R's, bars).</li>
+<li><code>StarRow(stars, bars)</code>: ⋆ and | with braces and counts; <code>slide_bar()</code> for the key shot of video 2.</li>
+<li><code>DotTriangle(n)</code>: all solutions of y1 + y2 + y3 = n as dots, placed by their coordinates (barycentric), with <code>corner(i, m)</code> (the dots with y_i ≥ m), <code>cut_line(i, m)</code> and a readout for one dot. Used in videos 2 and 3.</li>
+<li><code>pause_card(text)</code> with the 3-second ring, <code>your_turn_card(tasks)</code>, <code>takeaway_card(lines)</code>.</li>
+</ul>
+</details><details open id="pipeline-and-checks"><summary>Pipeline and checks</summary>
+<ol type="1">
+<li>This plan: the owner's comments (<code>PLAN.html</code>, opened with html-review) and one Codex review of the plan (repo practice since the optimization videos, DECISIONS #36).</li>
+<li><code>scenes/_discrete.py</code>, then per video: narration <code>narration/&lt;key&gt;.hy.json</code> (lint 0 errors), scene <code>scenes/&lt;key&gt;_narrated.py</code>, <code>check_anchors.py</code> 0 problems, a silent draft render (<code>draft_narration.py</code>, <code>NARRATION_DRAFT=1</code>) checked with <code>render_check.py --holds</code>.</li>
+<li>Voice after the owner's OK on spend: about 3 × 9.5 min = 28.5 min of audio at about $0.01 per 45 s is about $0.38, with re-takes about $0.5. Then <code>soften_breaths.py</code> and <code>level_narration.py</code> as for every narrated video.</li>
+<li>720p review renders (the laptop, one at a time, or the VM split render, DECISIONS #35); the owner's review; final 1080p.</li>
+<li>Later and separate: publishing (channel, playlist) and the site hookup (clips plus tasks on the p6 and p7 pages, as DECISIONS #40 did for the sequence limit).</li>
+</ol>
+</details><details open id="open-questions"><summary>Open questions</summary>
+<ul>
+<li><strong>Q3:</strong> where do the answers to the «Ձեր հերթն է» tasks live? (a) on the site page, a short "tasks from the video" block with answer checks (recommended: the page can check an answer, a video cannot, and it sends students to the widgets); (b) shown at the very end of the video after a pause; (c) in the YouTube description.</li>
+<li><strong>Q4:</strong> publishing: a new umath playlist «Դիսկրետ մաթեմատիկա՝ անիմացիաներով», Unlisted first as for the analysis videos (DECISIONS #37)? Decided later, after the review.</li>
+<li><strong>Q5:</strong> voice spend of about $0.5 for all three (above the $0.25 line): OK to voice each video once its silent draft passes the checks?</li>
+</ul>
+</details><script>
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav a'));
+  var targets = links.map(function (a) { return document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))); });
+  links.forEach(function (a, i) {
+    a.addEventListener('click', function () {
+      for (var d = targets[i] && targets[i].closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
+    });
+  });
+  function mark() {
+    var here = -1;
+    targets.forEach(function (t, i) { if (t && t.getBoundingClientRect().top < 120) here = i; });
+    links.forEach(function (a, i) { a.classList.toggle('here', i === here); });
+  }
+  window.addEventListener('scroll', mark, { passive: true });
+  mark();
+})();
+</script></body></html>
