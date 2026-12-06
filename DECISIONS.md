@@ -10,8 +10,11 @@ Newest first. Superseded entries stay, marked as such.
   own video"; "Once plans are done ask fable to review them, and think critically and pedagogically").
 - **Decision:** three Armenian narrated videos, one per problem, in course order: Practice 6 #8 (lattice paths through
   a checkpoint, `LatticePathsNarrated`), Practice 6 #9 (stars and bars, `StarsBarsNarrated`), Practice 7 #12 (bounded
-  solutions by inclusion-exclusion, `BoundedSolutionsNarrated`). 9-11 min each, 2-3 pause prompts per video and a
-  closing «Ձեր հերթն է» card with 3-4 tasks. Written by Claude (as the optimization videos, #36; #34 covers the
+  solutions by inclusion-exclusion, `BoundedSolutionsNarrated`). 9-11 min each, 2-3 predict cards per video (three
+  options from real mistakes, a thinking ring, reasons for the wrong ones) and one final task posed and solved at the
+  end (owner Q3: "instead do one interesting one and present it well, no need to dump tasks"; plan v1 had a card of
+  3-4 tasks). No voice until the owner says so (Q5); C(8,2) is read «զուգորդություն ութից երկուական» (Q6, style
+  guide A88); the site pages, not the old `.tex` files, are the reference (Q1). Written by Claude (as the optimization videos, #36; #34 covers the
   analysis series), shared helpers in `animations/scenes/_discrete.py`, plan and number check in `discrete/videos/`.
   The plan is reviewed by a Fable agent (the owner's choice), not Codex.
 - **Why:** these three gain most from animation of the 10 shortlisted (a matching between two kinds of objects, or a

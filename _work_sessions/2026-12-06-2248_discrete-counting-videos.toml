@@ -1,0 +1,51 @@
+title = "Discrete math counting videos: shortlist of 10, three chosen, plan v1 -> Fable review -> plan v2, Armenian narration and scenes for all three, silent drafts rendered and checked"
+date = "2026-12-06"
+time = "22:48"
+end = "2026-12-07 ~00:30"
+areas = [
+  "discrete/videos (PLAN.md + .html, check_plan_numbers.py)", "animations/scenes (_discrete.py, lattice_paths_narrated.py, stars_bars_narrated.py, bounded_solutions_narrated.py)",
+  "animations/narration (lattice_paths, stars_bars, bounded_solutions .hy.json)", "animations/README.md", "DECISIONS.md (#42)",
+  "armenian-style-guide repo (OWNER_ANSWERS A88)",
+]
+
+done = [
+  "Inbox: raised the Lean/Riemann plan note (still waiting for the owner's approval, untouched)",
+  "Read the discrete focused solutions, the site pages and the Manim pipeline; shortlist of 10 problems ranked by how much an animated walkthrough adds; every quoted number brute-forced",
+  "Owner: longer, more explanatory videos with a call to action; narrow to 3 -> the top 3, in course order: P6 #8 lattice paths, P6 #9 stars and bars, P7 #12 bounded solutions; each topic its own video",
+  "Plan v1 (discrete/videos/PLAN.md) with storyboards per beat, pause prompts, tasks, number check (72 checks)",
+  "Started a Codex review by repo habit; owner: 'I said fable to review!' -> Codex run stopped (nothing used), Fable agent reviewed instead: 13 findings + 5 suggestions, all its numbers re-run; nearly all accepted (predict cards with 3 options and _ask/_answer beats, a real 3-dot overlap in the warm-up, 53 vs 55 discovered before the overlap, video 1 reordered with the x35 fill as the check, spoken forms, colours as the site's widget, the 2^15 slip, ...)",
+  "Owner answers: Q3 one interesting final task solved at the end, no task list; Q5 no voice yet; Q1 the .tex files are extremely old, the site pages are the reference; Q6 C(8,2) read «զուգորդություն ութից երկուական» (recorded as A88 in the style guide, pushed)",
+  "Plan v2 written and re-checked (114 checks, 0 failures); DECISIONS #42",
+  "Caught my own error: the '21' slip misses only the 7 rows with the two bars together (ends are among the 7 gaps); fixed in narration, plan and the check",
+  "Positions are «դիրք» as on the site (gaps «տեղ»), switched in video 1 too",
+  "Shared helper scenes/_discrete.py (Grid, paths, word_tex, slots, star rows, DotTriangle with cut lines between rows, predict card, plates, ring, cards); narration for all three (6748, 6262, 7286 characters; lint 0 errors); three scenes (91, 89, 86 anchors, 0 problems)",
+  "Silent drafts (NARRATION_DRAFT=1) rendered at 480p15: 9:47, 9:06, 10:30; contact sheets reviewed; fixed empty beat openings, long still holds (step counting on the path pieces, boxes for 'the children differ', readings synced to the voice), off-frame captions, the video 3 panel overflow, right-answer marks left behind after their cards",
+]
+
+pending = [
+  "Owner's review of the three silent drafts and of PLAN.html",
+  "Voice (owner Q5: not yet); about $0.5 for all three with re-takes when he says so",
+  "Publishing (Q4) and the site hookup (clips + tasks on the p6 and p7 pages, DECISIONS #40 pattern)",
+  "Stale discrete/focused_problems/Practice7_Partitions.md (P7 #10 stated the opposite way); owner: the old files are not the reference, left as is",
+]
+
+next = [
+  "Apply the owner's comments on the drafts; re-render (draft_narration.py + NARRATION_DRAFT=1 render_check.py)",
+  "After the voice: soften_breaths, level_narration, 720p review renders, then final 1080p (VM split render if wanted)",
+]
+
+files = [
+  "discrete/videos/PLAN.md", "discrete/videos/PLAN.html", "discrete/videos/check_plan_numbers.py",
+  "animations/scenes/_discrete.py", "animations/scenes/lattice_paths_narrated.py", "animations/scenes/stars_bars_narrated.py",
+  "animations/scenes/bounded_solutions_narrated.py", "animations/narration/lattice_paths.hy.json",
+  "animations/narration/stars_bars.hy.json", "animations/narration/bounded_solutions.hy.json", "animations/README.md", "DECISIONS.md",
+]
+
+commits = ["85d04c6 plan v1", "8e8e399 plan v2", "8a9bed9 narration + scenes", "the commit after 8a9bed9: draft fixes, README, DECISIONS #42 update, this log, a learning"]
+review_page = "animations/media/review/discrete_drafts/discrete_videos_silent_drafts.html (gitignored; 3 silent drafts, 3.3 MB of video, opened with html-review)"
+
+notes = [
+  "py_compile does not catch import errors or name clashes: an import test plus a manim --dry_run (about 1.5 min for a 10 min scene) caught 'title' not re-exported and a method/attribute clash (self.leg1, self.ring) before a full render",
+  "A full -ql render of a 10 min scene took 2.5-4.5 min here, much faster than the old estimate",
+  "Repo CLAUDE.md: edit .py files with the Edit tool, not Python heredocs; one heredoc edit script aborted mid-way on an escape",
+]
