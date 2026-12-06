@@ -49,8 +49,9 @@ question and its answer in one beat leave no gap). The card's header: «Կանգ
 
 **Spoken forms** (the narration has no Latin letters): steps are said «աջ» and «վեր», never the letter names (U read
 aloud is «ու», "and"); the screen shows R and U with a one-time gloss, as on the site. Variables: x_i «իքս մեկ»,
-y_i «իգրեկ մեկ», z_i «զետ մեկ» (not u: «ու մեկ»). The reading of C(8,2) is said about 15 times a video, so it must be
-short: **Q6** (open).
+y_i «իգրեկ մեկ», z_i «զետ մեկ» (not u: «ու մեկ»). C(8,2) is read «զուգորդություն ութից երկուական» (owner, Q6;
+style guide A88). Sheet and problem numbers are not read aloud (as the owner asked for the optimization videos,
+DECISIONS #39); the screen may show them.
 
 **Colours (house palette):** first path piece and good objects BLUE, second path piece INK, the checkpoint an ORANGE
 ring (as the site's widget), emphasis and counted-twice dots ORANGE, RED only for wrong answers and forbidden or cut
@@ -103,14 +104,14 @@ does not apply.
 | `read_row` | Reading a row: before the first bar x1, between the bars x2, after the second x3. Zeros: two bars together, or a bar at an end: (0,6,0) is \|⋆⋆⋆⋆⋆⋆\|, (6,0,0) is ⋆⋆⋆⋆⋆⋆\|\|. | a highlight walks along the row; the two zero rows |
 | `both_ways` | Every row gives exactly one solution, and every solution exactly one row. Watch all 28 bar placements in order: each lights one dot, no dot twice, none left dark. | **the key shot:** the bars sweep through all 28 placements, the readout updates, each matching dot lights and stays lit |
 | `count_rows_ask` | **Predict:** how many rows of 6 stars and 2 bars? Options 21; 28; 56. | predict card |
-| `count_rows_answer` | 28: 8 places, choose 2 for the bars. 21 puts the bars only into the 7 gaps between stars and misses the 7 rows with bars together or at an end; 56 chooses 3 places. | 8 slots, 2 chosen; the 7 missing rows shown; 28 = 28 ✓ beside the triangle |
+| `count_rows_answer` | 28: 8 places, choose 2 for the bars. 21 puts the bars into the 7 gaps (the 5 between stars and the 2 ends), at most one per gap, and misses the 7 rows where the two bars stand together; 56 chooses 3 places. | 8 slots, 2 chosen; the 7 missing rows shown; 28 = 28 ✓ beside the triangle |
 | `general` | n stars, k summands: k-1 bars, n+k-1 places: C(n+k-1, k-1) = C(n+k-1, n). The lecture writes C̄₃⁶ = C₈⁶, the same number. Its example: C(5,1) = C₅⁴ = 5 ✓. | the formula, n and k coloured; the lecture's form once |
 | `same_as_paths` | A dictionary: star = a step right, bar = a step up, and the row is a lattice path from (0,0) to (6,2); the lecture's proof uses zeros and ones. Each time: a word of two letters is a choice of places. | the row folds into a path on a 6×2 grid; a three-row card R/U, ⋆/\|, 0/1 |
 | `positive` | Variant: every summand at least 1. Give each one first: 3 left, C(5,2) = 10. | three stars handed out; a 3-star row |
 | `positive_gaps` | Second view: now bars may stand only in the 5 gaps between stars, at most one per gap: C(5,2) = 10. Gaps work here because two bars may not touch; for 28 they may, which is why 21 was wrong. | 6 stars with 5 gaps, two bars drop into gaps |
 | `identical_matters` | The stars must be identical. Six different books to three students: each book picks its student, 3⁶ = 729. | books 1..6, an arrow from each to a student |
 | `unordered` | If order did not matter, it is a different question. The 10 positive solutions fall into three kinds: {4,1,1} in 3 orders, {3,2,1} in 6, {2,2,2} in 1. Ordered: 10; unordered: 3. | the 10 dots grouped into three colour groups |
-| `mistakes` | Find the slip: 84 (as many bars as summands: 9 places, C(9,3)); 56 (the letters of the lecture's formula swapped, C(8,3)); 21 (bars only in gaps); 10 (forgot that zero is allowed). | each wrong line 2-3 s, the reason, red |
+| `mistakes` | Find the slip: 84 (as many bars as summands: 9 places, C(9,3)); 56 (the letters of the lecture's formula swapped, C(8,3)); 21 (the two bars never together); 10 (forgot that zero is allowed). | each wrong line 2-3 s, the reason, red |
 | `takeaway` | Solutions are rows of stars and bars; C(n+k-1, k-1); "at least one": give one first. | takeaway card |
 | `final_ask` | **The final task:** expand (x+y+z)⁶ and collect like terms. How many different terms? Options 7; 28; 729. | (x+y+z)⁶ and a few of its terms |
 | `final_answer` | 28. Each term is x^a y^b z^c with a + b + c = 6: x²yz³ is ⋆⋆\|⋆\|⋆⋆⋆. 7 is the count for two letters, (x+y)⁶; 729 = 3⁶ counts the products before collecting. Next video: what if each summand also has an upper bound? | terms flying onto their dots of the triangle |
@@ -165,7 +166,7 @@ column.
 
 ## Open questions
 
-- **Q6:** how should the voice read C(8,2)? It comes about 15 times a video, so the short form matters.
+- **Q6 (answered):** C(8,2) is read «զուգորդություն ութից երկուական» (A88 in the style guide).
 - **Q4 (later):** publishing: a new umath playlist «Դիսկրետ մաթեմատիկա՝ անիմացիաներով», Unlisted first?
 
 ## Review findings and what was done

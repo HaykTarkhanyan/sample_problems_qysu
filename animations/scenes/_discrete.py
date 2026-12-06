@@ -20,7 +20,7 @@ from manim import (  # noqa: E402
     VGroup, VMobject,
 )
 
-from _analysis import BG, BLUE, INK, MUTED, ORANGE, RED, fit, label, tex  # noqa: E402,F401
+from _analysis import BG, BLUE, INK, MUTED, ORANGE, RED, fit, label, tex, title  # noqa: E402,F401
 from _template import HouseScene  # noqa: E402
 from narration import NarratedScene  # noqa: E402
 
@@ -229,6 +229,35 @@ def pause_card(question):
     return card, ring
 
 
+OPTION_LETTERS = ("ա", "բ", "գ")
+
+
+def predict_card(question, options):
+    """The predict card of plan v2: PAUSE_TEXT, the question and three options lettered ա) բ) գ). Returns
+    (card, rows); rows[i] is VGroup(letter, option) so the scene can mark the right one and tag the wrong ones."""
+    head = VGroup(pause_icon(), label(PAUSE_TEXT, 28, ORANGE)).arrange(RIGHT, buff=0.3)
+    rows = VGroup(*[VGroup(label(f"{l})", 28, ORANGE), o).arrange(RIGHT, buff=0.25)
+                    for l, o in zip(OPTION_LETTERS, options)]).arrange(DOWN, buff=0.3, aligned_edge=LEFT)
+    body = VGroup(head, question, rows).arrange(DOWN, buff=0.35)
+    rows.align_to(body, LEFT).shift(RIGHT * 0.3)
+    return fit(framed(body, color=ORANGE)), rows
+
+
+def right_mark(row, color=BLUE):
+    """A frame and a check mark for the right option."""
+    from manim import SurroundingRectangle
+    box = SurroundingRectangle(row, color=color, buff=0.1, stroke_width=3, corner_radius=0.08)
+    tick = tex(r"\checkmark", 34, color).next_to(box, RIGHT, buff=0.15)
+    return VGroup(box, tick)
+
+
+def plate(mob, pad=0.06):
+    """A number on a background plate, so a grid line behind it does not cut through the digits."""
+    back = RoundedRectangle(corner_radius=0.05, width=mob.width + 2 * pad, height=mob.height + 2 * pad,
+                            stroke_width=0).set_fill(BG, opacity=1).move_to(mob)
+    return VGroup(back, mob)
+
+
 def numbered(items, size=26, num_color=ORANGE, buff=0.3):
     """Rows '1. ...', where each item is a mobject (a label or a row of parts)."""
     rows = VGroup()
@@ -260,6 +289,15 @@ class DiscreteNarrated(NarratedScene, HouseScene):
         gone = [m for m in self.mobjects if m not in keep]
         if gone:
             self.play(*[FadeOut(m) for m in gone], run_time=run_time)
+
+    def ring(self, card, seconds=6.0):
+        """The thinking time after a predict card's question: an ORANGE ring fills beside the card, then fades."""
+        r = Arc(radius=0.32, start_angle=TAU / 4, angle=-TAU, color=ORANGE, stroke_width=7)
+        r.next_to(card, RIGHT, buff=0.25)
+        if r.get_right()[0] > 6.8:                         # no room on the right: put it under the card
+            r.next_to(card, DOWN, buff=0.2)
+        self.play(Create(r), run_time=seconds)
+        self.play(FadeOut(r), run_time=0.3)
 
     def pause_prompt(self, question, at=None, seconds=3.0, keep=False):
         """Show the pause card (centred, or moved to `at`), grow the ring for `seconds`, and return the card so
