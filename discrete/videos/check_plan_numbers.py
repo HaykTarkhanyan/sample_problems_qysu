@@ -168,10 +168,78 @@ def video3():
     check("V3 corner sizes from the remainders 10, 12, 10", (comb(12, 2), comb(14, 2), comb(12, 2)), (66, 91, 66))
 
 
+def version2():
+    """Numbers added after the Fable review (plan v2)."""
+    full = paths(7, 8)
+    # V1: options of the two predict cards, the fill check, the slips, the final task
+    check("V1v2 steps from (3,4) to A", (7 - 3, 8 - 4), (4, 4))
+    check("V1v2 C(15,7) = C(15,8)", comb(15, 7) == comb(15, 8), True)
+    fill = {(x, y): 35 * comb((x - 3) + (y - 4), x - 3) for x in range(3, 8) for y in range(4, 9)}
+    by_walk = {(x, y): sum(1 for w in paths(x, y) if visits(w, (3, 4))) for x in range(3, 8) for y in range(4, 9)}
+    check("V1v2 fill beyond (3,4) is 35 x the small table", fill, by_walk)
+    check("V1v2 fill at A", fill[7, 8], 2450)
+    check("V1v2 checkpoint (0,8): 1 path; adding would give 2", (comb(8, 0) * comb(7, 7), comb(8, 0) + comb(7, 7)), (1, 2))
+    check("V1v2 slip: leg 2 counted from O, 35 x 6435", 35 * comb(15, 7), 225225)
+    check("V1v2 slip: two options per step, 2^15", 2 ** 15, 32768)
+    check("V1v2 final: through (5,6)", sum(visits(w, (5, 6)) for w in full), 2772)
+    check("V1v2 final: through (5,6) = C(11,5) * C(4,2)", comb(11, 5) * comb(4, 2), 2772)
+    check("V1v2 final: through both = 35 * 6 * 6", sum(visits(w, (3, 4)) and visits(w, (5, 6)) for w in full), 35 * 6 * 6)
+    check("V1v2 final: through (3,4) or (5,6)", sum(visits(w, (3, 4)) or visits(w, (5, 6)) for w in full), 3962)
+    check("V1v2 final: 2450 + 2772 - 1260", 2450 + 2772 - 1260, 3962)
+    # V2
+    s6 = sols(6, 3)
+    gaps = sum(1 for x in s6 if x[1] >= 1 and x[0] >= 1 and x[2] >= 1)
+    check("V2v2 slip 'bars into the 7 gaps' = C(7,2)", comb(7, 2), 21)
+    check("V2v2 rows with two bars together or a bar at an end are the missing 7", len(s6) - comb(7, 2), 7)
+    check("V2v2 gaps with at most one bar each = positive solutions", gaps, comb(5, 2))
+    check("V2v2 slip 'as many bars as summands': 9 places, C(9,3)", comb(9, 3), 84)
+    check("V2v2 slip 'letters of the lecture formula swapped': C(8,3)", comb(8, 3), 56)
+    check("V2v2 lecture form: C-bar_3^6 = C_8^6 = C(8,2)", comb(8, 6) == comb(8, 2) == 28, True)
+    check("V2v2 lecture example 16: C-bar_2^4 = C_5^4", comb(5, 4), 5)
+    terms = {(a, b, 6 - a - b) for a in range(7) for b in range(7 - a)}
+    check("V2v2 final: terms of (x+y+z)^6", len(terms), 28)
+    check("V2v2 final option: terms of (x+y)^6", len({(a, 6 - a) for a in range(7)}), 7)
+    check("V2v2 final option: products before collecting, 3^6", 3 ** 6, 729)
+    check("V1v2 final option: adding without subtracting", 2450 + 2772, 5222)
+    check("V2v2 final: x^2 y z^3 <-> **|*|***", counts_to_row_local((2, 1, 3)), "**|*|***")
+    unordered_groups = {}
+    for x in sols(6, 3, lo=1):
+        unordered_groups.setdefault(tuple(sorted(x, reverse=True)), []).append(x)
+    check("V2v2 the 10 positive solutions by unordered type",
+          sorted((k, len(v)) for k, v in unordered_groups.items()), [((2, 2, 2), 1), ((3, 2, 1), 6), ((4, 1, 1), 3)])
+    # V3
+    small = sols(6, 3)
+    a1 = {x for x in small if x[0] >= 2}
+    a2 = {x for x in small if x[1] >= 3}
+    check("V3v2 warm-up corner x1 >= 2 = C(6,2)", len(a1), 15)
+    check("V3v2 warm-up corner x2 >= 3 = C(5,2)", len(a2), 10)
+    check("V3v2 warm-up overlap dots", sorted(a1 & a2), [(2, 3, 1), (2, 4, 0), (3, 3, 0)])
+    check("V3v2 warm-up overlap = C(3,2)", comb(3, 2), 3)
+    check("V3v2 warm-up 28 - 25 + 3", 28 - 15 - 10 + 3, 6)
+    check("V3v2 warm-up direct count 2 x 3", len([x for x in small if x[0] <= 1 and x[1] <= 2]), 6)
+    check("V3v2 rows 1+...+23, 1+...+11, 1+...+13", (sum(range(1, 24)), sum(range(1, 12)), sum(range(1, 14))), (276, 66, 91))
+    check("V3v2 predict option: y2 >= 9 instead of >= 10 gives C(15,2)", comb(15, 2), 105)
+    check("V3v2 slip: 40 not shifted, C(42,2)", comb(42, 2), 861)
+    check("V3v2 row count of the good dots 1+...+10", sum(range(1, 11)), 55)
+    check("V3v2 union of the corners", 223 - 2 + 0, 221)
+    check("V3v2 276 - 221", 276 - 221, 55)
+    dice = lambda t: sum(1 for d in product(range(1, 7), repeat=3) if sum(d) == t)
+    check("V3v2 dice 10 by the method: 36 - 3*3", comb(9, 2) - 3 * comb(3, 2), dice(10))
+    check("V3v2 dice 9 by the method: 28 - 3*1", comb(8, 2) - 3 * comb(2, 2), dice(9))
+    lists = {t: sorted({tuple(sorted(d)) for d in product(range(1, 7), repeat=3) if sum(d) == t}) for t in (9, 10)}
+    check("V3v2 dice 9 unordered list", lists[9], [(1, 2, 6), (1, 3, 5), (1, 4, 4), (2, 2, 5), (2, 3, 4), (3, 3, 3)])
+    check("V3v2 dice 10 unordered list", lists[10], [(1, 3, 6), (1, 4, 5), (2, 2, 6), (2, 3, 5), (2, 4, 4), (3, 3, 4)])
+
+
+def counts_to_row_local(counts):
+    return "|".join("*" * c for c in counts)
+
+
 if __name__ == "__main__":
     t0 = time.time()
     video1()
     video2()
     video3()
+    version2()
     log.info(f"{len(BAD)} failures, {time.time() - t0:.1f} s")
     sys.exit(1 if BAD else 0)
