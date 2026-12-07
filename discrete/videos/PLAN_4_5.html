@@ -1,0 +1,918 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Discrete math: narrated videos 4 and 5 (plan, version 1)</title><style>
+:root { color-scheme: light dark; --text: #1f2328; --muted: #59636e; --line: #d1d9e0; --soft: #f6f8fa; --link: #0033a0; }
+@media (prefers-color-scheme: dark) { :root { --text: #e6edf3; --muted: #9198a1; --line: #3d444d; --soft: #161b22; --link: #79a6ff; } }
+body { margin: 0 auto; max-width: 980px; padding: 24px 16px 64px; color: var(--text); background: Canvas;
+       font: 16px/1.6 system-ui, "Segoe UI", sans-serif; }
+a { color: var(--link); }
+nav { background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 10px 18px; margin: 16px 0 24px; }
+nav ul { margin: 6px 0; padding-left: 18px; }
+nav ul ul { font-size: .93em; }
+nav a { text-decoration: none; }
+nav a.here { font-weight: 700; text-decoration: underline; }
+@media (min-width: 1280px) {
+  nav { position: fixed; top: 16px; left: 16px; width: 248px; max-height: calc(100vh - 32px); overflow-y: auto;
+        margin: 0; box-sizing: border-box; font-size: .9em; line-height: 1.4; }
+  nav li { margin: 4px 0; }
+  body { margin-left: max(288px, calc((100vw - 980px) / 2)); margin-right: auto; }
+}
+details { border-top: 1px solid var(--line); padding: 8px 0; }
+summary { cursor: pointer; font-size: 1.3em; font-weight: 650; padding: 4px 0; }
+.table { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: .94em; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: var(--soft); }
+code { background: var(--soft); border-radius: 4px; padding: 1px 5px; font-size: .9em; }
+pre { background: var(--soft); border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { padding: 0; }
+img { max-width: 100%; }
+</style></head><body><h1 id="discrete-math-narrated-videos-4-and-5-plan-version-1">Discrete math: narrated videos 4 and 5 (plan, version 1)</h1>
+<p><strong>Status:</strong> version 1, 2026-12-07, written by a Fable agent in the format of <code>discrete/videos/PLAN.md</code> (videos 1-3, after their pedagogical review). Not yet seen by the owner. Every number below is checked by brute force in <code>discrete/videos/check_plan_4_5_numbers.py</code> (run from the repo root: 173 checks, 0 failures; it also re-counts the narration of every beat and checks every quoted anchor phrase against the narration). No scene, narration file or render exists yet.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>problem (site page)</th>
+<th>result</th>
+<th>proposed scene key / class</th>
+<th>planned length</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4</td>
+<td>Practice 5, 2.10 (<code>p5-combinatorics.html#p2-10</code>): among 6 people, each pair friends or strangers, there are 3 mutual friends or 3 mutual strangers</td>
+<td>a proof; 6 is the smallest such number</td>
+<td><code>friends_strangers</code> / <code>FriendsStrangersNarrated</code></td>
+<td>about 9 min</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Practice 8, 6 (<code>p8-recurrence.html#p6</code>): binary strings of length 10 that contain two zeros in a row</td>
+<td>1024 - 144 = 880</td>
+<td><code>double_zero</code> / <code>DoubleZeroNarrated</code></td>
+<td>about 8.5 min</td>
+</tr>
+</tbody>
+</table></div>
+<nav><strong>Contents</strong><ul><li><a href="#read-first-three-things-found-while-planning">Read first: three things found while planning</a></li><li><a href="#the-format-and-what-is-specific-to-these-two-videos">The format, and what is specific to these two videos</a></li><li><a href="#video-4-six-people-three-mutual-friends-or-three-mutual-strangers">Video 4: six people, three mutual friends or three mutual strangers</a><ul><li><a href="#41-goal-and-misconceptions">4.1 Goal and misconceptions</a></li><li><a href="#42-working-title-draft-for-the-style-guide">4.2 Working title (draft for the style guide)</a></li><li><a href="#43-beats">4.3 Beats</a></li><li><a href="#44-predict-cards">4.4 Predict cards</a></li><li><a href="#45-the-final-task">4.5 The final task</a></li><li><a href="#46-find-the-slip">4.6 Find the slip</a></li><li><a href="#47-takeaway-card">4.7 Takeaway card</a></li><li><a href="#48-length-budget-and-layout-risks">4.8 Length budget and layout risks</a></li><li><a href="#49-new-helpers-in-animationsscenes_discretepy">4.9 New helpers (in animations/scenes/_discrete.py)</a></li></ul></li><li><a href="#video-5-binary-strings-and-two-zeros-in-a-row">Video 5: binary strings and two zeros in a row</a><ul><li><a href="#51-goal-and-misconceptions">5.1 Goal and misconceptions</a></li><li><a href="#52-working-title-draft-for-the-style-guide">5.2 Working title (draft for the style guide)</a></li><li><a href="#53-beats">5.3 Beats</a></li><li><a href="#54-predict-cards">5.4 Predict cards</a></li><li><a href="#55-the-final-task">5.5 The final task</a></li><li><a href="#56-find-the-slip">5.6 Find the slip</a></li><li><a href="#57-takeaway-card">5.7 Takeaway card</a></li><li><a href="#58-length-budget-and-layout-risks">5.8 Length budget and layout risks</a></li><li><a href="#59-new-helpers-in-animationsscenes_discretepy">5.9 New helpers (in animations/scenes/_discrete.py)</a></li><li><a href="#if-the-owner-picks-the-sheets-wording-q9">If the owner picks the sheet's wording (Q9)</a></li></ul></li><li><a href="#how-the-two-videos-connect-to-videos-1-3-and-to-the-site-pages">How the two videos connect to videos 1-3 and to the site pages</a></li><li><a href="#ideas-from-the-brief-kept-moved-replaced">Ideas from the brief: kept, moved, replaced</a></li><li><a href="#pipeline-and-checks">Pipeline and checks</a></li><li><a href="#open-questions">Open questions</a></li><li><a href="#revisions-after-the-codex-review-and-the-owners-answers-2026-12-07-these-override-the-sections-above">Revisions after the Codex review and the owner's answers (2026-12-07; these override the sections above)</a></li></ul></nav><details open id="read-first-three-things-found-while-planning"><summary>Read first: three things found while planning</summary>
+<p><strong>F1. The site states Practice 8, problem 6 the opposite way to the sheet.</strong> The original sheet (<code>discrete/Առաջադրանքներ/practice8-discrete.pdf</code>, read as an image at 300 dpi) says: «Ինչքան 0-երից և 1-երից կազմված 10 երկարություն ունեցող տող կա, որոնց մեջ չկան երկու հարևան 0-եր։» That asks for the strings with <strong>no</strong> two neighbouring zeros: 144. The site page and <code>translated_exercises/Practice8_Recurrence.md</code> ask for the strings that <strong>contain</strong> two zeros in a row: 880. The likely cause: the PDF's text layer drops the letter «չ» everywhere (<code>pdftotext</code> gives "mej kan erku har an 0-er", and "Inqan" for «Ինչքան»), so «չկան» was read as «կան». This plan follows the brief and the site (880) and shows both numbers with their meaning (beat <code>table</code>). The owner decides (Q9); what changes for the sheet's wording is listed under video 5, "If the owner picks the sheet's wording".</p>
+<p><strong>F2. The sheet says "friends or enemies", the site says "friends or strangers".</strong> Sheet (<code>practice5-discrete.pdf</code>, page 2, problem 10): «... յուրաքանչյուր երկուսը ընկերներ են կամ թշնամի։ Ապացուցել, որ կան երեք մարդիկ կամ ընկերներ են կամ թշնամի։» The site uses «ընկերներ» / «անծանոթներ». The plan follows the site (Q11).</p>
+<p><strong>F3. The Armenian narration is not longer than the English one.</strong> Measured on 9 beats of the built video 2 (<code>animations/narration/stars_bars.hy.json</code>, 41% of its text) against a faithful English version in the style used below (the English texts are in the check script): 2610 Armenian characters against 2632 English, ratio 0.99 (per beat 0.86 to 1.10). So the brief's budget of 5200-5800 English characters gives about 7.4-8.3 min of voice, not 9-10. The built videos, by their session log: 6748, 6262 and 7286 Armenian characters gave 9:47, 9:06 and 10:30. This plan has 6141 characters for video 4 (about 9.2 min with the rings) and 5654 for video 5 (about 8.5 min). Each budget section lists what to cut first, and Q14 asks which target the owner wants. One video and one translator's style is a small sample: the first silent draft (<code>draft_narration.py</code>) will give the real length.</p>
+</details><details open id="the-format-and-what-is-specific-to-these-two-videos"><summary>The format, and what is specific to these two videos</summary>
+<p>The structure, the predict cards (<code>&lt;key&gt;_ask</code> / <code>&lt;key&gt;_answer</code>, a 6 s ring between them, three options from real mistakes), the pacing rule (something appears or moves for every sentence) and the pipeline are those of <code>PLAN.md</code>. Video 4 is a proof, so three slots are read as follows: "the count and the general formula" is the method in three steps; "a check by a second road" is an exhaustive check done on screen (all 32 ways to join a sixth person to the five-person picture that has no such triangle); "find the slip" shows flawed arguments instead of wrong numbers.</p>
+<p><strong>Colours.</strong> House palette only. In videos 1-3 RED means wrong or forbidden, and both new videos keep that.</p>
+<ul>
+<li><strong>Video 4: friends = ORANGE solid line, strangers = BLUE dashed line.</strong> The site colours friends red and strangers blue dashed. The video keeps blue dashed for strangers (same meaning and same dash as the site) and replaces red by orange, because in this very video RED marks the failed attempt, the wrong options and the slips, and a red triangle of "three friends" next to a red wrong line would give red two meanings (finding 10 of the review of videos 1-3). Solid against dashed also carries the difference without colour. RED never colours a line between people. The legend stays on screen through the main part. The other option (follow the site's red and mark wrong things only with a cross) is Q10.</li>
+<li><strong>Video 5: a string's last symbol is BLUE if it is 1 and ORANGE if it is 0;</strong> a pair of neighbouring zeros gets an ORANGE frame; good strings and their count are BLUE; RED is the forbidden second zero in the tree (a short stub with a cross) and the wrong numbers. The site's figure colours the fixed ending 1 red and 0 orange; the video keeps the orange zero and makes the one blue for the same reason as above.</li>
+</ul>
+<p><strong>Spoken forms</strong> (the narration has no Latin letters; the Armenian is written from the English below during the build, through the <code>armenian-style-guide</code> skill):</p>
+<ul>
+<li>binomial coefficients as in A88: C(6,2) «զուգորդություն վեցից երկուական», C(8,3) «զուգորդություն ութից երեքական»; powers: 2^15 «երկուսի տասնհինգերորդ աստիճան».</li>
+<li>terms as on the site: «Դիրիխլեի սկզբունք», «միագույն եռանկյուն», «զույգ առ զույգ ընկերներ», «երեք փոխադարձ ընկերներ», «հնգանկյուն և հնգաստղ», «երկուական տող», «լավ տող», «լրացում», «ռեկուրենտ առնչություն», «Ֆիբոնաչիի թվեր»; places in a string «դիրք», gaps «տեղ» (as in video 2).</li>
+<li>"two zeros in a row": the site says «երկու հաջորդական զրո» and «երկու կից 0», the sheet and the glossary (adjacent = հարևան) say «երկու հարևան զրո». Draft choice: «հարևան» (Q13).</li>
+<li>letters said aloud: P, A, B, C, D, E as «պե, ա, բե, ցե, դե, ե»; f(n) as «էֆ էն»; the letters a, b, c of the final task of video 5 as «ա, բե, ցե». The narration below keeps them few; where the English says "these three" the Armenian should too. The vowels «ա» and «ե» as letter names are a risk for the voice (Q13).</li>
+<li>no sheet or problem numbers aloud; plural address.</li>
+</ul>
+<p><strong>Pacing estimate:</strong> seconds of a beat = characters x 60 / 700 (ratio 1.0, finding F3).</p>
+<p><strong>The owner's review rules for narrated videos that apply here</strong> (<code>animations/tools/non_essential/codex_video_brief.md</code>, written for the analysis videos):</p>
+<ul>
+<li>a picture appears when the voice names it: every step in the tables below is tied to a phrase of its beat, to be passed to <code>until_phrase</code> as a string literal; no beat opens on an empty screen (step 1 of each beat says what is there from the first words);</li>
+<li>no still picture is held long (the owner's complaint, DECISIONS #39): the check script places every anchor in time by its position in the text, and the longest stretch between two anchored steps of a beat is 6.4 s in video 4 and 6.4 s in video 5 (135 and 128 anchors); the steps themselves take 0.5-2 s, the sweep 8 s;</li>
+<li>a search is shown as a search: the try that fails comes first and fails visibly (<code>sixth</code> in video 4, <code>naive</code> in video 5), then the argument;</li>
+<li>statements are built piece by piece (the claim in <code>hook</code> and <code>model</code>; the recurrence in <code>rule_answer</code>);</li>
+<li>emphasis by <code>Circumscribe</code>, <code>Indicate</code> or <code>soft_wiggle</code>, never manim's default <code>Wiggle</code>;</li>
+<li>the video works on its own: the narration never says "as on the site" or "as in the lecture";</li>
+<li>the simplest example that makes the point (3, 4 and 5 people; strings of length three);</li>
+<li>the takeaway card's rows appear as they are named; the closing frame (the end of the final task) stays.</li>
+</ul>
+<hr />
+</details><details open id="video-4-six-people-three-mutual-friends-or-three-mutual-strangers"><summary>Video 4: six people, three mutual friends or three mutual strangers</summary>
+<h3 id="41-goal-and-misconceptions">4.1 Goal and misconceptions</h3>
+<p><strong>After the video the student can:</strong> turn "people who are friends or strangers" into points and lines of two kinds; give the proof (fix one person, Dirichlet's principle on the five lines, then the two cases for the lines between three ends); say where the number 6 is used and why 5 is not enough; and reuse the same two steps in a new problem (the final task).</p>
+<p><strong>Misconceptions the video confronts:</strong></p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>misconception</th>
+<th>where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1</td>
+<td>a few examples with a triangle prove the claim</td>
+<td><code>sixth</code>, <code>too_many</code>, slip 1 (for five people 1012 of 1024 colourings have such a triangle and the claim is still false)</td>
+</tr>
+<tr>
+<td>M2</td>
+<td>Dirichlet's principle gives "three friends" (forgets it may be three strangers), or "exactly three"</td>
+<td>card <code>pigeon</code>, beat <code>mirror</code>, slip 3</td>
+</tr>
+<tr>
+<td>M3</td>
+<td>to avoid a triangle, colour the three inside lines blue (forgets that the claim says "or")</td>
+<td>card <code>cases</code></td>
+</tr>
+<tr>
+<td>M4</td>
+<td>the triangle always contains the chosen person; the chosen person must be special</td>
+<td><code>cases_answer</code> (the eighth case), <code>machine</code> (start from D)</td>
+</tr>
+<tr>
+<td>M5</td>
+<td>"mutual friends" is passed on: A-B and B-C friends, so A, B, C are three friends</td>
+<td><code>model</code> (two orange sides and one blue), slip 2</td>
+</tr>
+<tr>
+<td>M6</td>
+<td>the number 6 is arbitrary; the same proof would work for 5</td>
+<td><code>small</code>, <code>why_six</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="42-working-title-draft-for-the-style-guide">4.2 Working title (draft for the style guide)</h3>
+<p>«Վեց մարդ՝ երեք ընկեր կամ երեք անծանոթ» (37 characters; "Six people: three friends or three strangers"). Lint: 0 errors. A draft: it goes through the <code>armenian-style-guide</code> skill again with the narration (Q15).</p>
+<h3 id="43-beats">4.3 Beats</h3>
+<p>Screen layout used in the table (frame 14.2 x 8, origin in the middle; the title stays at the top all video):</p>
+<ul>
+<li><strong>G</strong>, the main graph, is the site's widget layout: six discs (radius 0.28, BG fill, INK stroke, letter in MathTex 30) at A (-3.5, 1.70), B (-5.54, 0.21), C (-4.76, -2.19), D (-2.24, -2.19), E (-1.46, 0.21) and P (-3.5, -0.45), a pentagon of radius 2.15 round P. It never moves.</li>
+<li><strong>RP</strong>, the right panel: x from 0.2 to 6.7 (centre 3.45), y from -2.9 to 2.9. Formulas, cards and small pictures.</li>
+<li><strong>LG</strong>, the legend, bottom left at y = -3.4: an ORANGE solid sample with 'friends', a BLUE dashed sample with 'strangers' (Text 22).</li>
+<li>Line kinds: <strong>friend</strong> = ORANGE solid, stroke 6; <strong>stranger</strong> = BLUE dashed, stroke 5; <strong>unknown</strong> = MUTED solid, stroke 2.5; <strong>off</strong> = MUTED at opacity 0.15. A <strong>fill</strong> is the triangle's area in the colour of its sides at opacity 0.25, behind the lines. The <strong>marker</strong> is a disc filled INK with its letter in BG (the chosen person).</li>
+<li><strong>S1</strong> is the colouring with friend lines A-E, A-P, B-D, B-P, C-D, C-E, E-P (the other eight are stranger lines).</li>
+<li>In <code>small</code> the five-person picture has no letters yet; its corners are named here by the letters they get in <code>sixth</code>.</li>
+<li>A phrase in straight double quotes is an anchor: the step waits for the voice to reach it (<code>until_phrase</code>). On-screen words are given in English in single quotes; the Armenian is written in the build.</li>
+</ul>
+<!-- beats:v4 -->
+
+<div class="table"><table>
+<thead>
+<tr>
+<th>key</th>
+<th>narration (English, complete)</th>
+<th>animation</th>
+<th>numbers shown</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hook</code></td>
+<td>Here is the problem. Six people are in a room, and any two of them are either friends or strangers. Prove that there are always three who are pairwise friends, or three who are pairwise strangers. Let us draw it: each person is a point, two friends are joined by a solid orange line, two strangers by a dashed blue line.</td>
+<td>1. From the first words RP shows part 1 of the site's sentence (the room; Text 24, lines up to 36 characters, top at y 2.7); at "Six people are in a room" the six discs of G pop in one by one with their letters (1.5 s); at "any two of them" thin MUTED lines flash between four pairs of discs, one pair after another (2 s).<br>2. At "Prove that" part 2 of the sentence appears under part 1; at "three who are pairwise friends" the discs A, E, P get INK rings (1.5 s); at "three who are pairwise strangers" the discs A, B, C.<br>3. At "each person is a point" the six discs pulse once.<br>4. At "two friends are joined" the line C-D is drawn as a friend line (0.8 s) and the first legend item fades in.<br>5. At "two strangers by" the line A-B is drawn as a stranger line and the second legend item fades in.</td>
+<td>6 people</td>
+</tr>
+<tr>
+<td><code>model</code></td>
+<td>Six people make fifteen pairs, combinations of six taken two at a time: fifteen lines. Three pairwise friends are a triangle with all sides orange; three pairwise strangers, a triangle with all sides blue. Two orange sides and one blue give neither. The claim is: however the fifteen lines are coloured, some triangle has one colour.</td>
+<td>1. At "Six people make fifteen pairs" the sentence in RP fades; the other 13 lines are drawn in the unknown style one after another (2.5 s) while a counter in RP runs from 2 to 15; at "combinations of six taken two at a time" <code>\binom{6}{2}=\frac{6\cdot 5}{2}=15</code> (MathTex 40, RP top, y 2.2).<br>2. At "Three pairwise friends" all 15 lines take the colours of S1 (1.2 s), then triangle A-E-P gets its fill; RP row 1: a small orange triangle and 'three pairwise friends' (Text 24).<br>3. At "three pairwise strangers" triangle A-B-C gets its BLUE fill; RP row 2: a small blue dashed triangle and 'three pairwise strangers'.<br>4. At "Two orange sides and one blue" an INK outline runs round triangle A-B-P (1 s, held 1.5 s, removed); RP row 3: a small triangle with two orange sides and one blue, and 'neither' in MUTED.<br>5. At "The claim is" the three rows dim and a framed line appears under them: '15 lines, 2 colours: some triangle in one colour' (Text 26); at "some triangle has one colour" the fills of A-E-P and A-B-C pulse on G.</td>
+<td>C(6,2) = 15; S1: one-colour triangles A-E-P (friends) and A-B-C (strangers); A-B-P has two friend sides and one stranger side</td>
+</tr>
+<tr>
+<td><code>small</code></td>
+<td>Is that obvious? Try fewer people. With three it is easy to avoid such a triangle: two sides orange, one blue. With four too: the square orange, its diagonals blue. Even with five: the pentagon orange, the star inside it blue. Any three of the five include two neighbours, an orange line, and two non-neighbours, a blue line.</td>
+<td>1. G, the fills and RP fade (LG stays). At "Try fewer people" three sets of discs appear across the frame: 3 people at (-4.7, -0.2), radius 0.95; 4 people at (-1.0, -0.2), radius 1.05; 5 people at (3.6, -0.2), radius 1.55; under each '3', '4', '5 people' (Text 24, y -2.3).<br>2. At "With three it is easy" the three discs of the first picture pulse; at "two sides orange, one blue" two friend lines and one stranger line are drawn one by one; a BLUE check under the picture.<br>3. At "With four too" the four sides are drawn as friend lines, then the two diagonals as stranger lines; check.<br>4. At "Even with five" the five sides are drawn as friend lines along the cycle (1.2 s), then the five diagonals as stranger lines in one star stroke (1.2 s).<br>5. At "Any three of the five" the corners A, B, D get INK rings; at "two neighbours" the side A-B pulses; at "two non-neighbours" the diagonal A-D pulses; then the rings jump to A, C, D and side C-D and diagonal A-C pulse (1.2 s); check under the picture.</td>
+<td>pictures without a one-colour triangle for 3, 4 and 5 people (not shown: 6 of 8, 18 of 64 and 12 of 1024 colourings avoid one)</td>
+</tr>
+<tr>
+<td><code>sixth</code></td>
+<td>Now a sixth person walks in; call this person P. P needs a line to each of the five, and we try to stay safe. Friends with A and C: fine, A and C are strangers. Strangers with D and E: fine, D and E are friends. One line is left, to B. Orange? Then P, A and B are three friends. Blue? Then P, B and D are three strangers. The fifteenth line has no colour left.</td>
+<td>1. The 3- and 4-person pictures fade; the 5-person picture moves and grows into G's pentagon (1.2 s) and the letters A to E appear; at "a sixth person walks in" P pops in at the centre with the marker and a soft wiggle; at "P needs a line to each of the five" five lines from P appear one by one in the unknown style (1.5 s).<br>2. At "Friends with A and C" P-A and P-C become friend lines; at "A and C are strangers" the diagonal A-C pulses.<br>3. At "Strangers with D and E" P-D and P-E become stranger lines; at "D and E are friends" the side D-E pulses.<br>4. At "One line is left" the line P-B, still unknown, gets a '?' on a plate at its middle; RP: '14 of 15 lines' (Text 26).<br>5. At "Orange?" P-B becomes a friend line and triangle P-A-B gets its fill; RP: 'P, A, B: three friends' with a RED cross.<br>6. At "Blue?" P-B becomes a stranger line and the fill jumps to triangle P-B-D; RP: 'P, B, D: three strangers' with a RED cross.<br>7. At "The fifteenth line has no colour left" P-B goes back to unknown, the fill goes, the '?' wiggles.</td>
+<td>14 lines without a one-colour triangle; the 15th closes P-A-B (orange) or P-B-D (blue)</td>
+</tr>
+<tr>
+<td><code>too_many</code></td>
+<td>Were we just unlucky? There are two to the fifteenth power pictures, thirty-two thousand seven hundred and sixty-eight. Trying them all by hand is hopeless, and would not tell us why. We need one argument for all of them at once.</td>
+<td>1. RP clears. From the first words G flickers through random colourings of all 15 lines (seed 509; about 30 pictures until step 4, from 0.6 s each down to 0.3 s); in each one a one-colour triangle gets its fill.<br>2. At "two to the fifteenth power" RP: <code>2\cdot 2\cdots 2</code> with a brace '15 lines', then <code>2^{15}</code>; at "thirty-two thousand" <code>=32\,768</code> (MathTex 46).<br>3. At "Trying them all by hand is hopeless" a counter 'picture' <code>k</code> 'of' <code>32\,768</code> under the formula runs with the flicker.<br>4. At "We need one argument" the flicker stops and all lines go to the unknown style (1 s); RP: 'one argument for all 32 768' (Text 26, ORANGE).</td>
+<td>2^15 = 32 768</td>
+</tr>
+<tr>
+<td><code>pigeon_ask</code></td>
+<td>So take any picture and any person in it; call this person P again. P has five lines, each orange or blue. What is certain about them? First option: at least three are orange. Second: at least three have the same colour, but we do not know which. Third: exactly three have one colour and two the other. Pause the video and try.</td>
+<td>1. RP clears; every line of G is in the unknown style. At "any person in it" the marker hops A, D, P (0.4 s each) and stays on P.<br>2. At "P has five lines" P's five lines turn INK, stroke 5; a <code>5</code> on a plate beside P.<br>3. At "First option" the predict card fades in in RP (centre (3.45, -0.2); options in Text 24 and short, so that G with P's five lines stays in view while the student thinks): question 'What is certain about P's five lines?' and option a) 'at least 3 are orange'; at "Second" option b) 'at least 3 have the same colour'; at "Third" option c) 'exactly 3 and 2'; at "Pause the video and try" the pause sign of the card pulses.<br>4. After the clip: the ring, 6 s, under the card.</td>
+<td>5 lines</td>
+</tr>
+<tr>
+<td><code>pigeon_answer</code></td>
+<td>The second. The five lines fall into two groups, orange and blue. If each group had at most two lines, there would be at most four, but there are five. So some group has at least three: this is Dirichlet's principle. Here are all the ways to split five. Every time one colour has three or more. The first option forgets that the big group may be blue. The third forgets four and one, and five and zero.</td>
+<td>1. The right-answer mark on option b.<br>2. At "The five lines fall into two groups" the card fades; RP: two frames, one ORANGE and one BLUE (2.2 x 1.4 each, y 1.6).<br>3. At "If each group had at most two lines" five short INK tokens fly over from P's lines: two into each frame, the fifth hovers between them; at "at most four" <code>2+2=4&lt;5</code> (MathTex 40) under the frames; at "So some group has at least three" the fifth token drops into the orange frame, which thickens, with a tag <code>\geq 3</code>.<br>4. At "this is Dirichlet's principle" the name (Text 28, ORANGE) and <code>\lceil 5/2\rceil=3</code> under it.<br>5. At "Here are all the ways to split five" the frames go; a row of six small stars (a dot with five spokes, spoke 0.38) across RP at y -0.9, 1.05 apart: 5+0, 4+1, 3+2, 2+3, 1+4, 0+5 friend and stranger spokes, the split under each (MathTex 28); they appear one by one (0.45 s each); at "Every time one colour has three or more" the bigger group of each star thickens, star after star.<br>6. At "The first option forgets" the three stars whose bigger group is blue get a BLUE Circumscribe.<br>7. At "The third forgets" the stars 4+1 and 5+0 wiggle.</td>
+<td>2 + 2 = 4 &lt; 5; ceil(5/2) = 3; the six splits, bigger group 5, 4, 3, 3, 4, 5</td>
+</tr>
+<tr>
+<td><code>trio</code></td>
+<td>Suppose the big group is orange: P has at least three friends. Name three of them A, B and C. The other two people will not matter. Everything now depends on the three lines between A, B and C.</td>
+<td>1. The row of stars fades. At "the big group is orange" P-A, P-B, P-C become friend lines one by one.<br>2. At "Name three of them" the discs A, B, C get ORANGE rings.<br>3. At "The other two people will not matter" D, E and the seven lines that touch them go to off.<br>4. At "the three lines between" A-B, B-C, C-A turn INK, stroke 5, each with a '?' on a plate.</td>
+<td>3 friends of P; 3 lines between them</td>
+</tr>
+<tr>
+<td><code>cases_ask</code></td>
+<td>These three lines can be coloured in eight ways. In how many of them is there a one-colour triangle among P, A, B and C: in two, in seven, or in all eight? Pause the video and try.</td>
+<td>1. At "eight ways" RP: <code>2\cdot 2\cdot 2=8</code> (MathTex 40, y 2.3).<br>2. At "In how many of them" the predict card in RP (centre (3.45, -0.3)): question 'In how many of the 8 is there a one-colour triangle among P, A, B, C?' (two lines); the options appear as they are read: <code>2</code> at "in two", <code>7</code> at "in seven", <code>8</code> at "in all eight"; at "Pause the video and try" the pause sign pulses.<br>3. After the clip: the ring, 6 s.</td>
+<td>2^3 = 8</td>
+</tr>
+<tr>
+<td><code>cases_answer</code></td>
+<td>In all eight. If the line between A and B is orange, then with the two orange lines from P it closes an orange triangle: P, A and B are three friends. The same for the other two lines. So one orange line inside is enough: seven colourings out of eight. In the last one all three lines are blue, and then A, B and C themselves are three strangers. Seven misses this last case. Two looks only at the triangle A, B, C and forgets P.</td>
+<td>1. The right-answer mark on <code>8</code>.<br>2. At "If the line between A and B is orange" the card fades and on G A-B becomes a friend line; at "the two orange lines from P" P-A and P-B wiggle; at "it closes an orange triangle" triangle P-A-B gets its fill.<br>3. At "The same for the other two lines" A-B goes back to '?'; B-C becomes a friend line with the fill P-B-C (0.8 s) and goes back; then C-A with the fill P-A-C.<br>4. At "seven colourings out of eight" RP: a 2 x 4 grid of small kites (P on top with three friend lines down to A, B, C; each 1.1 x 1.2; x 0.9, 2.5, 4.1, 5.7; y 1.1 and -1.0): the seven with a friend line inside appear one by one (0.35 s each), each with a triangle through P filled ORANGE; a tally <code>7</code> under the grid.<br>5. At "In the last one all three lines are blue" the eighth kite appears with a BLUE frame, its inside triangle filled BLUE, and on G A-B, B-C, C-A become stranger lines; at "A, B and C themselves are three strangers" triangle A-B-C gets its fill on G; tally <code>7+1=8</code>.<br>6. At "Seven misses this last case" the eighth kite wiggles; at "Two looks only at" the two kites whose inside triangle has one colour get MUTED rings and a <code>2</code>.</td>
+<td>7 of the 8 colourings: a friend triangle through P; 1: the stranger triangle A-B-C; the inside triangle alone has one colour in 2 of the 8</td>
+</tr>
+<tr>
+<td><code>mirror</code></td>
+<td>And if P's big group is blue? Swap the two colours and the two words: a blue line inside gives three strangers with P, no blue line inside gives three friends. Nothing else can happen, so the claim is proved.</td>
+<td>1. The grid shrinks to two kites, 'a friend line inside' and 'all strangers inside', in a left column of RP (x 1.6) under the heading '3 friends of P'.<br>2. At "Swap the two colours" copies of the two kites slide to a right column (x 5.0) and swap their line kinds (1 s) under the heading '3 strangers of P'; on G the same swap runs on P-A, P-B, P-C and the three inside lines.<br>3. At "a blue line inside" the BLUE fill of the upper right kite wiggles; at "no blue line inside" the ORANGE fill of the lower right kite wiggles.<br>4. At "the claim is proved" a framed line under both columns: 'every picture has a one-colour triangle' with <code>\blacksquare</code> in BLUE; Circumscribe.</td>
+<td>none new</td>
+</tr>
+<tr>
+<td><code>machine</code></td>
+<td>Watch the proof on our first picture. Start from P: three orange lines, to A, B and E; the line between A and E is orange, so P, A and E are three friends. Now start from D: three blue lines, to A, E and P. Is any line between these three blue? No. So A, E and P are three friends, and this triangle does not contain D. Any person can be the starting point.</td>
+<td>1. RP clears and G takes the colouring S1 (1 s). At "Start from P" the marker is on P, its friend lines P-A, P-B, P-E thicken and A, B, E get rings.<br>2. At "the line between A and E is orange" A-E wiggles and triangle P-A-E gets its fill; RP line 1: 'from P: P, A, E'.<br>3. At "Now start from D" the fill and rings go; the marker moves to D; its stranger lines D-A, D-E, D-P thicken; rings on A, E, P.<br>4. At "Is any line between these three blue?" A-E, E-P, P-A flash one after another (all friend lines).<br>5. At "So A, E and P are three friends" triangle A-E-P gets its fill; RP line 2: 'from D: A, E, P, without D'.<br>6. At "Any person can be the starting point" the marker hops round all six discs (0.3 s each) and returns to P.</td>
+<td>S1 from P: friend lines to A, B, E; A-E friends; triangle P-A-E. From D: stranger lines to A, E, P; no stranger line between them; triangle A-E-P</td>
+</tr>
+<tr>
+<td><code>sweep</code></td>
+<td>Now a check on the pentagon and the star. The sixth person can choose the five lines in thirty-two ways; watch them all. Each time three lines of one colour end at three corners of the pentagon. If they are orange, two of those corners are neighbours: an orange triangle. If they are blue, two are not neighbours: a blue triangle. Thirty-two out of thirty-two. That is why our last line had no chance.</td>
+<td>1. RP clears; on G the ten lines among A to E take the pentagon-and-star colouring (1 s); at "The sixth person can choose" P's five lines appear in the unknown style, each with a '?'.<br>2. At "thirty-two ways" RP: <code>2^5=32</code> (MathTex 44, y 2.2), a counter <code>0/32</code> and two tallies with a small orange and a small blue triangle, both at 0.<br>3. At "watch them all" the 32 choices run in Gray-code order (one line changes per step, 0.25 s per step, 8 s): P's lines switch kind, the triangle the proof finds gets its fill, the counter and the tallies run; from "Each time three lines of one colour" on, the three lines of the bigger group are drawn thicker in every picture.<br>4. At "If they are orange" G shows the choice 'friend lines to A, C, D' with rings on A, C, D; at "two of those corners are neighbours" the side C-D wiggles and triangle P-C-D gets its fill.<br>5. At "If they are blue" the choice 'stranger lines to A, B, D' with rings on A, B, D; at "two are not neighbours" the diagonal A-D wiggles and triangle P-A-D gets its fill.<br>6. At "Thirty-two out of thirty-two" RP: <code>16+16=32</code> and 'without a triangle: 0' with a BLUE check.<br>7. At "our last line had no chance" G returns to the end of beat <code>sixth</code> (P-A, P-C friend lines; P-D, P-E stranger lines; P-B unknown) and the '?' wiggles.</td>
+<td>2^5 = 32 choices; a one-colour triangle through P in all 32: 16 orange, 16 blue; 0 without</td>
+</tr>
+<tr>
+<td><code>why_six</code></td>
+<td>Where did we use that there are six people? In one place: P has five lines, and five is more than two plus two. With five people P has four lines, and four can split into two and two: the argument stops. And it must stop: the pentagon and the star show that for five people the claim is false. Six is the smallest number for which it is true; it is called a Ramsey number.</td>
+<td>1. RP clears; all lines of G unknown; from the first words the six discs pulse one after another while RP counts up to <code>6</code>; the marker on P. At "P has five lines" P's five lines turn INK, stroke 5; RP: <code>5&gt;2+2</code> (MathTex 44, y 1.8).<br>2. At "With five people" the disc E and its five lines fade (1 s); of P's four lines two become friend lines (P-A, P-B) and two stranger lines (P-C, P-D); RP: <code>4=2+2</code>; at "the argument stops" a RED cross on a small tag <code>\geq 3</code> beside it.<br>3. At "the pentagon and the star" RP bottom (y -1.2): a small 5-person picture (radius 1.1) with the pentagon and star and '5 people: no one-colour triangle'.<br>4. At "Six is the smallest number" E and its lines return in the unknown style; <code>R(3,3)=6</code> (MathTex 44, BLUE) replaces the two formulas; at "Ramsey number" the words 'Ramsey number' (Text 24, MUTED) under it.</td>
+<td>5 &gt; 2 + 2; 4 = 2 + 2; R(3,3) = 6</td>
+</tr>
+<tr>
+<td><code>mistakes</code></td>
+<td>Now find the slip. First: I tried ten colourings, each had such a triangle, so it is proved. What is forgotten? Examples are not a proof: for five people one thousand and twelve of the one thousand and twenty-four colourings have such a triangle, and the claim is still false. Second: A and B are friends, B and C are friends, so all three are friends. Forgotten: the line between A and C may be blue. Third: five lines, so P has three friends. Forgotten: they may be strangers.</td>
+<td>1. G, LG and RP fade; the heading 'Find the slip' (Text 32, ORANGE) at the top left.<br>2. At "I tried ten colourings" line 1 in INK (Text 24, up to 60 characters): 'I tried 10 colourings, each had such a triangle, so it is proved'; at "What is forgotten?" a '?' pulses beside it for 2 s.<br>3. At "Examples are not a proof" the line turns RED and the reason appears under it (Text 24, RED): 'examples are not a proof'; at "one thousand and twelve" to its right <code>1012</code>; at "one thousand and twenty-four" 'of' <code>1024</code> 'have a triangle'; at "the claim is still false" a small 5-person pentagon and star with <code>12</code> 'do not' in BLUE.<br>4. At "Second" line 2: 'A-B friends, B-C friends, so A, B, C are three friends'; beside it a small triangle is built: at "A and B are friends" its first friend side, at "B and C are friends" the second, at "so all three are friends" a '?' on the missing third side; at "the line between A and C may be blue" the third side is drawn as a stranger line, the line of text turns RED, reason: 'the third line may be blue'.<br>5. At "Third" line 3: '5 lines, so P has 3 friends' with a small star 1+4; at "they may be strangers" its four stranger spokes thicken, the line turns RED, reason: 'or 3 strangers'.</td>
+<td>1012 of 1024 colourings of five people have a one-colour triangle; 12 do not</td>
+</tr>
+<tr>
+<td><code>takeaway</code></td>
+<td>Let us sum up. People are points; every pair is a line in one of two colours. Fix one point: at least three of its five lines have the same colour. Look inside those three: a line of that colour closes a triangle with our point; if there is none, the three form a triangle of the other colour. Six is the smallest number for which this always works.</td>
+<td>The takeaway card, centred at y -0.2; each row appears when it is named.<br>1. At "People are points" row 1: a friend and a stranger sample line, 'people are points, a pair is a line in one of two colours'.<br>2. At "Fix one point" row 2: a small star 3+2 with the three thick, <code>5</code> 'lines:' <code>\geq 3</code> 'in one colour (Dirichlet's principle)'.<br>3. At "Look inside those three" row 3 opens with a small star whose three thick ends are ringed; at "a line of that colour closes a triangle" the first small kite with 'a line of that colour inside: a triangle with the point'; at "if there is none" the second kite with 'none: the three form a triangle of the other colour'.<br>4. At "Six is the smallest number" row 4: a small pentagon and star, 'with 5 it fails;' <code>R(3,3)=6</code>.</td>
+<td>5 lines, at least 3; R(3,3) = 6</td>
+</tr>
+<tr>
+<td><code>final_ask</code></td>
+<td>And the final task. Seventeen scientists write letters to each other, and every pair discusses exactly one of three topics. Prove that some three of them all discuss the same topic. Start as before, with one scientist, who writes to sixteen others. At least how many of them share one topic with him: five, six or eight? Pause the video and try.</td>
+<td>1. The card fades. At "Seventeen scientists" 17 small discs (radius 0.16) appear on a circle of radius 2.5 round (-3.6, -0.4) (1.5 s) and RP top shows '17 scientists' (Text 24); at "write letters to each other" thin MUTED lines flash between several pairs of discs; at "exactly one of three topics" three sample lines between discs in the three kinds (topic 1 ORANGE solid, topic 2 BLUE dashed, topic 3 INK dotted) and the RP line 'each pair: one of 3 topics'; at "Prove that some three" the RP line 'prove: some three all share one topic' and a small one-kind triangle beside it.<br>2. At "with one scientist" the leftmost disc grows and gets the marker; the other 16 slide into an arc to its right (radius 2.7 round it, from -70 to 70 degrees); 16 lines from it in the unknown style; <code>16</code> beside the arc.<br>3. At "At least how many" the predict card in RP (centre (3.45, -0.9)): question 'At least how many share one topic with him?'; at "five, six or eight" the options <code>5</code>, <code>6</code>, <code>8</code>; at "Pause the video and try" the pause sign pulses.<br>4. After the clip: the ring, 6 s.</td>
+<td>17 scientists, 16 others, 3 topics</td>
+</tr>
+<tr>
+<td><code>final_answer</code></td>
+<td>Six. If each topic had at most five people, that would be fifteen at most, and there are sixteen. Five rounds sixteen thirds down; eight divides by two, as if there were two topics. So six people share one topic with him, say the first. If two of the six discuss the first topic with each other, they and our scientist are the three we need. If not, the six use only the other two topics: six people, two kinds of lines. That is today's theorem. This problem was set at the International Mathematical Olympiad in nineteen sixty-four.</td>
+<td>1. The right-answer mark on <code>6</code>.<br>2. At "If each topic had at most five" the card fades; RP top: <code>5+5+5=15</code> (MathTex 40, y 2.2); at "and there are sixteen" <code>&lt;16</code> joins it and the 16 lines take their kinds in three blocks from the top: 6 of topic 1, 5 of topic 2, 5 of topic 3, with <code>6</code>, <code>5</code>, <code>5</code> beside the blocks.<br>3. At "Five rounds sixteen thirds down" <code>\lfloor 16/3\rfloor=5</code> appears in MUTED and turns RED; at "eight divides by two" <code>16/2=8</code> likewise; both fade with the first formula.<br>4. At "So six people share one topic" the ten other discs and their lines go to off; the six topic-1 discs move to a hexagon (centre (1.4, -0.5), radius 1.5), their ORANGE lines stretching from the chosen scientist.<br>5. At "If two of the six discuss the first topic" one side of the hexagon is drawn ORANGE; at "they and our scientist are the three we need" the triangle with the chosen scientist gets an ORANGE fill and a BLUE check.<br>6. At "If not" that side goes and all 15 lines among the six are drawn in the kinds of topics 2 and 3 (the pattern of S1); at "six people, two kinds of lines" the words '6 people, 2 kinds of lines' (Text 24) under the hexagon.<br>7. At "That is today's theorem" a frame round the hexagon with the words 'today's theorem' at its right (x 4.9); a one-kind triangle of the pattern gets its fill.<br>8. At "International Mathematical Olympiad" the bottom caption 'International Mathematical Olympiad, 1964' (Text 24, MUTED); everything stays; wait 3 s (the closing frame).</td>
+<td>5 + 5 + 5 = 15 &lt; 16; at least 6 (16 = 6 + 5 + 5); floor(16/3) = 5; 16/2 = 8; 1964</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="44-predict-cards">4.4 Predict cards</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>card</th>
+<th>where</th>
+<th>question</th>
+<th>options</th>
+<th>right</th>
+<th>why the others are wrong (said in the answer beat)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pigeon</code></td>
+<td>RP, beside G with P's five lines lit</td>
+<td>What is certain about P's five lines?</td>
+<td>a) at least 3 are orange; b) at least 3 have the same colour (the voice adds: we do not know which); c) exactly 3 of one colour and 2 of the other</td>
+<td>b</td>
+<td>a) the bigger group may be the blue one (3 of the 6 splits); c) the splits 4+1 and 5+0 exist</td>
+</tr>
+<tr>
+<td><code>cases</code></td>
+<td>RP, beside G</td>
+<td>The 3 lines between A, B, C can be coloured in 8 ways. In how many is there a one-colour triangle among P, A, B, C?</td>
+<td>2; 7; 8</td>
+<td>8</td>
+<td>7 finds the orange triangles through P and thinks "all blue inside" escapes; 2 looks only at the triangle A, B, C (all orange or all blue) and forgets P</td>
+</tr>
+<tr>
+<td><code>final</code></td>
+<td>RP</td>
+<td>One scientist writes to 16 others on 3 topics. At least how many of them share one topic with him?</td>
+<td>5; 6; 8</td>
+<td>6</td>
+<td>5 rounds 16/3 down (3 x 5 = 15 &lt; 16); 8 divides by two as in the main problem</td>
+</tr>
+</tbody>
+</table></div>
+<p>The site's page asks two predict questions on this problem: "at least how many of the five are in the same relation with P: 2, 3, 4" and "with the pentagon and star on A to E, can P's five lines be coloured without a one-colour triangle". The card <code>pigeon</code> stands at the same step as the first but asks what the principle does and does not say (which colour, "at least" against "exactly"), so the two do not repeat each other. The site's second question is not asked again: the video shows it, first as the failed attempt (<code>sixth</code>), then as the sweep of all 32 choices.</p>
+<h3 id="45-the-final-task">4.5 The final task</h3>
+<p><strong>Statement (on screen and aloud):</strong> 17 scientists write letters to each other; every pair discusses exactly one of three topics. Prove that some three of them all discuss the same topic. (International Mathematical Olympiad 1964, problem 4; checked on the AoPS wiki.)</p>
+<p><strong>Card:</strong> the first step as a number: of the 16 others, at least how many share one topic with the chosen scientist: 5, 6 or 8.</p>
+<p><strong>Solution on screen</strong> (beat <code>final_answer</code>): 16 lines in three kinds; if each kind had at most 5 there would be at most 15, so one kind has at least 6 (16 = 6 + 5 + 5 is the tightest split). Take six people joined to him by topic 1. Either two of them discuss topic 1 with each other: a triangle of topic 1 with him. Or none do: then the six use only topics 2 and 3, which is six people with two kinds of lines, and the theorem of the video gives three with one topic. Not said in the video: 17 is exact (a colouring of 16 people without such a triangle exists; the check script builds one).</p>
+<p><strong>Why this task and not "why exactly 6"</strong> (the idea in the brief): see "Ideas from the brief" at the end.</p>
+<h3 id="46-find-the-slip">4.6 Find the slip</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>line on screen</th>
+<th>what it forgot</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>I tried 10 colourings, each had such a triangle, so it is proved</td>
+<td>examples are not a proof: for 5 people 1012 of the 1024 colourings have such a triangle, and the claim is false there (12 colourings avoid it, all of them a pentagon with a star)</td>
+</tr>
+<tr>
+<td>A-B friends, B-C friends, so A, B, C are three friends</td>
+<td>the third line A-C may be blue; "mutual" needs all three lines</td>
+</tr>
+<tr>
+<td>5 lines, so P has 3 friends</td>
+<td>the three may be strangers; then the two colours swap roles</td>
+</tr>
+</tbody>
+</table></div>
+<p>Slips met earlier, at the place where they happen: "colour the three inside lines blue" (card <code>cases</code>, option 7), "exactly three" (card <code>pigeon</code>, option c), "the same proof works for five people" (<code>why_six</code>).</p>
+<h3 id="47-takeaway-card">4.7 Takeaway card</h3>
+<ol type="1">
+<li>People are points; a pair is a line in one of two colours.</li>
+<li>One point, 5 lines, 2 colours: at least 3 lines in one colour (Dirichlet's principle).</li>
+<li>Look inside those three: a line of that colour gives a triangle with the point; none gives a triangle of the other colour among the three.</li>
+<li>With 5 people it fails (pentagon and star); 6 is the smallest number: R(3,3) = 6.</li>
+</ol>
+<h3 id="48-length-budget-and-layout-risks">4.8 Length budget and layout risks</h3>
+<!-- budget:v4 -->
+
+<div class="table"><table>
+<thead>
+<tr>
+<th>beat</th>
+<th style="text-align: right;">characters</th>
+<th style="text-align: right;">seconds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hook</code></td>
+<td style="text-align: right;">320</td>
+<td style="text-align: right;">27</td>
+</tr>
+<tr>
+<td><code>model</code></td>
+<td style="text-align: right;">333</td>
+<td style="text-align: right;">29</td>
+</tr>
+<tr>
+<td><code>small</code></td>
+<td style="text-align: right;">325</td>
+<td style="text-align: right;">28</td>
+</tr>
+<tr>
+<td><code>sixth</code></td>
+<td style="text-align: right;">360</td>
+<td style="text-align: right;">31</td>
+</tr>
+<tr>
+<td><code>too_many</code></td>
+<td style="text-align: right;">229</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr>
+<td><code>pigeon_ask</code></td>
+<td style="text-align: right;">327</td>
+<td style="text-align: right;">28</td>
+</tr>
+<tr>
+<td><code>pigeon_answer</code></td>
+<td style="text-align: right;">402</td>
+<td style="text-align: right;">34</td>
+</tr>
+<tr>
+<td><code>trio</code></td>
+<td style="text-align: right;">193</td>
+<td style="text-align: right;">17</td>
+</tr>
+<tr>
+<td><code>cases_ask</code></td>
+<td style="text-align: right;">180</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr>
+<td><code>cases_answer</code></td>
+<td style="text-align: right;">429</td>
+<td style="text-align: right;">37</td>
+</tr>
+<tr>
+<td><code>mirror</code></td>
+<td style="text-align: right;">208</td>
+<td style="text-align: right;">18</td>
+</tr>
+<tr>
+<td><code>machine</code></td>
+<td style="text-align: right;">357</td>
+<td style="text-align: right;">31</td>
+</tr>
+<tr>
+<td><code>sweep</code></td>
+<td style="text-align: right;">401</td>
+<td style="text-align: right;">34</td>
+</tr>
+<tr>
+<td><code>why_six</code></td>
+<td style="text-align: right;">372</td>
+<td style="text-align: right;">32</td>
+</tr>
+<tr>
+<td><code>mistakes</code></td>
+<td style="text-align: right;">478</td>
+<td style="text-align: right;">41</td>
+</tr>
+<tr>
+<td><code>takeaway</code></td>
+<td style="text-align: right;">349</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr>
+<td><code>final_ask</code></td>
+<td style="text-align: right;">345</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr>
+<td><code>final_answer</code></td>
+<td style="text-align: right;">533</td>
+<td style="text-align: right;">46</td>
+</tr>
+<tr>
+<td>total</td>
+<td style="text-align: right;">6141</td>
+<td style="text-align: right;">526</td>
+</tr>
+</tbody>
+</table></div>
+<p>Planned range for this video: 5800-6200 English characters (ratio 1.0, finding F3). Voice about 8.8 min; with three rings (18 s), the pads after 18 beats (6 s) and the closing hold the video is about 9.2 min. This is above the brief's 5200-5800. <strong>Cut order</strong> if the owner wants the brief's budget or the Armenian comes out longer: <code>machine</code> (-357; the hop of the marker in <code>pigeon_ask</code> and the eighth kite then carry M4), the third slip (-77), <code>too_many</code> merged into the first sentence of <code>pigeon_ask</code> (about -150).</p>
+<p><strong>Layout risks:</strong></p>
+<ul>
+<li>The centre of G is crowded: five lines meet at P and the star's diagonals pass 0.38 units from P's disc. Lines must stop at the disc borders, and a fill must sit behind the lines.</li>
+<li>A dashed and a solid line cannot be morphed into each other (a <code>Transform</code> between <code>Line</code> and <code>DashedLine</code> looks garbled): every line of G holds both versions and switches their stroke opacity (never <code>set_opacity</code>, which fills shapes; <code>_learnings/2026-11-28-1015</code>). This matters most in <code>sweep</code> (32 steps of 0.25 s) and <code>too_many</code>.</li>
+<li>The card <code>pigeon</code> has text options and must fit RP (6.5 wide) so that G stays in view: options in Text 24, each under about 33 Armenian characters (5.5 units); the full wording is in the voice. The question of the card <code>cases</code> goes on two lines.</li>
+<li><code>cases_answer</code>: eight kites of 1.1 x 1.2 in RP with a tally under them; the vertical budget is 2 x 1.2 + gap 0.9 + tally 0.5 = 3.8 of the 5.8 available. The discs of a kite are dots without letters; P is told apart by its place on top and an INK dot.</li>
+<li><code>pigeon_answer</code>: six stars at 1.05 apart are 6.0 wide in a 6.5 panel; the labels under them at MathTex 28.</li>
+<li><code>mistakes</code>: three sentences as lines of text; in Armenian they will be near the 60-character limit of a size-24 line. Reasons go under the lines, small pictures to the right of x = 3.</li>
+<li><code>final_answer</code>: 16 lines of three kinds meet at one disc; INK dotted against BLUE dashed needs clearly different dash lengths (0.05 against 0.2). The six ORANGE lines to the hexagon are long (from x -6.1 to about 1); the formulas of step 2 must be gone before the hexagon forms.</li>
+<li>Letters said aloud (A, B, C, D, E, P) are many in <code>sixth</code>, <code>cases_answer</code> and <code>machine</code>; see Q13.</li>
+</ul>
+<h3 id="49-new-helpers-in-animationsscenes_discretepy">4.9 New helpers (in <code>animations/scenes/_discrete.py</code>)</h3>
+<ul>
+<li><code>PeopleGraph(names, points, disc=0.28)</code>: a complete graph on named discs. <code>line(u, v)</code> is a holder with a solid, a dashed and a dotted version between the two disc borders; <code>set_kind(u, v, kind)</code> returns the animation that switches to <code>'friend'</code>, <code>'stranger'</code>, <code>'third'</code>, <code>'unknown'</code> or <code>'off'</code> by stroke opacity, colour and width; <code>colour(mapping)</code> does it for many lines in one <code>play</code>; <code>fill(u, v, w)</code> returns the triangle polygon in the colour of its sides (opacity 0.25, z-index under the lines); <code>mark(u)</code> and <code>ring(u)</code>; <code>p(u)</code> follows moves and scaling (as <code>Grid.p</code>). <code>swap()</code> returns the animation that exchanges friend and stranger lines (beat <code>mirror</code>).</li>
+<li><code>pentagon_points(centre, radius)</code>: A to E at 90, 162, 234, 306, 18 degrees and P at the centre, as the site's widget.</li>
+<li><code>mini_graph(n, colouring, radius)</code>, <code>mini_star(friends, strangers)</code>, <code>mini_kite(ab, bc, ca, first='friend')</code>: small pictures without letters for <code>small</code>, <code>pigeon_answer</code>, <code>cases_answer</code>, <code>mirror</code>, <code>mistakes</code>, <code>takeaway</code>.</li>
+<li><code>legend()</code>: the two sample lines with their words.</li>
+<li>Pure functions, shared with the check script's logic: <code>one_colour_triangles(n, colouring)</code>, <code>pentagon_star()</code>, <code>proof_triangle(colouring, person)</code> (the bigger group, three of its ends, the line inside or none: the triangle the video shows), <code>gray_code(5)</code>. The scene computes every fill from these, nothing is typed by hand.</li>
+<li><code>tally(icon, value)</code>: a small icon with a number that the scene updates in the sweep (a new <code>MathTex</code> per value; 32 values at most, so no <code>always_redraw</code>).</li>
+</ul>
+<hr />
+</details><details open id="video-5-binary-strings-and-two-zeros-in-a-row"><summary>Video 5: binary strings and two zeros in a row</summary>
+<h3 id="51-goal-and-misconceptions">5.1 Goal and misconceptions</h3>
+<p><strong>After the video the student can:</strong> see why "contains the block at least once" is counted through the opposite; build the strings that avoid the block one symbol at a time and read a recurrence off that growth; state it in the site's form (split by the last symbol); fill the table from hand-counted first values; check the result by a second method; and set up a recurrence for a new rule (the final task).</p>
+<p><strong>Misconceptions the video confronts:</strong></p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>misconception</th>
+<th>where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N1</td>
+<td>choose a place for the block and fill the rest freely: 9 x 2^8 = 2304</td>
+<td><code>naive</code> (more than all 1024 strings), slip 1</td>
+</tr>
+<tr>
+<td>N2</td>
+<td>a pattern seen in a few numbers is a reason (2, 3, 5, 8, so 12 or 13)</td>
+<td>card <code>pattern</code></td>
+</tr>
+<tr>
+<td>N3</td>
+<td>every string can be extended by either symbol, so the count doubles</td>
+<td>card <code>pattern</code> (option 16), the red stubs of the tree</td>
+</tr>
+<tr>
+<td>N4</td>
+<td>the strings that end in 0 are as many as f(n-1), or half of all</td>
+<td>card <code>rule</code></td>
+</tr>
+<tr>
+<td>N5</td>
+<td>the first values are the "usual" Fibonacci numbers 1, 2 (or the table stops one step early)</td>
+<td><code>table</code> (by hand: 2 and 3), slip 3</td>
+</tr>
+<tr>
+<td>N6</td>
+<td>144 is the answer (the subtraction is forgotten)</td>
+<td><code>table</code>, slip 2</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="52-working-title-draft-for-the-style-guide">5.2 Working title (draft for the style guide)</h3>
+<p>«Տողեր առանց երկու հարևան զրոյի» (30 characters; "Strings without two neighbouring zeros"). Lint: 0 errors. It names what the video counts and fits both wordings of the problem (finding F1). Alternative: «Երկու հարևան զրո՝ հաշվենք հակառակը» (34 characters; "Two neighbouring zeros: let us count the opposite"). Drafts for the style guide (Q15).</p>
+<h3 id="53-beats">5.3 Beats</h3>
+<p>Screen layout used in the table:</p>
+<ul>
+<li>A <strong>string</strong> is a row of MathTex digits at equal spacing (0.21 at size 30); its last symbol is BLUE if it is 1 and ORANGE if it is 0, the other symbols are INK. A <strong>pair frame</strong> is an ORANGE rounded frame round two neighbouring zeros.</li>
+<li><strong>TR</strong>, the tree of good strings, grows from left to right from a start dot at x = -6.7: column n holds the good strings of length n at x = -6.1, -5.05, -3.75, -2.2, -0.35 (n = 1 to 5), in the site's order (0 before 1) from top to bottom. There are 13 leaf rows 0.44 apart, from y 2.45 down to -2.83; a parent sits at the mean height of its children, so nothing moves when a column is added. Above column n stands its length n (MUTED, y 2.95), under it <code>f(n)=...</code> (MathTex 30, BLUE, y -3.4). A branch for 'add a 1' is a thin BLUE line, for 'add a 0' a thin ORANGE line; a <strong>stub</strong> is a short RED line (0.35) ending in a RED cross: the forbidden second zero.</li>
+<li><strong>RP</strong>, the right panel: x from 1.2 to 6.8 while the tree has five columns, from -1.0 while it has four.</li>
+<li>A phrase in straight double quotes is an anchor; on-screen words are in English in single quotes.</li>
+</ul>
+<!-- beats:v5 -->
+
+<div class="table"><table>
+<thead>
+<tr>
+<th>key</th>
+<th>narration (English, complete)</th>
+<th>animation</th>
+<th>numbers shown</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hook</code></td>
+<td>Here is the problem. A binary string is a row of zeros and ones. How many binary strings of length ten contain two zeros in a row? This string has such a pair, this one has two, and this one has none. In all there are two to the tenth power strings, one thousand and twenty-four, since each of the ten places holds a zero or a one.</td>
+<td>1. From the first words the site's sentence stands under the title (Text 24, two lines, y 2.3 to 3.05).<br>2. At "A binary string is a row of zeros and ones" a row of ten cells (0.55 wide) centred at (-1.5, 1.2) fills with 1011001110 symbol by symbol (1.2 s); at "of length ten" the place numbers 1 to 10 appear under the cells; at "contain two zeros in a row" a sample block <code>00</code> in an ORANGE frame appears above the row.<br>3. At "This string has such a pair" the frame drops onto symbols 5 and 6.<br>4. At "this one has two" a second row at y 0.2: 1001110010, with pair frames on symbols 2-3 and 7-8.<br>5. At "this one has none" a third row at y -0.8: 0101101011, with a BLUE check beside it.<br>6. At "two to the tenth power" <code>2^{10}</code> (MathTex 44, y -2.3); at "one thousand and twenty-four" <code>=1024</code>; at "each of the ten places" a small <code>2</code> replaces each place number under the first row, one by one.</td>
+<td>1011001110: one pair; 1001110010: two; 0101101011: none; 2^10 = 1024</td>
+</tr>
+<tr>
+<td><code>naive</code></td>
+<td>A first idea: choose where the pair of zeros stands. It can start at any of nine places, and the other eight places are free: two to the eighth power, two hundred and fifty-six ways. Nine times that is two thousand three hundred and four. But there are only one thousand and twenty-four strings! What went wrong? A string with several pairs was counted several times: the string of ten zeros, nine times.</td>
+<td>1. Rows 2 and 3 and the frames fade; row 1 becomes a row of ten empty cells at y 1.3 with a two-cell ORANGE block <code>00</code> on cells 1-2 and a MUTED <code>?</code> in the other eight.<br>2. At "any of nine places" the block slides cell by cell to cells 9-10 (nine positions, 0.3 s each) while a counter above it runs from 1 to 9.<br>3. At "the other eight places are free" the eight <code>?</code> pulse; at "two to the eighth power" <code>2^8</code> (MathTex 36) at the right of the row; at "two hundred and fifty-six" <code>=256</code>.<br>4. At "Nine times that" <code>9\cdot 256=2304</code> (MathTex 46, y -0.2).<br>5. At "But there are only" <code>2304&gt;1024</code>: the 2304 turns RED with a soft wiggle; 'all strings: 1024' in MUTED; at "What went wrong?" a '?' beside the 2304.<br>6. At "A string with several pairs" the string 1001110010 of the hook returns at y -1.5 with its two pair frames and the words 'counted 2 times' in RED; at "the string of ten zeros" a row of ten zeros replaces it and a pair frame slides over its nine positions (0.3 s each) with a RED tally from 1 up; at "nine times" the tally stands at 9 with the words 'counted 9 times'.</td>
+<td>9 places; 2^8 = 256; 9 x 256 = 2304 &gt; 1024; 1001110010 is counted 2 times, 0000000000 9 times</td>
+</tr>
+<tr>
+<td><code>complement</code></td>
+<td>It is easier to count the opposite. Call a string good if it has no two zeros in a row, and let f of n be the number of good strings of length n. Check on length three: of the eight strings five are good, and the other three, zero zero zero, zero zero one and one zero zero, contain a pair. Eight minus five is three. For our problem the answer is two to the tenth power minus f of ten, so all we need is f of ten.</td>
+<td>1. Everything but the title fades. At "count the opposite" a bar (10 wide, 0.6 high, y 2.0) with <code>2^{10}=1024</code> above it; a divider splits it into a BLUE part 'no pair' and an ORANGE part 'contain a pair' (not to scale yet).<br>2. At "Call a string good" under the BLUE part: 'good string: no two zeros in a row' (Text 26, BLUE); at "let f of n be" the line <code>f(n)</code> 'is the number of good strings of length' <code>n</code> (y 0.9).<br>3. At "Check on length three" the eight strings of length three in one row (MathTex 38, y -0.4, 1.5 apart): 000, 001, 010, 011, 100, 101, 110, 111.<br>4. At "five are good" 010, 011, 101, 110, 111 turn BLUE; <code>f(3)=5</code> at the right.<br>5. At "zero zero zero" pair frames appear on 000 (two frames, one after the other), then on 001 and 100 as each is read.<br>6. At "Eight minus five is three" <code>8-5=3</code> (MathTex 40, y -1.6) with a BLUE check.<br>7. At "two to the tenth power minus f of ten" <code>2^{10}-f(10)</code> in a box (MathTex 44, y -2.7); the label of the BLUE part of the bar becomes <code>f(10)=?</code>.</td>
+<td>length three: 8 strings, 5 good, 3 with a pair (000, 001, 100); 8 - 5 = 3; answer = 2^10 - f(10)</td>
+</tr>
+<tr>
+<td><code>tree</code></td>
+<td>Let us build good strings one symbol at a time, left to right. Length one: zero and one. Now add a symbol at the end. After a one we may write either symbol. After a zero, only a one: a second zero would make the forbidden pair. So there are three good strings of length two and five of length three. Every good string appears in this tree exactly once: its own symbols say which branches to take.</td>
+<td>1. The row of strings and the formulas fade; the boxed <code>2^{10}-f(10)</code> shrinks to the top right corner (MathTex 30, MUTED) and stays there as the goal. At "one symbol at a time" the start dot appears with the lengths <code>1</code> to <code>5</code> in MUTED above the places of the five columns (y 2.95). At "Length one" column 1 of TR: <code>0</code> and <code>1</code>, each on a branch from the start dot; <code>f(1)=2</code> under the column.<br>2. At "After a one we may write either symbol" from <code>1</code> an ORANGE branch to <code>10</code> and a BLUE branch to <code>11</code>.<br>3. At "After a zero, only a one" from <code>0</code> a BLUE branch to <code>01</code>; at "a second zero would make the forbidden pair" a stub from <code>0</code> with a small RED <code>00</code>; at "three good strings of length two" <code>f(2)=3</code> and column 2 pulses.<br>4. At "five of length three" column 3 grows: the BLUE branches first (011, 101, 111), then the ORANGE ones (010, 110), and a stub from <code>10</code>; <code>f(3)=5</code>.<br>5. At "Every good string appears in this tree exactly once" all ten strings of the tree pulse once; at "its own symbols say which branches to take" the path from the start dot through 1 and 10 to 101 is traced with a thick INK copy of its branches (1.5 s) and 101 gets a frame.</td>
+<td>columns 0, 1; 01, 10, 11; 010, 011, 101, 110, 111; f(1) = 2, f(2) = 3, f(3) = 5</td>
+</tr>
+<tr>
+<td><code>pattern_ask</code></td>
+<td>One more step gives eight strings of length four. Two, three, five, eight. How many good strings of length five are there: twelve, thirteen or sixteen? Pause the video and try.</td>
+<td>1. The traced path fades. At "One more step" column 4 grows: BLUE branches to 0101, 0111, 1011, 1101, 1111, ORANGE branches to 0110, 1010, 1110, stubs from 010 and 110; <code>f(4)=8</code>.<br>2. At "Two, three, five, eight" the four counts under the columns pulse in turn and a <code>?</code> appears where the count of column 5 will stand.<br>3. At "How many good strings of length five" the predict card in RP (centre (3.3, 0.2)): question 'How many good strings of length 5?'; at "twelve, thirteen or sixteen" the options <code>12</code>, <code>13</code>, <code>16</code>; at "Pause the video and try" the pause sign pulses.<br>4. After the clip: the ring, 6 s.</td>
+<td>column 4: 0101, 0110, 0111, 1010, 1011, 1101, 1110, 1111; f(4) = 8</td>
+</tr>
+<tr>
+<td><code>pattern_answer</code></td>
+<td>Thirteen. Watch length five grow out of length four. Each of the eight strings may get a one at the end: eight new strings. A zero may be added only after a one. And how many of the eight end in a one? Exactly the five strings of length three with a one added. So five more: eight plus five, thirteen. Sixteen adds a zero everywhere and creates forbidden pairs. Twelve continues the differences one, two, three with a four: a pattern guessed from four numbers, with no reason behind it.</td>
+<td>1. The right-answer mark on <code>13</code>.<br>2. At "Each of the eight strings may get a one" the card fades; from all eight strings of column 4 BLUE branches grow to eight new strings in column 5 (2 s); at "eight new strings" RP: <code>8</code> (MathTex 44, BLUE, at (4.2, 1.8)).<br>3. At "A zero may be added only after a one" the three strings of column 4 that end in 0 get stubs; at "how many of the eight end in a one" the five that end in 1 get frames.<br>4. At "Exactly the five strings of length three" the five BLUE branches from column 3 to column 4 thicken and the five strings of column 3 get frames; RP: <code>5=f(3)</code>.<br>5. At "So five more" each of the five framed strings of column 4 gets an ORANGE branch to a new string; RP: <code>+5</code> in ORANGE; at "eight plus five, thirteen" RP: <code>f(5)=8+5=13</code>, under it <code>f(5)=f(4)+f(3)</code>; the count under column 5.<br>6. At "Sixteen adds a zero everywhere" RP: <code>2\cdot 8=16</code> in RED; the three stubs of column 4 wiggle.<br>7. At "Twelve continues the differences" RP: <code>2,\ 3,\ 5,\ 8</code>; at "one, two, three" <code>+1</code>, <code>+2</code>, <code>+3</code> between the numbers; at "a pattern guessed from four numbers" a RED <code>+4\to 12</code>.</td>
+<td>length 5: 8 strings end in 1, 5 end in 0, 13 in all; of the 8 strings of length 4, 5 end in 1 and 3 in 0; 16 = 2 x 8; 12 = 8 + 4</td>
+</tr>
+<tr>
+<td><code>rule_ask</code></td>
+<td>Now for any length. Take the good strings of length n that end in a zero. How many are there: as many as good strings of length n minus one, as many as good strings of length n minus two, or half of all good strings of length n? Pause the video and try.</td>
+<td>1. RP clears and TR dims to 0.35. At "Take the good strings of length n" RP top (y 2.0): a long MUTED frame with the words 'n symbols' whose last cell holds an ORANGE <code>0</code>.<br>2. At "How many are there" the predict card in RP (centre (3.9, -0.6)): question 'How many good strings of length n end in 0?'; the options appear as they are read: <code>f(n-1)</code> at "as many as good strings of length n minus one", <code>f(n-2)</code> at "as many as good strings of length n minus two", <code>f(n)/2</code> at "or half of all good strings"; at "Pause the video and try" the pause sign pulses.<br>3. After the clip: the ring, 6 s.</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>rule_answer</code></td>
+<td>As many as good strings of length n minus two. Before the last zero there must be a one, so the string ends in one, zero, and before these two symbols stands any good string of length n minus two. The first option forgets the forced one. Half is wrong: of the eight strings of length four, five end in a one and three in a zero. And a string that ends in a one has before it any good string of length n minus one. Every good string is of exactly one of the two kinds, so f of n is f of n minus one plus f of n minus two.</td>
+<td>1. The right-answer mark on <code>f(n-2)</code>.<br>2. At "Before the last zero there must be a one" the card and TR fade; in the middle, row B (y -0.2): the cell <code>0</code> in ORANGE at the right end; a cell <code>1</code> in BLUE drops in before it while a RED ghost <code>0</code> bounces off the same place; at "so the string ends in one, zero" one frame goes round the two cells.<br>3. At "any good string of length n minus two" a block with a BLUE frame (3.4 wide) with the words 'good string, length' <code>n-2</code> joins on the left; <code>f(n-2)</code> at the right of the row; at "The first option forgets the forced one" the BLUE cell <code>1</code> wiggles.<br>4. At "Half is wrong" at the right edge (x 5.4, y 1.9): the strings of column 4 in two groups, five that end in 1 and three that end in 0; at "five end in a one and three in a zero" <code>5</code> and <code>3</code> under the groups; it fades after 4 s.<br>5. At "a string that ends in a one" row A above (y 1.2) starts with a BLUE cell <code>1</code>; at "any good string of length n minus one" a block (4.2 wide) with 'good string, length' <code>n-1</code> joins on its left and <code>f(n-1)</code> appears at the right.<br>6. At "exactly one of the two kinds" a brace joins the two rows on the left: 'every good string of length' <code>n</code>.<br>7. At "f of n is" <code>f(n)=f(n-1)+f(n-2)</code> in a box (MathTex 46, y -1.9) with <code>n\geq 3</code> in MUTED.</td>
+<td>length 4: 5 end in 1, 3 end in 0; f(n) = f(n-1) + f(n-2)</td>
+</tr>
+<tr>
+<td><code>table</code></td>
+<td>The first two values we counted by hand: two and three. The rest is addition: five, eight, thirteen, twenty-one, thirty-four, fifty-five, eighty-nine, one hundred and forty-four. These are the Fibonacci numbers; the counting found them by itself. So f of ten is one hundred and forty-four, and the answer is one thousand and twenty-four minus one hundred and forty-four: eight hundred and eighty.</td>
+<td>1. The two rows shrink away and the boxed rule moves up to y 2.4. A table at y 0.9: a row <code>n</code> with 1 to 10 and a row <code>f(n)</code>, cells 1.05 wide; at "two and three" <code>2</code> and <code>3</code> appear in BLUE with a small tag 'by hand'.<br>2. At "The rest is addition" two short arcs run from <code>2</code> and <code>3</code> into the next cell; then each value appears as it is read, with its two arcs (they fade after 0.6 s): 5, 8, 13 at "five, eight, thirteen"; 21, 34 at "twenty-one, thirty-four"; 55, 89 at "fifty-five, eighty-nine"; 144 at "one hundred and forty-four".<br>3. At "These are the Fibonacci numbers" the words 'Fibonacci numbers' (Text 24, MUTED) under the table.<br>4. At "f of ten is" the cell 144 gets a BLUE frame.<br>5. At "the answer is" the bar of beat <code>complement</code> returns at y -1.7, now to scale: 1.41 units BLUE with <code>144</code> and 'no pair', 8.59 units ORANGE with 'contain a pair'; at "one thousand and twenty-four minus" <code>1024-144</code> (MathTex 48, y -2.9); at "eight hundred and eighty" <code>=880</code> in a box, and <code>880</code> on the ORANGE part of the bar.</td>
+<td>f = 2, 3, 5, 8, 13, 21, 34, 55, 89, 144; 1024 - 144 = 880</td>
+</tr>
+<tr>
+<td><code>check</code></td>
+<td>Let us check one hundred and forty-four by another road. Take the good strings with exactly three zeros, so with seven ones. Write the seven ones in a row: around them there are eight gaps, counting the two ends. Each zero needs its own gap, because two zeros may not touch. Three gaps out of eight: combinations of eight taken three at a time, fifty-six. Doing the same for zero to five zeros gives one, ten, thirty-six, fifty-six, thirty-five and six. The sum is one hundred and forty-four again.</td>
+<td>1. From the first words the table and the bar fade while <code>f(10)=144</code> moves to the top right; at "by another road" an empty box with a <code>?</code> appears beside it, joined to it by an equals sign. At "exactly three zeros" on the left 'three' <code>0</code> ', seven' <code>1</code> (y 2.0).<br>2. At "Write the seven ones in a row" seven BLUE <code>1</code>s (MathTex 44, 0.75 apart) from (-5.9, 0.9) to (-1.4, 0.9).<br>3. At "eight gaps" eight ORANGE ticks under the gaps, the two ends included, counted from 1 to 8.<br>4. At "Each zero needs its own gap" three ORANGE <code>0</code>s drop into gaps 1, 3 and 6; under the row the string 0110111011 assembles; a RED ghost zero tries a taken gap and bounces off.<br>5. At "Three gaps out of eight" <code>\binom{8}{3}</code> (MathTex 44, left, y -1.5); at "fifty-six" <code>=56</code>.<br>6. At "Doing the same for zero to five zeros" RP: the heads of six rows (MathTex 32, from y 1.6, 0.6 apart): <code>k=0:\ \binom{11}{0}</code>, <code>k=1:\ \binom{10}{1}</code>, <code>k=2:\ \binom{9}{2}</code>, <code>k=3:\ \binom{8}{3}</code>, <code>k=4:\ \binom{7}{4}</code>, <code>k=5:\ \binom{6}{5}</code>; the values appear as they are read: <code>=1</code> and <code>=10</code> at "gives one, ten", <code>=36</code> and then <code>=56</code> at "thirty-six", <code>=35</code> and <code>=6</code> at "thirty-five and six"; the row k = 3 has an ORANGE frame.<br>7. At "The sum is" <code>1+10+36+56+35+6=144</code> in BLUE with a check (y -2.3); the <code>?</code> in the box beside <code>f(10)=144</code> becomes <code>144</code>.</td>
+<td>3 zeros and 7 ones: 8 gaps, C(8,3) = 56; k zeros: C(11-k, k) = 1, 10, 36, 56, 35, 6; sum 144</td>
+</tr>
+<tr>
+<td><code>mistakes</code></td>
+<td>Now find the slip. First answer: two thousand three hundred and four. Forgotten: a string with several pairs is counted several times. Second: one hundred and forty-four. That is the number of strings without a pair; the subtraction is forgotten. Third: nine hundred and thirty-five, one thousand and twenty-four minus eighty-nine. Either the table stopped one step early, or it started from one and two, the usual Fibonacci numbers, not from the two and three that we counted by hand.</td>
+<td>1. Everything fades; the heading 'Find the slip' (Text 32, ORANGE) at the top left.<br>2. At "First answer" <code>9\cdot 2^8=2304</code> (MathTex 40, INK) with a '?' beside it; at "Forgotten" it turns RED; reason (Text 24, RED): 'strings with several pairs are counted several times', and <code>2304&gt;1024</code>.<br>3. At "Second" <code>f(10)=144</code> in INK; at "That is the number of strings without a pair" it turns RED; at "the subtraction is forgotten" the reason: 'the opposite question: subtract from 1024'.<br>4. At "Third" <code>935</code> in INK; at "minus eighty-nine" it grows into <code>1024-89=935</code> with the 89 in ORANGE; at "Either the table stopped one step early" a small row <code>\dots,\ 55,\ 89,\ 144</code> with <code>f(9)</code> under the 89; at "or it started from one and two" the row <code>1,\ 2,\ 3,\ 5,\ \dots,\ 89</code>; at "not from the two and three" the row <code>2,\ 3,\ 5,\ 8,\ \dots,\ 144</code> above it with 'by hand'; the answer turns RED; reason: 'first values by hand: 2 and 3'.</td>
+<td>2304; 144; 935 = 1024 - 89; 89 = f(9) = the tenth number of 1, 2, 3, 5, ...</td>
+</tr>
+<tr>
+<td><code>takeaway</code></td>
+<td>Let us sum up. To count strings that contain a block at least once, count the strings that avoid it and subtract from all. To count those, look at how a string can end: each ending leaves a shorter good string, and that gives a recurrence relation. And the first values are always counted by hand.</td>
+<td>The takeaway card, centred at y -0.2; each row appears when it is named.<br>1. At "count the strings that avoid it" row 1: a small bar in BLUE and ORANGE and 'contain at least once = all - avoid'; at "subtract from all" <code>2^n-f(n)</code>.<br>2. At "look at how a string can end" row 2 opens with two cells, <code>1</code> and <code>0</code>; at "each ending leaves a shorter good string" they grow into the two small block rows (a block and <code>1</code>; a shorter block and <code>1</code>, <code>0</code>); at "that gives a recurrence relation" <code>f(n)=f(n-1)+f(n-2)</code>.<br>3. At "the first values are always counted by hand" row 3: <code>f(1)=2,\ f(2)=3</code> and 'by hand'.</td>
+<td>2^n - f(n); f(n) = f(n-1) + f(n-2); f(1) = 2, f(2) = 3</td>
+</tr>
+<tr>
+<td><code>final_ask</code></td>
+<td>And the final task. Words are written with three letters, a, b and c, and the letters a and b must never stand next to each other. There are three such words of length one and seven of length two: all nine except a b and b a. How many are there of length three: fifteen, seventeen or twenty-one? And what is the rule for any length? Pause the video and try.</td>
+<td>1. The card fades. At "Words are written with three letters" the statement under the title (Text 24, y 2.6): 'words of the letters' <code>a, b, c</code>; at "must never stand next to each other" its second half: <code>a</code> 'and' <code>b</code> 'never next to each other', with the samples <code>ab</code> and <code>ba</code> crossed out in RED beside it.<br>2. At "three such words of length one" row 1 (y 1.7): <code>a</code>, <code>b</code>, <code>c</code> (MathTex 40) and the count <code>3</code> at the right.<br>3. At "seven of length two" row 2 (y 0.8): <code>aa</code>, <code>ac</code>, <code>bb</code>, <code>bc</code>, <code>ca</code>, <code>cb</code>, <code>cc</code> at x from -5.9 to 0.7, 1.1 apart; at "all nine except" the crossed <code>ab</code> and <code>ba</code> fly from the statement to the end of the row; <code>9-2=7</code>.<br>4. At "How many are there of length three" the predict card in RP (centre (4.3, -1.3)): question 'How many words of length 3?'; at "fifteen, seventeen or twenty-one" the options <code>15</code>, <code>17</code>, <code>21</code>; at "the rule for any length" a line under them: 'and the rule for any length?'; at "Pause the video and try" the pause sign pulses.<br>5. After the clip: the ring, 6 s.</td>
+<td>3 words of length 1; 9 - 2 = 7 of length 2</td>
+</tr>
+<tr>
+<td><code>final_answer</code></td>
+<td>Seventeen. Grow the words as we grew the strings. After a, or after b, there are two choices: the same letter again, or c. After c all three letters are allowed. So each of the seven words gives two new ones, fourteen, and each word ending in c gives one more. Those are the three words of length one with a c added. Fourteen plus three, seventeen. Twenty-one allows every letter everywhere. Fifteen removes twelve bad words from twenty-seven, but a b a and b a b were counted twice. For any length: twice the previous number plus the one before it; next come forty-one and ninety-nine. Turning such a rule into a formula is the next topic.</td>
+<td>1. The right-answer mark on <code>17</code>.<br>2. At "After a, or after b, there are two choices" the card fades; under <code>aa</code>, <code>bb</code>, <code>ca</code>, <code>cb</code> two children each (MathTex 30, stacked 0.42 apart): aaa, aac; bbb, bbc; caa, cac; cbb, cbc.<br>3. At "After c all three letters are allowed" under <code>ac</code>, <code>bc</code>, <code>cc</code> three children each: aca, acb, acc; bca, bcb, bcc; cca, ccb, ccc; the third child of each is ORANGE.<br>4. At "each of the seven words gives two new ones" <code>7\cdot 2=14</code> (MathTex 38, left, y -1.3).<br>5. At "each word ending in c gives one more" the three ORANGE children wiggle; <code>+3</code> beside the 14.<br>6. At "Those are the three words of length one" thin arrows from <code>a</code>, <code>b</code>, <code>c</code> of row 1 to <code>ac</code>, <code>bc</code>, <code>cc</code>.<br>7. At "Fourteen plus three" <code>g(3)=2\cdot 7+3=17</code> in BLUE.<br>8. At "Twenty-one allows" RP: <code>7\cdot 3=21</code> in RED; at "Fifteen removes" <code>27-12=15</code> in RED; at "were counted twice" <code>aba</code>, <code>bab</code> and 'counted twice' in ORANGE under it.<br>9. At "For any length" <code>g(n)=2g(n-1)+g(n-2)</code> in a box (MathTex 44, y -2.3); at "next come" the row <code>3,\ 7,\ 17,\ 41,\ 99</code> beside it.<br>10. At "the next topic" the bottom caption 'Next: from a recurrence relation to a formula' (Text 24, MUTED); everything stays; wait 3 s (the closing frame).</td>
+<td>7 x 2 = 14; 3 words end in c (ac, bc, cc); 14 + 3 = 17; 21 = 7 x 3; 15 = 27 - 12 (really 10 bad words; aba and bab counted twice); g(n) = 2g(n-1) + g(n-2); 3, 7, 17, 41, 99</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="54-predict-cards">5.4 Predict cards</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>card</th>
+<th>where</th>
+<th>question</th>
+<th>options</th>
+<th>right</th>
+<th>why the others are wrong (said in the answer beat)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pattern</code></td>
+<td>RP, beside the four columns of the tree</td>
+<td>How many good strings of length 5?</td>
+<td>12; 13; 16</td>
+<td>13</td>
+<td>16 doubles (adds a 0 after every string, also after a 0); 12 continues the differences 1, 2, 3 with a 4, a guess with no reason</td>
+</tr>
+<tr>
+<td><code>rule</code></td>
+<td>RP, the tree dimmed</td>
+<td>How many good strings of length n end in 0?</td>
+<td>f(n-1); f(n-2); f(n)/2</td>
+<td>f(n-2)</td>
+<td>f(n-1) forgets that the symbol before the last 0 is forced to be 1; "half" is false already at length 4 (5 end in 1, 3 in 0)</td>
+</tr>
+<tr>
+<td><code>final</code></td>
+<td>RP, beside the rows of words</td>
+<td>How many words of length 3? And the rule for any length?</td>
+<td>15; 17; 21</td>
+<td>17</td>
+<td>21 = 7 x 3 allows every letter after every word; 15 = 27 - 12 takes away 2 places x 2 pairs x 3 letters, which counts aba and bab twice (there are 10 bad words)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The site's page asks one predict question on this problem: "of the good strings of length 5, how many end in 0: 8, 5, 13". The card <code>pattern</code> asks for the next count before any reason is known, and <code>rule</code> asks the site's question for a general n with the mistakes behind the wrong options named. The same mechanism, three different questions, so a student who does the page after the video still has to think. The widget's button «Կառուցել քայլ առ քայլ» is the video's tree, column by column; the page is the place to try other lengths.</p>
+<h3 id="55-the-final-task">5.5 The final task</h3>
+<p><strong>Statement:</strong> words written with the letters a, b, c in which a and b never stand next to each other (neither ab nor ba). How many are there of length 3, and what is the rule for any length? This is problem 7 of the same sheet: «Քանի բառ կարելի է կազմել a, b, c տառերից, այնպես որ a և b տառերը չլինեն հարևան։» The sheet gives no length; the video asks for length 3 on the card and for the rule. (Read as "each letter once" the answer would be 2, acb and bca; on a sheet about recurrence relations the general length is the natural reading.)</p>
+<p><strong>Card:</strong> 15, 17 or 21.</p>
+<p><strong>Solution on screen</strong> (beat <code>final_answer</code>): the 7 words of length 2 in a row with their children under them. After a or after b: two choices (the same letter, or c). After c: three. So 7 x 2 = 14, plus one more for each word that ends in c; those are the 3 words of length 1 with c added: 17. In general g(n) = 2g(n-1) + g(n-2), g(1) = 3, g(2) = 7: 3, 7, 17, 41, 99. This is the recurrence of problem 5 of the sheet (a_n = 2a_{n-1} + a_{n-2}) with other first values (in fact g(n) = a_n + a_{n+1}), which is the bridge to the next topic: solving a linear recurrence relation (problems 2-5).</p>
+<h3 id="56-find-the-slip">5.6 Find the slip</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>wrong answer on screen</th>
+<th>what it forgot</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>9 x 2^8 = 2304</td>
+<td>a string with several pairs is counted several times (the ten zeros 9 times); 2304 is more than all 1024 strings</td>
+</tr>
+<tr>
+<td>144</td>
+<td>that is f(10), the strings without a pair; the subtraction 1024 - 144 is forgotten</td>
+</tr>
+<tr>
+<td>1024 - 89 = 935</td>
+<td>89 is f(9): the table stopped one step early, or it started from 1, 2 (the usual Fibonacci numbers) instead of the hand-counted 2, 3</td>
+</tr>
+</tbody>
+</table></div>
+<p>Slips met earlier, at the place where they happen: doubling (card <code>pattern</code>, option 16), f(n-1) for the strings that end in 0 (card <code>rule</code>).</p>
+<h3 id="57-takeaway-card">5.7 Takeaway card</h3>
+<ol type="1">
+<li>"Contains the block at least once" = all strings minus the strings that avoid it: 2^n - f(n).</li>
+<li>Avoiding a block: look at how the string ends; each ending leaves a shorter good string: f(n) = f(n-1) + f(n-2).</li>
+<li>The first values are counted by hand: f(1) = 2, f(2) = 3.</li>
+</ol>
+<h3 id="58-length-budget-and-layout-risks">5.8 Length budget and layout risks</h3>
+<!-- budget:v5 -->
+
+<div class="table"><table>
+<thead>
+<tr>
+<th>beat</th>
+<th style="text-align: right;">characters</th>
+<th style="text-align: right;">seconds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hook</code></td>
+<td style="text-align: right;">331</td>
+<td style="text-align: right;">28</td>
+</tr>
+<tr>
+<td><code>naive</code></td>
+<td style="text-align: right;">404</td>
+<td style="text-align: right;">35</td>
+</tr>
+<tr>
+<td><code>complement</code></td>
+<td style="text-align: right;">414</td>
+<td style="text-align: right;">35</td>
+</tr>
+<tr>
+<td><code>tree</code></td>
+<td style="text-align: right;">397</td>
+<td style="text-align: right;">34</td>
+</tr>
+<tr>
+<td><code>pattern_ask</code></td>
+<td style="text-align: right;">176</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr>
+<td><code>pattern_answer</code></td>
+<td style="text-align: right;">486</td>
+<td style="text-align: right;">42</td>
+</tr>
+<tr>
+<td><code>rule_ask</code></td>
+<td style="text-align: right;">253</td>
+<td style="text-align: right;">22</td>
+</tr>
+<tr>
+<td><code>rule_answer</code></td>
+<td style="text-align: right;">520</td>
+<td style="text-align: right;">45</td>
+</tr>
+<tr>
+<td><code>table</code></td>
+<td style="text-align: right;">396</td>
+<td style="text-align: right;">34</td>
+</tr>
+<tr>
+<td><code>check</code></td>
+<td style="text-align: right;">498</td>
+<td style="text-align: right;">43</td>
+</tr>
+<tr>
+<td><code>mistakes</code></td>
+<td style="text-align: right;">485</td>
+<td style="text-align: right;">42</td>
+</tr>
+<tr>
+<td><code>takeaway</code></td>
+<td style="text-align: right;">297</td>
+<td style="text-align: right;">25</td>
+</tr>
+<tr>
+<td><code>final_ask</code></td>
+<td style="text-align: right;">357</td>
+<td style="text-align: right;">31</td>
+</tr>
+<tr>
+<td><code>final_answer</code></td>
+<td style="text-align: right;">640</td>
+<td style="text-align: right;">55</td>
+</tr>
+<tr>
+<td>total</td>
+<td style="text-align: right;">5654</td>
+<td style="text-align: right;">485</td>
+</tr>
+</tbody>
+</table></div>
+<p>Planned range for this video: 5400-5800 English characters, inside the brief's budget. Voice about 8.1 min; with three rings, the pads after 14 beats and the closing hold about 8.5 min. Nothing is padded to reach 9 min. <strong>Cut order</strong> if the Armenian comes out longer: the "half" sentence and picture in <code>rule_answer</code> (-91), the example string in <code>check</code> (keep only the six rows), the row of next values in <code>final_answer</code>.</p>
+<p><strong>Layout risks:</strong></p>
+<ul>
+<li>TR with five columns: 13 leaf rows 0.44 apart with MathTex 30 are close; the counts under the columns sit 0.57 under the lowest leaf. Stubs are drawn for columns 1 to 4 only (7 stubs).</li>
+<li>Column 5 ends at about x 0.2, so RP is 5.6 wide then: numeric cards fit, long text does not. The card <code>rule</code> has formulas as options, which are short.</li>
+<li><code>rule_answer</code> clears the tree to make room for the two block rows (about 6 units wide with their counts); the small "5 and 3" picture at x 5.4 must not touch the <code>f(n-1)</code> at the right end of row A (keep it under x 4.4).</li>
+<li><code>table</code>: ten columns of 1.05 plus the head column are 11.8 wide of the 13.2 available; the arcs must stay above the row of values, not through the digits.</li>
+<li><code>check</code>: the six rows of the ledger and the sum are 4.4 high; the sum line (about 6 wide at MathTex 32) spans RP.</li>
+<li><code>final_answer</code>: rows at y 1.7 (length 1) and 0.8 (length 2), children down to y -0.5, formulas at -1.3 and -2.3, caption at -3.4: the vertical budget is tight; the card of <code>final_ask</code> at x 4.3 must clear the seven columns, which end at x 0.7 (check <code>cc</code> and its three children).</li>
+<li>Digits read aloud ("zero zero one", "one, zero"): the voice may run them together; write them in the Armenian with commas and listen to the first take.</li>
+<li>The letters a, b, c read aloud in the final task (Q13).</li>
+</ul>
+<h3 id="59-new-helpers-in-animationsscenes_discretepy">5.9 New helpers (in <code>animations/scenes/_discrete.py</code>)</h3>
+<ul>
+<li><code>bits(s, size=30, spacing=None, colour_last=True)</code>: a string as one MathTex part per symbol at equal spacing (<code>bits(s)[i]</code> is symbol i); with <code>colour_last</code> the last symbol is BLUE for 1 and ORANGE for 0.</li>
+<li><code>bit_cells(s, w=0.55)</code>: ten framed cells with symbols (built on <code>slots(n, numbers=False)</code>), for <code>hook</code> and <code>naive</code>.</li>
+<li><code>pair_frame(row, i)</code>: the ORANGE rounded frame round symbols i and i + 1 of a <code>bits</code> or <code>bit_cells</code> row.</li>
+<li><code>StringTree(depth=5, xs, top, step)</code>: the tidy left-to-right tree. <code>node(s)</code>, <code>branch(s)</code> (the line into node s, BLUE or ORANGE by its last symbol), <code>stub(s)</code> (the RED stub after a node that ends in 0), <code>column(n)</code>, <code>count(n)</code>; <code>grow(n)</code> returns two lists of animations (the "add a 1" children, then the "add a 0" children and stubs), so the scene can play them at two phrases. Leaf rows are fixed for the full depth, parents at the mean height of their children.</li>
+<li><code>block_row(length_tex, ending)</code>: the site's "shorter good string + fixed ending" row: a BLUE-framed block with its words and one or two symbol cells.</li>
+<li><code>value_table(ns, values)</code>: the two-row table with <code>cell(n)</code>; <code>sum_arcs(table, n)</code> gives the two arcs into cell n.</li>
+<li><code>split_bar(total, part, width)</code>: a bar in two parts to scale with their labels (1024 = 144 + 880).</li>
+<li><code>gap_row(k_ones)</code>: the ones with their gap ticks; <code>drop(zero, gap)</code> gives the animation of a zero into a gap.</li>
+<li><code>children_columns(parents, children)</code>: the row of words with their children stacked under each (final task).</li>
+<li>Pure functions: <code>good_strings(n)</code> (lexicographic, which is the tree's order from top to bottom), <code>pair_positions(s)</code>, <code>abc_words(n)</code>.</li>
+</ul>
+<h3 id="if-the-owner-picks-the-sheets-wording-q9">If the owner picks the sheet's wording (Q9)</h3>
+<p>The sheet asks for the strings with no two neighbouring zeros: 144. The same material in another order: <code>hook</code> states the sheet's sentence and shows the three example strings (the good one marked); <code>tree</code>, <code>pattern</code>, <code>rule</code>, <code>table</code> follow at once and end at 144, boxed; then one beat "and the opposite question": <code>naive</code> (2304) and the subtraction 1024 - 144 = 880; <code>check</code> as now; in <code>mistakes</code> the second slip becomes "880: answered the opposite question". <code>complement</code> shrinks to the definition of f(n). The narration changes in 5 beats; no new picture is needed.</p>
+<hr />
+</details><details open id="how-the-two-videos-connect-to-videos-1-3-and-to-the-site-pages"><summary>How the two videos connect to videos 1-3 and to the site pages</summary>
+<ul>
+<li><strong>To videos 1-3.</strong> Video 4 reuses the binomial reading (C(6,2), A88) and the product rule (2^15; in video 1 the same number 2^15 was a slip, here every line really has two free choices). Its sweep of all 32 choices is the same kind of shot as the sweep of the 28 bar placements in video 2: a claim about "all" is checked by running through all. "Examples are not a proof" (slip 1) meets "a pattern is not a reason" in video 5 (card <code>pattern</code>). Video 5 reuses "a word is a choice of places" from video 1 (binary strings), the overcount that video 3 repaired by inclusion-exclusion (here the overlaps are too tangled, so we count the opposite), and in <code>check</code> the gaps of video 2: there the gaps method was right exactly when two bars may not touch, and here two zeros may not touch.</li>
+<li><strong>To the site, Practice 5.</strong> Notation P, A, B, C, D, E and the layout of the widget; the pentagon and star as on the page. Colours differ in one point (friends orange instead of red). Suggested hookup, as on the analysis page (DECISIONS #40): the clip of <code>sixth</code> before the page's second predict block, the clip of <code>sweep</code> after it; the widget's «Ապացույցը» button repeats <code>machine</code> on the student's own colouring (from P only). A possible page task from the widget's status line: "why are there always at least two such triangles?" (not in the video).</li>
+<li><strong>To the site, Practice 8.</strong> Notation f(n), "good" strings, the split by the last symbol; the page's figure of the two cases is rebuilt in <code>rule_answer</code>, its table in <code>table</code>, its check for n = 3 in <code>complement</code>. The page's typical mistakes (89 and 935, the forgotten subtraction) are the video's slips 2 and 3. The page states the problem as the video does; if Q9 is answered for the sheet's wording, the page needs the same decision.</li>
+</ul>
+</details><details open id="ideas-from-the-brief-kept-moved-replaced"><summary>Ideas from the brief: kept, moved, replaced</summary>
+<div class="table"><table>
+<thead>
+<tr>
+<th>idea in the brief</th>
+<th>what the plan does</th>
+<th>why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V4 final task: why exactly 6 (5 is not enough; add a 6th person to the pentagon and show every choice makes a triangle)</td>
+<td>moved into the body: <code>small</code> (3, 4, 5 people can avoid), <code>sixth</code> (the 6th person's last line is doomed, as the hook of the proof), <code>sweep</code> (all 32 choices, the check), <code>why_six</code> (where the proof uses 6)</td>
+<td>it is the best motivation and the best check of the proof, so it should carry the video instead of following it; it is also the page's own second predict block; a final task should make the student reuse the method</td>
+</tr>
+<tr>
+<td>(new) V4 final task: 17 scientists, three topics</td>
+<td>posed and solved</td>
+<td>the same two steps (one person, Dirichlet's principle, look inside the group) with the video's theorem as the last step; an Olympiad problem a first-year student can now solve</td>
+</tr>
+<tr>
+<td>V5 final task: the sheet's problem 7, pick a length</td>
+<td>kept: length 3 on the card (15, 17, 21), then the rule for any length</td>
+<td>length 3 can be tried in a pause; the rule 2g(n-1) + g(n-2) is found from the same growth picture and is the sheet's problem 5 recurrence</td>
+</tr>
+<tr>
+<td>V5 slips: 2304, wrong first values, the forgotten subtraction</td>
+<td>kept; 2304 is also the discovery that opens the video (<code>naive</code>)</td>
+<td>"more strings than exist" is found by the student before it is called wrong, as 53 against 55 in video 3</td>
+</tr>
+<tr>
+<td>a 6-point coloured complete graph, a growing tree of strings</td>
+<td>both specified (4.9, 5.9)</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+</details><details open id="pipeline-and-checks"><summary>Pipeline and checks</summary>
+<p>As in <code>PLAN.md</code>: this plan and the owner's comments; then per video the Armenian narration <code>animations/narration/&lt;key&gt;.hy.json</code> (lint 0 errors), the scene, <code>check_anchors.py</code>, an import test and a <code>manim --dry_run</code> (<code>_learnings/2026-12-07-0030</code>), a silent draft (<code>draft_narration.py</code>, <code>NARRATION_DRAFT=1</code>), <code>render_check.py --holds</code>. No voice until the owner says so.</p>
+<p><code>python discrete/videos/check_plan_4_5_numbers.py</code>: all colourings of 3, 4, 5 and 6 people, the proof run from every person of every colouring of six, the 32 choices in Gray-code order, the splits of 5, 4 and 16, a colouring of 16 people in three colours without a one-colour triangle; all binary strings up to length 10, the tree columns in their order, the recurrence, the gaps count, the words of a, b, c up to length 10; the narration lengths and the anchor phrases of this file. Not brute-forced: the claim for 17 people and three topics (3^136 pictures): the script checks the two steps of its proof and runs them on 300 random pictures.</p>
+</details><details open id="open-questions"><summary>Open questions</summary>
+<ul>
+<li><strong>Q9:</strong> Practice 8, problem 6: the sheet asks for strings with no two neighbouring zeros (144), the site for strings that contain them (880). The plan follows the site and shows both numbers. Keep it, or use the sheet's wording (the reordering is described under video 5)? Should the site page be changed too?</li>
+<li><strong>Q10:</strong> video 4 colours: friends ORANGE solid, strangers BLUE dashed (the site: red and blue dashed), RED only for wrong. Or the site's red for friends, with wrong things marked by a cross only?</li>
+<li><strong>Q11:</strong> video 4 follows the site's "friends or strangers" («անծանոթներ»); the sheet says "enemies" («թշնամի»). Keep?</li>
+<li><strong>Q12:</strong> the final tasks: 17 scientists and three topics for video 4 (instead of "why exactly 6", which moved into the body), and the sheet's problem 7 with length 3 and the general rule for video 5. Agreed?</li>
+<li><strong>Q13:</strong> spoken forms: the letters P, A, B, C, D, E and a, b, c («պե, ա, բե, ցե, դե, ե»), f(n) («էֆ էն»), and "two zeros in a row" as «երկու հարևան զրո» (sheet, glossary) or «երկու հաջորդական զրո» / «երկու կից զրո» (site).</li>
+<li><strong>Q14:</strong> length: with the measured ratio of 0.99 the brief's 5200-5800 English characters give about 8 min. Video 4 is planned at 6141 (about 9.2 min), video 5 at 5654 (about 8.5 min). Keep, cut to the brief's budget (cut orders in 4.8 and 5.8), or extend video 5?</li>
+<li><strong>Q15:</strong> the two working titles, and the scene keys <code>friends_strangers</code> and <code>double_zero</code>.</li>
+</ul>
+<hr />
+</details><details open id="revisions-after-the-codex-review-and-the-owners-answers-2026-12-07-these-override-the-sections-above"><summary>Revisions after the Codex review and the owner's answers (2026-12-07; these override the sections above)</summary>
+<p>Codex (gpt-6.1-sol, xhigh) reviewed this plan as Fable wrote it: 11 findings, each checked; the numbers are in <code>revisions()</code> of the check script. The owner answered Q9, Q12, Q13 and Q14.</p>
+<p><strong>Owner's answers.</strong></p>
+<ul>
+<li><strong>Q9</strong> ("take the one thats better pedagogically"): video 5 uses the <strong>sheet's wording</strong>, strings with no two neighbouring zeros, answer <strong>144</strong>, with the reorder of "If the owner picks the sheet's wording". Why: it is the question the students are given, and the recurrence (lecture 8's topic) becomes the main event instead of a step; "contains 00" stays as the opposite question, 1024 - 144 = 880, so the complement is still taught. The site page (<code>p8-recurrence.html</code> #p6) answers the opposite question; changing it is a separate, public change put to the owner with the exact edit.</li>
+<li><strong>Q12</strong> ("are u suggesting putting imo level problems for undergad students? :)"): the 17-scientists final task is dropped. Video 4's final task is now a textbook exercise built on the video's theorem: <strong>among 10 people there are 3 mutual friends or 4 mutual strangers.</strong> Predict card: "P has 9 relations. If at most 3 are friends, at least how many are strangers?" options 4, 5, 6 (6 = 9 - 3; 5 is the majority of 9, true but not what the proof needs; 4 is "more than 3"). Solution on screen: case 1, P has at least 4 friends: a friendship among them closes a triangle with P (6 pairs to look at), otherwise the 4 are mutual strangers; case 2, P has at least 6 strangers: the 6-person theorem among them gives 3 mutual friends, or 3 mutual strangers who with P make 4. Codex #1 (the 17-scientists card) is moot.</li>
+<li><strong>Q13:</strong> the letters are read «պե, ա, բե, ցե, դե, ե» (and «ա, բե, ցե» in video 5's task); "two zeros in a row" is «երկու հարևան զրո», the sheet's word.</li>
+<li><strong>Q14:</strong> the lengths stay (about 9.2 and 8.5 min; video 5 grows with the explanations added below).</li>
+<li>Defaults taken without asking: <strong>Q10</strong> friends ORANGE solid, strangers BLUE dashed, RED only for wrong; <strong>Q11</strong> «անծանոթներ» as on the site; <strong>Q15</strong> titles and scene keys as drafted.</li>
+</ul>
+<p><strong>Codex findings and what the build does.</strong></p>
+<ol type="1">
+<li>Video 4 final card with no unique answer: moot (task replaced, above).</li>
+<li>Video 5 <code>rule_ask</code> / <code>rule_answer</code>: "for n ≥ 3" is said aloud and stands on the card and the takeaway formula.</li>
+<li>Video 5 final task: g(n) is defined, and the general argument is shown (each good word of length n-1 extends by the letters allowed after its last one: two after a, two after b, three after c; the words ending in c are the good words of length n-2 with c appended), ending with g(1) = 3, g(2) = 7, g(n) = 2g(n-1) + g(n-2) for n ≥ 3.</li>
+<li>Video 5 <code>check</code> (zeros into the gaps): k zeros leave 10 - k ones and 11 - k gaps, so C(11-k, k); six separated zeros would need 6 + 5 = 11 places, so the ledger stops at k = 5: 1 + 10 + 36 + 56 + 35 + 6 = 144.</li>
+<li>Video 4 <code>small</code> / <code>why_six</code>: the pentagon/star claim is shown at one vertex (its two orange neighbours are joined blue, its two blue neighbours orange), then the same highlight goes round all five vertices.</li>
+<li>The predict card is too wide for a side panel: a compact card variant in <code>_discrete.py</code> (header in two lines, question wrapped, options at Text 24 or more, width set by the panel) instead of shrinking the whole card.</li>
+<li>Length: no cut takes a video under the owner's lengths; video 5 gains the explanations of 3 and 4.</li>
+<li>Animation timing between cues: checked in the silent-draft render (holds and overruns), sweeps shortened where they cannot fit.</li>
+<li>Video 4 <code>small</code>: each diagram appears on its own phrase ("with three", "with four", "even with five").</li>
+<li>Video 5 option 15: built as 2 positions × 2 forbidden pairs × 3 letters = 12 occurrences, aba and bab counted twice, 27 - (12 - 2) = 17.</li>
+<li>Video 4 <code>sweep</code>: the tallies say "orange majority" / "blue majority" (16 / 16) and the voice says the proof picks one triangle per picture; by triangle colour the 32 pictures are 11 orange only, 11 blue only, 10 both.</li>
+</ol>
+</details><script>
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav a'));
+  var targets = links.map(function (a) { return document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))); });
+  links.forEach(function (a, i) {
+    a.addEventListener('click', function () {
+      for (var d = targets[i] && targets[i].closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
+    });
+  });
+  function mark() {
+    var here = -1;
+    targets.forEach(function (t, i) { if (t && t.getBoundingClientRect().top < 120) here = i; });
+    links.forEach(function (a, i) { a.classList.toggle('here', i === here); });
+  }
+  window.addEventListener('scroll', mark, { passive: true });
+  mark();
+})();
+</script></body></html>
