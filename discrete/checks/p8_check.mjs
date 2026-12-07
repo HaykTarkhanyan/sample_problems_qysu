@@ -91,6 +91,7 @@ const F = [0, 1, 1]; for (let k = 3; k <= 20; k++) F.push(F[k - 1] + F[k - 2]);
 for (let k = 1; k <= 14; k++) assert.equal(f(k), F[k + 2], `f(${k}) = F_${k + 2}`);
 n++; console.log("ok  f(n) = F_{n+2} for n = 1..14");
 // typical mistake 4: bases f(1) = 1, f(2) = 2 give 89 at n = 10
-eq(seq(1, 1, 1, 2, 10)[9], 89n, "wrong bases 1, 2: f(10) = 89"); eq(1024 - 89, 935, "wrong answer 935");
+eq(seq(1, 1, 1, 2, 10)[9], 89n, "wrong bases 1, 2: f(10) = 89 (the wrong answer since problem 6 follows the sheet)");
+eq(9 * 2 ** 8, 2304, "step 5: the pair placed 9 ways, 8 free places"); eq(9 * 2 ** 8 > 2 ** 10, true, "2304 > 1024");
 
 console.log(`p8_check: ${n} checks passed in ${Date.now() - t0} ms`);

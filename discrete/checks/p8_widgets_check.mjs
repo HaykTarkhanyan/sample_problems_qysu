@@ -178,7 +178,7 @@ const act = (r, name) => r.querySelector(`[data-act="${name}"]`);
       inN.value = n; inN.fire("input");
       const s = clean(out(r, "summary"), `strings n=${n}`); note("strings summary", s);
       ok(s.includes(`=${2 ** n - P.fRec(n)}$, ուղիղ թվարկմամբ՝ $${2 ** n - P.fRec(n)}\\ \\checkmark$`), s);
-      if (n === 10) ok(s.includes("Խնդիր 6-ի պատասխանն է") && s.includes("=880$"), s);
+      if (n === 10) ok(s.includes("=144$, իսկ ուղիղ") && s.indexOf("Խնդիր 6-ի պատասխանն է") < s.indexOf("պարունակող"), s);
       eq(groups().length, bad ? 3 : 2, "group count");
       eq(groups()[0].children[1].children.length + (n === 1 ? 0 : 0), P.goodStrings(n).filter(x => x.endsWith("1")).length, "ends-in-1 group");
       if (bad) eq(groups()[2].children[1].children.length, Math.max(1, 2 ** n - P.fRec(n)), "bad group (or 'չկան')");

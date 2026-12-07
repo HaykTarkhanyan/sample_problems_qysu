@@ -21,8 +21,12 @@ Newest first. Superseded entries stay, marked as such.
 - **Alternatives rejected:** the site's wording (880) as the main question (answers a question the sheet does not
   ask); "why exactly 6" as video 4's final task (already the site's predict block and now inside the video); writing
   the plans myself (owner wanted Fable).
-- **What would change this:** the owner's review of the drafts; the site page `p8-recurrence.html` #p6 is still in
-  the opposite wording and needs the owner's decision.
+- **Site page, same day:** `p8-recurrence.html` #p6 now asks the sheet's question too (owner on Q16: "whichever one
+  has higher pedagogic value"): statement, hint, idea, step 5 "the opposite question" (with 9·2^8 = 2304 > 1024 as
+  the reason the direct count fails), check, answer 144 (880 in brackets), method box reordered, the exam mistakes
+  ("answered the opposite question"), the widget's "problem 6's answer" note moved to the 144 sentence, its checks
+  and the English translation of the sheet.
+- **What would change this:** the owner's review of the drafts and of the page.
 
 ## 42. Discrete math gets three narrated counting videos, one per problem, with pause prompts and a "your turn" card
 
