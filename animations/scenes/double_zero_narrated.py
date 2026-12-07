@@ -498,7 +498,8 @@ class DoubleZeroNarrated(DiscreteNarrated):
         six = tex(r"k=6:\ 6+5=11>10", 32, RED).next_to(gen, DOWN, buff=0.3)
         self.play(FadeIn(six), run_time=0.6)
         self.until_phrase("Զրոյից հինգ զրոյի համար ստանում ենք")
-        ledger = VGroup(*[tex(rf"\binom{{{11 - k}}}{{{k}}}={comb(11 - k, k)}", 30) for k in range(6)]).arrange(RIGHT, buff=0.3)
+        ledger = VGroup(*[tex(rf"\binom{{{11 - k}}}{{{k}}}={comb(11 - k, k)}", 32) for k in range(6)])
+        ledger.arrange_in_grid(rows=2, cols=3, buff=(0.45, 0.25))   # one row of six was shrunk under MathTex 28
         ledger.next_to(six, DOWN, buff=0.35)
         self.right(ledger, ledger.get_center()[1], x=3.7, left_edge=0.6)
         self.play(LaggedStart(*[FadeIn(x) for x in ledger], lag_ratio=0.4), run_time=2.4)
