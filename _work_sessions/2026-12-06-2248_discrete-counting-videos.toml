@@ -22,7 +22,16 @@ done = [
   "Silent drafts (NARRATION_DRAFT=1) rendered at 480p15: 9:47, 9:06, 10:30; contact sheets reviewed; fixed empty beat openings, long still holds (step counting on the path pieces, boxes for 'the children differ', readings synced to the voice), off-frame captions, the video 3 panel overflow, right-answer marks left behind after their cards",
 ]
 
+done_videos_4_5 = [
+  "Owner picked the next two (Q8): Ramsey for 6 people (Practice 5 §2 #10) and the no-00 strings (Practice 8 #6); Q7 (CLAUDE.md line about reviewers): no change",
+  "Owner's workflow: a Fable agent wrote the detailed plan discrete/videos/PLAN_4_5.md (storyboard with planned animation per beat, English narration, predict cards, slips, final tasks, helper specs) and check_plan_4_5_numbers.py; Codex (gpt-6.1-sol xhigh) reviewed it: 11 findings, all checked (one brute-forced: the 32 sixth-person choices are 11 orange only / 11 blue only / 10 both by triangle colour, 16 / 16 by majority), report in discrete/videos/reviews/",
+  "Fable found and I confirmed on the PDF page: sheet 8 problem 6 asks for strings WITHOUT two neighbouring zeros (144); the PDF text layer drops «չ», so the English translation and the live site page ask the opposite (880)",
+  "Owner: Q9 'take the one thats better pedagigiclly' -> the sheet's wording (144) with 880 as the opposite question; Q12 no olympiad problem -> video 4's final task is 10 people: 3 mutual friends or 4 mutual strangers; Q13 letters «պե, ա, բե, ցե», «հարևան»; Q14 lengths kept; plan revisions section + 12 new checks (173, 0 failures); DECISIONS #43",
+  "Built: narration friends_strangers (18 beats, 6613 characters) and double_zero (14 beats, 5930), lint 0 errors; PeopleGraph (solid + dashed version per line, switched by stroke opacity), mini_star, proof_triangle, one_colour_triangles, compact predict card, HIDDEN kind, phrase_time(), ring placement on any free side in _discrete.py; scenes with 124 and 111 anchors, 0 problems; dry runs caught a 2-D point bug and a pair-key mismatch; silent drafts 9:31 and 8:35",
+]
+
 pending = [
+  "Owner's decision on the site page p8-recurrence.html #p6 (still asks the opposite of the sheet); and an audit of other site problems for a lost «չ» (the plugin's heads-up; offered)",
   "Owner's review of the three silent drafts and of PLAN.html",
   "Voice (owner Q5: not yet); about $0.5 for all three with re-takes when he says so",
   "Publishing (Q4) and the site hookup (clips + tasks on the p6 and p7 pages, DECISIONS #40 pattern)",

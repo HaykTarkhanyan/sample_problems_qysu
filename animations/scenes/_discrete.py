@@ -205,6 +205,148 @@ class DotTriangle(VGroup):
         return Line(pa - d * extend, pb + d * extend, color=color, stroke_width=width)
 
 
+# ---------- people as points, pairs as lines of two kinds (video 4)
+
+FRIEND, STRANGER, UNKNOWN, OFF, INKED, HIDDEN = "friend", "stranger", "unknown", "off", "ink", "hidden"
+KIND_STYLE = {   # (solid colour, solid width, solid opacity, dashed opacity); dashed is BLUE, width 5
+    FRIEND: (ORANGE, 6, 1.0, 0.0), STRANGER: (BLUE, 5, 0.0, 1.0), UNKNOWN: (MUTED, 2.5, 1.0, 0.0),
+    OFF: (MUTED, 2.0, 0.15, 0.0), INKED: (INK, 5, 1.0, 0.0), HIDDEN: (MUTED, 2.5, 0.0, 0.0),
+}
+
+
+def pentagon_points(centre=(-3.5, -0.45), radius=2.15):
+    """A..E at 90, 162, 234, 306, 18 degrees round P, as the site's widget; P at the centre."""
+    c = np.array([centre[0], centre[1], 0.0])
+    pts = {n: c + radius * np.array([np.cos(np.deg2rad(a)), np.sin(np.deg2rad(a)), 0])
+           for n, a in zip("ABCDE", (90, 162, 234, 306, 18))}
+    pts["P"] = c
+    return pts
+
+
+def circle_points(names, centre, radius, start=90):
+    c = np.array([centre[0], centre[1], 0.0])
+    k = len(names)
+    return {n: c + radius * np.array([np.cos(np.deg2rad(start + 360 * i / k)), np.sin(np.deg2rad(start + 360 * i / k)), 0])
+            for i, n in enumerate(names)}
+
+
+class PeopleGraph(VGroup):
+    """Discs at the given points and, for every pair, a holder with a solid and a dashed line between the disc borders.
+    A line changes kind by stroke opacity, colour and width of the two versions (a Transform between a Line and a
+    DashedLine garbles). `kinds({pair: kind})` returns the animations; `fill(u, v, w, color)` the triangle area."""
+
+    def __init__(self, points, disc=0.28, letters=True, stroke=3, letter_size=30):
+        super().__init__()
+        from manim import Circle, DashedLine, MathTex
+        self.names = list(points)
+        self.pts = {n: np.array([p[0], p[1], 0.0] if len(p) == 2 else p, dtype=float) for n, p in points.items()}
+        self.lines = {}
+        group = VGroup()
+        for i, u in enumerate(self.names):
+            for v in self.names[i + 1:]:
+                a, b = self.pts[u], self.pts[v]
+                d = (b - a) / np.linalg.norm(b - a)
+                a2, b2 = a + d * disc, b - d * disc
+                solid = Line(a2, b2, color=MUTED, stroke_width=2.5)
+                dashed = DashedLine(a2, b2, color=BLUE, stroke_width=5, dash_length=0.14).set_stroke(opacity=0)
+                h = VGroup(solid, dashed)
+                self.lines[(u, v)] = h
+                group.add(h)
+        self.line_group = group
+        self.discs = {}
+        dg = VGroup()
+        for n in self.names:
+            c = Circle(radius=disc, color=INK, stroke_width=stroke).set_fill(BG, opacity=1).move_to(self.pts[n])
+            m = VGroup(c, MathTex(n, font_size=letter_size, color=INK).move_to(c)) if letters else VGroup(c)
+            self.discs[n] = m
+            dg.add(m)
+        self.disc_group = dg
+        self.add(group, dg)
+
+    def key(self, u, v):
+        return (u, v) if (u, v) in self.lines else (v, u)
+
+    def line(self, u, v):
+        return self.lines[self.key(u, v)]
+
+    def kind_anims(self, mapping):
+        out = []
+        for (u, v), k in mapping.items():
+            col, w, so, do = KIND_STYLE[k]
+            solid, dashed = self.line(u, v)
+            out += [solid.animate.set_stroke(color=col, width=w, opacity=so), dashed.animate.set_stroke(opacity=do)]
+        return out
+
+    def set_kinds(self, mapping):
+        """The same without animation (for building a picture before it is shown)."""
+        for (u, v), k in mapping.items():
+            col, w, so, do = KIND_STYLE[k]
+            solid, dashed = self.line(u, v)
+            solid.set_stroke(color=col, width=w, opacity=so)
+            dashed.set_stroke(opacity=do)
+        return self
+
+    def all_pairs(self):
+        return list(self.lines)
+
+    def fill(self, u, v, w, color, opacity=0.25):
+        from manim import Polygon
+        poly = Polygon(self.pts[u], self.pts[v], self.pts[w], stroke_width=0, fill_color=color, fill_opacity=opacity)
+        poly.set_z_index(-1)
+        return poly
+
+    def ring(self, u, color=ORANGE, r=0.4):
+        from manim import Circle
+        return Circle(radius=r, color=color, stroke_width=4).move_to(self.pts[u])
+
+    def marker(self, u, r=0.28):
+        """The chosen person: a disc filled INK with the letter in BG."""
+        from manim import Circle, MathTex
+        return VGroup(Circle(radius=r, stroke_width=0).set_fill(INK, opacity=1),
+                      MathTex(u, font_size=30, color=BG)).move_to(self.pts[u])
+
+
+def one_colour_triangles(colouring, names):
+    """All triangles whose three lines have one kind, as (u, v, w, kind); colouring maps sorted pairs to kinds."""
+    from itertools import combinations
+    out = []
+    for u, v, w in combinations(names, 3):
+        ks = {colouring[tuple(sorted(p))] for p in ((u, v), (u, w), (v, w))}
+        if len(ks) == 1:
+            out.append((u, v, w, ks.pop()))
+    return out
+
+
+def proof_triangle(colouring, person, names):
+    """The triangle the video's proof finds from `person`: the bigger group of its lines (3 or more), its first three
+    ends in name order, a line of that kind among them closes a triangle with the person, otherwise the three ends
+    form a triangle of the other kind. Returns (triangle, kind, the three ends, bigger kind)."""
+    others = [n for n in names if n != person]
+    by = {FRIEND: [], STRANGER: []}
+    for n in others:
+        by[colouring[tuple(sorted((person, n)))]].append(n)
+    big = FRIEND if len(by[FRIEND]) >= 3 else STRANGER
+    a, b, c = by[big][:3]
+    for x, y in ((a, b), (a, c), (b, c)):
+        if colouring[tuple(sorted((x, y)))] == big:
+            return (person, x, y), big, (a, b, c), big
+    return (a, b, c), (STRANGER if big == FRIEND else FRIEND), (a, b, c), big
+
+
+def mini_star(kinds, spoke=0.38, centre=ORIGIN, thick=None):
+    """A dot with five spokes of the given kinds (FRIEND solid ORANGE, STRANGER dashed BLUE); `thick` = the kind
+    whose spokes are drawn thicker."""
+    from manim import DashedLine
+    g = VGroup(Dot(centre, radius=0.06, color=INK))
+    for i, k in enumerate(kinds):
+        ang = np.deg2rad(90 + 72 * i)
+        end = np.array(centre) + spoke * np.array([np.cos(ang), np.sin(ang), 0])
+        w = 6 if thick == k else 3.5
+        g.add(Line(centre, end, color=ORANGE, stroke_width=w) if k == FRIEND else
+              DashedLine(centre, end, color=BLUE, stroke_width=w, dash_length=0.07))
+    return g
+
+
 # ---------- cards
 
 def framed(body, pad_w=0.7, pad_h=0.5, color=MUTED):
@@ -232,10 +374,16 @@ def pause_card(question):
 OPTION_LETTERS = ("ա", "բ", "գ")
 
 
-def predict_card(question, options):
+def predict_card(question, options, compact=False):
     """The predict card of plan v2: PAUSE_TEXT, the question and three options lettered ա) բ) գ). Returns
-    (card, rows); rows[i] is VGroup(letter, option) so the scene can mark the right one and tag the wrong ones."""
-    head = VGroup(pause_icon(), label(PAUSE_TEXT, 28, ORANGE)).arrange(RIGHT, buff=0.3)
+    (card, rows); rows[i] is VGroup(letter, option) so the scene can mark the right one and tag the wrong ones.
+    compact=True puts the header on two lines, for side panels about 6 units wide (Codex review of videos 4-5: the
+    one-line header made the card 7.7 units wide, and shrinking it pushed the options under Text 22)."""
+    if compact:
+        words = VGroup(label("Կանգնեցրեք տեսանյութը", 24, ORANGE), label("և փորձեք", 24, ORANGE))
+        head = VGroup(pause_icon(h=0.5), words.arrange(DOWN, buff=0.06, aligned_edge=LEFT)).arrange(RIGHT, buff=0.25)
+    else:
+        head = VGroup(pause_icon(), label(PAUSE_TEXT, 28, ORANGE)).arrange(RIGHT, buff=0.3)
     rows = VGroup(*[VGroup(label(f"{l})", 28, ORANGE), o).arrange(RIGHT, buff=0.25)
                     for l, o in zip(OPTION_LETTERS, options)]).arrange(DOWN, buff=0.3, aligned_edge=LEFT)
     body = VGroup(head, question, rows).arrange(DOWN, buff=0.35)
@@ -290,12 +438,23 @@ class DiscreteNarrated(NarratedScene, HouseScene):
         if gone:
             self.play(*[FadeOut(m) for m in gone], run_time=run_time)
 
+    def phrase_time(self, phrase, lead=0.3):
+        """The scene time at which the voice reaches `phrase` in the current beat (as until_phrase estimates it), for
+        loops that run until a cue; the scene must still call until_phrase with the same literal so check_anchors
+        sees it."""
+        text = self._beats[self._key]["text"]
+        i = text.find(phrase)
+        if i < 0:
+            raise ValueError(f"phrase {phrase!r} not in beat {self._key!r}")
+        return self._t0 + i / len(text) * self._dur - lead
+
     def ring(self, card, seconds=6.0):
         """The thinking time after a predict card's question: an ORANGE ring fills beside the card, then fades."""
         r = Arc(radius=0.32, start_angle=TAU / 4, angle=-TAU, color=ORANGE, stroke_width=7)
-        r.next_to(card, RIGHT, buff=0.25)
-        if r.get_right()[0] > 6.8:                         # no room on the right: put it under the card
-            r.next_to(card, DOWN, buff=0.2)
+        for side in (RIGHT, DOWN, LEFT, UP):               # the first side with room (video 5: under the card it ran off)
+            r.next_to(card, side, buff=0.2)
+            if r.get_right()[0] <= 6.8 and r.get_left()[0] >= -6.8 and r.get_bottom()[1] >= -3.75 and r.get_top()[1] <= 3.1:
+                break
         self.play(Create(r), run_time=seconds)
         self.play(FadeOut(r), run_time=0.3)
 

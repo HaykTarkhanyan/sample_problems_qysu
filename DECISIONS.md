@@ -2,6 +2,28 @@
 
 Newest first. Superseded entries stay, marked as such.
 
+## 43. Discrete videos 4 and 5: planned by a Fable agent, reviewed by Codex, built by Claude; sheet 8 problem 6 in the sheet's wording
+
+- **Date / status:** 2026-12-07, active (owner: "Ramsey + no-00 strings"; "ask fable to create detailed planed for
+  both with planned anumation and eveything then codex reviews it and then u create it"; Q9 "take the one thats
+  better pedagigiclly"; Q12 "are u suggesting putting imo level problems for undergad students? :)"; Q13, Q14).
+- **Decision:** video 4 `FriendsStrangersNarrated` (Practice 5 §2 #10, 6 people, R(3,3) = 6) and video 5
+  `DoubleZeroNarrated` (Practice 8 #6) in the format of #42. The plan (`discrete/videos/PLAN_4_5.md`, 173 number
+  checks) was written by a Fable agent, reviewed by Codex (11 findings, report in `discrete/videos/reviews/`), and
+  the revisions are at the plan's end. Video 5 answers the **sheet's** question, strings with no two neighbouring
+  zeros (144), with "contains 00" (880) as the opposite question; video 4's final task is a textbook exercise
+  (10 people: 3 mutual friends or 4 mutual strangers) instead of the 1964 olympiad problem Fable proposed. Friends
+  ORANGE solid, strangers BLUE dashed, RED stays "wrong".
+- **Why:** the owner chose the workflow; the sheet's wording is the question students are given and makes the
+  recurrence the main event; the olympiad task was too hard for first-year students (owner). Checked on the PDF page:
+  the sheet says «չկան երկու հարևան 0-եր»; the PDF's text layer drops «չ», which is how the English translation and
+  the site page came to ask the opposite.
+- **Alternatives rejected:** the site's wording (880) as the main question (answers a question the sheet does not
+  ask); "why exactly 6" as video 4's final task (already the site's predict block and now inside the video); writing
+  the plans myself (owner wanted Fable).
+- **What would change this:** the owner's review of the drafts; the site page `p8-recurrence.html` #p6 is still in
+  the opposite wording and needs the owner's decision.
+
 ## 42. Discrete math gets three narrated counting videos, one per problem, with pause prompts and a "your turn" card
 
 - **Date / status:** 2026-12-06, active (owner, after a shortlist of 10 ranked by how much an animated walkthrough
