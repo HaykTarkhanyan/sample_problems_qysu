@@ -2,6 +2,34 @@
 
 Newest first. Superseded entries stay, marked as such.
 
+## 44. Optimization video 1 (gradient), round 2: exercise and part in the corner, a close-up, a highlighter, a velocity beat
+
+- **Date / status:** 2026-12-09, active; revisits part (2) of #39 for on-screen text only (owner, on the 720p video:
+  "maybe say that cos 0 is where the value is one ... and that 180 degrees its -1, ... use more colors where they
+  help, ... everything happens in the first quadrant ... perhaps you can have a zoom there, ... when you talk about
+  some thing maybe u highlight in the video, maybe explain a bit better the velocity part, at 4:57 there is short
+  audio cut, ... on the screen somewhere in the corner mention the exercise number and subnumber").
+- **Decision:** in `OptimGradientNarrated`: (1) a small tag in the top right corner, "Exercise 1.1" then
+  "Exercise 1.1 (a)" ... "(f)", following the sheet's parts; the narration still says no numbers. (2) The ascent and
+  descent beats say why: a cosine is at most 1 and equals 1 only at theta = 0, at least -1 and equals -1 only at
+  180 degrees; the formula with cos theta stays on screen from the cosine beat to part (d), and the graph's +-sqrt(13)
+  guides are coloured and flashed. (3) Two framings of the map: the full one for the hook, (a) and the moving point
+  of (e); a close-up of the first quadrant at twice the scale (x1 in [-0.9, 2.2], x2 in [-0.8, 3.3]) for (b)-(d), the
+  tangent check and the summary, entered and left with a frame that grows or shrinks. (4) A highlighter box moves to
+  each formula part as the voice reaches it. (5) A new beat for the velocity (the step to x(t + dt) over dt, the
+  secant turning into the tangent as dt shrinks), and the chain-rule beat says that the product is the directional
+  derivative along the velocity, which must be 0, linking (e) back to (d). (6) More colour: the sign of the rate
+  (orange where f grows, red where it falls) on the cosine graph and the shadow, the gradient's components orange in
+  3 v1 + 2 v2, part titles in the colour of their arrows. (7) The 4:57 cut was inside Gemini's takeaway clip (the
+  level fell from -20 to -54 dBFS within 20 ms at 9.85 s); that beat was voiced again.
+- **Why:** the owner's review. The close-up: on the full map the region where parts (b)-(d) happen was about
+  2 x 2 screen units of a 4.7 x 7 plot.
+- **Alternatives rejected:** a moving camera (it would also zoom the formula panel on the right); one close-up for
+  the whole video (the point running round the f = 2.5 ellipse needs the full map); saying the exercise numbers aloud
+  (the owner asked for the corner only, and #39 took them out of the narration).
+- **What would change this:** the owner's review of the new version; the golden ratio and coordinate videos get the
+  same corner tag and highlighter only if the owner asks (his notes were on video 1).
+
 ## 43. Discrete videos 4 and 5: planned by a Fable agent, reviewed by Codex, built by Claude; sheet 8 problem 6 in the sheet's wording
 
 - **Date / status:** 2026-12-07, active (owner: "Ramsey + no-00 strings"; "ask fable to create detailed planed for

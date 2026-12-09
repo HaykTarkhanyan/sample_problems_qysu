@@ -243,3 +243,9 @@ datetime,model,voice,chars,tokens_in,tokens_audio,audio_s,usd_est,out
 2026-12-05T10:21:07,gemini-3.8-flash-tts,Sadaltager,241,56,493,19.7,0.00447,parabola.wav
 2026-12-05T10:21:12,gemini-3.8-flash-tts,Sadaltager,207,43,386,15.4,0.00350,brent_start.wav
 2026-12-05T10:21:38,gemini-3.8-flash-tts,Sadaltager,268,57,498,19.9,0.00451,caution.wav
+2026-12-09T13:46:51,gemini-3.8-flash-tts,Sadaltager,318,67,649,26.0,0.00587,ascent.wav
+2026-12-09T13:46:59,gemini-3.8-flash-tts,Sadaltager,391,80,719,28.8,0.00651,descent.wav
+2026-12-09T13:47:05,gemini-3.8-flash-tts,Sadaltager,251,63,568,22.7,0.00514,curve.wav
+2026-12-09T13:47:12,gemini-3.8-flash-tts,Sadaltager,298,78,662,26.5,0.00600,velocity.wav
+2026-12-09T13:48:10,gemini-3.8-flash-tts,Sadaltager,372,82,743,29.7,0.00673,chain.wav
+2026-12-09T13:48:16,gemini-3.8-flash-tts,Sadaltager,230,47,433,17.3,0.00392,takeaway.wav
