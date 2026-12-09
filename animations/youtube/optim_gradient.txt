@@ -21,4 +21,4 @@ A worked solution, animated: the gradient of f(x1, x2) = x1² + ½ x2² + x1 x2.
     05:24 Zero instant change is not zero change
 05:49 Summary
 
-🎬 Animation: Manim. Voice: AI (Gemini).
+🎬 Animation: Manim Community Edition (Manim CE v0.22.1). Voice: AI, Google Gemini text-to-speech (model gemini-3.8-flash-tts, voice Sadaltager).
