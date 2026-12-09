@@ -1,0 +1,24 @@
+The gradient and level curves | Optimization exercise 1.1, animated
+---
+A worked solution, animated: the gradient of f(x1, x2) = x1² + ½ x2² + x1 x2. Smoothness, the directional derivative, why the gradient is the direction of steepest ascent and minus the gradient the direction of steepest descent, the directions with no instant change, and why the gradient is perpendicular to the level curves.
+
+⏳ Chapters
+00:00 Why the gradient matters
+00:14 The function and its level curves
+00:35 (a) Is f smooth?
+01:00 (b) Direction of greatest increase
+    01:25 The directional derivative
+    01:41 The gradient at (1, 1)
+    01:58 Gradient times v: a cosine
+    02:13 Turning v once around
+    02:32 cos θ = 1: steepest ascent
+02:58 (c) cos θ = -1: steepest descent
+03:28 (d) Directions with no instant change
+03:49 (e) A point moving on the level curve
+    04:12 Its velocity, as a limit
+    04:39 Chain rule: velocity perpendicular to the gradient
+05:09 (f) The geometric picture
+    05:24 Zero instant change is not zero change
+05:49 Summary
+
+🎬 Animation: Manim. Voice: AI (Gemini).
