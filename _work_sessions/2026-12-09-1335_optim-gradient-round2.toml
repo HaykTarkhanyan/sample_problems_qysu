@@ -1,0 +1,34 @@
+title = "Optimization video 1 (gradient), round 2: owner's notes applied, 1080p render on GCP, YouTube texts and thumbnail"
+date = "2026-12-09"
+time = "13:35"
+areas = ["animations/scenes", "animations/narration", "animations/youtube", "animations/cloud", "lmu_optimization", "DECISIONS.md"]
+done = [
+  "Continued session d0d9dae1 (log 2026-12-04-1519_lmu-optimization-videos.toml). Owner's notes on the 720p gradient video: say cos 0 = 1 and cos 180 = -1, more colour, a zoom on the first quadrant, highlight what the voice talks about, explain the velocity better, a short audio cut at 4:57, exercise and part in a corner",
+  "The 4:57 cut was inside Gemini's takeaway clip (level -20 -> -54 dBFS within 20 ms at 9.85 s), not the render; re-voiced (text changed by one colon). A level scan of all three videos' clips flags many spots, mostly word ends; the 7 sharpest in the other two videos were mapped to video times for the owner to listen to (golden/Brent 0:21.6, 3:47.9, 5:20.8, 6:16.7, 6:56.8; coordinate 0:57.8, 2:00.6)",
+  "Narration: ascent and descent beats rewritten around 'a cosine is never larger than one / smaller than minus one'; curve beat rewritten (t as time, a moving point); new velocity beat (the step to x(t + dt) over dt, the secant turning into the tangent); chain beat links the product to the directional derivative along the velocity, which must be 0 (back to (d)). 6 clips voiced, $0.034",
+  "Scene: two map framings (class View: full map, and a 2x close-up x1 in [-0.9, 2.2], x2 in [-0.8, 3.3] for (b)-(d), the tangent check and the summary, entered with a growing frame); a highlighter box (hl) that moves to each formula part as it is spoken; the corner tag 'Exercise 1.1 (a)'...'(f)' with a check that it never touches the title; sign colours on the cosine graph and the shadow; the cos theta formula kept on screen through (b)-(d); f readout staying 2.50 while the point runs round; recap 0.1 x 3 ~ 0.31 after the sweep",
+  "Two low-quality drafts checked frame by frame (title/tag overlap, '2x1' axis label, '-grad f' spacing, readout gap, (d) panel overflow, label on the descent arrow fixed); holds >= 4 s from 13 (65 s) to 8 (39 s) of 6:08",
+  "1080p30 render on the GCP trial VM (n2-custom-8-16384, split_render 6 chunks): setup 3 min, render 339 s, 11053 frames as planned; VM deleted, video and srt downloaded with MD5 match; about $0.06 of trial credit, nothing charged",
+  "YouTube: animations/youtube/optim_gradient.txt (title, description, 17 chapters at the beat starts, credits Manim CE v0.22.1 and Gemini TTS gemini-3.8-flash-tts voice Sadaltager), description copied to the clipboard; five title options given (T1-T5); thumbnail scene scenes/optim_gradient_thumb.py -> media/youtube/thumb_optim_gradient.jpg",
+  "DECISIONS #44; lmu_optimization/README.md and animations/README.md rows updated",
+]
+pending = [
+  "Owner uploads the gradient video to YouTube himself (folder opened); title still to pick (T1 recommended: 'Why the Gradient Points Uphill, and Why It Is Perpendicular to Level Curves'), then update the first line of animations/youtube/optim_gradient.txt",
+  "Owner's comments on the 1080p page (http://127.0.0.1:8770/r/1dbe650ae4a3/, animations/media/review/optim_gradient_narrated.comments.json): none yet",
+  "Videos 2 and 3 (golden/Brent, coordinate) unchanged since 5 Dec 720p; owner's notes on video 1 may apply to them too (corner tag, highlighter, close-ups); their remaining holds are listed in the 2026-12-04 log",
+  "Bucket gs://qysu-manim-313180 now also holds render_2026-12-09a (code, narration clips, 28 MB video, frames): clean up with the bucket-side check before the trial credit ends (19 Feb 2027)",
+]
+next = [
+  "Read the owner's comments on video 1 and apply them; same pass for videos 2 and 3 if he wants the round 2 features there",
+]
+files = [
+  "animations/scenes/optim_gradient_narrated.py", "animations/scenes/optim_gradient_thumb.py", "animations/narration/optim_gradient.en.json",
+  "animations/youtube/optim_gradient.txt", "animations/tts_ledger.csv", "lmu_optimization/README.md", "animations/README.md", "DECISIONS.md",
+]
+commits = ["123520f", "dd15c4c", "c3e0992", "c3ecd7f"]
+notes = [
+  "Spend today: voice $0.034 (6 clips); GCP about $0.06 of trial credit. Voice total for the three videos so far about $0.37",
+  "soften_breaths can leave a 20 ms click when the 'breath' it turns down follows straight on a word end (velocity.wav at 22.92 s); not a cut, left as is",
+  "A background VM watcher piped through 'sed -u | cut' printed nothing until the end: cut buffers when writing to a file. Keep watcher output unbuffered (no cut/head/tail after the loop)",
+  "render_check --holds lists only 16 pauses unless --frames is raised; use --frames 200 with --skip-render to get every pause for the hold report",
+]
