@@ -3,7 +3,8 @@
 Borrowed from ughegh_amprop's shorts tracker (03_shorts/tools/tracker.py, its DECISIONS #37) at the owner's request
 (2026-12-12: "pls borrow dashbaord from ughegh_amprop and create one for us for planning vids"). As there, progress is
 read from the repo files on every page load, so it cannot drift, and only the plan is stored:
-  idea     a **Vnn. Title.** entry in IDEAS.md (category, hook, top pick, timely: all read from that file)
+  idea     a **Vnn. Title.** entry in IDEAS.md (category, hook, its "*In plain words:*" paragraph, top pick, timely:
+           all read from that file)
   planned  standalone_videos/<folder>/PLAN.md, where <folder>/video.json names the idea: {"id": "V1", ...}
   script   animations/narration/<narration>.hy.json   ("narration" in video.json)
   voiced   animations/media/narration/<narration>/manifest.json (flagged when its texts no longer match the script)
@@ -90,7 +91,7 @@ def read_ideas():
     """{id: {id, title, category, source, hook, top, close, timely, votes}} from IDEAS.md; raises if none parse."""
     text = (HERE / "IDEAS.md").read_text(encoding="utf-8")
     lines = text.splitlines()
-    ideas, section, sub, cur, in_close = {}, "", "", None, False
+    ideas, section, sub, cur, in_close, last, plain = {}, "", "", None, False, None, None
     top, votes, close, timely = [], {}, [], set()     # top and close keep the file's order: that is the ranking
     for line in lines:
         if line.startswith("## "):
@@ -108,11 +109,20 @@ def read_ideas():
             close += [v for v in re.findall(r"V\d+", line) if v not in close]
         if section.startswith("Local and timely"):
             timely.update(re.findall(r"\(?(V\d+)\)?", line))
+        if line.startswith("*In plain words:*") and last is not None:   # the paragraph after an entry
+            plain = last
+            plain["plain"] = line[len("*In plain words:*"):].strip()
+            continue
+        if plain is not None:
+            if line.strip():
+                plain["plain"] += " " + line.strip()
+                continue
+            plain = None
         m = ENTRY.match(line)
         if m and section == "Full list":
             cur = {"id": m.group(1), "title": m.group(2).rstrip("."), "category": sub, "source": m.group(3) or "",
-                   "text": ""}
-            ideas[cur["id"]] = cur
+                   "text": "", "plain": ""}
+            ideas[cur["id"]] = last = cur
             continue
         if cur is not None:
             if not line.strip():
@@ -123,6 +133,7 @@ def read_ideas():
         raise ValueError("no **Vnn. Title.** entries found under '## Full list' in IDEAS.md")
     for i in ideas.values():
         text = i.pop("text")
+        i["notes_full"] = text                      # the technical entry, shown in the dialog under the plain words
         hook = re.search(r"Hook:\s*(.+?)(?=\s(?:Aha|Fresh angle|Angle|Proof|Why):|$)", text)
         # most entries have no "Hook:" label: then the entry's own opening sentences, cut at about 260 characters
         s = hook.group(1) if hook else text

@@ -47,7 +47,7 @@
   .card.top { border-left: 5px solid var(--orange); }
   .card .t { font-weight: 600; }
   .card .k { color: var(--muted); font-size: 12px; }
-  .card .hook { font-size: 12px; color: #3c4043; margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .card .hook { font-size: 12.5px; color: #3c4043; margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
   .badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
   .bd { font-size: 11px; padding: 1px 6px; border-radius: 10px; background: #eef0f3; color: #3c4043; }
   .bd.id { background: #e8ecf8; color: var(--blue); font-weight: 600; } .bd.plan { background: #fff4d6; color: #7a5300; font-weight: 600; }
@@ -78,7 +78,9 @@
   dialog input:not([type=checkbox]), dialog select, dialog textarea { font: inherit; color: var(--ink); padding: 5px 7px; border: 1px solid #c9ccd1; border-radius: 5px; }
   .row { display: flex; gap: 10px; } .row label { flex: 1; }
   .info { font-size: 12.5px; color: #3c4043; background: var(--bg); border-radius: 6px; padding: 7px 9px; }
-  .info div + div { margin-top: 3px; }
+  .info div + div, .info details { margin-top: 5px; }
+  .info .plain { font-size: 13.5px; color: var(--ink); line-height: 1.5; }
+  .info details summary { cursor: pointer; color: var(--blue); }
   .btns { display: flex; gap: 8px; align-items: center; } .sp { flex: 1; }
   .hidden { display: none !important; }
 </style>
@@ -192,7 +194,7 @@ function visible(it) {
   if (cat && it.category !== cat) return false;
   if ($('#top').checked && !(it.top || it.close || it.stage !== 'idea' || POS[it.key])) return false;
   if (!q) return true;
-  return [it.title, it.key, it.hook, it.category, it.p.next_step, it.p.notes].some(x => x && String(x).toLowerCase().includes(q));
+  return [it.title, it.key, it.hook, it.plain, it.category, it.p.next_step, it.p.notes].some(x => x && String(x).toLowerCase().includes(q));
 }
 
 function card(it) {
@@ -212,7 +214,9 @@ function card(it) {
     else if (v.review_rounds && !live) b.push(`<span class="bd ok" title="every owner note has an answer">${v.review_rounds} review rounds, all done</span>`);
   }
   const k = v ? `<div class="k">${esc(v.folder)}${v.draft_at ? ` · draft ${when(v.draft_at)}` : ''}</div>` : `<div class="k">${esc(it.category || '')}</div>`;
-  const hook = it.stage === 'idea' && it.hook ? `<div class="hook">${esc(it.hook)}</div>` : '';
+  // the plain-words explanation of IDEAS.md (owner, 2026-12-12: "i dont fully get what they are"), else the hook
+  const about = it.plain || it.hook;
+  const hook = it.stage === 'idea' && about ? `<div class="hook" title="${esc(about)}">${esc(about)}</div>` : '';
   const next = it.p.next_step ? `<div class="next">Next: ${esc(it.p.next_step)}</div>` : '';
   return `<div class="card${it.top ? ' top' : ''}" data-key="${esc(it.key)}" tabindex="0"><div class="t">${esc(it.title)}</div>${k}<div class="badges">${b.join('')}</div>${hook}${next}</div>`;
 }
@@ -281,7 +285,8 @@ function openEditor(it) {
   let info = '';
   if (it && it.kind === 'idea') {
     info = `<div>${esc(it.category)}${it.source ? ' · from ' + esc(it.source) : ''}${it.votes ? ' · votes: ' + esc(it.votes) : ''}</div>`;
-    if (it.hook) info += `<div>${esc(it.hook)}</div>`;
+    if (it.plain) info += `<div class="plain">${esc(it.plain)}</div>`;
+    if (it.notes_full) info += `<details><summary>Technical notes from IDEAS.md</summary><div>${esc(it.notes_full)}</div></details>`;
     const v = it.video;
     if (v) {
       info += `<div><b>${NAMES[v.stage]}</b> · folder standalone_videos/${esc(v.folder)}${v.plan_doc ? ' (PLAN.md)' : ''}</div>`;
