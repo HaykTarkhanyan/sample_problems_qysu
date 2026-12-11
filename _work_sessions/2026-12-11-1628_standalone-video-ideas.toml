@@ -31,9 +31,10 @@ done = [
   "Scene: hook rewritten (prisoners march in numbered, boxes drop in, slips shuffle, blue/red all-or-nothing, coins, red 0.(30 zeros)79, loops, 31%), rules = details above the bigger numbered block, 50/100, results column in `two`, prisoners below the arrows, chain proof on one line, 2-tag, C_100^60 + note, ring/pile order, 4-box example, 1/x dx, Dzer capital, pause_lines on cards, new teaser; 243 anchors, 0 problems",
   "Draft 3 failed at the last step (PermissionError: draft 2 open in the Windows player); rendered as PrisonersNarrated_v3 with -o; found a draw-order bug (animating box.body / figure[0] / slip[0] draws it over its number: the room lost its numbers) -> fill_body / stroke_body / fill_paper methods animated through the parent; draft 4 (PrisonersNarrated_v4.mp4, 16:13, 31 MB) clean, sent to the phone",
   "Style guide repo: OWNER_ANSWERS A97-A104 (pushed 5d341ac); DEFERRED_TODO: switch the discrete videos to «Դադար տվեք և մտածեք»; two learnings (player lock, submobject draw order)",
+  "Owner's 13 notes on draft 4 (reviews/2026-12-11_owner_draft4_notes.md, D1-D13, each filled): 9 beats reworded, mistakes split into 4 beats with 3 s thinking rings after each claim; 12 clips re-voiced by batch ($0.039), transcription check $0.011; D3 in percent = 28 zeros; D11 checked on Wikipedia (Gál and Miltersen did assume -> 0, before Skyum showed them the cycles) and reworded; draft 5 also fixed the never-shown «?» (FadeIn + Indicate on one mobject, learning 2026-12-11-2320); PrisonersNarrated_v5b.mp4, 16:41, sent as a 15 MB phone copy (30.2 MB is over the 30 MB upload limit)",
 ]
 pending = [
-  "Owner listens to draft 4 at the re-voiced spots (partvum ~2:06, 5:30, 11:26, 12:16; sparven ~3:00; rules ~0:50; final_rule ~15:35) and reviews the rest",
+  "Owner reviews draft 5 (PrisonersNarrated_v5b.mp4); listen at 0:14 (arkgh), the clips Gemini's safety filter would not transcribe (random, groups, four)",
   "Final 1080p render (GCP split render) once the owner is happy",
   "Owner picks further ideas from IDEAS.md; the nardi idea needs 'long or short nardi' first",
 ]
