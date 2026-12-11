@@ -18,13 +18,19 @@ done = [
   "Owner's answers: Q1 prisoners, Q2 Fable review, Q3 'No worries if it gets long', Q4 malicious guard as a comments teaser (added as the last sentence, then its own beat)",
   "Fable review (one agent, read-only, ~16 min): 12 findings + 5 suggestions, report in prisoners_100/reviews/2026-12-11_plan_fable.md; every claim checked first (S8's 5-loop wins with all 10 swaps; T8 with exactly 4 of 28; P(2-loop on 8 boxes) = 151/384; (1/L)(L/100) summed = 1/2; the authors' 'tends to zero' first guess on a Wikipedia mirror; the colleague's name Sven Skyum NOT confirmed, so not named)",
   "Plan version 2: all findings and suggestions applied (return argument completed, new return card, count split into count_all/count_sixty with 'counted twice', T8 + friendly guard + neighbour swap first, fair card with the 1/2 derivation, n..2n in forever, full puzzle statement, rule acted out on the real room, real room's loops beat, bars chart reused, three blocks in four, long loop RED); six beats over 600 characters split (cue drift); 29 beats, 4 cards, 9903 characters = 14.1 min voice, about 14.8 min video; check: 83 checks, 0 failures, 233 anchors, longest still 7.7 s",
+  "Owner: 'make sure the beginning is a hook', 'don't be lazy about animations', start building, cheap low-quality renders, GCP allowed, Gemini batch TTS, tell the cost: cold-open hook (stakes, 10^-27, the 100 boxes flying into their loops with 31%, three promises), random card dropped, rules beat (plan, 83 checks)",
+  "Armenian narration narration/prisoners.hy.json (28 beats, 11,692 chars, style guide: lint 0 errors; «արկղ» for box per A74; «ուստի» varied; «պարզապես» kept, A72)",
+  "tts_gemini.py batch-submit / batch-fetch (Batch API): voice key failed FAILED_PRECONDITION (no billing), GEMINI_API_KEY worked; 28 clips in under 3 min, ~$0.10 (standard would be ~$0.22); soften_breaths + level_narration; 14.8 min of speech",
+  "Scene scenes/prisoners_narrated.py + helpers scenes/_prisoners.py (boxes with lids and slips, prisoner figures, row arrows above/below, ring arrows, mini permutations); 229 anchors, 0 problems; dry run 631 animations clean (took ~12 min); 3 off-frame labels fixed; on-screen Armenian linted (0 errors, 2 hints fixed)",
+  "Owner: inbox note in ughegh_amprop that the Gemini batch is a clever idea: _claude_inbox/2026-12-11-1839_gemini_batch_tts.md (pushed 9c27029); that repo voices its shorts with Gemini TTS too",
+  "DECISIONS #45 (standalone series, V1, cold open, batch TTS)",
 ]
 pending = [
-  "Owner's comments on PLAN.html version 2 (no comments on version 1 or IDEAS.html so far); the length grew from 11.5 to about 15 min with the review's additions (owner said length is fine; cut order is in the plan)",
+  "First -ql render of PrisonersNarrated running (started ~18:50); then review the contact sheet, fix, and show the owner",
   "Owner picks further ideas from IDEAS.md; the nardi idea needs 'long or short nardi' first",
 ]
 next = [
-  "After the owner's OK: the Armenian narration (style guide, lint) and the scene (_prisoners.py helpers), anchors check, dry run, silent draft at 480p15",
+  "Review the -ql draft (contact sheet + a gallery page), fix layout and timing, re-render; a 720p/1080p version on a GCP VM (split render) when the owner is happy",
 ]
 files = [
   "standalone_videos/README.md", "standalone_videos/IDEAS.md", "standalone_videos/IDEAS.html", "standalone_videos/CODEX_IDEAS.md",
@@ -32,7 +38,7 @@ files = [
   "standalone_videos/prisoners_100/check_plan_numbers.py", "standalone_videos/prisoners_100/_reference_veritasium/ (transcript, frames, README; video gitignored)",
   "CLAUDE.md",
 ]
-commits = ["2b3e24c idea lists and this log", "76b3cca V1 plan v1, check script, Veritasium reference, README, CLAUDE.md line", "ac4d0d4 owner's answers Q1-Q4", "the commit after it: plan v2 after the Fable review"]
+commits = ["2b3e24c idea lists and this log", "76b3cca V1 plan v1, check script, Veritasium reference, README, CLAUDE.md line", "ac4d0d4 owner's answers Q1-Q4", "c368f45 plan v2 after the Fable review", "b5bd919 cold-open hook", "91f5a13 narration + batch TTS", "c81b308 scene + helpers + DECISIONS #45"]
 notes = [
   "Codex models cache on 2026-12-11: gpt-6.1-terra is listed first but described as an efficient vision/computer-use model; gpt-6-astra ('complex coding and professional work') was used and accepted",
   "codex exec takes --search as a top-level flag: codex --search exec ...",

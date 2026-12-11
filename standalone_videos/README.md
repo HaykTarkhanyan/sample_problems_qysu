@@ -16,4 +16,4 @@ Same pipeline as the discrete series (`animations/`, DECISIONS #42).
 
 | ID | folder | status |
 |----|--------|--------|
-| V1 | `prisoners_100/` | plan version 2 (`PLAN.md`, 83 checks in `check_plan_numbers.py`), compared with Veritasium (`_reference_veritasium/`), Fable review applied (`reviews/`); waiting for the owner's comments |
+| V1 | `prisoners_100/` | plan v2 + cold-open hook (`PLAN.md`, 83 checks); Armenian narration `animations/narration/prisoners.hy.json` voiced by Gemini batch (14.8 min, ~$0.10); scene `animations/scenes/prisoners_narrated.py`; first -ql draft rendering (2026-12-11) |
