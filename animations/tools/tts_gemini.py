@@ -5,6 +5,12 @@ Usage (from animations/):
                                      [--style "calm university lecturer"]
     uv run python tools/tts_gemini.py beats narration/<scene>.hy.json media/narration/<scene>/
     uv run python tools/tts_gemini.py voices [--lang hy-AM]
+    uv run python tools/tts_gemini.py batch-submit narration/<scene>.hy.json media/narration/<scene>/
+    uv run python tools/tts_gemini.py batch-fetch media/narration/<scene>/ [--wait]
+
+`batch-submit` sends the beats that need a new clip as one Batch API job (half price, done within 24 h, often in
+minutes) and writes batch.json next to the manifest; `batch-fetch` writes the clips and the manifest when the job has
+succeeded (--wait keeps polling every 30 s, for a background run). The ledger rows say "(batch)".
 
 `beats` synthesizes one clip per beat and writes manifest.json (text and duration per beat), which a scene
 based on scenes/narration.py (NarratedScene) reads to play each clip and wait until it has been spoken.
@@ -47,6 +53,11 @@ PRICES = {  # USD per 1M tokens: (text input, audio output)
     "gemini-3.8-flash-tts": (0.50, 9.0),
     "gemini-3.8-flash-lite-tts": (0.50, 6.0),
 }
+# Batch API: half price (pricing page, checked 2026-12-11 via Context7: 3.8 Flash TTS batch $0.25 text / $4.50 audio
+# per 1M tokens through 2026-12-31, doubling from 2027-01-01); results within 24 h, often much sooner.
+PRICES_BATCH = {m: (p_in / 2, p_out / 2) for m, (p_in, p_out) in PRICES.items()}
+AUDIO_TOKENS_PER_S = 25      # ledger: 719 tokens for 28.8 s, 568 for 22.7 s
+CHARS_PER_S = 12.0           # Armenian narration, measured on the voiced videos (lean_riemann/PLAN.md)
 
 (ROOT / "logs").mkdir(exist_ok=True)
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
@@ -179,6 +190,150 @@ def beats(args):
     log.info("manifest %s: %d beats, %.1f s of speech", man_path, len(manifest["beats"]), total)
 
 
+def tts_body(text, voice, style):
+    part = {"text": text}
+    if style:
+        part["speech_metadata"] = {"style": style}
+    return {"contents": [{"role": "user", "parts": [part]}],
+            "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"voice": voice}}}}
+
+
+def batch_submit(args):
+    """Submit every beat that needs a new clip (same reuse rule as `beats`) as ONE Batch API job at half price.
+    Writes OUT_DIR/batch.json (the job name and the requested beats); `batch-fetch` collects the clips later."""
+    spec = json.loads(Path(args.beats_file).read_text(encoding="utf-8"))
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    pending = out_dir / "batch.json"
+    if pending.exists():
+        raise SystemExit(f"{pending} exists: a batch is still open; run batch-fetch first (or delete it after checking)")
+    man_path = out_dir / "manifest.json"
+    old = json.loads(man_path.read_text(encoding="utf-8")) if man_path.exists() else {}
+    same = old.get("voice") == args.voice and old.get("model") == args.model and old.get("style") == args.style
+    todo = [b for b in spec
+            if not (same and old.get("beats", {}).get(b["key"], {}).get("text") == b["text"]
+                    and (out_dir / f"{b['key']}.wav").exists())]
+    if not todo:
+        log.info("all %d beats are up to date, nothing to submit", len(spec))
+        return
+    chars = sum(len(b["text"]) for b in todo)
+    est_s = chars / CHARS_PER_S
+    p_in, p_out = PRICES_BATCH.get(args.model, (0.0, 0.0))
+    est = est_s * AUDIO_TOKENS_PER_S * p_out / 1e6 + chars / 4 * p_in / 1e6
+    log.info("submitting %d of %d beats, %d characters, about %.0f s of speech, about $%.3f at batch prices",
+             len(todo), len(spec), chars, est_s, est)
+    body = {"batch": {"display_name": f"tts-{out_dir.name}-{datetime.now():%Y%m%d-%H%M}",
+                      "input_config": {"requests": {"requests": [
+                          {"request": tts_body(b["text"], args.voice, args.style), "metadata": {"key": b["key"]}}
+                          for b in todo]}}}}
+    key = api_key(args.key_name)
+    resp = request("POST", f"{API}/models/{args.model}:batchGenerateContent", key, body)
+    name = resp.get("name") or resp.get("metadata", {}).get("name")
+    if not name:
+        raise SystemExit(f"no batch name in the response: {json.dumps(resp)[:500]}")
+    pending.write_text(json.dumps({"name": name, "submitted": datetime.now().isoformat(timespec="seconds"),
+                                   "voice": args.voice, "model": args.model, "style": args.style,
+                                   "beats": {b["key"]: b["text"] for b in todo}, "spec": args.beats_file},
+                                  ensure_ascii=False, indent=2), encoding="utf-8")
+    log.info("batch %s submitted; collect with: tools/tts_gemini.py batch-fetch %s", name, out_dir)
+
+
+def find_inlined(obj):
+    """The list of inlined responses wherever the batch status puts it (response.inlinedResponses[.inlinedResponses]
+    or dest.inlinedResponses)."""
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if k == "inlinedResponses":
+                return v.get("inlinedResponses", v) if isinstance(v, dict) else v
+            got = find_inlined(v)
+            if got is not None:
+                return got
+    return None
+
+
+def batch_fetch(args):
+    """Check the open batch of OUT_DIR once (or every 30 s with --wait, for a background run); when it has
+    succeeded, write the clips, merge them into manifest.json and add one ledger row per clip at batch prices."""
+    out_dir = Path(args.out_dir)
+    pend_path = out_dir / "batch.json"
+    if not pend_path.exists():
+        raise SystemExit(f"no open batch in {out_dir}")
+    pend = json.loads(pend_path.read_text(encoding="utf-8"))
+    key = api_key(args.key_name)
+    t0 = time.time()
+    while True:
+        st = request("GET", f"{API}/{pend['name']}", key)
+        state = st.get("metadata", {}).get("state") or st.get("state") or "?"
+        log.info("batch %s: %s, done=%s, %.0f s since this check started", pend["name"], state, st.get("done"),
+                 time.time() - t0)
+        if state in ("JOB_STATE_FAILED", "JOB_STATE_CANCELLED", "JOB_STATE_EXPIRED", "BATCH_STATE_FAILED",
+                     "BATCH_STATE_CANCELLED", "BATCH_STATE_EXPIRED"):
+            raise SystemExit(f"batch ended in {state}: {json.dumps(st.get('error', st))[:800]}")
+        if st.get("done") or state in ("JOB_STATE_SUCCEEDED", "BATCH_STATE_SUCCEEDED"):
+            break
+        if not args.wait:
+            return
+        time.sleep(30)
+    items = find_inlined(st)
+    if items is None:
+        rf = (st.get("response") or {}).get("responsesFile") or (st.get("dest") or {}).get("fileName")
+        if not rf:
+            (out_dir / "batch_status.json").write_text(json.dumps(st, indent=2)[:200000], encoding="utf-8")
+            raise SystemExit(f"batch done but no inlined responses or responses file; status saved to {out_dir}")
+        raise SystemExit(f"results are in a file ({rf}); downloading files is not implemented yet")
+    man_path = out_dir / "manifest.json"
+    old = json.loads(man_path.read_text(encoding="utf-8")) if man_path.exists() else {}
+    same = (old.get("voice") == pend["voice"] and old.get("model") == pend["model"]
+            and old.get("style") == pend["style"])
+    manifest = {"voice": pend["voice"], "model": pend["model"], "style": pend["style"],
+                "beats": dict(old.get("beats", {})) if same else {}}
+    p_in, p_out = PRICES_BATCH.get(pend["model"], (0.0, 0.0))
+    got, failed, total_usd = set(), [], 0.0
+    for it in items:
+        k = (it.get("metadata") or {}).get("key")
+        if k not in pend["beats"]:
+            raise SystemExit(f"a response without a known metadata key: {json.dumps(it)[:300]}")
+        if "error" in it or "response" not in it:
+            failed.append((k, json.dumps(it.get("error", it))[:300]))
+            continue
+        resp = it["response"]
+        inline = resp["candidates"][0]["content"]["parts"][0]["inlineData"]
+        wav = out_dir / f"{k}.wav"
+        wav.write_bytes(to_wav(base64.b64decode(inline["data"]), inline.get("mimeType", "?")))
+        with wave.open(str(wav), "rb") as w:
+            seconds = w.getnframes() / w.getframerate()
+        text = pend["beats"][k]
+        (out_dir / f"{k}.txt").write_text(text, encoding="utf-8")
+        manifest["beats"][k] = {"text": text, "file": wav.name, "seconds": round(seconds, 3)}
+        usage = resp.get("usageMetadata", {})
+        tin, tout = usage.get("promptTokenCount", 0), usage.get("candidatesTokenCount", 0)
+        usd = tin * p_in / 1e6 + tout * p_out / 1e6
+        total_usd += usd
+        new = not LEDGER.exists()
+        with LEDGER.open("a", newline="", encoding="utf-8") as fh:
+            wr = csv.writer(fh)
+            if new:
+                wr.writerow(["datetime", "model", "voice", "chars", "tokens_in", "tokens_audio", "audio_s", "usd_est", "out"])
+            wr.writerow([datetime.now().isoformat(timespec="seconds"), f"{pend['model']} (batch)", pend["voice"],
+                         len(text), tin, tout, f"{seconds:.1f}", f"{usd:.5f}", wav.name])
+        got.add(k)
+        log.info("%s: %.1f s, tokens in %d, audio %d, ~$%.4f", k, seconds, tin, tout, usd)
+    # the manifest lists the beats in the narration's order
+    spec = json.loads(Path(pend["spec"]).read_text(encoding="utf-8")) if Path(pend["spec"]).exists() else []
+    order = [b["key"] for b in spec if b["key"] in manifest["beats"]] or list(manifest["beats"])
+    manifest["beats"] = {k: manifest["beats"][k] for k in order}
+    man_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    missing = sorted(set(pend["beats"]) - got)
+    log.info("batch: %d clips written, ~$%.4f at batch prices; manifest %s", len(got), total_usd, man_path)
+    if failed or missing:
+        for k, e in failed:
+            log.error("beat %s failed: %s", k, e)
+        log.error("beats without a clip: %s (batch.json kept; submit them again with batch-submit after removing it)",
+                  missing)
+        raise SystemExit(1)
+    pend_path.rename(out_dir / f"batch_done_{datetime.now():%Y%m%d-%H%M%S}.json")
+
+
 def voices(args):
     key = api_key(args.key_name)
     q = {"page_size": 1000}
@@ -197,7 +352,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--key-name", default="GEMINI_API_KEY_VOICE")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("say", "beats"):
+    for name in ("say", "beats", "batch-submit"):
         p = sub.add_parser(name)
         if name == "say":
             p.add_argument("text_file")
@@ -208,11 +363,15 @@ def main():
         p.add_argument("--voice", default=DEFAULT_VOICE)
         p.add_argument("--model", default=DEFAULT_MODEL)
         p.add_argument("--style", default=DEFAULT_STYLE)
+    f = sub.add_parser("batch-fetch")
+    f.add_argument("out_dir")
+    f.add_argument("--wait", action="store_true", help="poll every 30 s until the batch ends (run in the background)")
     v = sub.add_parser("voices")
     v.add_argument("--lang", default="")
     args = ap.parse_args()
     t0 = time.time()
-    {"say": say, "beats": beats, "voices": voices}[args.cmd](args)
+    {"say": say, "beats": beats, "voices": voices, "batch-submit": batch_submit,
+     "batch-fetch": batch_fetch}[args.cmd](args)
     log.info("done in %.1f s", time.time() - t0)
 
 
