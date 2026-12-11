@@ -1,0 +1,12 @@
+{
+ "new": [],
+ "items": {
+  "V1": {
+   "priority": 1,
+   "next_step": "1080p cloud render (running 12 Dec), then title, description, thumbnail and upload"
+  }
+ },
+ "release": [
+  "V1"
+ ]
+}

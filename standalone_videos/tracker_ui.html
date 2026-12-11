@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Standalone videos - planner</title>
+<!-- borrowed from ughegh_amprop's shorts tracker (03_shorts/tools/tracker_ui.html), owner 2026-12-12 -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='14' width='40' height='36' rx='6' fill='%230033A0'/%3E%3Cpath d='M46 26l12-7v26l-12-7z' fill='%23F2A800'/%3E%3Ccircle cx='26' cy='32' r='7' fill='%23D90012'/%3E%3C/svg%3E">
+<style>
+  :root { --ink: #1d1d1f; --muted: #6b6f76; --line: #e2e2e5; --bg: #f5f5f7; --blue: #0033A0; --red: #D90012; --orange: #F2A800; --up: #0a7d32; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+  header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; padding: 10px 16px; background: #fff; border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 17px; margin: 0 8px 0 0; }
+  .tabs button { border: 0; background: none; padding: 6px 10px; font: inherit; cursor: pointer; border-bottom: 2px solid transparent; }
+  .tabs button.on { border-color: var(--blue); color: var(--blue); font-weight: 600; }
+  #q { width: 230px; font: inherit; padding: 5px 9px; border: 1px solid #c9ccd1; border-radius: 6px; }
+  #cat { font: inherit; padding: 5px 6px; border: 1px solid #c9ccd1; border-radius: 6px; background: #fff; max-width: 240px; }
+  label.tg { display: flex; align-items: center; gap: 5px; font-size: 13px; }
+  #meta { color: var(--muted); margin-left: auto; font-size: 13px; }
+  button { font: inherit; cursor: pointer; }
+  .btn { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 5px 10px; color: var(--ink); text-decoration: none; }
+  .primary { background: var(--blue); color: #fff; border: 1px solid var(--blue); border-radius: 6px; padding: 6px 14px; }
+  .danger { color: var(--red); border: 1px solid var(--red); background: #fff; border-radius: 6px; padding: 6px 10px; }
+  #summary { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; padding: 9px 16px; background: #fff; border-bottom: 1px solid var(--line); font-size: 13px; }
+  #summary .pipe { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  #summary .pill { padding: 2px 9px; border-radius: 999px; background: #eef0f3; border-left: 4px solid #9aa0a6; }
+  #summary .pill b { font-variant-numeric: tabular-nums; }
+  #summary .arrow { color: #b0b3b8; }
+  #summary a { color: var(--blue); text-decoration: none; }
+  .pill.planned, .col.planned { border-color: #7a8cc4; } .pill.script, .col.script { border-color: var(--blue); }
+  .pill.voiced, .col.voiced { border-color: var(--orange); } .pill.draft, .col.draft { border-color: #c77700; }
+  .pill.final, .col.final { border-color: #00205f; } .pill.live, .col.live { border-color: var(--red); }
+  #err { display: none; margin: 10px 16px 0; padding: 10px 12px; border: 1px solid var(--red); background: #fff1f1; color: #8a0010; border-radius: 6px; white-space: pre-wrap; }
+  #toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #1d1d1f; color: #fff; padding: 8px 14px; border-radius: 6px; display: none; z-index: 9; }
+  main { padding: 12px 16px 40px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+  #board { display: grid; gap: 12px; overflow-x: auto; align-items: start; }
+  .col { background: #ebebef; border-radius: 8px; padding: 8px; border-top: 4px solid #9aa0a6; min-width: 0; }
+  .col h2 { font-size: 14px; margin: 2px 4px 8px; display: flex; justify-content: space-between; gap: 6px; }
+  .col h2 span { color: var(--muted); font-weight: 400; }
+  .col.empty { background: #f0f0f3; } .col.empty .none { color: var(--muted); font-size: 12px; padding: 4px; }
+  .cards { display: flex; flex-direction: column; gap: 8px; max-height: calc(100vh - 210px); overflow-y: auto; padding: 2px; }
+  .add { width: 100%; margin-bottom: 8px; border: 1px dashed #9aa0a6; background: transparent; border-radius: 6px; padding: 5px; }
+  .card { background: #fff; border-radius: 6px; padding: 8px 10px; box-shadow: 0 1px 2px rgba(0,0,0,.08); cursor: pointer; }
+  .card:hover, .card:focus { outline: 2px solid #c8d3ef; }
+  .card.top { border-left: 5px solid var(--orange); }
+  .card .t { font-weight: 600; }
+  .card .k { color: var(--muted); font-size: 12px; }
+  .card .hook { font-size: 12px; color: #3c4043; margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+  .bd { font-size: 11px; padding: 1px 6px; border-radius: 10px; background: #eef0f3; color: #3c4043; }
+  .bd.id { background: #e8ecf8; color: var(--blue); font-weight: 600; } .bd.plan { background: #fff4d6; color: #7a5300; font-weight: 600; }
+  .bd.p1 { background: var(--red); color: #fff; } .bd.p2 { background: var(--orange); color: #1d1d1f; } .bd.p3 { background: #d5d7db; }
+  .bd.wk { background: #e3f1e6; color: #1e5e2c; } .bd.warn { background: #fff; color: var(--red); border: 1px solid var(--red); }
+  .bd.ok { background: #1e7e34; color: #fff; } .bd.star { background: var(--orange); color: #1d1d1f; font-weight: 600; }
+  .bd.close { background: #fff4d6; color: #7a5300; } .bd.timely { background: #e3f1e6; color: #1e5e2c; } .bd.new { background: #3c4043; color: #fff; }
+  .next { margin-top: 5px; font-size: 12px; color: #3c4043; }
+  section h2 { font-size: 16px; margin: 18px 0 8px; }
+  section .hint { color: var(--muted); font-size: 12.5px; margin: -4px 0 8px; }
+  table { border-collapse: collapse; width: 100%; max-width: 1150px; background: #fff; table-layout: fixed; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; }
+  td.act { white-space: nowrap; } td.act button { border: 1px solid var(--line); background: #fff; border-radius: 4px; padding: 0 6px; margin-right: 2px; }
+  td.act button:disabled { opacity: .35; cursor: default; }
+  .st { font-size: 11px; padding: 1px 6px; border-radius: 10px; background: #eef0f3; }
+  .st.planned, .st.script { background: #e8ecf8; } .st.voiced, .st.draft { background: #fff4d6; } .st.final { background: #dfe6f5; } .st.live { background: #fde3e5; }
+  td a { color: var(--blue); text-decoration: none; }
+  details.grp { max-width: 1150px; margin: 0 0 10px; background: #fff; border-radius: 8px; border: 1px solid var(--line); }
+  details.grp > summary { cursor: pointer; padding: 8px 12px; font-weight: 600; }
+  details.grp > summary span { color: var(--muted); font-weight: 400; }
+  details.grp table { border-top: 1px solid var(--line); }
+  dialog { border: 0; border-radius: 10px; padding: 0; width: min(580px, 94vw); box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+  dialog form { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+  dialog h3 { margin: 0; font-size: 17px; }
+  dialog label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
+  dialog label.inline { flex-direction: row; align-items: center; gap: 6px; color: var(--ink); font-size: 14px; }
+  dialog input:not([type=checkbox]), dialog select, dialog textarea { font: inherit; color: var(--ink); padding: 5px 7px; border: 1px solid #c9ccd1; border-radius: 5px; }
+  .row { display: flex; gap: 10px; } .row label { flex: 1; }
+  .info { font-size: 12.5px; color: #3c4043; background: var(--bg); border-radius: 6px; padding: 7px 9px; }
+  .info div + div { margin-top: 3px; }
+  .btns { display: flex; gap: 8px; align-items: center; } .sp { flex: 1; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Standalone videos · planner</h1>
+  <div class="tabs"><button data-tab="board" class="on">Board</button><button data-tab="release">Release plan</button></div>
+  <input id="q" type="search" placeholder="Search title, hook, id or next step" autocomplete="off">
+  <select id="cat" title="Category"><option value="">All categories</option></select>
+  <label class="tg" title="Only the merged top picks of IDEAS.md (and the ones close behind)"><input type="checkbox" id="top"> Top picks only</label>
+  <span id="meta"></span>
+  <button class="btn" id="reload" title="Read the repo files again">Reload</button>
+</header>
+<div id="summary"></div>
+<div id="err"></div>
+<main>
+  <div class="legend" id="legend"><span><span class="bd star">★ top</span> merged top pick of IDEAS.md</span><span><span class="bd close">close behind</span></span><span><span class="bd timely">timely</span> local or seasonal angle</span><span><span class="bd new">new</span> added here, not in IDEAS.md</span><span>Stages are read from the files (PLAN.md, narration, voice clips, renders) on every load; only the plan is stored.</span></div>
+  <div id="board"></div>
+  <section id="release" class="hidden">
+    <h2>Release order</h2>
+    <p class="hint">What goes out next, top first. Released videos leave this list on their own. Reordering is off while a filter is on.</p>
+    <table><colgroup><col style="width:44px"><col><col style="width:100px"><col style="width:150px"><col style="width:30%"><col style="width:96px"></colgroup>
+      <thead><tr><th>#</th><th>Video</th><th>Stage</th><th>Target week</th><th>Next step</th><th></th></tr></thead><tbody id="rel"></tbody></table>
+    <h2>Not in the plan yet</h2>
+    <div id="restGroups"></div>
+    <h2>Live videos</h2>
+    <table><colgroup><col><col style="width:140px"><col style="width:120px"></colgroup>
+      <thead><tr><th>Video</th><th>Published</th><th>Link</th></tr></thead><tbody id="live"></tbody></table>
+  </section>
+</main>
+<div id="toast"></div>
+
+<dialog id="dlg"><form method="dialog" id="form">
+  <h3 id="d-title"></h3>
+  <div id="d-info" class="info"></div>
+  <label id="l-title">Title <input name="title" maxlength="200"></label>
+  <label id="l-hook">Hook (one or two sentences) <textarea name="hook" rows="2"></textarea></label>
+  <div class="row">
+    <label>Priority <select name="priority"><option value="">-</option><option value="1">1 high</option><option value="2">2 normal</option><option value="3">3 low</option></select></label>
+    <label>Target week <input type="week" name="target_week"></label>
+  </div>
+  <label>Next step <input name="next_step" maxlength="300"></label>
+  <label>Notes <textarea name="notes" rows="3"></textarea></label>
+  <label class="inline"><input type="checkbox" name="in_plan"> In the release plan</label>
+  <div class="btns"><button type="button" id="d-del" class="danger">Delete idea</button><span class="sp"></span>
+    <button value="cancel" formnovalidate class="btn">Cancel</button><button value="save" class="primary">Save</button></div>
+</form></dialog>
+
+<script>
+const H = { 'Content-Type': 'application/json', 'X-Tracker': '1' };
+const NAMES = { idea: 'Idea', planned: 'Planned', script: 'Script', voiced: 'Voiced', draft: 'Draft video', final: 'Final', live: 'Live' };
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const $ = s => document.querySelector(s);
+const f = $('#form'), dlg = $('#dlg');
+let S = null, ALL = [], BY = {}, POS = {}, cur = null;
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function when(s) {   // local time; a date-only value stays a date
+  if (!s) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) { const [, m, d] = s.split('-').map(Number); return `${d} ${MON[m - 1]}`; }
+  const t = new Date(s);
+  if (isNaN(t)) return s;
+  const hm = t.toTimeString().slice(0, 5);
+  return t.toDateString() === new Date().toDateString() ? hm : `${t.getDate()} ${MON[t.getMonth()]} ${hm}`;
+}
+function weekLabel(w) {
+  if (!w) return '';
+  const [y, n] = w.split('-W').map(Number);
+  const jan4 = new Date(y, 0, 4), mon = new Date(y, 0, 4 - ((jan4.getDay() + 6) % 7) + (n - 1) * 7);
+  return `wk ${n} (${mon.getDate()} ${MON[mon.getMonth()]})`;
+}
+const mins = s => s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : '';
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : { method: 'POST', headers: H, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({ error: `HTTP ${r.status}` }));
+  if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+  return j;
+}
+function fail(e) { console.error(e); const b = $('#err'); b.textContent = 'Error: ' + e.message; b.style.display = 'block'; }
+function toast(t) { const x = $('#toast'); x.textContent = t; x.style.display = 'block'; setTimeout(() => x.style.display = 'none', 2500); }
+async function load() { try { S = await api('/api/state'); $('#err').style.display = 'none'; fillCats(); render(); } catch (e) { fail(e); } }
+async function savePlan(mutate) {
+  const plan = structuredClone(S.plan);
+  mutate(plan);
+  try { S = await api('/api/plan', { base: S.plan_hash, plan }); $('#err').style.display = 'none'; render(); toast('Saved'); }
+  catch (e) { fail(e); }
+}
+
+const PLANF = ['priority', 'target_week', 'next_step', 'notes'];
+function build() {   // the ideas of IDEAS.md (with their video, if one has a folder) and the new ideas added here
+  ALL = Object.values(S.ideas).map(i => ({ key: i.id, kind: 'idea', ...i, video: S.videos[i.id] || null,
+    stage: (S.videos[i.id] || {}).stage || 'idea', p: S.plan.items[i.id] || {} }));
+  S.plan.new.forEach(n => ALL.push({ key: n.id, id: n.id, kind: 'new', title: n.title, hook: n.hook || '', category: '',
+    stage: 'idea', video: null, p: n }));
+  BY = Object.fromEntries(ALL.map(i => [i.key, i]));
+  POS = {};
+  let n = 0;   // numbers count only what is not out yet
+  S.plan.release.forEach(k => { const it = BY[k]; if (it && it.stage !== 'live') POS[k] = ++n; });
+}
+function fillCats() {
+  const cats = [...new Set(Object.values(S.ideas).map(i => i.category))];
+  const sel = $('#cat'), was = sel.value;
+  sel.innerHTML = '<option value="">All categories</option>' + cats.map(c => `<option>${esc(c)}</option>`).join('');
+  sel.value = was;
+}
+function filtering() { return !!($('#q').value.trim() || $('#cat').value || $('#top').checked); }
+function visible(it) {
+  const q = $('#q').value.trim().toLowerCase(), cat = $('#cat').value;
+  if (cat && it.category !== cat) return false;
+  if ($('#top').checked && !(it.top || it.close || it.stage !== 'idea' || POS[it.key])) return false;
+  if (!q) return true;
+  return [it.title, it.key, it.hook, it.category, it.p.next_step, it.p.notes].some(x => x && String(x).toLowerCase().includes(q));
+}
+
+function card(it) {
+  const b = [], v = it.video, live = it.stage === 'live';
+  b.push(`<span class="bd id">${esc(it.key)}</span>`);
+  if (POS[it.key]) b.push(`<span class="bd plan">#${POS[it.key]} next</span>`);
+  if (it.top) b.push(`<span class="bd star" title="place ${it.rank} of the merged top picks in IDEAS.md">★ top ${it.rank}</span>`);
+  if (it.close) b.push('<span class="bd close">close behind</span>');
+  if (it.timely) b.push('<span class="bd timely" title="IDEAS.md, Local and timely angles">timely</span>');
+  if (it.kind === 'new') b.push('<span class="bd new">new</span>');
+  if (it.p.priority) b.push(`<span class="bd p${it.p.priority}">P${it.p.priority}</span>`);
+  if (it.p.target_week) b.push(`<span class="bd wk">${weekLabel(it.p.target_week)}</span>`);
+  if (v) {
+    if (v.voice_s) b.push(`<span class="bd" title="length of the voice">${mins(v.voice_s)}</span>`);
+    if (v.voice_outdated && !live) b.push('<span class="bd warn" title="the narration changed after the voice was made">voice outdated</span>');
+    if (v.open_notes) b.push(`<span class="bd warn" title="checklist rows in reviews/ with nothing in 'what was done'">${v.open_notes} open notes</span>`);
+    else if (v.review_rounds && !live) b.push(`<span class="bd ok" title="every owner note has an answer">${v.review_rounds} review rounds, all done</span>`);
+  }
+  const k = v ? `<div class="k">${esc(v.folder)}${v.draft_at ? ` · draft ${when(v.draft_at)}` : ''}</div>` : `<div class="k">${esc(it.category || '')}</div>`;
+  const hook = it.stage === 'idea' && it.hook ? `<div class="hook">${esc(it.hook)}</div>` : '';
+  const next = it.p.next_step ? `<div class="next">Next: ${esc(it.p.next_step)}</div>` : '';
+  return `<div class="card${it.top ? ' top' : ''}" data-key="${esc(it.key)}" tabindex="0"><div class="t">${esc(it.title)}</div>${k}<div class="badges">${b.join('')}</div>${hook}${next}</div>`;
+}
+// release order, then priority, then the ranking of IDEAS.md (top picks in their merged order, then close behind)
+const order = (a, b) => (POS[a.key] || 999) - (POS[b.key] || 999) || (a.p.priority || 9) - (b.p.priority || 9)
+  || (a.rank || 999) - (b.rank || 999) || Number(a.key.slice(1)) - Number(b.key.slice(1));
+
+function summary() {
+  const counts = Object.fromEntries(S.stages.map(st => [st, ALL.filter(i => i.stage === st).length]));
+  const pipe = S.stages.map(st => `<span class="pill ${st}">${NAMES[st]} <b>${counts[st]}</b></span>`).join('<span class="arrow">›</span>');
+  const nextUp = S.plan.release.map(k => BY[k]).find(it => it && it.stage !== 'live');
+  const facts = [];
+  if (nextUp) facts.push(`<span>Next in the plan: <a href="#" data-open="${esc(nextUp.key)}"><b>${esc(nextUp.title)}</b></a> (${NAMES[nextUp.stage]}${nextUp.p.next_step ? ': ' + esc(nextUp.p.next_step) : ''})</span>`);
+  const firstIdea = ALL.filter(i => i.stage === 'idea' && !POS[i.key]).sort(order)[0];
+  if (firstIdea) facts.push(`<span>Best unplanned idea by the ranking: <a href="#" data-open="${esc(firstIdea.key)}"><b>${esc(firstIdea.key)} ${esc(firstIdea.title)}</b></a></span>`);
+  $('#summary').innerHTML = `<span class="pipe">${pipe}</span>${facts.join('')}`;
+}
+
+function render() {
+  build();
+  $('#meta').textContent = `Files read ${when(S.generated)}`;
+  summary();
+  const lists = S.stages.map(st => ALL.filter(i => i.stage === st && visible(i)).sort(order));
+  // an empty stage takes a narrow column; Idea always shows for its Add button (as in ughegh's tracker)
+  const cols = S.stages.map((st, n) => [st, lists[n]]).filter(([st, l]) => l.length || st === 'idea' || ALL.some(i => i.stage === st));
+  $('#board').style.gridTemplateColumns = cols.map(([st, l]) => l.length ? (st === 'idea' ? 'minmax(300px, 2fr)' : 'minmax(230px, 1fr)') : '120px').join(' ');
+  $('#board').innerHTML = cols.map(([st, list]) => {
+    const add = st === 'idea' ? '<button class="add" data-act="new-idea">+ Add idea</button>' : '';
+    const body = list.length ? list.map(card).join('') : `<div class="none">${filtering() ? 'none match' : 'empty'}</div>`;
+    return `<div class="col ${st}${list.length ? '' : ' empty'}"><h2>${NAMES[st]} <span>${list.length}</span></h2>${add}<div class="cards">${body}</div></div>`;
+  }).join('');
+
+  const stage = it => `<span class="st ${it.stage}">${NAMES[it.stage]}</span>`;
+  const link = it => `<a href="#" data-open="${esc(it.key)}">${esc(it.key)} ${esc(it.title)}</a>${it.top ? ' <span class="bd star">★</span>' : ''}`;
+  const shown = S.plan.release.map((k, i) => ({ k, i, it: BY[k] })).filter(r => !r.it || r.it.stage !== 'live');
+  const lock = filtering() ? 'disabled' : '';
+  $('#rel').innerHTML = shown.map((r, n) => {
+    if (!r.it) return `<tr><td>${n + 1}</td><td colspan="4">unknown item ${esc(r.k)}</td><td class="act"><button data-act="drop" data-i="${r.i}">✕</button></td></tr>`;
+    if (!visible(r.it)) return '';
+    const prev = shown[n - 1], nxt = shown[n + 1];
+    return `<tr><td>${n + 1}</td><td>${link(r.it)}</td><td>${stage(r.it)}</td><td>${weekLabel(r.it.p.target_week)}</td><td>${esc(r.it.p.next_step || '')}</td>
+      <td class="act"><button data-act="swap" data-i="${r.i}" data-j="${prev ? prev.i : ''}" ${prev && !lock ? '' : 'disabled'} title="Earlier">▲</button><button data-act="swap" data-i="${r.i}" data-j="${nxt ? nxt.i : ''}" ${nxt && !lock ? '' : 'disabled'} title="Later">▼</button><button data-act="drop" data-i="${r.i}" title="Remove from the plan">✕</button></td></tr>`;
+  }).join('') || '<tr><td colspan="6">Nothing planned yet.</td></tr>';
+
+  // not planned: videos already started by stage, then the ideas by category
+  const rest = ALL.filter(i => !POS[i.key] && i.stage !== 'live' && visible(i)).sort(order);
+  const groups = [...['final', 'draft', 'voiced', 'script', 'planned'].map(st => [NAMES[st], rest.filter(i => i.stage === st)]),
+    ...[...new Set(rest.filter(i => i.stage === 'idea').map(i => i.category || 'Added here'))].map(c => [`Ideas: ${c}`, rest.filter(i => i.stage === 'idea' && (i.category || 'Added here') === c)])]
+    .filter(([, l]) => l.length);
+  const colsHtml = '<colgroup><col><col style="width:150px"><col style="width:30%"><col style="width:110px"></colgroup>';
+  $('#restGroups').innerHTML = groups.map(([name, l]) => `<details class="grp"${name.startsWith('Ideas') ? '' : ' open'}><summary>${esc(name)} <span>${l.length}</span></summary><table>${colsHtml}
+      <thead><tr><th>Video or idea</th><th>Target week</th><th>Next step</th><th></th></tr></thead><tbody>${l.map(it => `<tr><td>${link(it)}</td><td>${weekLabel(it.p.target_week)}</td><td>${esc(it.p.next_step || '')}</td>
+      <td class="act"><button data-act="plan-add" data-key="${esc(it.key)}">Add to plan</button></td></tr>`).join('')}</tbody></table></details>`).join('')
+    || `<p class="hint">${filtering() ? 'Nothing matches the filter.' : 'Everything is in the plan.'}</p>`;
+
+  $('#live').innerHTML = ALL.filter(i => i.stage === 'live' && visible(i)).map(it => {
+    const yt = (it.video.published || {}).youtube || {};
+    return `<tr><td>${link(it)}</td><td>${when(yt.at)}</td><td>${yt.url ? `<a href="${esc(yt.url)}" target="_blank" rel="noopener">YouTube</a>` : ''}</td></tr>`;
+  }).join('') || '<tr><td colspan="3">Nothing live yet.</td></tr>';
+}
+
+function openEditor(it) {
+  cur = it;
+  const isNew = !it || it.kind === 'new';
+  $('#d-title').textContent = it ? `${it.key} ${it.title}` : 'New idea';
+  let info = '';
+  if (it && it.kind === 'idea') {
+    info = `<div>${esc(it.category)}${it.source ? ' · from ' + esc(it.source) : ''}${it.votes ? ' · votes: ' + esc(it.votes) : ''}</div>`;
+    if (it.hook) info += `<div>${esc(it.hook)}</div>`;
+    const v = it.video;
+    if (v) {
+      info += `<div><b>${NAMES[v.stage]}</b> · folder standalone_videos/${esc(v.folder)}${v.plan_doc ? ' (PLAN.md)' : ''}</div>`;
+      if (v.beats) info += `<div>Narration: ${v.beats} beats, ${v.chars.toLocaleString('en')} characters${v.voice_s ? `, voice ${mins(v.voice_s)}` : ''}${v.voice_outdated ? ' (voice outdated)' : ''}</div>`;
+      if (v.draft) info += `<div>Draft: ${esc(v.draft)} (${when(v.draft_at)})</div>`;
+      if (v.final) info += `<div>Final: ${esc(v.final)}</div>`;
+      if (v.review_rounds) info += `<div>Owner reviews: ${v.review_rounds} rounds, ${v.open_notes} notes open</div>`;
+    }
+  } else if (it) info = '<div>Added here; not in IDEAS.md yet.</div>';
+  $('#d-info').innerHTML = info;
+  $('#d-info').classList.toggle('hidden', !info);
+  $('#l-title').classList.toggle('hidden', !isNew);
+  $('#l-hook').classList.toggle('hidden', !isNew);
+  $('#d-del').classList.toggle('hidden', !(it && it.kind === 'new'));
+  f.title.required = isNew;
+  const p = it ? it.p : {};
+  f.title.value = isNew && it ? it.title : '';
+  f.hook.value = isNew && it ? (it.hook || '') : '';
+  f.priority.value = p.priority || '';
+  f.target_week.value = p.target_week || '';
+  f.next_step.value = p.next_step || '';
+  f.notes.value = p.notes || '';
+  f.in_plan.checked = !!(it && S.plan.release.includes(it.key));
+  dlg.returnValue = '';
+  dlg.showModal();
+}
+function clean(o) { Object.keys(o).forEach(k => { if (o[k] === '' || o[k] == null) delete o[k]; }); return o; }
+function applyEdit() {
+  const vals = clean({ priority: f.priority.value ? Number(f.priority.value) : null, target_week: f.target_week.value,
+    next_step: f.next_step.value.trim(), notes: f.notes.value.trim() });
+  const inPlan = f.in_plan.checked, it = cur;
+  savePlan(plan => {
+    let key;
+    if (!it) {
+      const used = plan.new.map(i => /^N(\d+)$/.exec(i.id)).filter(Boolean).map(m => +m[1]);
+      key = 'N' + (1 + Math.max(0, ...used));
+      plan.new.push(clean({ id: key, title: f.title.value.trim(), hook: f.hook.value.trim(), ...vals }));
+    } else if (it.kind === 'new') {
+      const n = plan.new.find(x => x.id === it.key);
+      ['hook', ...PLANF].forEach(k => delete n[k]);
+      Object.assign(n, clean({ title: f.title.value.trim(), hook: f.hook.value.trim(), ...vals }));
+      key = it.key;
+    } else {
+      if (Object.keys(vals).length) plan.items[it.key] = vals; else delete plan.items[it.key];
+      key = it.key;
+    }
+    const present = plan.release.includes(key);
+    if (inPlan && !present) plan.release.push(key);
+    if (!inPlan && present) plan.release = plan.release.filter(k => k !== key);
+  });
+}
+dlg.addEventListener('close', () => { if (dlg.returnValue === 'save') applyEdit(); });
+
+document.addEventListener('click', ev => {
+  const t = ev.target.closest('[data-act], [data-open], [data-tab], .card');
+  if (!t) return;
+  if (t.dataset.tab) {
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b === t));
+    $('#board').classList.toggle('hidden', t.dataset.tab !== 'board');
+    $('#legend').classList.toggle('hidden', t.dataset.tab !== 'board');
+    $('#release').classList.toggle('hidden', t.dataset.tab !== 'release');
+    return;
+  }
+  if (t.dataset.open) { ev.preventDefault(); return openEditor(BY[t.dataset.open]); }
+  if (t.classList.contains('card')) return openEditor(BY[t.dataset.key]);
+  const act = t.dataset.act, i = Number(t.dataset.i);
+  if (act === 'new-idea') return openEditor(null);
+  if (act === 'swap') { const j = Number(t.dataset.j); return savePlan(p => { [p.release[i], p.release[j]] = [p.release[j], p.release[i]]; }); }
+  if (act === 'drop') return savePlan(p => { p.release.splice(i, 1); });
+  if (act === 'plan-add') return savePlan(p => { p.release.push(t.dataset.key); });
+});
+$('#d-del').addEventListener('click', () => {
+  if (!cur || !confirm(`Delete idea ${cur.key} "${cur.title}"?`)) return;
+  const id = cur.key;
+  dlg.close();
+  savePlan(p => { p.new = p.new.filter(i => i.id !== id); p.release = p.release.filter(k => k !== id); });
+});
+document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.classList?.contains('card')) openEditor(BY[ev.target.dataset.key]); });
+$('#q').addEventListener('input', () => S && render());
+$('#cat').addEventListener('change', () => S && render());
+$('#top').addEventListener('change', () => S && render());
+$('#reload').addEventListener('click', load);
+window.addEventListener('focus', () => { if (!dlg.open) load(); });   // pick up files changed while away
+load();
+</script>
+</body>
+</html>

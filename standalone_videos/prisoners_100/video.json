@@ -1,0 +1,6 @@
+{
+ "id": "V1",
+ "narration": "prisoners",
+ "scene": "prisoners_narrated.py:PrisonersNarrated",
+ "published": {}
+}
