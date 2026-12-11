@@ -1,0 +1,28 @@
+title = "Standalone video ideas (interesting problems, Josephus-style): own web pass + Codex brainstorm, merged list of 54"
+date = "2026-12-11"
+time = "16:28"
+session_id = "12a21ce9-4598-4712-9b42-b69e1f66c338"
+areas = ["standalone_videos"]
+
+done = [
+  "Inbox: raised the Lean/Riemann plan note (still waiting for approval, untouched)",
+  "Owner's ask: ideas for non-exercise videos on interesting problems, like the Josephus problem ('Jacobus' in the voice note), web search and Codex",
+  "Own pass: 36 ideas with hook, problem, aha, course link; numbers recomputed (100 prisoners 0.3118, 980 * H_980 = 7316 stickers / 1045 packs, Moser 31, derangements, book overhang)",
+  "Web checks: Numberphile Josephus video, Panini 2026 album = 980 stickers, Baek's sofa preprint (arXiv 2411.19826), Noperthedron (arXiv 2508.18475), SoME results pages",
+  "Codex (gpt-6-astra, xhigh, --search, ~16 min): 30 ideas + top 8, given only the brief and the list of existing videos; every viewer-task answer checked (Lights Out 2x3 rank and the Conway sum brute-forced)",
+  "Merged into standalone_videos/IDEAS.md (V1-V54, [both] / [Codex] marks, merged top 12), IDEAS.html opened with html-review",
+]
+pending = [
+  "Owner picks which ideas become videos (comments on IDEAS.html go to IDEAS.comments.json)",
+  "Nardi probability idea needs the owner to say which nardi (long or short) before computing numbers",
+]
+next = [
+  "For the picked ideas: a plan per video like discrete/videos/PLAN_4_5.md (storyboard, predict cards, final task, number check), review, then narration and scenes",
+]
+files = ["standalone_videos/IDEAS.md", "standalone_videos/IDEAS.html", "standalone_videos/CODEX_IDEAS.md", "standalone_videos/codex_prompt.md"]
+commits = ["the commit that adds standalone_videos/ and this log"]
+notes = [
+  "Codex models cache on 2026-12-11: gpt-6.1-terra is listed first but described as an efficient vision/computer-use model; gpt-6-astra ('complex coding and professional work') was used and accepted",
+  "codex exec takes --search as a top-level flag: codex --search exec ...",
+  "Riemann rearrangement already has a scene (scenes/series_rearrangement.py); Codex suggested it because the README table does not list it",
+]
