@@ -51,6 +51,36 @@ Manim Community Edition scenes for the course pages. A finished video is copied 
    `uv run python tools/non_essential/check_anchors.py scenes/<scene>.py narration/<scene>.hy.json` finds such a
    phrase (and missing or unplayed beats) before any voice or render is paid for.
 
+5. **Batch voice for whole videos** (DECISIONS #45): `uv run python tools/tts_gemini.py --key-name GEMINI_API_KEY
+   batch-submit narration/<scene>.hy.json media/narration/<scene>/`, then `... batch-fetch media/narration/<scene>/
+   --wait` (half price, minutes in practice; `--force KEY ...` re-voices beats whose text did not change). The voice
+   key has no billing, so the batch needs `--key-name GEMINI_API_KEY`, placed before the subcommand. The 100 prisoners
+   video (16:41, 12,363 characters) cost $0.10 for all 28 clips and $0.04-0.08 per later round.
+6. **Listen for swallowed words.** Gemini drops letters in long words in the middle of a sentence («պարտվում» came
+   out «պարտում», «սպառվեն» «պարվեն», «արկղ» was swallowed in «միայն հիսուն արկղ և պետք է գտնի»). After every
+   TTS run: `uv run python tools/non_essential/transcribe_check.py narration/<scene>.hy.json media/narration/<scene>/
+   --keys <changed beats>` (~$0.001 a clip) lists script words the transcript lacks. It normalises small slips and
+   Gemini's safety filter refuses some clips (prisoners, guards), so name those spots to the owner for a listen.
+   Fix by rewording so the word ends its sentence (where the voice slows down), then re-voice with `--force`.
+
+What the owner corrected in the narration of the 100 prisoners video (notes N1-N27 on draft 2, D1-D13 on draft 4,
+in `standalone_videos/prisoners_100/reviews/`), as rules for the next videos:
+- The hook states the whole problem with its stakes in the first 20-30 seconds, then the surprise; teasers only after.
+- Read long numbers the way a person reads them aloud: «զրո ամբողջ, զրո, զրո, զրո, և այդպես քսանութ հատ զրո, հետո
+  յոթանասունինը տոկոս է». Count digits in the unit you say: as a percent, 2^-100 has 28 zeros after the point, as a
+  probability 30.
+- Say the small arithmetic step instead of skipping it: 50/100 = 1/2; "divided by all 100! arrangements" before
+  1/60; 4! = 24 before "24 arrangements"; the integral as ∫ 1/x dx.
+- Do not explain the same thing twice (the zeros were explained in the hook and again in the next beat).
+- A hard step is shown first on one small concrete case (one arrangement of 4 boxes before all 24).
+- After a question or a claim the viewer should test ("find the mistake"), give them silence: end the beat there and
+  let `ring()` run 3 s before the answer beat (`until_phrase` cannot insert silence inside one clip).
+- Claims about history and people: check a source and keep its nuance (the problem's authors guessed "the chance goes
+  to 0" before they knew the cycle strategy, not after).
+- Wording the owner fixed is recorded in the style guide (OWNER_ANSWERS A97-A109): «Դադար տվեք և մտածեք»,
+  «ինֆորմատիկայի մասնագետ», «լոգարիթմ երկու», «գրեթե երբեք», «ազատ կարձակվեն», «Որոշ մանրամասներ», «նույն ցիկլի
+  վրա», a capital «Ձեր» on screen.
+
 Videos written by Codex: `tools/non_essential/codex_video_prompt.py <key>` prepares the session (brief, topic, book
 pages, the `codex exec` command); the topics are in `tools/non_essential/codex_video_topics.toml`, in book order.
 

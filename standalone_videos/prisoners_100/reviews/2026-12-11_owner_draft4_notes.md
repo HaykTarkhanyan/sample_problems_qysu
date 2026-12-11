@@ -45,3 +45,18 @@ Verbatim:
 | D11 | 10:16 are we sure the authors thought the chance goes to 0? || Checked: Wikipedia (History) says 'Initially, Gál and Miltersen assumed that the winning probability quickly tends to zero with increasing number of players', until their colleague Sven Skyum pointed them to the cycle strategy. The old line suggested they doubted the cycle strategy itself; now: «... սկզբում ենթադրել էին, որ բանտարկյալների քանակն աճելիս հաղթելու հավանականությունն արագ ձգտում է զրոյի, մինչև որ գործընկերը նրանց ցույց տվեց ցիկլերի ռազմավարությունը» |
 | D12 | 12:40 add a y axis || Both histograms have a y axis in % of the 10 000 games (4 %, 8 % for guessing; 10 %, 20 %, 30 % for loops) |
 | D13 | 13:25 a small pause after the claims || The beat is split in four: claim 1, a 3 s thinking ring, why; claim 2 (now ending «Որտե՞ղ է սխալը։»), a 3 s ring, why; then 1.5 s before «Ամփոփենք» |
+
+## Found later by the layout check (2026-12-12), not by the owner
+
+The first run of `tools/non_essential/layout_check.py` (DECISIONS #46) on draft 5 found 6 real overlaps that no draft
+review had caught. They were fixed in the scene without being asked; the owner then chose to keep them and verify
+them on a draft (draft 6):
+
+| ID | time | problem | fix |
+|----|------|---------|-----|
+| L1 | 0:24 | the coins above the heads covered the numbers of the row above (90 numbers) | coins on the heads, radius 0.07 |
+| L2 | 0:34 | the red 0.(28 zeros)79...% touched the third ring of boxes | moved 1.1 to the right |
+| L3 | 2:24 | prisoner 1's and 2's arrows ended on the box numbers | arrows from the head to the bottom of the box |
+| L4 | 10:23 | "width 1, height 1/k" lay across the y axis and started at the frame edge | left-aligned on its bar, pointer straight down |
+| L5 | 14:48 | slip 8 sat on a ring arrow | slips outside the ring, away from its centre |
+| L6 | 15:29 | "100 prisoners, 50 tries" ran into a circle | the two circles moved down by 0.45 |

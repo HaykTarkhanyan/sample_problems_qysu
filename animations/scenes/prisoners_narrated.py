@@ -22,9 +22,9 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from manim import (  # noqa: E402
-    DOWN, LEFT, RIGHT, UP, Arc, Brace, Circle, Circumscribe, Create, Cross, Dot, FadeIn, FadeOut,
+    DOWN, LEFT, RIGHT, UP, Arc, Arrow, Brace, Circle, Circumscribe, Create, Cross, Dot, FadeIn, FadeOut,
     FadeTransform, Indicate, LaggedStart, Line, MathTex, Polygon, Rectangle, ReplacementTransform, Restore,
-    RoundedRectangle, Square, Succession, SurroundingRectangle, Transform, VGroup, VMobject, Wiggle, TAU,
+    RoundedRectangle, Square, Succession, SurroundingRectangle, Transform, VGroup, VMobject, Wiggle, TAU, normalize,
 )
 
 from _discrete import (  # noqa: E402
@@ -196,6 +196,7 @@ class PrisonersNarrated(DiscreteNarrated):
         # owner, draft 4 (D1): «արկղ» was swallowed mid-sentence, so the sentence now ends on it
         self.until_phrase("Յուրաքանչյուր բանտարկյալ պետք է գտնի իր համարը")
         walker = prisoner(1, h=0.85).move_to(self.toks[0])
+        self.allow_overlap(walker, beat=True)                     # it steps out of the block, over token 1
         self.play(FadeIn(walker, scale=0.5), run_time=0.3)
         self.play(walker.animate.move_to([0.25, -0.3, 0]), run_time=0.6)
         qm = tag("?", 44, ORANGE).next_to(walker, UP, buff=0.12)
@@ -219,7 +220,8 @@ class PrisonersNarrated(DiscreteNarrated):
                   run_time=0.6)
         self.until_phrase("Պատահական գուշակելով")
         rng = random.Random(510)
-        self.coins = VGroup(*[coin(0.08, ORANGE if rng.random() < 0.5 else MUTED).move_to(t.get_top() + UP * 0.03)
+        # layout check, 2026-12-12: coins above the heads covered the numbers of the row above; on the head they don't
+        self.coins = VGroup(*[coin(0.07, ORANGE if rng.random() < 0.5 else MUTED).move_to(t[1].get_center())
                               for t in self.toks])
         for c in self.coins:
             c.save_state()
@@ -229,7 +231,7 @@ class PrisonersNarrated(DiscreteNarrated):
         # owner, draft 4 (D3): read like a number, in percent: 2^-100 = 7.89e-31 = 0.(28 zeros)789 %
         self.until_phrase("զրո ամբողջ, զրո, զրո, զրո")
         zeros = MathTex(r"0.", r"\underbrace{00\ldots0}_{28}", r"79\ldots\%", font_size=58, color=RED)
-        zeros.move_to([RX, 2.25, 0])
+        zeros.move_to([RX + 1.1, 2.25, 0])                          # layout check: at RX it touched the third ring
         self.play(FadeIn(zeros, scale=1.8), dim(VGroup(self.toks, self.coins), 0.22), run_time=0.6)
         self.play(Wiggle(zeros, scale_value=1.12, rotation_angle=0.02 * TAU, n_wiggles=4), run_time=0.6)
         self.until_phrase("Եվ այնուամենայնիվ կա ռազմավարություն")
@@ -410,8 +412,11 @@ class PrisonersNarrated(DiscreteNarrated):
         self.rp(r1, 1.8, x=2.3, width=3.8)
         self.play(FadeIn(r1), run_time=0.5)
         self.until_phrase("յուրաքանչյուրը բացում է իր համարով արկղը")
-        a1 = straight_arrow(p1, b1, ORANGE)
-        a2 = straight_arrow(p2, b2, ORANGE)
+        # layout check, 2026-12-12: centre to centre, the tips ended on the box numbers; now they stop at the boxes
+        a1 = Arrow(p1.get_top(), b1.body.get_bottom(), color=ORANGE, stroke_width=4, buff=0.1, tip_length=0.18,
+                   max_tip_length_to_length_ratio=0.25)
+        a2 = Arrow(p2.get_top(), b2.body.get_bottom(), color=ORANGE, stroke_width=4, buff=0.1, tip_length=0.18,
+                   max_tip_length_to_length_ratio=0.25)
         self.play(Create(a1), Create(a2), run_time=0.6)
         self.until_phrase("Եթե թղթիկները դասավորված են")
         s1, s2 = b1.slip(1, BLUE), b2.slip(2, BLUE)
@@ -1188,8 +1193,9 @@ class PrisonersNarrated(DiscreteNarrated):
         self.play(FadeIn(axes), LaggedStart(*[GrowFromEdge(b, DOWN) for b in bars], lag_ratio=0.03), run_time=1.2)
         self.until_phrase("նրա մակերեսը հենց այդ գումարելին է")
         b0 = bars[10]
-        wl = tag("լայնություն 1, բարձրություն 1/k", 20, INK).next_to(b0, UP, buff=0.8)
-        ar = Line(wl.get_bottom(), b0.get_top(), color=INK, stroke_width=2, buff=0.05)
+        # layout check, 2026-12-12: centred on the bar, the label ran over the y axis to the frame edge
+        wl = tag("լայնություն 1, բարձրություն 1/k", 20, INK).next_to(b0, UP, buff=0.8).align_to(b0, LEFT)
+        ar = Line([b0.get_center()[0], wl.get_bottom()[1], 0], b0.get_top(), color=INK, stroke_width=2, buff=0.05)
         self.play(b0.animate.set_fill(ORANGE, opacity=1), FadeIn(wl), Create(ar), run_time=0.7)
         self.until_phrase("Յուրաքանչյուր սյուն գտնվում է")
         xs = np.linspace(49.0, 100, 120)
@@ -1517,7 +1523,9 @@ class PrisonersNarrated(DiscreteNarrated):
         guard = prisoner(None, h=0.9, color=MUTED, show_number=False).move_to([-0.4, 2.3, 0])
         self.play(FadeIn(guard, shift=LEFT * 0.4), run_time=0.5)
         self.until_phrase("նայել բոլոր արկղերի մեջ")
-        slips = [b.slip(T8[i], size=30) for i, b in self.t8.items()]
+        mid = np.mean([b.get_center() for b in self.t8.values()], axis=0)    # slips outside the ring: above a box
+        slips = [b.slip(T8[i], size=30, side=normalize(b.get_center() - mid))  # they sat on the ring's arrows
+                 for i, b in self.t8.items()]
         self.play(*[FadeIn(s, shift=UP * 0.15) for s in slips], run_time=0.5)
         self.play(*[FadeOut(s) for s in slips], run_time=0.5)
         self.until_phrase("փոխել երկու արկղի թղթիկները տեղերով")
@@ -1585,8 +1593,8 @@ class PrisonersNarrated(DiscreteNarrated):
         b2 = Line(q, p + np.array([0.9, -0.9, 0]), color=ORANGE, stroke_width=3).add_tip(tip_length=0.14)
         self.play(Transform(a1, b1), Transform(a2, b2), run_time=0.8)
         self.until_phrase("ցիկլը կտրում է երկու մասի")
-        cut = VGroup(Circle(radius=0.45, color=BLUE, stroke_width=3).move_to([5.6, 2.3, 0]),
-                     Circle(radius=0.3, color=BLUE, stroke_width=3).move_to([6.35, 1.7, 0]))
+        cut = VGroup(Circle(radius=0.45, color=BLUE, stroke_width=3).move_to([5.6, 1.85, 0]),   # under the label
+                     Circle(radius=0.3, color=BLUE, stroke_width=3).move_to([6.35, 1.25, 0]))
         self.play(FadeIn(cut), run_time=0.5)
         self.until_phrase("Փոխենք մեկ և հինգ համարի արկղերի թղթիկները")
         self.play(FadeOut(VGroup(sch, cut, self.t100)), run_time=0.3)

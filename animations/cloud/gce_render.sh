@@ -47,7 +47,13 @@ fc-list | grep -i "arial" || { echo "==== Arial missing from fontconfig ===="; e
 curl -LsSf https://astral.sh/uv/install.sh | sh
 export PATH=/root/.local/bin:$PATH
 mkdir -p /root/w && cd /root/w
-gcloud storage cp gs://$B/code.tar.gz .
+# the run's own code archive (gs://$B/$OUT/code.tar.gz) wins over the shared one at the bucket root: several sessions
+# use this bucket, and one overwriting the root archive while another VM boots would render the wrong code
+if gcloud storage ls "gs://$B/$OUT/code.tar.gz" > /dev/null 2>&1; then
+  gcloud storage cp "gs://$B/$OUT/code.tar.gz" .
+else
+  gcloud storage cp gs://$B/code.tar.gz .
+fi
 tar xzf code.tar.gz
 # narrated scenes need their voice clips, which live in the gitignored media/: gs://$B/$OUT/narration.tar.gz holds
 # media/narration/<scene>/ (WAVs + manifest.json) relative to animations/

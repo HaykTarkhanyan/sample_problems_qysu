@@ -108,6 +108,29 @@ one object for the whole video (S stays blue). No other colours, no gradients, n
 - Scenes derive from `HouseScene` (in `_template.py`): after every `play` / `wait` it logs a manim WARNING for
   any mobject that sticks out of the frame, and `render_check` prints these warnings. This catches content
   that is entirely off-screen, which the pixel check cannot see.
+- **Overlaps are checked by a tool, not only by eye** (owner, 2026-12-12: "the overlap and overall visual check" is
+  what matters most; in the 100 prisoners video 10 of the owner's 40 review notes were layout, and some overlaps
+  were missed on contact sheets). `tools/non_essential/layout_check.py` runs the scene with every animation skipped
+  (no render, no voice) and `HouseScene` checks each moving `play` for: two texts overlapping (`text-text`), a line
+  or curve through a text (`line-in-text`), a line entering a frame drawn around a text (`line-in-frame`), between
+  different top-level mobjects (a box and its own number are one group and may overlap). Each finding comes with its
+  time and beat. Run it before the first render and after every round of changes; with `--video` it also puts the
+  frame of every finding on a sheet with the two boxes outlined, and the last frame of every beat on another.
+  Target: 0 findings, or each remaining one marked as intended in the scene with `self.allow_overlap(mob)`.
+  ```bash
+  uv run python tools/non_essential/layout_check.py scenes/<file>.py <Scene>                  # minutes, no render
+  uv run python tools/non_essential/layout_check.py scenes/<file>.py <Scene> --video <mp4>    # + sheets to read
+  ```
+  It cannot judge what only pixels show: low contrast (an orange number on a yellow chip), something drawn under
+  a filled shape, a crowded but non-overlapping screen. That is what the beat sheet is for.
+- Every plot has both axes with tick values, and its ranges cover all the data drawn (100 prisoners, draft 4: a
+  y axis ended at 0.6 while the curve started at 1; two histograms had no y axis at all).
+- Text stays off lines and arrows: a label goes beside an arrow, numbers and labels never sit on arrow paths or on
+  the heads of figures (owner notes N10, N16 on the 100 prisoners draft 2).
+- A number on a filled shape must stay readable at 480p: bold and filling the shape (the prisoners' numbers on
+  their yellow bodies were hard to read until they were `\mathbf` at 0.34 of the figure's height, N4).
+- One idea per screen: when a proof needs a long chain of steps, lay it out on one line from left to right, with
+  the objects it does not need moved aside, instead of drawing every arrow over the whole picture (N15).
 
 ## Pacing
 
@@ -181,6 +204,10 @@ last frame, `EDGE: side` and a red outline = content touches the frame border, `
 8. Flow: one change at a time; each step held long enough (`held` at least 1.5 s); the final frame shows the
    takeaway and is not `EMPTY`.
 9. Consistency: the title stays, captions stay in one slot.
+10. Long narrated videos: read `layout_check --video`'s two sheets, not only evenly spaced frames. `findings_NN.png`
+    shows every overlap with its two boxes outlined (fix it or mark it with `allow_overlap`); `beats_NN.png` shows the
+    settled last frame of every beat: look there for crowding, contrast, missing axes, leftovers from earlier beats
+    and things hidden under others. Then the owner's timestamps, one frame each.
 
 ## Gotchas
 
@@ -204,6 +231,20 @@ Found while building `render_check`:
 - `--still` renders only the final state; it says nothing about overlaps during the video.
 - The pixel check cannot see content that is entirely off-screen (no pixels); that is what `HouseScene` is for.
 - In `MathTex` write `<` and `>` directly; `\lt` / `\gt` are only for the HTML pages (KaTeX).
+
+Found in the 100 prisoners video (2026-12-11, `_learnings/` of that date):
+
+- Never animate a part of a group alone (`box.body.animate.set_fill(...)`, `fig[0].animate...`): `play` adds the
+  part to the scene again as its own mobject, so it is drawn over its siblings and the box numbers vanish. Give the
+  group a method and animate the group: `box.animate.fill_body(RED, 0.55)` (`Box`, `Figure`, `Slip` in
+  `scenes/_prisoners.py`).
+- Never put two animations of the same mobject in one `play`: `self.play(FadeIn(qm), Indicate(qm))` leaves `qm`
+  invisible (Indicate copies the faded start). `FadeIn(qm, scale=1.8)` alone, or Indicate in the next `play`.
+- `set_opacity` also fills stroke-only curves; to dim, set fill and stroke opacity separately (`dim()`).
+- A video open in the Windows player is locked: the next render of the same name fails at the very end
+  (PermissionError in `scene_file_writer.py`). Render each draft to its own name: `manim ... -o <Scene>_v5`.
+- Files sent to the phone (SendUserFile) may be at most 30 MB: a 16-minute 480p draft is ~31 MB, so send a copy
+  re-encoded with `ffmpeg -crf 28` (~15 MB).
 - Manim writes its caches (`media/Tex`, `media/texts`) relative to the current folder whenever a `Text` or
   `MathTex` is built, even in a plain Python test. Run everything from `animations/`, where `media/` is
   gitignored; from `scenes/` it creates an untracked `scenes/media/`.

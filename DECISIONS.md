@@ -2,6 +2,32 @@
 
 Newest first. Superseded entries stay, marked as such.
 
+## 46. Overlaps in videos are found by a check in HouseScene, run without rendering (`layout_check.py`)
+
+- **Date / status:** 2026-12-12, active (owner, after five drafts of the 100 prisoners video: "pls try to update our
+  files based on iterations and mistakes - one thing thats definietly important i guess is the overlap and overall
+  visual check").
+- **Decision:** with `HOUSE_LAYOUT=1`, `HouseScene` (`animations/scenes/_template.py`) checks every `play` that moves
+  something for three kinds of overlap between different top-level mobjects: text on text, a line or curve through a
+  text, a line entering an unfilled frame around a text. `tools/non_essential/layout_check.py` runs a scene with every
+  animation skipped (split_render's clock patch, so times match a render), lists each finding with its time and beat,
+  and, given a video, makes a sheet with one frame per moment (boxes outlined) and a sheet with the last frame of every
+  beat. Intended overlaps are marked in the scene (`allow_overlap(mob)`, `beat=True` for one beat, `layout_ok = True`
+  on a helper class). AUTHORING.md, "Layout", makes it a step before the first render and after every round of fixes.
+- **Why:** 10 of the owner's 40 notes on drafts 2 and 4 were layout, and the contact sheets (36 frames of a 16-minute
+  video) missed some that the owner then found. The first run on draft 5 found 189 overlaps at 45 moments; 6 were real
+  and had been missed in every draft (coins covering 90 prisoner numbers at 0:24, the red number touching a ring at
+  0:34, arrow tips on box numbers at 2:24, a label across the y axis at 10:23, a slip on a ring arrow at 14:48, a label
+  into a circle at 15:29); the rest were intended. After the fixes and marking slips: 56 findings at 23 moments, all
+  intended. Cost: 242 s for the 16:41 video on the laptop (6 s for the 14 s template), against ~6 min for a 480p render.
+- **Alternatives rejected:** more frames on contact sheets (still by eye, and each frame costs reading); a pixel check
+  per mobject (render each mobject alone and intersect the masks: exact, but a render per mobject per moment);
+  bounding boxes of whole top-level mobjects (a box and its own number would always collide, a ring's bounding box
+  covers its empty middle).
+- **What would change this:** many false findings in a new video (then tighten the rules or the shrink margins), or a
+  real overlap the owner finds that the rules cannot see (low contrast, something under a filled shape, crowding: the
+  beat sheet is for those, and a new rule may be worth adding).
+
 ## 45. Standalone videos on interesting problems; V1 = 100 prisoners, cold-open hook, voiced through the Gemini Batch API
 
 - **Date / status:** 2026-12-11, active (owner: "a few on some interesting topics or some interesting problems with

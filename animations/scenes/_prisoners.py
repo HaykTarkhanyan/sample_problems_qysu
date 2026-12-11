@@ -115,7 +115,10 @@ class Figure(VGroup):
 
 
 class Slip(VGroup):
-    """A slip: [0] paper, [1] number. Recolour with `slip.animate.fill_paper(...)`, for the same reason."""
+    """A slip: [0] paper, [1] number. Recolour with `slip.animate.fill_paper(...)`, for the same reason.
+    It always sits on or over its box, so the layout check (HouseScene) does not report its overlaps."""
+
+    layout_ok = True
 
     def fill_paper(self, color, opacity=1.0):
         self[0].set_fill(color, opacity=opacity)
