@@ -25,13 +25,20 @@ done = [
   "Owner: inbox note in ughegh_amprop that the Gemini batch is a clever idea: _claude_inbox/2026-12-11-1839_gemini_batch_tts.md (pushed 9c27029); that repo voices its shorts with Gemini TTS too",
   "DECISIONS #45 (standalone series, V1, cold open, batch TTS)",
   "Draft 1 at -ql rendered in 9.5 min (925 s video): 8 visual bugs found on the contact sheets (rules wall over text, prisoner 2 left over, lids left open after the walk, count rows vs brace, win box off the frame, empty opener of forever, English in the takeaway, 7 7 > 4); fixed; draft 2 rendered in 6 min with no edge warnings, frames checked",
+  "Owner's 27 notes on draft 2 stored verbatim with a checklist (standalone_videos/prisoners_100/reviews/2026-12-11_owner_draft2_notes.md, N1-N27, each filled with what was done); owner away, no questions asked",
+  "Narration: 15 beats rewritten (hook states the problem and the 30 zeros, rules = details, 50/100 = 1/2, informatikayi masnaget, Dadar tveq ev mtaceq, chain proof explained, first-box wording, 4-box check explained, logaritm erku, grete erbeq, aranc vochmi ban aselu, closing question); lint 0 errors; second batch: 20 clips (15 changed + 5 forced re-takes for partvum, sparven, the 14:52 glitch) for $0.079 in under 4 min (tts_gemini.py batch-submit --force)",
+  "transcribe_check.py (ported from ughegh_amprop): all clips transcribed by Gemini ($0.042 in all); flagged words come back right, but the tool normalises and Gemini's safety filter blocks 6-7 clips, so the owner still has to listen at the listed spots",
+  "Scene: hook rewritten (prisoners march in numbered, boxes drop in, slips shuffle, blue/red all-or-nothing, coins, red 0.(30 zeros)79, loops, 31%), rules = details above the bigger numbered block, 50/100, results column in `two`, prisoners below the arrows, chain proof on one line, 2-tag, C_100^60 + note, ring/pile order, 4-box example, 1/x dx, Dzer capital, pause_lines on cards, new teaser; 243 anchors, 0 problems",
+  "Draft 3 failed at the last step (PermissionError: draft 2 open in the Windows player); rendered as PrisonersNarrated_v3 with -o; found a draw-order bug (animating box.body / figure[0] / slip[0] draws it over its number: the room lost its numbers) -> fill_body / stroke_body / fill_paper methods animated through the parent; draft 4 (PrisonersNarrated_v4.mp4, 16:13, 31 MB) clean, sent to the phone",
+  "Style guide repo: OWNER_ANSWERS A97-A104 (pushed 5d341ac); DEFERRED_TODO: switch the discrete videos to «Դադար տվեք և մտածեք»; two learnings (player lock, submobject draw order)",
 ]
 pending = [
-  "Owner reviews draft 2 (media/videos/prisoners_narrated/480p15/PrisonersNarrated.mp4, 15:25, 28 MB; opened on the PC and sent to the phone)",
+  "Owner listens to draft 4 at the re-voiced spots (partvum ~2:06, 5:30, 11:26, 12:16; sparven ~3:00; rules ~0:50; final_rule ~15:35) and reviews the rest",
+  "Final 1080p render (GCP split render) once the owner is happy",
   "Owner picks further ideas from IDEAS.md; the nardi idea needs 'long or short nardi' first",
 ]
 next = [
-  "Review the -ql draft (contact sheet + a gallery page), fix layout and timing, re-render; a 720p/1080p version on a GCP VM (split render) when the owner is happy",
+  "Apply the owner's notes on draft 4; then 1080p on a GCP VM (split render, gcp-compute skill), YouTube title/description/thumbnail",
 ]
 files = [
   "standalone_videos/README.md", "standalone_videos/IDEAS.md", "standalone_videos/IDEAS.html", "standalone_videos/CODEX_IDEAS.md",
