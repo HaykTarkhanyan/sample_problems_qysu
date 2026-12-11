@@ -36,3 +36,12 @@ datetime,model,what,tokens_in,tokens_out,usd_est
 2026-12-11T19:57:39,gemini-3.8-flash,tts_check_takeaway.wav,1002,267,0.00175
 2026-12-11T19:57:49,gemini-3.8-flash,tts_check_final_ask.wav,1084,290,0.0019
 2026-12-11T19:57:56,gemini-3.8-flash,tts_check_final_rule.wav,498,119,0.00082
+2026-12-11T23:05:16,gemini-3.8-flash,tts_check_hook.wav,1382,363,0.0024
+2026-12-11T23:05:24,gemini-3.8-flash,tts_check_rules.wav,697,154,0.0011
+2026-12-11T23:05:46,gemini-3.8-flash,tts_check_count_sixty.wav,1236,360,0.00228
+2026-12-11T23:06:04,gemini-3.8-flash,tts_check_simulate.wav,475,117,0.0008
+2026-12-11T23:06:19,gemini-3.8-flash,tts_check_forever.wav,1022,293,0.00187
+2026-12-11T23:06:25,gemini-3.8-flash,tts_check_mistakes.wav,274,52,0.0004
+2026-12-11T23:06:30,gemini-3.8-flash,tts_check_mistakes_fix1.wav,299,75,0.00051
+2026-12-11T23:06:38,gemini-3.8-flash,tts_check_mistakes_two.wav,498,117,0.00081
+2026-12-11T23:06:42,gemini-3.8-flash,tts_check_mistakes_fix2.wav,286,57,0.00043
