@@ -16,4 +16,4 @@ Same pipeline as the discrete series (`animations/`, DECISIONS #42).
 
 | ID | folder | status |
 |----|--------|--------|
-| V1 | `prisoners_100/` | plan version 1 (`PLAN.md`, checked by `check_plan_numbers.py`), compared with Veritasium's video (`_reference_veritasium/`); waiting for the owner's answers Q1-Q4 |
+| V1 | `prisoners_100/` | plan version 2 (`PLAN.md`, 83 checks in `check_plan_numbers.py`), compared with Veritasium (`_reference_veritasium/`), Fable review applied (`reviews/`); waiting for the owner's comments |

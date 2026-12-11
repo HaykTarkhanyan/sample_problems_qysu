@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Standalone video V1: 100 prisoners and 100 boxes (plan, version 1)</title><style>
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Standalone video V1: 100 prisoners and 100 boxes (plan, version 2)</title><style>
 :root { color-scheme: light dark; --text: #1f2328; --muted: #59636e; --line: #d1d9e0; --soft: #f6f8fa; --link: #0033a0; }
 @media (prefers-color-scheme: dark) { :root { --text: #e6edf3; --muted: #9198a1; --line: #3d444d; --soft: #161b22; --link: #79a6ff; } }
 body { margin: 0 auto; max-width: 980px; padding: 24px 16px 64px; color: var(--text); background: Canvas;
@@ -25,8 +25,8 @@ code { background: var(--soft); border-radius: 4px; padding: 1px 5px; font-size:
 pre { background: var(--soft); border-radius: 6px; padding: 12px; overflow-x: auto; }
 pre code { padding: 0; }
 img { max-width: 100%; }
-</style></head><body><h1 id="standalone-video-v1-100-prisoners-and-100-boxes-plan-version-1">Standalone video V1: 100 prisoners and 100 boxes (plan, version 1)</h1>
-<p><strong>Status:</strong> version 1, 2026-12-11, written by Claude in the format of <code>discrete/videos/PLAN_4_5.md</code>, then compared with Veritasium's video on the owner's request (section "Against Veritasium's video"). Not yet seen by the owner, not reviewed. Every number below is checked in <code>check_plan_numbers.py</code> next to this file (run from the repo root: 66 checks, 0 failures; it also counts the narration of every beat against the budget table, checks all 178 quoted anchor phrases against the narration of their beat, and finds the longest stretch without an anchored step, 7.7 s). No scene, narration file or render exists yet.</p>
+</style></head><body><h1 id="standalone-video-v1-100-prisoners-and-100-boxes-plan-version-2">Standalone video V1: 100 prisoners and 100 boxes (plan, version 2)</h1>
+<p><strong>Status:</strong> version 2, 2026-12-11. Version 1 was written by Claude in the format of <code>discrete/videos/PLAN_4_5.md</code>, compared with Veritasium's video on the owner's request, and reviewed by a Fable agent (the owner's choice, Q2; report in <code>reviews/2026-12-11_plan_fable.md</code>). Version 2 applies that review: every finding was checked first (section "Review log" at the end). Every number below is checked in <code>check_plan_numbers.py</code> next to this file (run from the repo root: 83 checks, 0 failures; it also counts the narration of every beat against the budget table, checks all 233 quoted anchor phrases against the narration of their beat, and finds the longest stretch without an anchored step, 7.7 s). The owner's answers Q1-Q4 are at the end. No scene, narration file or render exists yet.</p>
 <div class="table"><table>
 <thead>
 <tr>
@@ -41,50 +41,44 @@ img { max-width: 100%; }
 <td>V1 of <code>standalone_videos/IDEAS.md</code>: 100 prisoners each open 50 of 100 boxes; all must find their own number</td>
 <td>following the loops wins with probability 1 - (1/51 + ... + 1/100) = 0.3118, and never less than 1 - ln 2 = 0.3069</td>
 <td><code>prisoners</code> / <code>PrisonersNarrated</code></td>
-<td>about 11.5 min (Q3)</td>
+<td>about 15 min (owner: length is fine, Q3; version 1 was 11.5)</td>
 </tr>
 </tbody>
 </table></div>
-<nav><strong>Contents</strong><ul><li><a href="#read-first-three-things-found-while-planning">Read first: three things found while planning</a></li><li><a href="#against-veritasiums-video-the-owner-likes-its-explanation">Against Veritasium's video (the owner likes its explanation)</a></li><li><a href="#the-format">The format</a></li><li><a href="#goal-and-misconceptions">Goal and misconceptions</a></li><li><a href="#working-title">Working title</a></li><li><a href="#layout">Layout</a></li><li><a href="#beats">Beats</a></li><li><a href="#predict-cards">Predict cards</a></li><li><a href="#the-final-task">The final task</a></li><li><a href="#find-the-slip">Find the slip</a></li><li><a href="#takeaway-card">Takeaway card</a></li><li><a href="#length-budget">Length budget</a></li><li><a href="#layout-risks">Layout risks</a></li><li><a href="#new-helpers">New helpers</a></li><li><a href="#pipeline-and-checks">Pipeline and checks</a></li><li><a href="#open-questions">Open questions</a></li></ul></nav><details open id="read-first-three-things-found-while-planning"><summary>Read first: three things found while planning</summary>
-<p><strong>F1. Facts behind the story.</strong> The puzzle was posed by Anna Gal and Peter Bro Miltersen in a 2003 paper on data structures (ICALP 2003). Eugene Curtin and Max Warshauer proved in 2006 (Mathematical Intelligencer 28) that no plan beats the loop strategy. The video says the second fact in one sentence (beat <code>forever</code>) and does not prove it. Both rest on MathWorld and Wikipedia; the original papers were not read. The anecdote in <code>random_answer</code> (Miltersen did not find the plan himself until a colleague pointed it out, and left it as an exercise in the paper) is Veritasium's (transcript 2:30-3:00), not checked elsewhere.</p>
+<nav><strong>Contents</strong><ul><li><a href="#read-first-three-things-found-while-planning">Read first: three things found while planning</a></li><li><a href="#against-veritasiums-video-the-owner-likes-its-explanation">Against Veritasium's video (the owner likes its explanation)</a></li><li><a href="#the-format">The format</a></li><li><a href="#goal-and-misconceptions">Goal and misconceptions</a></li><li><a href="#working-title">Working title</a></li><li><a href="#layout">Layout</a></li><li><a href="#beats">Beats</a></li><li><a href="#predict-cards">Predict cards</a></li><li><a href="#the-final-task">The final task</a></li><li><a href="#find-the-slip">Find the slip</a></li><li><a href="#takeaway-card">Takeaway card</a></li><li><a href="#length-budget">Length budget</a></li><li><a href="#layout-risks">Layout risks</a></li><li><a href="#new-helpers">New helpers</a></li><li><a href="#pipeline-and-checks">Pipeline and checks</a></li><li><a href="#review-log-fable-review-of-version-1-2026-12-11">Review log (Fable review of version 1, 2026-12-11)</a></li><li><a href="#open-questions">Open questions</a></li></ul></nav><details open id="read-first-three-things-found-while-planning"><summary>Read first: three things found while planning</summary>
+<p><strong>F1. Facts behind the story.</strong> The puzzle was posed by Anna Gál and Peter Bro Miltersen in a 2003 paper on data structures (ICALP 2003). Eugene Curtin and Max Warshauer proved in 2006 (Mathematical Intelligencer 28) that no plan beats the loop strategy; the video says this in one sentence (beat <code>forever</code>) and does not prove it. The anecdote in <code>random_answer</code> (Miltersen did not find the plan himself until a colleague pointed it out) is told by Veritasium (2:30-3:00), by a Utah State course page and, per the Fable review, by Wikipedia, which names the colleague (Sven Skyum); my own search did not confirm the name, so the video says "a colleague". Wikipedia's history (mirror text checked) also says the two authors first assumed the winning chance quickly tends to zero (used in <code>forever</code>). These rest on MathWorld, Wikipedia and secondary pages; the original papers were not read.</p>
 <p><strong>F2. The simulation uses 10,000 games, not 1,000.</strong> With seed 509, 1,000 games give exactly 300 wins (30.0%), which sits below the 30.7% the video calls a floor one beat later; a careful viewer would see a contradiction that is only noise. 10,000 games give 3,150 wins (31.5%). The counter runs on a log axis as in <code>coin_frequency.py</code>.</p>
-<p><strong>F3. "Never below 30.7%" gets a real proof, for free.</strong> The usual telling says the chance "tends to" 1 - ln 2. The bar for 1/k spans [k-1, k] and lies under the curve 1/x there, so 1/(n+1) + ... + 1/(2n) &lt; ln 2 for every n: the prisoners win with probability above 1 - ln 2 for any number of prisoners, not only in the limit. This is one picture (beat <code>forever</code>) and links the video to the integral test in analysis.</p>
+<p><strong>F3. "Never below 30.7%" gets a real proof, for free.</strong> The usual telling says the chance "tends to" 1 - ln 2. The bar for 1/k spans [k-1, k] and lies under the curve 1/x there, so 1/(n+1) + ... + 1/(2n) &lt; ln 2 for every n, and the area from n to 2n is ln 2 for every n: the prisoners win with probability above 1 - ln 2 for any number of prisoners, not only in the limit. One picture (beat <code>forever</code>), and a link to the integral test in analysis.</p>
 </details><details open id="against-veritasiums-video-the-owner-likes-its-explanation"><summary>Against Veritasium's video (the owner likes its explanation)</summary>
 <p>Reference: Veritasium, "The Riddle That Seems Impossible Even If You Know The Answer" (2022-06-30, 17:45, 19 M views), transcript and 18 frames in <code>_reference_veritasium/</code> (see its README for the beat map).</p>
 <p><strong>His path:</strong> setup on a 10 x 10 grid of boxes; (1/2)^100 "thirty zeros then an eight" with a grain-of-sand comparison; Miltersen did not find the plan himself; the rule; all boxes form closed loops, you start "at the farthest point from your slip"; a loop through all 100 boxes counted on a whiteboard (100! rows, each loop written 100 ways, so 100!/100 loops and chance 1/100), then "this is a general result" for 99, 98, ...; the sum 0.69, 31%, "better than two prisoners guessing"; each prisoner still 1/2; histograms of how many prisoners find their number (guessing: a bump at 50; loops: a spike of 31% at 100 and 69% spread below 50); the "why am I on my own loop" doubt answered with slip and box as Lego bricks; the friendly guard who swaps two slips; the malicious guard beaten by renumbering the boxes; the limit with rectangles under 1/x and ln 2.</p>
-<p><strong>Taken into this plan:</strong></p>
-<ul>
-<li>B1 the Miltersen anecdote (end of <code>random_answer</code>);</li>
-<li>B2 "your number waits in the last box of your loop" (<code>return_answer</code>);</li>
-<li>B3 the rows-then-rotate count for a loop through all 100 boxes, before the general length (<code>count</code>): it explains where 59! (now 60!/60) comes from, which version 1 only stated;</li>
-<li>B4 "better than two prisoners guessing" (<code>sum</code>), which also closes the loop with beat <code>two</code>;</li>
-<li>B5 the two histograms of how many prisoners find their number (<code>fair</code>), built from our own 10 000 games; they replace the coins analogy of version 1, which said the same thing less precisely.</li>
-</ul>
+<p><strong>Taken into this plan:</strong> the promise in the first sentence (<code>hook</code>); the Miltersen anecdote (<code>random_answer</code>); "your number waits in the last box of your loop" (<code>return_answer</code>); the rows-then-rotate count of a loop through all 100 boxes (<code>count_all</code>); "better than two prisoners guessing" (<code>sum</code>); the chart of the fifty bars (<code>sum</code>, reused by <code>forever</code> and <code>fair_answer</code>); the two histograms of how many prisoners find their number (<code>together</code>, from our own 10 000 games); the friendly guard (<code>final_ask</code>); the malicious guard as the closing question (<code>teaser</code>).</p>
 <p><strong>Where this plan goes further (keep these):</strong></p>
 <ul>
-<li>small cases on screen: two prisoners and two boxes (<code>two</code>) show that a plan can only tie the wins together; eight boxes for the walk; all 24 arrangements of four (<code>four</code>) as an exact check of the formula;</li>
-<li>why the chain must come back: one arrow in and one out per box, so a chain cannot run into a loop from outside (<code>return_answer</code>, with the lollipop picture crossed out). His Lego bricks show the same idea without saying why a dead end or a side entry is impossible;</li>
-<li>the general length: he proves 1/100 and asserts the rest; <code>count</code> derives 1/60 with the same idea;</li>
-<li>why the cases may be added: two loops longer than 50 cannot coexist (<code>sum</code>). He adds the 1/L without saying why; slip 3 shows what goes wrong below half (the sum passes 1);</li>
-<li>the floor: he says the rectangles "approximate" the area; here the bars lie under the curve, so 1 - ln 2 is a true lower bound for every number of prisoners (<code>forever</code>, finding F3);</li>
+<li>small cases on screen: two prisoners and two boxes (<code>two</code>) show that a plan can only tie the wins together; eight boxes for the walk; the real room's own loops (<code>real</code>); all 24 arrangements of four (<code>four</code>) as an exact check;</li>
+<li>why the chain must come back: it never stops and the boxes are finite, so it revisits a box; a box in the middle would then have two arrows in, so it can only be your own box (<code>return_answer</code>). His Lego bricks give the first half (no dead ends) but not why a chain cannot run into a loop from the side;</li>
+<li>the general length: he proves 1/100 and asserts the rest; <code>count_sixty</code> derives 1/60 and says where "above fifty" is used (a second loop of sixty would not fit, so nothing is counted twice);</li>
+<li>why the cases may be added: two loops longer than 50 cannot coexist (<code>sum</code>). He adds the 1/L without saying why; slip 2 shows what goes wrong below half (the sum passes 1);</li>
+<li>why each prisoner still has one half: derived from the video's own numbers, (1/L)(L/100) = 1/100 for each of the fifty lengths (<code>fair_answer</code>); he asserts it;</li>
+<li>the floor: he says the rectangles "approximate" the area; here the bars lie under the curve and the area from n to 2n is always ln 2, so 1 - ln 2 is a true lower bound for every number of prisoners (<code>forever</code>);</li>
+<li>the friendly guard: he says "break it in half"; here a wrong swap (neighbours) is tried first, then the right one, and the rule for 100 (<code>final_answer</code>);</li>
 <li>optimality (Curtin and Warshauer, 2006), which he does not mention;</li>
 <li>predict cards, find the slip, a final task, as in the series.</li>
 </ul>
-<p><strong>Not taken:</strong> the street interviews and the grain-of-sand and millimetre-to-universe comparisons (his style, not ours, and the predict cards do the interviews' job). The malicious guard: his fix "add five to every box number" only works if the guard does not know the relabelling; the honest version is a relabelling chosen at random in secret before the game. It is a good teaser for the comments (Q4), not part of the main line.</p>
-<p><strong>Overlap to be aware of:</strong> the final task (the friendly guard's swap) is in his video at 12:15, as one sentence ("break it in half"); here it is a predict card with the exact two boxes to swap and the split shown on S8.</p>
+<p><strong>Not taken:</strong> the street interviews and the grain-of-sand and millimetre-to-universe comparisons (his style, not ours; the predict cards do the interviews' job). His fix for the malicious guard, "add five to every box number", only works if the guard does not know the relabelling; the honest answer is a relabelling chosen at random in secret before the game. The video only asks the question (Q4).</p>
 </details><details open id="the-format"><summary>The format</summary>
-<p>As the discrete videos (<code>discrete/videos/PLAN.md</code>, DECISIONS #42, #43): Armenian narration voiced by TTS (Gemini, voice Sadaltager) only after a silent draft, predict cards as <code>&lt;key&gt;_ask</code> / <code>&lt;key&gt;_answer</code> beats with a 6 s thinking ring between them and three options built from real mistakes, a "find the slip" beat, a takeaway card whose rows appear as they are named, and one final task posed and solved at the end. The owner's review rules for narrated videos apply (<code>animations/tools/non_essential/codex_video_brief.md</code>): a picture appears when the voice names it (every step tied to an anchor phrase, passed to <code>until_phrase</code>), no beat opens on an empty screen, no still picture held long, a failed try shown before the argument, emphasis by <code>Circumscribe</code>, <code>Indicate</code> or <code>soft_wiggle</code>, the video works on its own, the simplest example that makes the point (2, then 8 boxes; 4 for the full check).</p>
+<p>As the discrete videos (<code>discrete/videos/PLAN.md</code>, DECISIONS #42, #43): Armenian narration voiced by TTS (Gemini, voice Sadaltager) only after a silent draft, predict cards as <code>&lt;key&gt;_ask</code> / <code>&lt;key&gt;_answer</code> beats with a 6 s thinking ring between them and three options built from real mistakes, a "find the slip" beat, a takeaway card whose rows appear as they are named, and one final task posed and solved at the end. This video has four predict cards (one more than the discrete videos; the review argued for the <code>fair</code> card, and the owner is fine with length). The owner's review rules for narrated videos apply (<code>animations/tools/non_essential/codex_video_brief.md</code>): a picture appears when the voice names it (every step tied to an anchor phrase, passed to <code>until_phrase</code>), no beat opens on an empty screen, no still picture held long, a failed try shown before the argument, emphasis by <code>Circumscribe</code>, <code>Indicate</code> or <code>soft_wiggle</code>, the video works on its own, the simplest example that makes the point (2, then 8 boxes; 4 for the full check).</p>
 <p><strong>Colours.</strong> House palette only. RED means wrong or failed, as in the discrete series.</p>
 <ul>
 <li>Box numbers (on the front of a box) INK; slip numbers (on the paper inside) INK on a BG slip with a MUTED border.</li>
 <li>The number a prisoner is looking for is ORANGE (the prisoner's token is an ORANGE disc with the number in BG). Found: the slip turns BLUE with a check. Not found: a RED cross on the token.</li>
 <li>Arrows from a box to the box its slip names: MUTED; the arrows a prisoner walks: ORANGE.</li>
-<li>Loops: a loop of at most half the boxes is BLUE, a longer one ORANGE with RED crosses on its prisoners.</li>
+<li>Loops: a loop of at most half the boxes is BLUE, a longer one RED (it is the failing one), with RED crosses on its prisoners. The fifty bars 1/51 ... 1/100 are failure chances: RED.</li>
 </ul>
-<p><strong>Spoken forms</strong> (the narration has no Latin letters; the Armenian is written from the English below during the build, through the <code>armenian-style-guide</code> skill): factorials «վաթսուն ֆակտորիալ»; ln 2 «երկուսի բնական լոգարիթմ»; 1/51 «մեկ բաժանած հիսունմեկի»; percentages in words; no letter names at all (a loop's length is always a number in the voice; the general formula is only on screen). Plural address, as in the series.</p>
+<p><strong>Spoken forms</strong> (the narration has no Latin letters; the Armenian is written from the English below during the build, through the <code>armenian-style-guide</code> skill): factorials «վաթսուն ֆակտորիալ»; C(100,60) «զուգորդություն հարյուրից վաթսունական» (A88); ln 2 «երկուսի բնական լոգարիթմ»; 1/51 «մեկ բաժանած հիսունմեկի»; percentages in words; no letter names at all (a loop's length is always a number in the voice; the general formula is only on screen). Plural address, as in the series.</p>
 <p><strong>Pacing estimate:</strong> seconds of a beat = characters x 60 / 700 (ratio Armenian to English 1.0, measured for videos 4 and 5, finding F3 of <code>PLAN_4_5.md</code>).</p>
 </details><details open id="goal-and-misconceptions"><summary>Goal and misconceptions</summary>
-<p><strong>After the video the student can:</strong> state the loop strategy; explain why the chain from your own box must return to your number (one arrow in and one out per box); say why everyone wins exactly when no loop is longer than half; count the arrangements with a loop of a given length above half (n!/L) and add those cases (they cannot overlap); and see that the plan does not change anyone's own chance, only ties the chances together.</p>
+<p><strong>After the video the student can:</strong> state the loop strategy; explain why the chain from your own box must return to your number; say why everyone wins exactly when no loop is longer than half; count the arrangements with a loop of a given length above half (n!/L) and say why those cases can be added; show that the plan leaves each prisoner's own chance at one half and only ties the chances together; and cut a long loop with one swap.</p>
 <div class="table"><table>
 <thead>
 <tr>
@@ -97,17 +91,17 @@ img { max-width: 100%; }
 <tr>
 <td>M1</td>
 <td>each prisoner has 1/2, so all together have (1/2)^100 whatever they do</td>
-<td>card <code>random</code>, beats <code>two</code> and <code>fair</code></td>
+<td>card <code>random</code>, beats <code>two</code> and <code>together</code></td>
 </tr>
 <tr>
 <td>M2</td>
-<td>following the slips you can end up circling a loop that does not contain your number</td>
+<td>following the slips you can end up circling among other boxes, or stuck at a dead end</td>
 <td>card <code>return</code></td>
 </tr>
 <tr>
 <td>M3</td>
-<td>the plan makes each prisoner luckier</td>
-<td><code>fair</code></td>
+<td>the plan makes each prisoner luckier (or: each prisoner's chance is the 31%)</td>
+<td>card <code>fair</code></td>
 </tr>
 <tr>
 <td>M4</td>
@@ -122,7 +116,12 @@ img { max-width: 100%; }
 <tr>
 <td>M6</td>
 <td>with more prisoners the chance must go to zero</td>
-<td><code>forever</code></td>
+<td><code>forever</code> (the authors' own first guess)</td>
+</tr>
+<tr>
+<td>M7</td>
+<td>a swap can only send one slip home, so it helps only when the longest loop is just one too long</td>
+<td>card <code>final</code>, <code>final_answer</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -131,10 +130,11 @@ img { max-width: 100%; }
 </details><details open id="layout"><summary>Layout</summary>
 <p>Frame 14.2 x 8, origin in the middle. The title stays at the top all video (Text 30, y 3.6).</p>
 <ul>
-<li><strong>ROOM</strong>: 100 boxes in a 10 x 10 grid, cell 0.42, box 0.34 x 0.34, centre (-3.4, -0.3); the number on each box in MathTex 12. The slips come from the arrangement ARR100 = the first shuffle of <code>random.Random(509)</code> (also game 1 of the simulation).</li>
-<li><strong>TOKENS</strong>: the 100 prisoners as INK discs (radius 0.11) in a 10 x 10 block, spacing 0.3, centre (3.6, -0.3).</li>
-<li><strong>ROW8</strong>: eight boxes in a row, box 1.0 x 0.8, centres x = -5.25 + 1.5 (i - 1), y = 0.6; box number on the front (MathTex 32). An opened box shows its slip above it (0.7 x 0.45, centre y 1.55, MathTex 30). The slips are S8: box 1 holds 5, box 2 holds 7, box 3 holds 8, box 4 holds 4, box 5 holds 3, box 6 holds 1, box 7 holds 2, box 8 holds 6. Its loops: 1 -&gt; 5 -&gt; 3 -&gt; 8 -&gt; 6 -&gt; 1 (length 5), 2 -&gt; 7 -&gt; 2 (length 2), 4 -&gt; 4 (length 1).</li>
-<li><strong>LOOPS8</strong>: the same eight boxes, scaled to 0.75, arranged as loops: the 5-loop on a regular pentagon of radius 1.6 round (-3.6, -0.5), box 1 on top, going clockwise in loop order (1, 5, 3, 8, 6); the 2-loop at (0.9, -0.5) and (2.5, -0.5); box 4 at (4.9, -0.5) with a small arrow back to itself. Loop arrows are curved, MUTED, stroke 3.</li>
+<li><strong>ROOM</strong>: 100 boxes in a 10 x 10 grid, cell 0.58, box 0.5 x 0.5, centre (-3.4, -0.3), so x -6.3 to -0.5 and y -3.2 to 2.6; the number on each box in MathTex 18. An opened box pops out to scale 2.5 while its slip shows. The slips come from ARR100 = the first shuffle of <code>random.Random(509)</code> (also game 1 of the simulation): box 3 holds 1, box 27 holds 59, box 58 holds 49, box 91 holds 35; prisoner 27's loop is 27 -&gt; 59 -&gt; 38 -&gt; 57 -&gt; 33 -&gt; 97 (box 97 holds 27), 6 boxes; the loops of ARR100 have 32, 30, 20, 6, 6, 3, 2 and 1 boxes.</li>
+<li><strong>TOKENS</strong>: the 100 prisoners as INK discs (radius 0.11) in a 10 x 10 block, spacing 0.3, centre (3.6, -0.3) (x 2.1 to 5.1, y -1.8 to 1.2). Only in <code>hook</code>: they fade at the first words of <code>random_ask</code> (token 1 stays). The hook's lines of text in RP sit above the block, at y 2.5, 2.05 and 1.6.</li>
+<li><strong>ROW8</strong>: eight boxes in a row, box 1.0 x 0.8, centres x = -5.25 + 1.5 (i - 1), y = 0.6; box number on the front (MathTex 32). An opened box shows its slip above it (0.7 x 0.45, centre y 1.55, MathTex 30). The slips are S8: box 1 holds 5, box 2 holds 7, box 3 holds 8, box 4 holds 4, box 5 holds 3, box 6 holds 1, box 7 holds 2, box 8 holds 6. Its loops: 1 -&gt; 5 -&gt; 3 -&gt; 8 -&gt; 6 -&gt; 1 (length 5), 2 -&gt; 7 -&gt; 2 (length 2), 4 -&gt; 4 (length 1). Arrows: those going right (1 -&gt; 5, 2 -&gt; 7, 3 -&gt; 8) curve above the row, those going left (5 -&gt; 3, 6 -&gt; 1, 7 -&gt; 2, 8 -&gt; 6) below it, 4 -&gt; 4 is a small hook under box 4; arcs dim while slips are open. In <code>return_ask</code> ROW8 is scaled to 0.7 and lifted (boxes at y 1.4) so the card and sketches fit below.</li>
+<li><strong>LOOPS8</strong>: the same eight boxes, scaled to 0.75, arranged as loops: the 5-loop on a regular pentagon of radius 1.6 round (-3.6, -0.5), box 1 on top, going clockwise in loop order (1, 5, 3, 8, 6); the 2-loop at (0.9, -0.5) and (2.5, -0.5); box 4 at (4.9, -0.5) with a small hook to itself. Loop arrows are curved, MUTED, stroke 3.</li>
+<li><strong>T8</strong> (final task): eight boxes whose slips form one loop, 1 -&gt; 5 -&gt; 3 -&gt; 8 -&gt; 6 -&gt; 2 -&gt; 7 -&gt; 4 -&gt; 1 (box 1 holds 5, box 5 holds 3, box 3 holds 8, box 8 holds 6, box 6 holds 2, box 2 holds 7, box 7 holds 4, box 4 holds 1), drawn on a ring of radius 2.0 round (-3.6, 0.3) in that order clockwise from the top, box 0.8 x 0.64. Only 4 of its 28 possible swaps make every loop at most 4 (1-6, 2-5, 3-7, 4-8).</li>
 <li><strong>BOTTOM</strong>: formulas and lines of text under ROW8, y from -1.0 to -3.3, full width.</li>
 <li><strong>RP</strong>: the right panel when the left half holds a picture: x from 0.2 to 6.7 (centre 3.45), y from -2.9 to 2.9.</li>
 <li>A phrase in straight double quotes in the animation column is an anchor: the step waits for the voice to reach it. On-screen words are given in English in single quotes; the Armenian is written in the build.</li>
@@ -154,111 +154,177 @@ img { max-width: 100%; }
 <tbody>
 <tr>
 <td><code>hook</code></td>
-<td>Here is a famous puzzle. One hundred prisoners are numbered from one to one hundred. In a room stand one hundred boxes, and in each box lies a slip with one of the numbers, shuffled at random. One by one, the prisoners enter, and each may open fifty boxes. If every prisoner finds their own number, all go free; if even one fails, nobody does. They may agree on a plan beforehand, but once the game starts they cannot talk or leave any signs.</td>
-<td>1. From the first words the title is on screen and TOKENS fade in as a block (1 s); at "One hundred prisoners" the block pulses; at "numbered from one to one hundred" tokens 1, 2, 3 and 100 grow to radius 0.2 with their numbers (MathTex 16) and shrink back.<br>2. At "In a room stand one hundred boxes" ROOM fades in row by row (1.5 s); at "a slip with one of the numbers" four boxes (3, 27, 58, 91) flip open and show their slips from ARR100; at "shuffled at random" the four slips swap places twice (0.8 s) and the lids close.<br>3. At "One by one, the prisoners enter" token 1 slides to the room's right edge (x -1.2); at "each may open fifty boxes" 50 boxes of ROOM (a random half, seed 509) light up with a MUTED fill (0.8 s) and RP shows '50 of 100' (Text 26, y 2.4); the fill fades and token 1 returns.<br>4. At "If every prisoner finds their own number" RP line 'all 100 find theirs: all free' with a BLUE check; at "if even one fails" line 'one fails: nobody' with a RED cross.<br>5. At "They may agree on a plan beforehand" the tokens gather into a tight cluster (1 s); at "once the game starts" a MUTED vertical wall drops at x 0 between the cluster and ROOM, with 'no talking, no signs' under it.</td>
-<td>100 prisoners, 100 boxes, 50 openings each</td>
+<td>Here is a puzzle whose answer sounds impossible even after you have seen the proof. One hundred prisoners are numbered from one to one hundred. In a room stand one hundred boxes, numbered the same way. In each box lies a slip with a number; each number from one to one hundred is on exactly one slip, and the slips are shuffled at random.</td>
+<td>1. From the first words the title and a large ORANGE '?' (MathTex 120) in the middle of the frame; at "even after you have seen the proof" it gets a soft wiggle and fades.<br>2. At "One hundred prisoners" TOKENS fade in as a block (1 s); at "numbered from one to one hundred" tokens 1, 2, 3 and 100 grow to radius 0.2 with their numbers (MathTex 16) and shrink back.<br>3. At "In a room stand one hundred boxes" ROOM fades in row by row (1.5 s); at "numbered the same way" the numbers of the first row flash.<br>4. At "In each box lies a slip with a number" boxes 3, 27, 58 and 91 pop out (scale 2.5) and show their slips (1, 59, 49, 35); at "on exactly one slip" RP line 1 (y 2.5): 'each number on exactly one slip' (Text 24); at "shuffled at random" the four slips swap places twice (0.8 s) and the boxes shrink back.</td>
+<td>100 prisoners, 100 boxes, each number on one slip</td>
+</tr>
+<tr>
+<td><code>rules</code></td>
+<td>One by one, the prisoners enter; each may open fifty boxes and must close them again. If every prisoner finds their own number, all go free; if even one fails, nobody does. They may agree on a plan beforehand, but once the game starts they cannot talk or leave any signs.</td>
+<td>1. At "One by one, the prisoners enter" token 1 slides to the room's right edge (x -0.2); at "each may open fifty boxes" 50 boxes of ROOM (a random half, seed 509) light up with a MUTED fill (0.8 s); at "must close them again" the fill fades and RP line 2 (y 2.05): 'open 50, close them again'.<br>2. At "If every prisoner finds their own number" RP line 3 (y 1.6): 'all find theirs: all free' with a BLUE check; at "if even one fails" the line goes on '; one fails: nobody' with a RED cross.<br>3. At "They may agree on a plan beforehand" the tokens gather into a tight cluster (1 s); at "once the game starts" a MUTED vertical wall drops at x 0.8 between ROOM and the cluster, with 'no talking, no signs' under it (y -2.6).</td>
+<td>50 openings each; all or nothing</td>
 </tr>
 <tr>
 <td><code>random_ask</code></td>
-<td>Suppose each prisoner simply opens fifty boxes at random. What is the chance that all one hundred succeed? About one half, about one in a hundred, or less than one in a billion billion? Pause the video and try.</td>
-<td>1. RP clears, the wall goes. At "opens fifty boxes at random" token 1 walks to ROOM and 50 random boxes flash open and shut in quick succession (1.5 s).<br>2. At "What is the chance" the predict card in RP (centre (3.45, -0.2)): question 'All 100 succeed at random: the chance?'; the options appear as read: a) 'about 1/2' at "About one half", b) 'about 1/100' at "about one in a hundred", c) 'less than 1 in 10^18' at "less than one in a billion billion"; at "Pause the video and try" the pause sign pulses.<br>3. After the clip: the ring, 6 s.</td>
+<td>Suppose each prisoner simply opens fifty boxes at random. What is the chance that all one hundred succeed? About one half, about one in a million billion, or less than one in a billion billion billion? Pause the video and try.</td>
+<td>1. From the first words TOKENS fade except token 1, and the wall and the RP lines go. At "opens fifty boxes at random" token 1 walks to ROOM and 50 random boxes flash open and shut in quick succession (1.5 s).<br>2. At "What is the chance" the predict card in RP (centre (3.45, -0.2)): question 'All 100 succeed at random: the chance?'; the options appear as read: a) 'about 1/2' at "About one half", b) 'about 1 in 10^15' at "about one in a million billion", c) 'less than 1 in 10^27' at "less than one in a billion billion billion"; at "Pause the video and try" the pause sign pulses.<br>3. After the clip: the ring, 6 s.</td>
 <td>none new</td>
 </tr>
 <tr>
 <td><code>random_answer</code></td>
-<td>The third, and by far. Each prisoner finds their number with probability one half. Choosing at random, the prisoners do not affect each other, so we multiply: one half to the hundredth power. That is zero point, then thirty zeros, and only then a seven. One half is the chance of one prisoner, not of all of them. Yet there is a plan that wins more than thirty percent of the time. Even the computer scientist who invented this puzzle, Peter Bro Miltersen, did not see it until a colleague showed him.</td>
-<td>1. The right-answer mark on option c.<br>2. At "Each prisoner finds their number with probability one half" the card fades; RP top: <code>\tfrac12</code> beside a small token (MathTex 40, y 2.2); at "Choosing at random" the token flips a small coin; at "do not affect each other" four more tokens join it in a row, each flipping its own small coin at its own moment (1 s).<br>3. At "so we multiply" a row of factors <code>\tfrac12\cdot\tfrac12\cdots\tfrac12</code> with a brace '100' appears under it; at "one half to the hundredth power" it collapses into <code>\left(\tfrac12\right)^{100}</code>.<br>4. At "zero point, then thirty zeros" <code>=0.\underbrace{00\ldots0}_{30}7888\ldots</code> (MathTex 36); the 30 zeros pulse; at "and only then a seven" the 7 gets an ORANGE Circumscribe.<br>5. At "One half is the chance of one prisoner" option a's text reappears small in MUTED beside <code>\tfrac12</code> and is crossed out in RED.<br>6. At "Yet there is a plan" everything in RP fades; a large <code>31\%</code> (MathTex 72, BLUE) grows in the middle of RP with a soft wiggle.<br>7. At "Even the computer scientist" a caption under it: 'P. B. Miltersen, 2003: posed the puzzle' (Text 20, MUTED); at "until a colleague showed him" a second line 'the plan came from a colleague'.</td>
-<td>(1/2)^100 = 7.9 x 10^-31 (30 zeros after the point, then 7888...); 31%</td>
+<td>The third, and by a huge margin. Each prisoner finds their number with probability one half. Choosing at random, the prisoners do not affect each other, so we multiply: one half to the hundredth power. That is zero point, then thirty zeros, and only then a seven. One half is the chance of one prisoner, not of all of them; one in a million billion is one half to the fiftieth power, counting boxes instead of prisoners.</td>
+<td>1. The right-answer mark on option c.<br>2. At "Each prisoner finds their number with probability one half" the card fades; RP top: <code>\tfrac12</code> beside token 1 (MathTex 40, y 2.2); at "Choosing at random" the token flips a small coin; at "do not affect each other" four more tokens join it in a row, each flipping its own small coin at its own moment (1 s).<br>3. At "so we multiply" a row of factors <code>\tfrac12\cdot\tfrac12\cdots\tfrac12</code> with a brace '100' appears under it; at "one half to the hundredth power" it collapses into <code>\left(\tfrac12\right)^{100}</code>.<br>4. At "zero point, then thirty zeros" <code>=0.\underbrace{00\ldots0}_{30}7888\ldots</code> (MathTex 36); the 30 zeros pulse; at "and only then a seven" the 7 gets an ORANGE Circumscribe.<br>5. At "One half is the chance of one prisoner" option a's text reappears small in MUTED beside <code>\tfrac12</code> and is crossed out in RED; at "one half to the fiftieth power" option b's text reappears with <code>=\left(\tfrac12\right)^{50}</code> and '50 boxes, not 100 prisoners' (Text 20), crossed out in RED.</td>
+<td>(1/2)^100 = 7.9 x 10^-31 (30 zeros after the point, then 7888...); (1/2)^50 = 8.9 x 10^-16</td>
+</tr>
+<tr>
+<td><code>promise</code></td>
+<td>Yet there is a plan that wins more than thirty percent of the time. Even Peter Bro Miltersen, one of the two computer scientists who posed this puzzle, did not see it until a colleague showed him.</td>
+<td>1. At "Yet there is a plan" everything in RP fades; a large <code>31\%</code> (MathTex 72, BLUE) grows in the middle of RP with a soft wiggle.<br>2. At "Even Peter Bro Miltersen" a name plate 'P. B. Miltersen' under it (Text 20, MUTED); at "who posed this puzzle" it becomes 'A. Gál, P. B. Miltersen, 2003: posed the puzzle'; at "until a colleague showed him" a second line 'the plan: found by a colleague'.</td>
+<td>31%</td>
 </tr>
 <tr>
 <td><code>two</code></td>
 <td>How can a plan help, if each prisoner still opens only half the boxes? Take two prisoners and two boxes; each may open one. At random: one half times one half, a quarter. Now a plan: each opens the box with their own number. If the slips lie in order, both win; if they are swapped, both lose. One half! Another plan: both open box one. Then only one of them can find their number: zero. In all three plans each prisoner alone has one half. What changes is whether they win together.</td>
-<td>1. ROOM and TOKENS are still there from the first words, RP fades; at "only half the boxes" half of ROOM lights up MUTED once (0.8 s); then ROOM and TOKENS fade. At "Take two prisoners and two boxes" two boxes (1.4 x 1.1, at x -4.2 and -2.4, y 0.6) with numbers 1 and 2, and tokens 1 and 2 below them (y -1.2); at "each may open one" a '1 try each' tag.<br>2. At "At random" RP row 1: 'at random' and <code>\tfrac12\cdot\tfrac12=\tfrac14</code> (MathTex 34).<br>3. At "each opens the box with their own number" ORANGE arrows from token 1 to box 1 and from token 2 to box 2; at "If the slips lie in order" both boxes open showing slips 1, 2 (BLUE, checks on both tokens); at "if they are swapped" the slips swap places (0.8 s), turn RED, crosses on both tokens; at "One half!" RP row 2: 'each opens their own' and <code>\tfrac12</code>, BLUE.<br>4. At "both open box one" both arrows go to box 1; slip 1 in box 1: token 1 check, token 2 cross; slips swapped: token 2 check, token 1 cross; at "zero" RP row 3: 'both open box 1' and <code>0</code>, RED.<br>5. At "In all three plans each prisoner alone" a small tag <code>\tfrac12</code> appears beside each of the two tokens and stays; at "whether they win together" rows 1 to 3 get a column of results: 'apart', 'together', 'never together' (Text 22, MUTED), and row 2 gets a BLUE Circumscribe.</td>
+<td>1. ROOM is still there from the first words (RP has faded); at "only half the boxes" half of ROOM lights up MUTED once (0.8 s); then ROOM fades. At "Take two prisoners and two boxes" two boxes (1.4 x 1.1, at x -4.2 and -2.4, y 0.6) with numbers 1 and 2, and tokens 1 and 2 below them (y -1.2); at "each may open one" a '1 try each' tag.<br>2. At "At random" RP row 1: 'at random' and <code>\tfrac12\cdot\tfrac12=\tfrac14</code> (MathTex 34).<br>3. At "each opens the box with their own number" ORANGE arrows from token 1 to box 1 and from token 2 to box 2; at "If the slips lie in order" both boxes open showing slips 1, 2 (BLUE, checks on both tokens); at "if they are swapped" the slips swap places (0.8 s), turn RED, crosses on both tokens; at "One half!" RP row 2: 'each opens their own' and <code>\tfrac12</code>, BLUE.<br>4. At "both open box one" both arrows go to box 1; slip 1 in box 1: token 1 check, token 2 cross; slips swapped: token 2 check, token 1 cross; at "zero" RP row 3: 'both open box 1' and <code>0</code>, RED.<br>5. At "In all three plans each prisoner alone" a small tag <code>\tfrac12</code> appears beside each of the two tokens and stays; at "whether they win together" rows 1 to 3 get a column of results: 'apart', 'together', 'never together' (Text 22, MUTED), and row 2 gets a BLUE Circumscribe.</td>
 <td>1/4; 1/2; 0</td>
 </tr>
 <tr>
 <td><code>strategy</code></td>
 <td>Here is the plan. Open the box with your own number. Read the slip inside, and open the box with that number. Keep going until you find your number or run out of tries. Let us watch it with eight prisoners and eight boxes, each opening four. Prisoner two opens box two and finds seven; box seven holds two: found on the second try. Prisoner three: box three, eight; box eight, six; box six, one; box one, five. Four boxes, and no three. It was in box five, one step too far.</td>
-<td>1. The two-box picture fades. From the first words RP-free BOTTOM shows the rule in three lines (Text 26, y -1.4, -2.0, -2.6), each appearing at its phrase: at "Open the box with your own number" line 1 'open the box with your number'; at "open the box with that number" line 2 'then the box named by the slip'; at "Keep going until" line 3 'until you find it,'; at "run out of tries" the line ends with 'or the tries run out'.<br>2. At "eight prisoners and eight boxes" ROW8 appears box by box (1 s); at "each opening four" a '4 tries' tag on the right (x 6.3, y 0.6); the rule lines shrink into the bottom left corner.<br>3. At "Prisoner two opens box two" token 2 (ORANGE) appears under box 2 and box 2 opens: slip 7; at "box seven holds two" an ORANGE arrow from box 2 to box 7, box 7 opens: slip 2 turns BLUE, a check on the token; a counter under the token '2 of 4'. The boxes close.<br>4. At "Prisoner three" token 3 under box 3; at "box three, eight" box 3 opens (slip 8); at "box eight, six" ORANGE arrow 3 -&gt; 8 and box 8 opens (6); at "box six, one" arrow 8 -&gt; 6, box 6 opens (1); at "box one, five" arrow 6 -&gt; 1, box 1 opens (5); counter '4 of 4'.<br>5. At "Four boxes, and no three" a RED cross on token 3; at "It was in box five" a dashed ORANGE arrow 1 -&gt; 5 and box 5 opens in MUTED: slip 3, with a RED Circumscribe; 'one step too far' (Text 22) under it.</td>
-<td>S8; prisoner 2 finds it on try 2; prisoner 3 needs 5 tries</td>
+<td>1. The two-box picture fades; from the first words ROOM returns (ARR100) with token 27 (ORANGE) at its right edge. At "Open the box with your own number" token 27 moves to box 27, which pops out; RP line 1 (Text 26, y 2.2): 'open the box with your number'.<br>2. At "Read the slip inside" slip 59 shows; at "open the box with that number" an ORANGE arrow from box 27 to box 59, box 27 shrinks back and box 59 pops out; RP line 2: 'then the box named by the slip'.<br>3. At "Keep going until" boxes 38, 57, 33 and 97 pop out one after another along ORANGE arrows (0.35 s each), and in box 97 slip 27 turns BLUE with a check and '6 of 50' beside the token; RP line 3: 'until you find it,'; at "run out of tries" the line ends with 'or the tries run out'.<br>4. At "eight prisoners and eight boxes" ROOM shrinks away and ROW8 appears box by box (1 s); the rule lines shrink into the bottom left corner; at "each opening four" a '4 tries' tag on the right (x 6.3, y 0.6).<br>5. At "Prisoner two opens box two" token 2 (ORANGE) appears under box 2 and box 2 opens: slip 7; at "box seven holds two" an ORANGE arrow 2 -&gt; 7 above the row, box 7 opens: slip 2 turns BLUE, a check on the token; a counter under the token '2 of 4'. The boxes close.<br>6. At "Prisoner three" token 3 under box 3; at "box three, eight" box 3 opens (slip 8); at "box eight, six" ORANGE arrow 3 -&gt; 8 above the row and box 8 opens (6); at "box six, one" arrow 8 -&gt; 6 below the row, box 6 opens (1); at "box one, five" arrow 6 -&gt; 1 below the row, box 1 opens (5); counter '4 of 4'.<br>7. At "Four boxes, and no three" a RED cross on token 3; at "It was in box five" a dashed ORANGE arrow 1 -&gt; 5 above the row and box 5 opens in MUTED: slip 3, with a RED Circumscribe; 'one step too far' (Text 22) under it.</td>
+<td>ARR100: prisoner 27 finds it on try 6; S8: prisoner 2 on try 2; prisoner 3 needs 5 tries</td>
 </tr>
 <tr>
 <td><code>return_ask</code></td>
-<td>Notice something. Prisoner three's chain was heading back to the number three. Is that luck? When you follow the slips from your own box, is the chain sure to come back to your number, or can it end up circling in a loop that does not contain it? It can get stuck, it always comes back, or it depends on the arrangement. Pause the video and try.</td>
-<td>1. The boxes close, the arrows stay. At "heading back to the number three" the dashed arrow 1 -&gt; 5 and slip 3 pulse; at "Is that luck?" a '?' plate beside token 3; at "is the chain sure to come back" the walked arrows 3 -&gt; 8 -&gt; 6 -&gt; 1 light up in order (1 s) and the dashed 1 -&gt; 5 flashes.<br>2. At "can it end up circling" BOTTOM left (centre (-3.2, -2.0)): a small sketch in MUTED of a chain of four dots running into a loop of three dots (a lollipop shape), with a '?'.<br>3. At "It can get stuck" the predict card in BOTTOM right (centre (3.2, -1.9)): question 'Following the slips from your own box:'; options as read: a) 'it can get stuck in a loop without your number' at "It can get stuck", b) 'it always comes back to your number' at "it always comes back", c) 'it depends on the arrangement' at "it depends on the arrangement"; at "Pause the video and try" the pause sign pulses.<br>4. After the clip: the ring, 6 s.</td>
+<td>Notice something. Prisoner three's chain was heading back to the number three. Is that luck? When you follow the slips from your own box, is the chain sure to come back to your number? It can end up circling among other boxes, it always comes back, or it can stop at a box that holds its own number. Pause the video and try.</td>
+<td>1. From the first words the counter, 'one step too far' and the rule lines fade; ROW8 with prisoner 3's arrows scales to 0.7 and rises (boxes at y 1.4, 1 s). At "heading back to the number three" the dashed arrow 1 -&gt; 5 and slip 3 pulse; at "Is that luck?" a '?' plate beside token 3; at "is the chain sure to come back" the walked arrows 3 -&gt; 8 -&gt; 6 -&gt; 1 light up in order (1 s) and the dashed 1 -&gt; 5 flashes.<br>2. At "It can end up circling among other boxes" the compact predict card at (3.2, -1.6), natural size, with the question 'Following the slips from your own box:' and option a) 'it circles among other boxes'; in BOTTOM left (centre (-3.6, -1.2)) a MUTED sketch: a chain of four dots running into a loop of three dots (a lollipop); at "it always comes back" option b) 'it always comes back to your number'; at "it can stop at a box that holds its own number" option c) 'it stops at a box with its own number', and a second sketch under the first (centre (-3.6, -2.6)): a chain of three dots ending in a dot with a hook; at "Pause the video and try" the pause sign pulses.<br>3. After the clip: the ring, 6 s.</td>
 <td>none new</td>
 </tr>
 <tr>
 <td><code>return_answer</code></td>
-<td>It always comes back. Draw an arrow from each box to the box named by its slip. Every box has one arrow out, and also exactly one arrow in, because each number is written on exactly one slip. A chain that runs into a loop from outside would need a box with two arrows in. So the arrows split into closed loops, and the slip that points back to your own box carries your number. Your number always waits in the last box of your loop. You find it exactly when your loop has at most as many boxes as you have tries.</td>
-<td>1. The right-answer mark on option b; the card fades.<br>2. At "Draw an arrow from each box" the eight MUTED arrows of S8 are drawn above ROW8 one by one (1.6 s; curved, the arrow 4 -&gt; 4 a small hook).<br>3. At "one arrow out" box 3 pulses with its outgoing arrow; at "exactly one arrow in" box 3's incoming arrow (from 5) pulses; at "each number is written on exactly one slip" all slips flash open together (the eight numbers 1 to 8, each once) and close.<br>4. At "A chain that runs into a loop from outside" the lollipop sketch from <code>return_ask</code> comes back to the middle of BOTTOM; at "would need a box with two arrows in" the sketch: the dot where the chain meets the loop gets a RED ring and its two incoming arrows thicken in RED; the sketch fades with a RED cross.<br>5. At "the arrows split into closed loops" ROW8 morphs into LOOPS8 (2 s; arrows follow).<br>6. At "the slip that points back to your own box" on the 5-loop the arrow 6 -&gt; 1 thickens; at "carries your number" box 6's slip opens: 1, ORANGE, and token 1 appears beside box 1; BOTTOM: 'the arrow into your box comes from your slip' (Text 24).<br>7. At "the last box of your loop" an ORANGE dot runs once round the 5-loop from box 1 and stops on box 6, which pulses ('last').<br>8. At "at most as many boxes as you have tries" BOTTOM line 2: 'found &lt;=&gt; loop length &lt;= tries' (Text 26).</td>
+<td>It always comes back. Draw an arrow from each box to the box named by its slip. Every box has exactly one arrow out, and exactly one arrow in, because each number is written on exactly one slip. Now follow the arrows from your own box. The chain never stops, and there are only so many boxes, so it must come to a box it has already visited. A box in the middle of the chain? No: that box would have two arrows in. Nor a box that holds its own number: its one arrow in comes from itself. Only your own box has no arrow into it yet, so the chain closes there.</td>
+<td>1. The right-answer mark on option b; the card and both sketches fade; ROW8 returns to scale 1 at y 0.6.<br>2. At "Draw an arrow from each box" the eight MUTED arrows of S8 are drawn one by one (1.6 s), right-going above the row, left-going below, 4 -&gt; 4 a small hook under box 4.<br>3. At "exactly one arrow out" box 3 pulses with its outgoing arrow; at "exactly one arrow in" box 3's incoming arrow (from 5) pulses; at "each number is written on exactly one slip" the arcs dim, all slips flash open together (the numbers 1 to 8, each once) and close, and the arcs come back.<br>4. At "Now follow the arrows from your own box" token 3 under box 3 and the arrows 3 -&gt; 8 -&gt; 6 light up ORANGE; at "The chain never stops" 6 -&gt; 1 -&gt; 5 light up too; at "only so many boxes" the eight boxes pulse once from left to right; at "it must come to a box it has already visited" a short ORANGE stub out of box 5 with a '?' and faint candidate heads at boxes 8, 6 and 1.<br>5. At "A box in the middle of the chain?" each candidate head lands beside the arrow already entering that box; at "two arrows in" both arrows at each of these boxes thicken RED, then a RED cross on each; at "Nor a box that holds its own number" box 4's hook pulses ('its one arrow in: from itself', Text 20).<br>6. At "Only your own box has no arrow into it yet" a BLUE ring on box 3 and the arrow 5 -&gt; 3 is drawn ORANGE; at "the chain closes there" ROW8 morphs into LOOPS8 (2 s; arrows follow).</td>
 <td>S8 has loops of lengths 5, 2, 1</td>
+</tr>
+<tr>
+<td><code>last_box</code></td>
+<td>The slip that sends you back carries your number: it always waits in the last box of your loop. You find it exactly when your loop has at most as many boxes as you have tries.</td>
+<td>1. At "The slip that sends you back carries your number" box 5's slip opens on the 5-loop: 3, ORANGE; at "the last box of your loop" an ORANGE dot runs round the 5-loop from box 3 (3, 8, 6, 1, 5) and stops on box 5, which pulses ('last').<br>2. At "at most as many boxes as you have tries" BOTTOM: 'found &lt;=&gt; loop length &lt;= tries' (Text 26).</td>
+<td>your number waits in the last box of your loop</td>
 </tr>
 <tr>
 <td><code>groups</code></td>
 <td>Here are all the loops of our eight boxes: one of length five, one of length two, one of length one. Prisoners two and seven are on the short loop: both win. Prisoner four finds the number at once. But the five prisoners on the long loop all fail. Everyone on a loop wins or loses together. So all prisoners win exactly when no loop is longer than half the boxes.</td>
-<td>1. BOTTOM clears. At "one of length five" the 5-loop's arrows turn ORANGE and a tag <code>5</code> appears beside it; at "one of length two" the 2-loop BLUE with <code>2</code>; at "one of length one" box 4's hook BLUE with <code>1</code>.<br>2. At "Prisoners two and seven" tokens 2 and 7 appear under their boxes with BLUE checks; at "Prisoner four finds the number at once" token 4 with a check.<br>3. At "the five prisoners on the long loop" tokens 1, 5, 3, 8, 6 appear inside the pentagon, then RED crosses on all five, one after another (1 s).<br>4. At "wins or loses together" each loop gets a translucent hull in its colour (opacity 0.12).<br>5. At "no loop is longer than half" BOTTOM: 'everyone wins &lt;=&gt; every loop &lt;= half' (Text 28), and on the 5-loop <code>5&gt;4</code> in RED beside its tag.</td>
+<td>1. BOTTOM clears. At "one of length five" the 5-loop's arrows turn RED and a tag <code>5</code> appears beside it; at "one of length two" the 2-loop BLUE with <code>2</code>; at "one of length one" box 4's hook BLUE with <code>1</code>.<br>2. At "Prisoners two and seven" tokens 2 and 7 appear under their boxes with BLUE checks; at "Prisoner four finds the number at once" token 4 with a check.<br>3. At "the five prisoners on the long loop" tokens 1, 5, 3, 8, 6 appear inside the pentagon, then RED crosses on all five, one after another (1 s).<br>4. At "wins or loses together" each loop gets a translucent hull in its colour (opacity 0.12).<br>5. At "no loop is longer than half" BOTTOM: 'everyone wins &lt;=&gt; every loop &lt;= half' (Text 28), and on the 5-loop <code>5&gt;4</code> in RED beside its tag.</td>
 <td>loops 5, 2, 1; tries 4</td>
 </tr>
 <tr>
-<td><code>count</code></td>
-<td>How often is there a loop longer than fifty? Start with a single loop through all one hundred boxes. Write its boxes in a row, in loop order: one hundred factorial rows. But a loop has no first box: it can be written starting from any of its one hundred boxes. So there are one hundred factorial over one hundred such loops, out of one hundred factorial ways to place the slips: the chance is one over one hundred. Now a loop of sixty. Choose its sixty boxes, make them a loop, sixty factorial over sixty ways, and fill the other forty boxes in forty factorial ways. Everything cancels: the chance is one over sixty. For any length above fifty, it is one over that length.</td>
-<td>1. LOOPS8 and the tokens fade. From the first words ROOM returns on the left (scaled 0.9) and RP clears.<br>2. At "a single loop through all one hundred boxes" the 100 boxes fly into a ring (radius 2.0 round (-3.4, -0.3)) joined by MUTED arrows (1.5 s).<br>3. At "Write its boxes in a row" the ring unrolls into a row of small boxes across RP's top (y 2.3, numbers hidden), each box at its place in the loop; RP: <code>100\cdot99\cdot98\cdots1=100!</code> (MathTex 34, y 1.5), the factors appearing as the boxes are placed.<br>4. At "a loop has no first box" the row rolls back into the ring, then the ring turns one box at a time (5 steps, 1.5 s) while a second row under the first shows the same loop written from the next box; at "any of its one hundred boxes" a tag 'x 100 rows, one loop'.<br>5. At "one hundred factorial over one hundred such loops" RP: <code>\frac{100!}{100}</code> (MathTex 36); at "out of one hundred factorial ways to place the slips" <code>P=\frac{100!/100}{100!}</code>; at "the chance is one over one hundred" <code>=\tfrac1{100}</code> and a frame round it.<br>6. At "Now a loop of sixty" the frame moves up and shrinks; ROOM returns, 60 boxes light up ORANGE at "Choose its sixty boxes" with <code>\binom{100}{60}</code>; at "make them a loop" the 60 fly into a smaller ring with ORANGE arrows and <code>\cdot\frac{60!}{60}</code>; at "fill the other forty boxes" the 40 others in MUTED around it and <code>\cdot\,40!</code>.<br>7. At "Everything cancels" <code>\frac{100!}{60!\,40!}\cdot\frac{60!}{60}\cdot40!=\frac{100!}{60}</code> with the cancelling factorials struck in pairs (1.2 s); at "one over sixty" <code>P=\tfrac1{60}</code>.<br>8. At "For any length above fifty" the frame's content becomes <code>P(\text{loop of length }L)=\tfrac1L,\ L&gt;50</code> (MathTex 32).</td>
-<td>100!/100 loops of length 100, P = 1/100; C(100,60) (60!/60) 40! = 100!/60; P = 1/L for L &gt; 50</td>
+<td><code>real</code></td>
+<td>Back to the real room, with the slips we shuffled at the start. They form loops of thirty-two, thirty, twenty, six, six, three, two and one boxes. The longest has thirty-two boxes, not more than fifty: in this game, all one hundred prisoners would go free.</td>
+<td>1. LOOPS8, the tokens and BOTTOM fade; from the first words ROOM returns with ARR100.<br>2. At "They form loops" the 100 boxes fly into eight rings, one per loop (the 32, 30 and 20 rings across the top half, radii 1.6, 1.5 and 1.1; the five small ones in a row below), with MUTED arrows (2 s); at "thirty-two, thirty, twenty" tags <code>32</code>, <code>30</code>, <code>20</code> appear one by one; at "six, six, three, two and one" tags on the small rings.<br>3. At "The longest has thirty-two boxes" the 32-ring pulses and <code>32\le 50</code> appears beside it; at "all one hundred prisoners would go free" all rings turn BLUE and a BLUE check.</td>
+<td>ARR100 loops: 32, 30, 20, 6, 6, 3, 2, 1 (sum 100)</td>
+</tr>
+<tr>
+<td><code>count_all</code></td>
+<td>How often is there a loop longer than fifty? Start with one loop through all one hundred boxes. Write it as a row: a box, then the box its slip names, and so on, until the last slip leads back to the first box. Any row of the hundred boxes gives such a loop. A row has one hundred choices for its first place, ninety-nine for the next, and so on: one hundred factorial rows.</td>
+<td>1. The rings fade, RP clears. At "one loop through all one hundred boxes" ROOM's 100 boxes fly into one ring (radius 2.2 round (-3.6, -0.3)) joined by MUTED arrows (1.5 s).<br>2. At "Write it as a row" RP top (y 2.4): <code>5\to99\to17\to42\to\cdots\to63</code> (MathTex 30) appears term by term while a marker walks the ring; at "until the last slip leads back to the first box" a curved return arrow from 63 back to 5 under the row.<br>3. At "Any row of the hundred boxes" a second row <code>1\to2\to3\to\cdots\to100</code> (y 1.6) with its own return arrow.<br>4. At "one hundred choices for its first place" slots under the rows (y 0.6): <code>100</code>; at "ninety-nine for the next" <code>\cdot99</code>; at "and so on" <code>\cdots1</code>; at "one hundred factorial rows" <code>=100!</code> in a frame.</td>
+<td>100! rows</td>
+</tr>
+<tr>
+<td><code>rotate</code></td>
+<td>But a loop has no first box: start it from its next box and you get another row of the same loop. Every loop is written one hundred times. So there are one hundred factorial over one hundred loops, out of one hundred factorial equally likely ways to place the slips: the chance is one over one hundred.</td>
+<td>1. At "a loop has no first box" a start marker on the ring steps one box clockwise; at "start it from its next box" the second row fades and in its place <code>99\to17\to42\to\cdots\to63\to5</code>; at "written one hundred times" a brace over the two rows of the same loop with 'x 100'.<br>2. At "one hundred factorial over one hundred loops" <code>\frac{100!}{100}</code> (MathTex 36, y -1.2); at "out of one hundred factorial equally likely ways" <code>P=\frac{100!/100}{100!}</code>; at "the chance is one over one hundred" <code>=\tfrac1{100}</code> in a frame.</td>
+<td>100!/100 loops of length 100; P = 1/100</td>
+</tr>
+<tr>
+<td><code>count_sixty</code></td>
+<td>Now a loop of sixty. Choose its sixty boxes: combinations of one hundred taken sixty at a time. Make them a loop: sixty factorial over sixty ways, by the same rotation argument. Fill the other forty boxes: forty factorial ways. Multiply, and the factorials cancel: one hundred factorial over sixty. Nothing is counted twice, because a second loop of sixty would not fit. So the chance is one over sixty, and for any length above fifty it is one over that length.</td>
+<td>1. The rows and slots fade; the 1/100 frame moves to the top right corner and shrinks. At "Now a loop of sixty" ROOM returns on the left; at "Choose its sixty boxes" 60 boxes light up RED (1 s) and RP: <code>\binom{100}{60}</code> (MathTex 34, y 2.0); at "combinations of one hundred taken sixty at a time" the binomial pulses.<br>2. At "Make them a loop" the 60 lit boxes fly into a ring (radius 1.6 round (-4.2, 0.2)) with RED arrows; RP: <code>\cdot\frac{60!}{60}</code>; at "by the same rotation argument" the start marker steps once round the ring.<br>3. At "Fill the other forty boxes" the 40 others gather as a loose MUTED pile to the right of the ring (around (-1.4, -1.8)), not in a ring; RP: <code>\cdot\,40!</code>.<br>4. At "the factorials cancel" the product <code>\frac{100!}{60!\,40!}\cdot\frac{60!}{60}\cdot40!</code> with the 60! pair and the 40! pair struck through (1.2 s); at "one hundred factorial over sixty" <code>=\frac{100!}{60}</code>.<br>5. At "Nothing is counted twice" dots from the pile try to form a second ring of 60, only 40 are there, a RED cross; at "a second loop of sixty would not fit" <code>60+60&gt;100</code> (MathTex 30).<br>6. At "the chance is one over sixty" <code>P=\tfrac1{60}</code> in a frame; at "for any length above fifty" <code>P(\text{loop of length }L)=\tfrac1L,\ L&gt;50</code> (MathTex 32) replaces it.</td>
+<td>C(100,60) (60!/60) 40! = 100!/60; P = 1/60; P = 1/L for L &gt; 50</td>
 </tr>
 <tr>
 <td><code>sum</code></td>
 <td>Two loops longer than fifty would need more than one hundred boxes, so these cases never happen together, and we may add them. The chance of failure is one over fifty-one, plus one over fifty-two, and so on up to one over one hundred: about sixty-nine percent. So the prisoners win with probability about thirty-one percent. That is better than the chance that just two prisoners succeed by guessing, one quarter.</td>
-<td>1. ROOM fades, RP stays. At "Two loops longer than fifty" two ORANGE rings of 51 small dots each slide toward a box labelled '100 boxes'; at "more than one hundred boxes" they overflow it and <code>51+51&gt;100</code> appears; at "never happen together" the overflowing box shakes and gets a RED cross.<br>2. At "we may add them" the rings fade; RP: <code>P(\text{fail})=</code>; at "one over fifty-one" the term <code>\tfrac1{51}</code>; at "one over fifty-two" <code>+\tfrac1{52}</code>; at "and so on up to one over one hundred" <code>+\cdots+\tfrac1{100}</code>.<br>3. At "about sixty-nine percent" <code>\approx 0.688</code> (MathTex 40, ORANGE).<br>4. At "win with probability" <code>P(\text{win})=1-0.688\approx 0.312</code> (MathTex 44, BLUE) in a frame.<br>5. At "just two prisoners succeed by guessing" two small tokens beside the frame with <code>\tfrac12\cdot\tfrac12=0.25</code> and <code>0.312&gt;0.25</code> (MathTex 30).</td>
-<td>1/51 + ... + 1/100 = 0.688; P(win) = 0.312 &gt; 1/4</td>
+<td>1. ROOM and the pile fade, RP clears except the 1/L frame (top right). At "Two loops longer than fifty" a strip of 100 cells (x -6.4 to 3.6, y 2.4, cell 0.1) and a RED bar of 51 cells fills it from the left; at "more than one hundred boxes" a second RED bar of 51 slides in and sticks out of the strip by 2 cells, <code>51+51&gt;100</code>; at "never happen together" the second bar shakes, gets a RED cross and fades.<br>2. At "we may add them" axes on the left (x: loop length 50 to 100 over 6.4 units, y: 0 to 0.025 over 3 units, origin (-6.4, -2.6)) and above them <code>P(\text{fail})=</code> (y 1.4); at "one over fifty-one" the first bar (height 1/51, RED) and <code>\tfrac1{51}</code>; at "one over fifty-two" the second bar and <code>+\tfrac1{52}</code>; at "and so on up to one over one hundred" the other 48 bars grow (1 s) with a running total under the formula and <code>+\cdots+\tfrac1{100}</code>.<br>3. At "about sixty-nine percent" <code>\approx 0.688</code> (MathTex 40, RED).<br>4. At "win with probability" RP: <code>P(\text{win})=1-0.688\approx 0.312</code> (MathTex 44, BLUE) in a frame.<br>5. At "just two prisoners succeed by guessing" two small tokens beside the frame with <code>\tfrac12\cdot\tfrac12=0.25</code> and <code>0.312&gt;0.25</code> (MathTex 30).</td>
+<td>51 + 51 &gt; 100; 1/51 + ... + 1/100 = 0.688; P(win) = 0.312 &gt; 1/4</td>
 </tr>
 <tr>
 <td><code>four</code></td>
 <td>Let us check this formula on four prisoners, each opening two boxes. Here are all twenty-four arrangements, drawn as loops. In ten of them no loop is longer than two. The formula says one, minus one third, minus one quarter: five twelfths, which is ten out of twenty-four.</td>
-<td>1. RP fades. At "four prisoners, each opening two" a tag '4 boxes, 2 tries each' (Text 24, top left).<br>2. At "all twenty-four arrangements" a 6 x 4 grid of small loop pictures (cell 1.05 x 1.0, centre (-3.0, -0.4); four dots on a square, arrows of the permutation) appears row by row (2 s), ordered by loop type: 1 with no swaps, 6 with one swap, 3 with two swaps, 8 with a loop of three, 6 with a loop of four.<br>3. At "In ten of them" the first ten cells get BLUE frames one after another (1.2 s), the other fourteen RED frames; a tally <code>10/24</code> on the right (x 3.5, y 1.0).<br>4. At "The formula says" RP: <code>1</code> (MathTex 40); at "minus one third" <code>-\tfrac13</code> and the 8 cells with a 3-loop flash; at "minus one quarter" <code>-\tfrac14</code> and the 6 cells with a 4-loop flash; at "five twelfths" <code>=\tfrac5{12}</code>; at "ten out of twenty-four" <code>=\tfrac{10}{24}</code> with a BLUE check next to the tally.</td>
-<td>24 arrangements; 10 wins; 1 - 1/3 - 1/4 = 5/12</td>
+<td>1. The bars and the strip fade (the frame stays). At "four prisoners, each opening two" a tag '4 boxes, 2 tries each' (Text 24, top left).<br>2. At "all twenty-four arrangements" three blocks of small loop pictures (cell 0.95, 2 rows each, y 0.4 to 2.3) appear block by block (2 s): left 10 (5 x 2: one with no swap, six with one swap, three with two swaps), middle 8 (4 x 2: a loop of three), right 6 (3 x 2: a loop of four); four dots on a square with the permutation's arrows, a fixed point a lone dot with no arrow; labels under the blocks: 'no loop longer than 2', 'a loop of 3', 'a loop of 4'.<br>3. At "In ten of them" the left block's cells get BLUE frames one after another (1.2 s), the other two blocks RED frames; the tally <code>10/24</code> under the left block.<br>4. At "The formula says" BOTTOM (y -1.8): <code>1</code> (MathTex 40); at "minus one third" <code>-\tfrac13</code> and the middle block flashes with <code>8/24</code>; at "minus one quarter" <code>-\tfrac14</code> and the right block flashes with <code>6/24</code>; at "five twelfths" <code>=\tfrac5{12}</code>; at "ten out of twenty-four" <code>=\tfrac{10}{24}</code> with a BLUE check next to the tally.</td>
+<td>24 arrangements: 10 wins, 8 with a 3-loop, 6 with a 4-loop; 1 - 1/3 - 1/4 = 5/12</td>
 </tr>
 <tr>
 <td><code>simulate</code></td>
 <td>And now the real game, played ten thousand times by a computer, with one hundred prisoners each time. The prisoners win three thousand one hundred and fifty times: thirty-one and a half percent, close to what we computed.</td>
-<td>1. The grid fades. From the first words ROOM returns small (scale 0.55, top left) and a 20 x 20 grid of small squares (0.16) on the left (centre (-3.6, -0.9)) starts filling one game at a time, BLUE for a win, RED for a loss (games 1 to 400, 6 s, speeding up).<br>2. At "played ten thousand times" RP: a log axis of games from 1 to 10 000 (x 0.6 to 6.4, y -2.4) and the share of wins on y from 0 to 0.6; the running share is drawn as the games go on, with a dashed BLUE line at 0.312; at "with one hundred prisoners each time" the small ROOM pulses and a tag '100 prisoners, 50 tries' appears under it.<br>3. At "three thousand one hundred and fifty" the counter stops at <code>3150/10\,000</code> (MathTex 36); at "thirty-one and a half percent" <code>=31.5\%</code>; at "close to what we computed" the dashed 0.312 line pulses and a small copy of the <code>sum</code> frame <code>P(\text{win})\approx0.312</code> appears beside it.</td>
+<td>1. The blocks fade. From the first words ROOM returns small (scale 0.4, centre (-5.3, 2.0)) and a 20 x 20 grid of small squares (0.16, centre (-3.0, -1.2)) starts filling one game at a time, BLUE for a win, RED for a loss (games 1 to 400, 6 s, speeding up), running at the same time as step 2.<br>2. At "played ten thousand times" RP: a log axis of games from 1 to 10 000 (x 0.6 to 6.4, y -2.4) and the share of wins on y from 0 to 0.6; the running share is drawn as the games go on and reaches 10 000 games when the voice reaches the count of wins, with a dashed BLUE line at 0.312; at "with one hundred prisoners each time" the small ROOM pulses and a tag '100 prisoners, 50 tries' appears under it.<br>3. At "three thousand one hundred and fifty" the counter stops at <code>3150/10\,000</code> (MathTex 36); at "thirty-one and a half percent" <code>=31.5\%</code>; at "close to what we computed" the dashed 0.312 line pulses and a small copy of the <code>sum</code> frame <code>P(\text{win})\approx0.312</code> appears beside it.</td>
 <td>10 000 games (seed 509): 3150 wins; after 100, 400, 1000 games: 26, 120, 300</td>
 </tr>
 <tr>
 <td><code>forever</code></td>
-<td>What if there are a million prisoners? Look at the fifty bars of one over fifty-one up to one over one hundred. Each bar lies under the curve one over x, so their total is less than the area under the curve from fifty to one hundred, which is the natural logarithm of two. And this holds for any number of prisoners: they win with probability more than one minus the logarithm of two, about thirty point seven percent. In two thousand and six it was proved that no plan does better.</td>
-<td>1. The simulation fades. At "a million prisoners" a tag '1 000 000' on the top right.<br>2. At "the fifty bars" axes on the left half (x from 50 to 100 over 6.4 units, y from 0 to 0.025 over 3 units; origin (-6.4, -2.4)); 50 BLUE bars of width 1 appear, the k-th over [k-1, k] with height 1/k (1.2 s).<br>3. At "Each bar lies under the curve one over x" the ORANGE curve 1/x from 50 to 100 is drawn over them; one bar is magnified in an inset (top left corner of the bar touching the curve at its right end).<br>4. At "the area under the curve" the area under the curve fills ORANGE at opacity 0.25; RP: <code>\tfrac1{51}+\cdots+\tfrac1{100}&lt;\int_{50}^{100}\tfrac{dx}{x}</code> (MathTex 32); at "the natural logarithm of two" <code>=\ln 2\approx0.693</code> joins it with an ORANGE Circumscribe.<br>5. At "for any number of prisoners" the '1 000 000' tag pulses and the bars' labels change to <code>\tfrac1{n+1}+\cdots+\tfrac1{2n}&lt;\ln2</code>; at "more than one minus the logarithm of two" <code>P(\text{win})&gt;1-\ln 2</code> (MathTex 40, BLUE) in a frame; at "about thirty point seven percent" <code>\approx 0.307</code> joins it and under it a small table of 8, 100, 1 000 000 prisoners with 0.365, 0.312, 0.307.<br>6. At "In two thousand and six" a line under the frame 'best possible (Curtin, Warshauer, 2006)' (Text 22, MUTED); at "no plan does better" the frame pulses.</td>
-<td>1/51 + ... + 1/100 &lt; ln 2 = 0.693; 1 - ln 2 = 0.3069; P(win) for 8, 100, 10^6 prisoners: 0.3655, 0.3118, 0.3069</td>
+<td>What if there are a million prisoners? Even the two who posed the puzzle first assumed that the chance quickly goes to zero. Draw each term of our sum as a bar of width one: its area is the term. Each bar lies under the curve one over x, so together the fifty bars are smaller than the area under the curve from fifty to one hundred, the natural logarithm of two.</td>
+<td>1. The simulation fades. At "a million prisoners" a tag '1 000 000' on the top right; at "first assumed that the chance quickly goes to zero" a MUTED caption 'Gál, Miltersen: first guess, the chance goes to 0' (Text 20) with a small falling arrow.<br>2. At "Draw each term of our sum as a bar" the fifty RED bars of <code>sum</code> return on their axes (left half); at "its area is the term" one bar is highlighted with 'width 1, height 1/k' (Text 20).<br>3. At "Each bar lies under the curve one over x" the ORANGE curve 1/x from 50 to 100 is drawn over them; a magnified inset shows the top right corner of one bar touching the curve.<br>4. At "the area under the curve from fifty to one hundred" the area under the curve fills ORANGE at opacity 0.25; RP: <code>\tfrac1{51}+\cdots+\tfrac1{100}&lt;\int_{50}^{100}\tfrac{dx}{x}</code> (MathTex 32); at "the natural logarithm of two" <code>=\ln 2\approx0.693</code> joins it with an ORANGE Circumscribe.</td>
+<td>1/51 + ... + 1/100 &lt; ln 2 = 0.693</td>
 </tr>
 <tr>
-<td><code>fair</code></td>
-<td>Does the plan make anyone luckier? No. The loop of prisoner one is equally likely to have any length from one to one hundred, so their chance is still one half, like everyone's. What changes is how the wins fall together. In each of our ten thousand games, count the prisoners who found their number. Guessing at random, it is about fifty almost every time, and never all one hundred. With the loops, either all one hundred find it, thirty-one percent of the time, or fewer than fifty do. They win all together, or most of them lose together.</td>
-<td>1. Bars and RP fade. At "make anyone luckier" token 1 (ORANGE, large) in the middle left.<br>2. At "equally likely to have any length" 100 thin bars of equal height 1/100 over lengths 1 to 100 (x from -6.4 to -0.4, y 0.4 to 2.0); at "still one half" the first 50 turn BLUE, the rest ORANGE; <code>\tfrac{50}{100}=\tfrac12</code> in RP.<br>3. At "like everyone's" a row of 10 tokens appears in RP, each with a small <code>\tfrac12</code> tag; at "how the wins fall together" ORANGE threads link the ten tokens in groups (as loops); then token, bars and tokens fade.<br>4. At "In each of our ten thousand games" two histograms stacked on the left (x axis 0 to 100 prisoners over 6.4 units; y axis share of games): the top one titled 'guessing', the bottom one 'loops'; at "count the prisoners who found their number" both x axes get the label 'prisoners who found their number'.<br>5. At "Guessing at random" the top histogram grows (games added in 10 steps, 2 s): a narrow bump round 50 (the scene simulates guessing with its own generator, seed 510); at "never all one hundred" the bar at 100 is marked <code>0</code> in RED.<br>6. At "With the loops" the bottom histogram grows from the 10 000 games of <code>simulate</code>: a single tall bar at 100 and a low spread from 0 to 49; at "thirty-one percent of the time" the bar at 100 gets <code>31.5\%</code> (BLUE); at "fewer than fifty do" a brace over 0-49 with <code>68.5\%</code> (ORANGE) and an empty band 50-99 marked 'never'.<br>7. At "They win all together" the bar at 100 pulses; at "most of them lose together" the 0-49 spread pulses.</td>
-<td>the length of one prisoner's loop is uniform on 1..100; P = 1/2 for each prisoner; loops: 100 winners in 3150 of 10 000 games, otherwise 100 - L winners (at most 49), never 50-99</td>
+<td><code>floor</code></td>
+<td>And from any number to its double, the area under this curve is the same logarithm of two. So for any number of prisoners they win with probability more than one minus the logarithm of two, about thirty point seven percent. In two thousand and six it was proved that no plan does better.</td>
+<td>1. At "from any number to its double" the axis labels change from 50..100 to n..2n and then to 500 000..1 000 000 while the shaded area stays, and <code>\int_n^{2n}\tfrac{dx}{x}=\ln 2n-\ln n=\ln 2</code> appears under the first formula.<br>2. At "for any number of prisoners" the '1 000 000' tag pulses; at "more than one minus the logarithm of two" <code>P(\text{win})&gt;1-\ln 2</code> (MathTex 40, BLUE) in a frame; at "about thirty point seven percent" <code>\approx 0.307</code> joins it and under it a small table of 8, 100, 1 000 000 prisoners with 0.365, 0.312, 0.307.<br>3. At "In two thousand and six" a line under the frame 'best possible (Curtin, Warshauer, 2006)' (Text 22, MUTED); at "no plan does better" the frame pulses.</td>
+<td>ln 2n - ln n = ln 2; 1 - ln 2 = 0.3069; P(win) for 8, 100, 10^6 prisoners: 0.3655, 0.3118, 0.3069</td>
+</tr>
+<tr>
+<td><code>fair_ask</code></td>
+<td>One more question. With this plan, what is the chance that prisoner one, alone, finds their number? Thirty-one percent, one half, or more than one half? Pause the video and try.</td>
+<td>1. From the first words everything fades except the <code>P(\text{win})&gt;1-\ln2</code> frame, which moves to the top right corner. At "what is the chance" the predict card in RP (centre (3.45, -0.4)): question 'Prisoner 1 alone, with the loops: the chance?'; at "prisoner one, alone" token 1 (ORANGE, large) on the left at (-3.6, 0.2); the options appear as read: a) '31%' at "Thirty-one percent", b) '1/2' at "one half, or more", c) 'more than 1/2' at "more than one half"; at "Pause the video and try" the pause sign pulses.<br>2. After the clip: the ring, 6 s.</td>
+<td>none new</td>
+</tr>
+<tr>
+<td><code>fair_answer</code></td>
+<td>One half, as before. Prisoner one fails only when there is a long loop and they stand on it. A loop of sixty appears with probability one over sixty and holds sixty of the hundred prisoners: one over sixty times sixty over one hundred is one over one hundred. The same for every length from fifty-one to one hundred: fifty cases of one over one hundred each. So prisoner one fails with probability one half, and succeeds with one half. Thirty-one percent is the chance of all of them together. The plan makes nobody luckier.</td>
+<td>1. The right-answer mark on option b; the card fades.<br>2. At "they stand on it" a RED ring of 60 small boxes (radius 1.4 round (-3.6, 0.6)) forms with token 1 on it.<br>3. At "with probability one over sixty" RP: <code>\tfrac1{60}</code> (MathTex 40, y 1.6); at "holds sixty of the hundred prisoners" <code>\cdot\tfrac{60}{100}</code>; at "is one over one hundred" <code>=\tfrac1{100}</code>.<br>4. At "The same for every length" the ring fades; the fifty RED bars of <code>sum</code> return on the left and each shrinks by L/100 to the same height 1/100 (1.5 s), a dashed line at 1/100; at "fifty cases of one over one hundred each" <code>50\cdot\tfrac1{100}=\tfrac12</code> (MathTex 36).<br>5. At "fails with probability one half" the <code>\tfrac12</code> gets 'fails' (RED); at "succeeds with one half" a second <code>\tfrac12</code> with 'finds' (BLUE) beside token 1.<br>6. At "Thirty-one percent is the chance of all of them together" option a's text '31%' reappears small beside the 0.312 frame, crossed in RED; at "The plan makes nobody luckier" token 1 and its <code>\tfrac12</code> pulse.</td>
+<td>(1/60)(60/100) = 1/100; 50 x 1/100 = 1/2</td>
+</tr>
+<tr>
+<td><code>together</code></td>
+<td>What changes is how the wins fall together. In each of our ten thousand games, count the prisoners who found their number. Guessing at random, it is about fifty almost every time, and never all one hundred. With the loops, either all one hundred find it, thirty-one percent of the time, or fewer than fifty do. They win all together, or most of them lose together.</td>
+<td>1. At "how the wins fall together" a row of ten tokens in RP with <code>\tfrac12</code> tags; ORANGE threads link them in groups (as loops); then they fade with the bars.<br>2. At "In each of our ten thousand games" two histograms stacked on the left (x axis 0 to 100 prisoners over 6.4 units; y axis share of games): the top one titled 'guessing', the bottom one 'loops'; at "count the prisoners who found their number" both x axes get the label 'prisoners who found their number'.<br>3. At "Guessing at random" the top histogram grows (games added in 10 steps, 2 s): a narrow bump round 50 (the scene simulates guessing with its own generator, seed 510); at "never all one hundred" the bar at 100 is marked <code>0</code> in RED.<br>4. At "With the loops" the bottom histogram grows from the 10 000 games of <code>simulate</code>: a single tall bar at 100 and a low spread from 0 to 49; at "thirty-one percent of the time" the bar at 100 gets <code>31.5\%</code> (BLUE); at "fewer than fifty do" a brace over 0-49 with <code>68.5\%</code> (RED) and the empty band 50-99 marked 'never'.<br>5. At "They win all together" the bar at 100 pulses; at "most of them lose together" the 0-49 spread pulses.</td>
+<td>loops: 100 winners in 3150 of 10 000 games, otherwise 100 - L winners (at most 49), never 50-99; guessing: 0 games with 100</td>
 </tr>
 <tr>
 <td><code>mistakes</code></td>
-<td>Now find the slip. First: it does not matter which box I open first. What is forgotten? Only from your own box is the chain sure to reach your number; from another box you may walk a loop that does not contain it. Second: with thirty tries, the chance of failure is one over thirty-one, plus and so on up to one over one hundred. That sum is one point one nine, more than one! Below half, several long loops can exist at once, so we cannot simply add.</td>
+<td>Now find the slip. First: it does not matter which box I open first. What is forgotten? Only from your own box is the chain sure to reach your number; from another box you may walk a loop that does not contain it. Second: with thirty tries, the chance of failure is one over thirty-one, plus one over thirty-two, and so on up to one over one hundred. That sum is one point one nine, more than one! Below half, several long loops can exist at once, so we cannot simply add.</td>
 <td>1. Everything fades; the heading 'Find the slip' (Text 32, ORANGE) at the top left.<br>2. At "First" line 1 (Text 24): 'it does not matter which box I open first'; at "What is forgotten?" a '?' pulses beside it for 2 s; at "Only from your own box" a small 5-loop with the start box ringed BLUE; at "from another box" a second small picture: two loops, the start on the loop without the ORANGE number; the line turns RED, reason: 'start from your own box'.<br>3. At "Second" line 2 starts with a '30 tries' tag; at "one over thirty-one" it goes on 'P(fail) = 1/31'; at "up to one over one hundred" '+ ... + 1/100'; at "one point one nine" <code>=1.19&gt;1</code> in RED beside it; at "several long loops can exist at once" two small loops of 40 dots side by side inside a '100' box; the line turns RED, reason: 'below half, the cases overlap'.</td>
 <td>1/31 + ... + 1/100 = 1.19; two loops of 40 fit into 100</td>
 </tr>
 <tr>
 <td><code>takeaway</code></td>
-<td>Let us sum up. The slips turn the boxes into arrows, and the arrows close into loops. Start from your own box, and you walk your own loop. Everyone wins exactly when no loop is longer than half. A loop longer than half appears with probability one over its length, so the plan wins about thirty-one percent, and never less than one minus the logarithm of two.</td>
-<td>The takeaway card, centred at y -0.2; each row appears when it is named.<br>1. At "The slips turn the boxes into arrows" row 1: a small 3-loop and 'slips make arrows, arrows close into loops'.<br>2. At "Start from your own box" row 2: an ORANGE walked loop and 'start from your own box: you walk your loop'.<br>3. At "Everyone wins exactly when" row 3: 'all win &lt;=&gt; no loop longer than half'.<br>4. At "appears with probability one over its length" row 4 opens with <code>P=\tfrac1L\ (L&gt;50)</code>; at "the plan wins about thirty-one percent" <code>P(\text{win})\approx0.312</code>; at "never less than one minus the logarithm of two" <code>&gt;1-\ln2</code>, and the card gets its frame.</td>
-<td>1/L; 0.312; 1 - ln 2</td>
+<td>Let us sum up. Slips make arrows, and from your own box you walk your own loop. Everyone wins exactly when no loop is longer than half. A loop longer than half appears with probability one over its length, so the plan wins about thirty-one percent, and never less than one minus the logarithm of two. Nobody gets luckier: each still has one half, but now they win together.</td>
+<td>The takeaway card, centred at y -0.2; each row appears when it is named.<br>1. At "Slips make arrows" row 1: a small walked 3-loop and 'slips make arrows; from your own box you walk your own loop'.<br>2. At "Everyone wins exactly when" row 2: 'all win &lt;=&gt; no loop longer than half'.<br>3. At "appears with probability one over its length" row 3 opens with <code>P=\tfrac1L\ (L&gt;50)</code>; at "the plan wins about thirty-one percent" <code>P(\text{win})\approx0.312</code>; at "never less than one minus the logarithm of two" <code>&gt;1-\ln2</code>.<br>4. At "Nobody gets luckier" row 4: 'each prisoner: still 1/2'; at "now they win together" '; the plan makes them win together', and the card gets its frame.</td>
+<td>1/L; 0.312; 1 - ln 2; 1/2</td>
 </tr>
 <tr>
 <td><code>final_ask</code></td>
-<td>And the final task. Now one prisoner, who enters first, may look into all the boxes and swap the slips of two boxes, then leave without a word. Can the prisoners now be sure to win? No, it stays at thirty-one percent; yes, always; or only if the longest loop is shorter than seventy-five. Pause the video and try.</td>
-<td>1. The card fades. From the first words ROW8 returns with S8 and a '4 tries' tag. At "may look into all the boxes" a MUTED helper token opens all eight boxes at once (slips visible); at "swap the slips of two boxes" two slips lift and hover with a two-way arrow (no boxes chosen yet).<br>2. At "Can the prisoners now be sure to win?" the predict card in BOTTOM (centre (0, -2.0)): question 'One swap before the game: can they be sure to win?'; options as read: a) 'no, still 31%' at "No, it stays", b) 'yes, always' at "yes, always", c) 'only if the longest loop &lt; 75' at "only if the longest loop"; at "Pause the video and try" the pause sign pulses.<br>3. After the clip: the ring, 6 s.</td>
-<td>none new</td>
+<td>And the final task. Here are eight boxes whose slips form one loop, and each prisoner may open four. A friendly guard sneaks in before the game, may look into all the boxes, swap the slips of two of them, and leave without a word. In the real game, with one hundred prisoners, can the guard always make them win? No, it stays at thirty-one percent; yes, always; or only if the longest loop has fifty-one boxes. Pause the video and try.</td>
+<td>1. From the first words the takeaway card fades and T8 appears: the eight boxes on their ring with MUTED arrows (1.2 s); at "each prisoner may open four" a '4 tries' tag and the arrows pulse RED once (one loop of 8).<br>2. At "A friendly guard sneaks in" a MUTED guard token beside the ring (x -0.6, y 2.2); at "look into all the boxes" all eight slips flash open and close; at "swap the slips of two of them" two blank slips in a tag beside the guard with a two-way arrow (no boxes chosen); at "leave without a word" the guard token fades out.<br>3. At "In the real game, with one hundred prisoners" a tag '100 prisoners, 50 tries' in RP top (y 2.6); at "can the guard always make them win" the predict card in RP (centre (3.45, -0.4)): question 'One swap, 100 prisoners: sure to win?'; the options as read: a) 'no, still 31%' at "No, it stays", b) 'yes, always' at "yes, always", c) 'only if the longest loop is 51' at "only if the longest loop"; at "Pause the video and try" the pause sign pulses.<br>4. After the clip: the ring, 6 s.</td>
+<td>T8: one loop of 8, 4 tries</td>
 </tr>
 <tr>
 <td><code>final_answer</code></td>
-<td>Yes, always. There is at most one loop longer than fifty. If there is one, swap the slip of one of its boxes with the slip of the box fifty steps further along the loop. The long loop breaks into two: one of exactly fifty boxes, and one with the rest, at most fifty. Watch it on our eight boxes, where half is four: swap the slips in boxes one and six. The loop of five breaks into a loop of four and a loop of one. Now every loop has at most four boxes, and all eight prisoners win. And a question for the comments: what if the guard knows your plan, and puts all the slips into one loop of one hundred?</td>
-<td>1. The right-answer mark on option b; the card fades.<br>2. At "at most one loop longer than fifty" BOTTOM: <code>51+51&gt;100</code> (MathTex 30, MUTED).<br>3. At "swap the slip of one of its boxes" a schematic ring of 70 dots (radius 1.4 at (3.6, -1.4)) appears with one dot ringed; at "fifty steps further along the loop" a marker runs 50 dots along the ring and rings that dot; at "breaks into two" the ring splits into a loop of 50 (BLUE) and a loop of 20 (BLUE), 'at most 50 each'.<br>4. At "Watch it on our eight boxes" the schematic fades; ROW8 morphs into LOOPS8 with the 5-loop ORANGE; at "swap the slips in boxes one and six" slips 5 (box 1) and 1 (box 6) lift, cross and drop into each other's box (1.2 s).<br>5. At "The loop of five breaks into a loop of four and a loop of one" the arrows re-route: box 1 gets a hook to itself, boxes 6, 5, 3, 8 form a square loop (6 -&gt; 5 -&gt; 3 -&gt; 8 -&gt; 6); both BLUE with tags <code>4</code> and <code>1</code>.<br>6. At "every loop has at most four boxes" the four tags <code>4</code>, <code>1</code>, <code>2</code>, <code>1</code> pulse one after another and the '4 tries' tag with them.<br>7. At "all eight prisoners win" tokens 1 to 8 appear under their boxes with BLUE checks one after another (1.2 s).<br>8. At "a question for the comments" the eight boxes and tokens shrink into the left half; at "the guard knows your plan" a MUTED guard token on the right; at "one loop of one hundred" a ring of 100 small ORANGE boxes beside it with a '?' plate and the line 'your answer in the comments' (Text 24); everything stays; wait 3 s (the closing frame).</td>
-<td>swap boxes 1 and 6 in S8: loops 4, 1, 2, 1; a 70-loop splits into 50 and 20</td>
+<td>Yes, always. Swapping two slips makes the two boxes exchange their arrows, and that cuts a loop in two. But where to cut? Swap the slips of boxes one and five, neighbours on our loop: box five now holds its own number, and a loop of seven is left. Still too long: a swap can do more than send one slip home. Undo it, and swap boxes one and six instead, four steps apart: the loop falls into four and four, and all eight prisoners win.</td>
+<td>1. The right-answer mark on option b; the card fades.<br>2. At "exchange their arrows" a small schematic in RP top: two arrows trading heads (1 s); at "cuts a loop in two" a small schematic loop splitting in two.<br>3. At "Swap the slips of boxes one and five" on T8 slips 5 (box 1) and 3 (box 5) lift, cross and drop into each other's box (1.2 s); at "box five now holds its own number" box 5's arrow becomes a hook (BLUE); at "a loop of seven is left" the other seven boxes re-form a ring with RED arrows and a tag <code>7</code>.<br>4. At "Still too long" <code>7&gt;4</code> in RED beside the tag; at "send one slip home" box 5's hook pulses.<br>5. At "Undo it" the slips swap back and T8 is whole again; at "swap boxes one and six instead" slips 5 (box 1) and 2 (box 6) cross; at "four steps apart" a marker steps from box 1 along the ring through 5, 3, 8 to 6; at "the loop falls into four and four" the arrows re-route into the loops 1 -&gt; 2 -&gt; 7 -&gt; 4 -&gt; 1 and 5 -&gt; 3 -&gt; 8 -&gt; 6 -&gt; 5, both BLUE, tags <code>4</code> and <code>4</code>.<br>6. At "all eight prisoners win" tokens 1 to 8 appear beside their boxes with BLUE checks one after another (1.2 s).</td>
+<td>T8: swap 1-5 leaves 7 + 1; swap 1-6 gives 4 + 4</td>
+</tr>
+<tr>
+<td><code>final_rule</code></td>
+<td>In the real game at most one loop is longer than fifty. Take any of its boxes and the box fifty steps further along: after the swap one piece has exactly fifty boxes, and the other has the rest, at most fifty.</td>
+<td>1. At "In the real game" the eight boxes shrink into the left half and a schematic ring of 70 dots (radius 1.4 at (3.6, -0.6)) appears; at "Take any of its boxes" one dot is ringed; at "fifty steps further along" a marker runs 50 dots along the ring and rings that dot; at "one piece has exactly fifty boxes" a BLUE loop of 50 splits off; at "the other has the rest" a BLUE loop of 20, and 'at most 50 each'.</td>
+<td>a 70-loop splits into 50 and 20</td>
+</tr>
+<tr>
+<td><code>teaser</code></td>
+<td>And a question for the comments: what if the guard is not friendly, knows your plan, and puts all the slips into one loop of one hundred?</td>
+<td>1. From the first words the 70-dot schematic fades; at "a question for the comments" the eight boxes and tokens shrink further to the left; at "the guard is not friendly" a guard token with a RED outline on the right; at "one loop of one hundred" a ring of 100 small RED boxes beside it with a '?' plate and the line 'your answer in the comments' (Text 24); everything stays; wait 3 s (the closing frame).</td>
+<td>none new</td>
 </tr>
 </tbody>
 </table></div>
@@ -279,33 +345,41 @@ img { max-width: 100%; }
 <td><code>random</code></td>
 <td>RP, beside ROOM</td>
 <td>All 100 open 50 random boxes: the chance that all succeed?</td>
-<td>a) about 1/2; b) about 1/100; c) less than 1 in 10^18</td>
+<td>a) about 1/2; b) about 1 in 10^15; c) less than 1 in 10^27</td>
 <td>c</td>
-<td>a) is the chance of one prisoner, not of all (said); b) is a guess with no calculation (not said, the answer is shown as (1/2)^100 instead)</td>
+<td>a) is the chance of one prisoner, not of all; b) is (1/2)^50, the number of boxes opened taken as the exponent instead of the number of prisoners</td>
 </tr>
 <tr>
 <td><code>return</code></td>
-<td>BOTTOM, under ROW8 with prisoner 3's arrows</td>
+<td>BOTTOM, under the lifted ROW8 with prisoner 3's arrows</td>
 <td>Following the slips from your own box:</td>
-<td>a) it can get stuck in a loop without your number; b) it always comes back to your number; c) it depends on the arrangement</td>
+<td>a) it circles among other boxes; b) it always comes back to your number; c) it stops at a box with its own number</td>
 <td>b</td>
-<td>a) would need a box with two arrows in (said, with the lollipop sketch crossed out); c) the argument uses nothing about the arrangement</td>
+<td>a) would need a box with two arrows in; c) a box holding its own number has its one arrow in from itself, so no chain can enter it</td>
+</tr>
+<tr>
+<td><code>fair</code></td>
+<td>RP, beside token 1</td>
+<td>Prisoner 1 alone, with the loops: the chance?</td>
+<td>a) 31%; b) 1/2; c) more than 1/2</td>
+<td>b</td>
+<td>a) is the chance of all of them together; c) the plan makes nobody luckier: (1/L)(L/100) = 1/100 for each of the fifty long lengths, 1/2 in all</td>
 </tr>
 <tr>
 <td><code>final</code></td>
-<td>BOTTOM, under ROW8</td>
-<td>One swap before the game: can they be sure to win?</td>
-<td>a) no, still 31%; b) yes, always; c) only if the longest loop &lt; 75</td>
+<td>RP, beside T8</td>
+<td>One swap, 100 prisoners: sure to win?</td>
+<td>a) no, still 31%; b) yes, always; c) only if the longest loop is 51</td>
 <td>b</td>
-<td>c) the swap can cut any loop of up to 100 boxes into 50 and the rest; a) forgets the helper sees everything</td>
+<td>c) thinks a swap only sends one slip home (the swap of neighbours on T8); the right swap cuts anywhere; a) forgets the guard sees everything</td>
 </tr>
 </tbody>
 </table></div>
 </details><details open id="the-final-task"><summary>The final task</summary>
-<p><strong>Statement (on screen and aloud):</strong> before the game, one prisoner may look into all boxes and swap the slips of two boxes, then may not communicate. Can the prisoners be sure to win? (A known variant; see <code>IDEAS.md</code>, Codex's viewer task for V1.)</p>
-<p><strong>Solution on screen</strong> (beat <code>final_answer</code>): at most one loop is longer than 50. If the loop is a_0 -&gt; a_1 -&gt; ... -&gt; a_(L-1) -&gt; a_0 with L &gt; 50, swap the slips of a_0 and a_50: then a_0 -&gt; a_51 -&gt; ... -&gt; a_(L-1) -&gt; a_0 has L - 50 boxes and a_1 -&gt; ... -&gt; a_50 -&gt; a_1 has 50. Both are at most 50. On S8 (half = 4): a_0 = 1, a_4 = 6; swapping the slips of boxes 1 and 6 leaves loops (1), (5 3 8 6), (2 7), (4). The check script runs the split for every L from 51 to 100.</p>
+<p><strong>Statement (on screen and aloud):</strong> a friendly guard may, before the game, look into all boxes and swap the slips of two boxes, then may not communicate. With 100 prisoners, can the guard always make them win? T8 (one loop of 8, 4 tries) is on screen to try it on.</p>
+<p><strong>Solution on screen</strong> (beat <code>final_answer</code>): swapping the slips of two boxes exchanges their outgoing arrows, which cuts a loop through both into two loops. On T8, swapping neighbours (boxes 1 and 5) only sends one slip home: loops of 7 and 1, still too long. Swapping boxes 1 and 6, four steps apart, gives 4 and 4: all win (only 4 of the 28 possible swaps work: 1-6, 2-5, 3-7, 4-8). In the real game at most one loop is longer than 50; if it is a_0 -&gt; a_1 -&gt; ... -&gt; a_(L-1) -&gt; a_0 with L &gt; 50, swap the slips of a_0 and a_50: then a_1 -&gt; ... -&gt; a_50 -&gt; a_1 has 50 boxes and a_0 -&gt; a_51 -&gt; ... -&gt; a_(L-1) -&gt; a_0 has L - 50, at most 50. The check script runs the split for every L from 51 to 100.</p>
+<p><strong>Teaser</strong> (beat <code>teaser</code>, owner Q4): the malicious guard who knows the plan and builds one loop of 100. Not answered in the video. The answer, for the pinned comment if wanted: the prisoners agree in secret on a random relabelling of the boxes; the loops they follow are then those of a random arrangement again, and the chance is back to 31%.</p>
 </details><details open id="find-the-slip"><summary>Find the slip</summary>
-<p>The slip "each has 1/2, so all have (1/2)^100" of version 1 is cut: <code>random_answer</code> and the histograms of <code>fair</code> already take it apart.</p>
 <div class="table"><table>
 <thead>
 <tr>
@@ -324,12 +398,13 @@ img { max-width: 100%; }
 </tr>
 </tbody>
 </table></div>
+<p>The slip "each has 1/2, so all have (1/2)^100" of version 1 is cut: <code>random_answer</code> and <code>together</code> already take it apart.</p>
 </details><details open id="takeaway-card"><summary>Takeaway card</summary>
 <ol type="1">
-<li>Slips make arrows; arrows close into loops.</li>
-<li>Start from your own box: you walk your own loop.</li>
+<li>Slips make arrows; from your own box you walk your own loop.</li>
 <li>All win exactly when no loop is longer than half.</li>
 <li>P(loop of length L) = 1/L for L &gt; 50; P(win) = 0.312 &gt; 1 - ln 2.</li>
+<li>Each prisoner: still 1/2; the plan makes them win together.</li>
 </ol>
 </details><details open id="length-budget"><summary>Length budget</summary>
 <!-- budget:prisoners -->
@@ -345,18 +420,28 @@ img { max-width: 100%; }
 <tbody>
 <tr>
 <td><code>hook</code></td>
-<td style="text-align: right;">442</td>
-<td style="text-align: right;">38</td>
+<td style="text-align: right;">338</td>
+<td style="text-align: right;">29</td>
+</tr>
+<tr>
+<td><code>rules</code></td>
+<td style="text-align: right;">271</td>
+<td style="text-align: right;">23</td>
 </tr>
 <tr>
 <td><code>random_ask</code></td>
-<td style="text-align: right;">210</td>
-<td style="text-align: right;">18</td>
+<td style="text-align: right;">226</td>
+<td style="text-align: right;">19</td>
 </tr>
 <tr>
 <td><code>random_answer</code></td>
-<td style="text-align: right;">501</td>
-<td style="text-align: right;">43</td>
+<td style="text-align: right;">420</td>
+<td style="text-align: right;">36</td>
+</tr>
+<tr>
+<td><code>promise</code></td>
+<td style="text-align: right;">196</td>
+<td style="text-align: right;">17</td>
 </tr>
 <tr>
 <td><code>two</code></td>
@@ -370,13 +455,18 @@ img { max-width: 100%; }
 </tr>
 <tr>
 <td><code>return_ask</code></td>
-<td style="text-align: right;">345</td>
-<td style="text-align: right;">30</td>
+<td style="text-align: right;">324</td>
+<td style="text-align: right;">28</td>
 </tr>
 <tr>
 <td><code>return_answer</code></td>
-<td style="text-align: right;">512</td>
-<td style="text-align: right;">44</td>
+<td style="text-align: right;">558</td>
+<td style="text-align: right;">48</td>
+</tr>
+<tr>
+<td><code>last_box</code></td>
+<td style="text-align: right;">175</td>
+<td style="text-align: right;">15</td>
 </tr>
 <tr>
 <td><code>groups</code></td>
@@ -384,9 +474,24 @@ img { max-width: 100%; }
 <td style="text-align: right;">31</td>
 </tr>
 <tr>
-<td><code>count</code></td>
-<td style="text-align: right;">672</td>
-<td style="text-align: right;">58</td>
+<td><code>real</code></td>
+<td style="text-align: right;">256</td>
+<td style="text-align: right;">22</td>
+</tr>
+<tr>
+<td><code>count_all</code></td>
+<td style="text-align: right;">374</td>
+<td style="text-align: right;">32</td>
+</tr>
+<tr>
+<td><code>rotate</code></td>
+<td style="text-align: right;">302</td>
+<td style="text-align: right;">26</td>
+</tr>
+<tr>
+<td><code>count_sixty</code></td>
+<td style="text-align: right;">462</td>
+<td style="text-align: right;">40</td>
 </tr>
 <tr>
 <td><code>sum</code></td>
@@ -405,75 +510,184 @@ img { max-width: 100%; }
 </tr>
 <tr>
 <td><code>forever</code></td>
-<td style="text-align: right;">482</td>
-<td style="text-align: right;">41</td>
-</tr>
-<tr>
-<td><code>fair</code></td>
-<td style="text-align: right;">542</td>
-<td style="text-align: right;">46</td>
-</tr>
-<tr>
-<td><code>mistakes</code></td>
-<td style="text-align: right;">451</td>
-<td style="text-align: right;">39</td>
-</tr>
-<tr>
-<td><code>takeaway</code></td>
-<td style="text-align: right;">359</td>
+<td style="text-align: right;">363</td>
 <td style="text-align: right;">31</td>
 </tr>
 <tr>
+<td><code>floor</code></td>
+<td style="text-align: right;">287</td>
+<td style="text-align: right;">25</td>
+</tr>
+<tr>
+<td><code>fair_ask</code></td>
+<td style="text-align: right;">177</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr>
+<td><code>fair_answer</code></td>
+<td style="text-align: right;">524</td>
+<td style="text-align: right;">45</td>
+</tr>
+<tr>
+<td><code>together</code></td>
+<td style="text-align: right;">364</td>
+<td style="text-align: right;">31</td>
+</tr>
+<tr>
+<td><code>mistakes</code></td>
+<td style="text-align: right;">472</td>
+<td style="text-align: right;">40</td>
+</tr>
+<tr>
+<td><code>takeaway</code></td>
+<td style="text-align: right;">373</td>
+<td style="text-align: right;">32</td>
+</tr>
+<tr>
 <td><code>final_ask</code></td>
-<td style="text-align: right;">313</td>
-<td style="text-align: right;">27</td>
+<td style="text-align: right;">435</td>
+<td style="text-align: right;">37</td>
 </tr>
 <tr>
 <td><code>final_answer</code></td>
-<td style="text-align: right;">604</td>
-<td style="text-align: right;">52</td>
+<td style="text-align: right;">434</td>
+<td style="text-align: right;">37</td>
+</tr>
+<tr>
+<td><code>final_rule</code></td>
+<td style="text-align: right;">209</td>
+<td style="text-align: right;">18</td>
+</tr>
+<tr>
+<td><code>teaser</code></td>
+<td style="text-align: right;">137</td>
+<td style="text-align: right;">12</td>
 </tr>
 <tr>
 <td>total</td>
-<td style="text-align: right;">7659</td>
-<td style="text-align: right;">656</td>
+<td style="text-align: right;">9903</td>
+<td style="text-align: right;">849</td>
 </tr>
 </tbody>
 </table></div>
-<p>Planned range: 7000-7800 English characters (ratio 1.0): 10.9 min of voice, about 11.5 min of video with the three rings, the pads and the closing hold. Longer than the discrete videos (9-10.5 min); the owner is fine with that (Q3). <strong>Cut order</strong> if the owner wants a shorter video: <code>simulate</code> (the n = 4 check already confirms the formula; <code>fair</code> would then simulate its own games), the Miltersen sentence of <code>random_answer</code>, the sixty-loop half of <code>count</code> (keep the loop through all 100 boxes and say "the same count gives one over the length").</p>
+<p>9903 English characters: 14.1 min of voice, about 14.8 min of video with the four rings, the pads after 29 beats and the closing hold (version 1: 11.4 min; the review's additions cost about 3.4 min). No beat is longer than 558 characters: six beats over 600 were split in two at a sentence where their animation steps already divide (<code>rules</code>, <code>promise</code>, <code>last_box</code>, <code>rotate</code>, <code>floor</code>, <code>final_rule</code>), because a cue's time is estimated from its place in the text and the error grows with the length of the clip (review F4). The owner is fine with a long video (Q3). <strong>Cut order</strong> if it has to be shorter after all: <code>simulate</code> (the n = 4 check already confirms the formula; <code>together</code> would then simulate its own games), <code>real</code>, the Miltersen sentence of <code>random_answer</code>.</p>
 </details><details open id="layout-risks"><summary>Layout risks</summary>
 <ul>
-<li>ROW8 is 11.5 units wide; slips open above it and arrows curve above the slips, so the arrows need y up to about 2.9, under the title (3.6). Arrows between far boxes (1 -&gt; 5, 3 -&gt; 8) must curve higher than near ones (2 -&gt; 7 is five boxes apart and crosses others); in ROW8 they are drawn with heights by distance, and the loop picture (LOOPS8) replaces them as soon as the argument allows.</li>
-<li>The predict card <code>return</code> sits under ROW8 with prisoner 3's arrows still showing; BOTTOM has 2.3 units of height, so the options go in Text 22 on one line each.</li>
-<li><code>four</code>: 24 pictures of 4 dots with arrows at 1.05 x 1.0 each; a 2-swap and a 4-loop must stay readable at that size (dots 0.06, arrows stroke 2, tip 0.08).</li>
-<li><code>forever</code>: the bars run from 1/51 = 0.0196 to 1/100 = 0.01, so the y axis must start at 0 for the area argument to be honest; the gap between bars and curve is thin (at most 0.0004 per bar), hence the magnified inset.</li>
-<li><code>simulate</code>: 10 000 games are computed in the scene (about 1-2 s in Python); only the first 400 are drawn as squares, the curve is sampled at about 200 points on the log axis.</li>
-<li>Tokens under boxes in LOOPS8 (pentagon) must not cover the arrows: tokens sit outside the pentagon in <code>groups</code> steps 2-3 for the short loops and inside for the long one.</li>
+<li>ROW8 is 11.5 units wide; right-going arcs above the row reach y about 2.9 under the title (3.6), left-going arcs below reach about -0.6; arcs dim while slips are open (slips sit at y 1.55, in the feet of the upper arcs).</li>
+<li><code>return_ask</code>: the compact card at natural size at (3.2, -1.6) and two sketches at (-3.6, -1.2) and (-3.6, -2.6) fit only with ROW8 scaled to 0.7 and lifted; the rule lines, the counter and 'one step too far' must be gone first.</li>
+<li><code>strategy</code> step 3: four pops of 0.35 s plus the check (about 1.9 s) between "Keep going until" and "run out of tries" (about 2.5 s of voice).</li>
+<li><code>count_all</code>: the rows must be readable (MathTex 30, first four numbers, dots, the last) or the rotated row looks the same as the first; the anchors of steps 4 and 5 are close together, so each step is short (under 1 s).</li>
+<li><code>simulate</code>: the grid fill (6 s) runs at the same time as the axis and the curve; the curve must reach 10 000 games by "three thousand one hundred and fifty" (about 10 s into the beat).</li>
+<li><code>four</code>: 24 pictures of 4 dots in three blocks (cell 0.95; 12 columns and two gaps, 12.6 units wide); a 2-swap and a 4-loop must stay readable (dots 0.06, arrows stroke 2, tip 0.08); a fixed point is a lone dot.</li>
+<li><code>forever</code>: the bars run from 1/51 = 0.0196 to 1/100 = 0.01, so the y axis starts at 0; the gap between bar and curve is at most 0.0004, hence the magnified inset.</li>
+<li><code>real</code>: 32 boxes on a ring of radius 1.6 is a circumference of 10 units, so boxes of 0.25 without numbers.</li>
+<li>Tokens in LOOPS8 sit outside the pentagon for the short loops and inside for the long one.</li>
 </ul>
 </details><details open id="new-helpers"><summary>New helpers</summary>
 <p>A new shared file <code>animations/scenes/_prisoners.py</code> (the predict card, ring, plates and checks come from <code>_discrete.py</code>):</p>
 <ul>
-<li><code>Box(number, w, h)</code>: a box with its number on the front, <code>open(slip)</code> / <code>close()</code> animations, a slip that can lift, move and drop (for the swap).</li>
-<li><code>BoxRow(perm, xs, y)</code> and <code>loop_layout(perm, centres, radii)</code>: the row and the loop picture, with <code>arrow(i)</code> curved by distance and <code>morph_to_loops()</code>.</li>
+<li><code>Box(number, w, h)</code>: a box with its number on the front, <code>open(slip)</code> / <code>close()</code> / <code>pop()</code> animations, a slip that can lift, move and drop (for the swaps).</li>
+<li><code>BoxRow(perm, xs, y)</code> with <code>arrow(i)</code> (right-going above, left-going below, a hook for a fixed point), <code>loop_layout(perm, centres, radii)</code> and <code>morph_to_loops()</code>.</li>
 <li><code>token(number, colour)</code>: a prisoner disc.</li>
-<li><code>mini_perm(perm, size)</code>: 4 dots with the permutation's arrows (beat <code>four</code>).</li>
-<li>Pure functions shared with the check script: <code>cycles(perm)</code>, <code>walk(perm, start, tries)</code>, <code>wins(perm, tries)</code>, <code>split_swap(perm, loop)</code>, <code>simulate(n, games, seed)</code>.</li>
+<li><code>mini_perm(perm, size)</code>: 4 dots with the permutation's arrows, a fixed point as a lone dot (beat <code>four</code>).</li>
+<li><code>fail_bars(axes)</code>: the fifty bars 1/51 ... 1/100, reused in <code>sum</code>, <code>forever</code> and <code>fair_answer</code>.</li>
+<li>Pure functions shared with the check script: <code>cycles(perm)</code>, <code>walk(perm, start, tries)</code>, <code>wins(perm, tries)</code>, <code>swap_slips(perm, a, b)</code>, <code>simulate(n, games, seed)</code>, <code>guessing(n, games, seed)</code>.</li>
 </ul>
 </details><details open id="pipeline-and-checks"><summary>Pipeline and checks</summary>
 <ol type="1">
-<li>Owner's comments on this plan (and a review, if wanted: Q2).</li>
+<li>Owner's comments on this plan.</li>
 <li>Narration <code>animations/narration/prisoners.hy.json</code> from the English beats, through the <code>armenian-style-guide</code> skill, lint 0 errors; title in Armenian.</li>
 <li>Scene <code>animations/scenes/prisoners_narrated.py</code> (<code>PrisonersNarrated</code>, subclass of <code>NarratedScene</code>), anchors checked with <code>tools/non_essential/check_anchors.py</code>, a dry run (<code>manim --dry_run</code>) before any render.</li>
 <li>Silent draft (<code>NARRATION_DRAFT=1</code>, 480p15), contact sheet, fixes; then the owner's review.</li>
-<li>Voice only when the owner says so (about 25 TTS calls with retakes, under $0.10 at the ledger's rate), soften breaths, level, 720p review render, final 1080p (VM split render if wanted).</li>
+<li>Voice only when the owner says so (about 30 TTS calls with retakes, about $0.15 at the ledger's rate), soften breaths, level, 720p review render, final 1080p (VM split render if wanted).</li>
 </ol>
+</details><details open id="review-log-fable-review-of-version-1-2026-12-11"><summary>Review log (Fable review of version 1, 2026-12-11)</summary>
+<p>Every finding was checked before it was applied (brute force where it was a number: S8's 5-loop wins with all 10 swaps; T8 wins with exactly 4 of 28; on 8 boxes P(a 2-loop exists) = 151/384, not 1/2; (1/L)(L/100) summed over L = 51..100 is 1/2).</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>item</th>
+<th>decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1 return argument has a gap</td>
+<td>accepted: <code>return_answer</code> rewritten (revisit, no side entry, closes at your box), plus one sentence of mine that rules out option c of the new card (a box holding its own number)</td>
+</tr>
+<tr>
+<td>F2 layout: cards in BOTTOM, TOKENS in RP, timing between cues</td>
+<td>accepted: ROW8 lifted and scaled in <code>return_ask</code>, TOKENS fade in <code>random_ask</code>, hook lines above the block; timing risks listed under "Layout risks"</td>
+</tr>
+<tr>
+<td>F3 card <code>return</code>: options a and c the same</td>
+<td>accepted: new options (circling, always comes back, dead end)</td>
+</tr>
+<tr>
+<td>F4 <code>count</code> compressed and one sentence wrong</td>
+<td>accepted: split into <code>count_all</code> and <code>count_sixty</code>, readable rows, slots, the "counted twice" sentence</td>
+</tr>
+<tr>
+<td>F5 final task: S8 cannot show the rule</td>
+<td>accepted: T8, a friendly guard, option c 'longest loop is 51', the neighbour swap tried first; the question is asked about 100 prisoners, T8 is the warm-up</td>
+</tr>
+<tr>
+<td>F6 <code>fair</code> asserts its claim</td>
+<td>accepted: a fourth predict card <code>fair_ask</code> and the derivation in <code>fair_answer</code>; the histograms moved to their own beat <code>together</code>; the <code>random</code> card kept as well (owner: length is fine)</td>
+</tr>
+<tr>
+<td>F7 <code>forever</code> misses "from n to 2n"</td>
+<td>accepted: narration and the relabelled axis; the inset now says top right corner</td>
+</tr>
+<tr>
+<td>F8 <code>hook</code> incomplete, ROOM too small</td>
+<td>accepted: full statement; ROOM at cell 0.58, MathTex 18</td>
+</tr>
+<tr>
+<td>F9 <code>strategy</code> near-empty screen</td>
+<td>accepted: the rule acted out on ROOM with prisoner 27 (6 boxes, found)</td>
+</tr>
+<tr>
+<td>F10 takeaway misses the main point</td>
+<td>accepted: rows merged, the "still 1/2" row added</td>
+</tr>
+<tr>
+<td>F11 arrows tangle</td>
+<td>accepted: right-going above, left-going below, arcs dim while slips are open</td>
+</tr>
+<tr>
+<td>F12 small items</td>
+<td>accepted: option b of <code>random</code> is now a real mistake ((1/2)^50); "by a huge margin"; "plus one over thirty-two"; "one of the two computer scientists" and Anna Gál in the caption, the colleague not named (not confirmed); "slip 2"; blank slips in <code>final_ask</code>; the long loop is RED, not ORANGE</td>
+</tr>
+<tr>
+<td>S1 the promise first</td>
+<td>accepted (<code>hook</code>, first sentence)</td>
+</tr>
+<tr>
+<td>S2 the real room's loops</td>
+<td>accepted: new beat <code>real</code></td>
+</tr>
+<tr>
+<td>S3 the bars in <code>sum</code></td>
+<td>accepted: the strip of 100 cells and the growing bars, reused later</td>
+</tr>
+<tr>
+<td>S4 three blocks in <code>four</code></td>
+<td>accepted</td>
+</tr>
+<tr>
+<td>S5 the authors' first guess</td>
+<td>accepted (<code>forever</code>); the "third slip" from Veritasium's "shorter than 50" not taken (a slip about another video's wording)</td>
+</tr>
+</tbody>
+</table></div>
 </details><details open id="open-questions"><summary>Open questions</summary>
 <p>Asked in the session with the interview tool on 2026-12-11; the owner's answers:</p>
 <ul>
 <li><strong>Q1</strong> Framing: prisoners or a gentler story? <strong>Prisoners.</strong></li>
-<li><strong>Q2</strong> Review of this plan: a Fable agent, Codex, or none? <strong>A Fable agent.</strong></li>
-<li><strong>Q3</strong> Length: about 11.5 minutes, or the cut to about 10? <strong>"No worries if it gets long"</strong>: no cut.</li>
-<li><strong>Q4</strong> The malicious guard (he knows the plan and puts all slips into one loop of 100)? <strong>A teaser for the comments</strong>: the last sentence of <code>final_answer</code> asks it, without the solution (a relabelling of the boxes chosen at random in secret before the game puts the prisoners back at 31%; "add five" alone is not enough against a guard who knows it).</li>
+<li><strong>Q2</strong> Review of this plan: a Fable agent, Codex, or none? <strong>A Fable agent</strong> (done, see "Review log").</li>
+<li><strong>Q3</strong> Length: about 11.5 minutes, or a cut? <strong>"No worries if it gets long"</strong>: no cut.</li>
+<li><strong>Q4</strong> The malicious guard? <strong>A teaser for the comments</strong> (beat <code>teaser</code>).</li>
 </ul>
 </details><script>
 (function () {

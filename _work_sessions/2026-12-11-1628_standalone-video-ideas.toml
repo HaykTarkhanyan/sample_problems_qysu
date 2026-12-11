@@ -15,13 +15,16 @@ done = [
   "V1 plan (standalone_videos/prisoners_100/PLAN.md) in the discrete series' format: 18 beats, 3 predict cards (random, return, final), 2 slips, takeaway, final task (one swap guarantees success), layout, helpers; facts checked (Gal and Miltersen 2003, Curtin and Warshauer 2006 optimality)",
   "Owner: 'Veritasium has a vid on that topic pls check it out': fetched with youtube-reference (transcript, 18 frames, README beat map in prisoners_100/_reference_veritasium/); took the Miltersen anecdote, 'your number waits in the last box', the rows-then-rotate count of loops, 'better than two guessing', and the two histograms of how many prisoners find their number; kept our small cases, the in/out-arrow proof, the disjointness argument, the true lower bound (bars under 1/x), optimality",
   "check_plan_numbers.py: 66 checks, 0 failures (brute force on 2-8 boxes, simulation seed 509: 3150 of 10 000; 1000 games give exactly 300 = 30.0%, below the 30.7% floor, so the video uses 10 000); it caught 0.366 -> 0.365 for 8 prisoners and 14 beats with long still stretches (now at most 7.7 s, 175 anchors)",
+  "Owner's answers: Q1 prisoners, Q2 Fable review, Q3 'No worries if it gets long', Q4 malicious guard as a comments teaser (added as the last sentence, then its own beat)",
+  "Fable review (one agent, read-only, ~16 min): 12 findings + 5 suggestions, report in prisoners_100/reviews/2026-12-11_plan_fable.md; every claim checked first (S8's 5-loop wins with all 10 swaps; T8 with exactly 4 of 28; P(2-loop on 8 boxes) = 151/384; (1/L)(L/100) summed = 1/2; the authors' 'tends to zero' first guess on a Wikipedia mirror; the colleague's name Sven Skyum NOT confirmed, so not named)",
+  "Plan version 2: all findings and suggestions applied (return argument completed, new return card, count split into count_all/count_sixty with 'counted twice', T8 + friendly guard + neighbour swap first, fair card with the 1/2 derivation, n..2n in forever, full puzzle statement, rule acted out on the real room, real room's loops beat, bars chart reused, three blocks in four, long loop RED); six beats over 600 characters split (cue drift); 29 beats, 4 cards, 9903 characters = 14.1 min voice, about 14.8 min video; check: 83 checks, 0 failures, 233 anchors, longest still 7.7 s",
 ]
 pending = [
-  "Owner's answers Q1-Q4 on the V1 plan (framing, review by Fable / Codex / none, length 11.5 min or the cut, the malicious guard teaser) and comments on PLAN.html",
+  "Owner's comments on PLAN.html version 2 (no comments on version 1 or IDEAS.html so far); the length grew from 11.5 to about 15 min with the review's additions (owner said length is fine; cut order is in the plan)",
   "Owner picks further ideas from IDEAS.md; the nardi idea needs 'long or short nardi' first",
 ]
 next = [
-  "After the answers: revise the plan, then the Armenian narration (style guide, lint) and the scene (_prisoners.py helpers), dry run, silent draft",
+  "After the owner's OK: the Armenian narration (style guide, lint) and the scene (_prisoners.py helpers), anchors check, dry run, silent draft at 480p15",
 ]
 files = [
   "standalone_videos/README.md", "standalone_videos/IDEAS.md", "standalone_videos/IDEAS.html", "standalone_videos/CODEX_IDEAS.md",
@@ -29,7 +32,7 @@ files = [
   "standalone_videos/prisoners_100/check_plan_numbers.py", "standalone_videos/prisoners_100/_reference_veritasium/ (transcript, frames, README; video gitignored)",
   "CLAUDE.md",
 ]
-commits = ["2b3e24c idea lists and this log", "the commit after it: V1 plan, check script, Veritasium reference, README, CLAUDE.md line"]
+commits = ["2b3e24c idea lists and this log", "76b3cca V1 plan v1, check script, Veritasium reference, README, CLAUDE.md line", "ac4d0d4 owner's answers Q1-Q4", "the commit after it: plan v2 after the Fable review"]
 notes = [
   "Codex models cache on 2026-12-11: gpt-6.1-terra is listed first but described as an efficient vision/computer-use model; gpt-6-astra ('complex coding and professional work') was used and accepted",
   "codex exec takes --search as a top-level flag: codex --search exec ...",

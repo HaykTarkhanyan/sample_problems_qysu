@@ -117,7 +117,8 @@ def numbers():
     digits = f"{x:.40f}"[2:]
     check("random_answer: (1/2)^100", f"{x:.2e}", "7.89e-31")
     check("random_answer: zeros after the point, then the next four digits", (len(digits) - len(digits.lstrip("0")), digits.lstrip("0")[:4]), (30, "7888"))
-    check("random_ask: less than one in a billion billion (10^-18)", x < 1e-18, True)
+    check("random_ask: c) less than one in a billion billion billion (10^-27)", x < 1e-27, True)
+    check("random_ask: b) about one in a million billion is (1/2)^50 (exponent from the 50 boxes)", (f"{0.5 ** 50:.1e}", round(-__import__("math").log10(0.5 ** 50), 1)), ("8.9e-16", 15.1))
 
     # two prisoners, two boxes, one try each: random, own box, both box 1
     perms2 = list(permutations([1, 2]))
@@ -133,7 +134,19 @@ def numbers():
     check("strategy: the fifth box would be box 5 with slip 3", (S8[1], S8[5]), (5, 3))
     check("groups: winners with 4 tries", sorted(i for i in S8 if walk(S8, i, 4)[1]), [2, 4, 7])
     check("groups: the long loop's prisoners all fail", sorted(i for i in S8 if not walk(S8, i, 4)[1]), [1, 3, 5, 6, 8])
-    check("return_answer: box 3's arrow in comes from box 5; box 6's slip is 1", ([b for b, s in S8.items() if s == 3], S8[6]), ([5], 1))
+    check("return_answer: box 3's arrow in comes from box 5", [b for b, s in S8.items() if s == 3], [5])
+    check("return_answer: prisoner 3's chain 3 -> 8 -> 6 -> 1 -> 5, then back to 3", cycles(S8)[0][2:] + cycles(S8)[0][:2], [3, 8, 6, 1, 5])
+    check("return_answer: the only box holding its own number (box 4) is entered only from itself", [b for b, s in S8.items() if s == 4], [4])
+    check("layout: ROW8 arrows going right / left", (sorted(b for b, s in S8.items() if s > b), sorted(b for b, s in S8.items() if s < b)), ([1, 2, 3], [5, 6, 7, 8]))
+
+    # ARR100, the room of the hook, `strategy` and `real`
+    rng = random.Random(509)
+    arr = list(range(100))
+    rng.shuffle(arr)
+    a = {i + 1: arr[i] + 1 for i in range(100)}
+    check("hook: ARR100 slips in boxes 3, 27, 58, 91", [a[b] for b in (3, 27, 58, 91)], [1, 59, 49, 35])
+    check("strategy: prisoner 27 walks boxes 27, 59, 38, 57, 33, 97 and finds 27 on try 6", walk(a, 27, 50), ([27, 59, 38, 57, 33, 97], 6))
+    check("real: ARR100 loop lengths, longest at most 50", (sorted((len(c) for c in cycles(a)), reverse=True), max(len(c) for c in cycles(a)) <= 50), ([32, 30, 20, 6, 6, 3, 2, 1], True))
 
     # count
     check("count: loops through all 100 boxes = 100!/100 = 99!, chance 1/100", (factorial(100) // 100 == factorial(99), Fraction(factorial(99), factorial(100))), (True, Fraction(1, 100)))
@@ -148,6 +161,8 @@ def numbers():
             k = sum(any(len(c) == L for c in cycles(list(p))) for p in perms)
             check(f"count: brute force, {n} boxes, a loop of length {L} with probability 1/{L}", Fraction(k, len(perms)), Fraction(1, L))
     perms8 = list(permutations(range(8)))
+    check("count_sixty: 'above fifty' matters: on 8 boxes P(a 2-loop exists) = 151/384, not 1/2",
+          Fraction(sum(any(len(c) == 2 for c in cycles(list(p))) for p in perms8), len(perms8)), Fraction(151, 384))
     by_len = {}
     for p in perms8:
         L = next(len(c) for c in cycles(list(p)) if 0 in c)
@@ -190,17 +205,16 @@ def numbers():
     guess = guessing(100, 10_000, 510)
     check("fair: guessing (seed 510), games with all 100, and the average", (sum(g == 100 for g in guess), round(sum(guess) / len(guess))), (0, 50))
     log.info(f"fair: guessing, share of games with 40-60 finders {sum(40 <= g <= 60 for g in guess) / len(guess):.3f}")
-    check("fair: one prisoner's loop length is uniform, so P(found) = 50/100", Fraction(50, 100), Fraction(1, 2))
-    rng = random.Random(509)
-    arr = list(range(100))
-    rng.shuffle(arr)
-    log.info(f"ARR100 (game 1): slips in boxes 3, 27, 58, 91 = {[arr[b - 1] + 1 for b in (3, 27, 58, 91)]}; "
-             f"loop lengths {sorted((len(c) for c in cycles(arr)), reverse=True)}")
+    check("fair_answer: a 60-loop with prisoner 1 on it: (1/60)(60/100) = 1/100", Fraction(1, 60) * Fraction(60, 100), Fraction(1, 100))
+    check("fair_answer: summed over L = 51..100, prisoner 1 fails with 1/2", sum(Fraction(1, L) * Fraction(L, 100) for L in range(51, 101)), Fraction(1, 2))
+    fails1 = Fraction(sum(next(len(c) for c in cycles(list(p)) if 0 in c) > 4 for p in perms8), len(perms8))
+    check("fair_answer: brute force on 8 boxes, 4 tries: prisoner 1 fails with 1/2", fails1, Fraction(1, 2))
 
     # forever
     check("forever: ln 2 and 1 - ln 2", (round(ln(2), 3), round(1 - ln(2), 4)), (0.693, 0.3069))
     below = all(sum(1 / k for k in range(n + 1, 2 * n + 1)) < ln(2) for n in range(1, 1001))
     check("forever: 1/(n+1) + ... + 1/(2n) < ln 2 for every n up to 1000 (bars under 1/x)", below, True)
+    check("forever: from n to 2n the area is ln 2n - ln n = ln 2 (n = 50 and 500 000)", [round(ln(2 * n) - ln(n), 12) for n in (50, 500_000)], [round(ln(2), 12)] * 2)
     gap = max(1 / (k - 1) - 1 / k for k in range(51, 101))
     check("layout risk: the largest gap between a bar and the curve, 1/50 - 1/51", round(gap, 4), 0.0004)
     million = 1 - sum(1 / k for k in range(500_001, 1_000_001))
@@ -215,10 +229,16 @@ def numbers():
     check("find the slip table: below half, 1/L is the expected number of loops (6 boxes, L = 2)", exp2, Fraction(1, 2))
 
     # final task
-    q = swap_slips(S8, 1, 6)
-    check("final_answer: S8 after swapping the slips of boxes 1 and 6", cycles(q), [[1], [2, 7], [3, 8, 6, 5], [4]])
-    check("final_answer: all eight win with 4 tries after the swap", wins(q, 4), True)
-    check("final_answer: on S8's long loop, box 6 is 4 steps after box 1", cycles(S8)[0][4], 6)
+    from itertools import combinations
+    s8_loop = cycles(S8)[0]
+    check("review F5: every one of the 10 swaps inside S8's 5-loop already wins (so S8 cannot show the rule)",
+          sum(wins(swap_slips(S8, x, y), 4) for x, y in combinations(s8_loop, 2)), 10)
+    T8 = {1: 5, 5: 3, 3: 8, 8: 6, 6: 2, 2: 7, 7: 4, 4: 1}
+    check("T8: one loop of 8 in the order 1, 5, 3, 8, 6, 2, 7, 4", cycles(T8), [[1, 5, 3, 8, 6, 2, 7, 4]])
+    check("T8: the swaps that win with 4 tries (of 28)", [(x, y) for x, y in combinations(range(1, 9), 2) if wins(swap_slips(T8, x, y), 4)], [(1, 6), (2, 5), (3, 7), (4, 8)])
+    check("final_answer: swap 1 and 5 (neighbours): box 5 holds 5, a loop of 7 is left", (swap_slips(T8, 1, 5)[5], sorted(len(c) for c in cycles(swap_slips(T8, 1, 5)))), (5, [1, 7]))
+    check("final_answer: swap 1 and 6 (four steps apart): loops 1-2-7-4 and 5-3-8-6", cycles(swap_slips(T8, 1, 6)), [[1, 2, 7, 4], [5, 3, 8, 6]])
+    check("final_answer: box 6 is four steps after box 1 on T8; slips moved: 5 (box 1) and 2 (box 6)", (cycles(T8)[0][4], T8[1], T8[6]), (6, 5, 2))
     ok = True
     for L in range(51, 101):
         loop = list(range(L))
@@ -233,8 +253,11 @@ def numbers():
     # layout
     xs = [-5.25 + 1.5 * (i - 1) for i in range(1, 9)]
     check("layout: ROW8 centres from -5.25 to 5.25, width with 1.0 boxes", (xs[0], xs[-1], xs[-1] - xs[0] + 1.0), (-5.25, 5.25, 11.5))
-    check("layout: ROOM spans (cell 0.42, centre (-3.4, -0.3))", (round(-3.4 - 2.1, 2), round(-3.4 + 2.1, 2), round(-0.3 - 2.1, 2), round(-0.3 + 2.1, 2)), (-5.5, -1.3, -2.4, 1.8))
-    check("layout: the 24 pictures of `four` in a 6 x 4 grid of 1.05 x 1.0", (6 * 1.05, 4 * 1.0), (6.300000000000001, 4.0))
+    check("layout: ROOM spans (cell 0.58, centre (-3.4, -0.3))", (round(-3.4 - 2.9, 2), round(-3.4 + 2.9, 2), round(-0.3 - 2.9, 2), round(-0.3 + 2.9, 2)), (-6.3, -0.5, -3.2, 2.6))
+    check("layout: TOKENS block (spacing 0.3, radius 0.11, centre (3.6, -0.3)) below the hook's lines at y 1.6+", (round(3.6 - 1.35 - 0.11, 2), round(3.6 + 1.35 + 0.11, 2), round(-0.3 + 1.35 + 0.11, 2)), (2.14, 5.06, 1.16))
+    check("layout: `four` in three blocks of 5, 4 and 3 columns (cell 0.95, two gaps of 0.6)", round(12 * 0.95 + 2 * 0.6, 2), 12.6)
+    check("layout: `strategy` step 3, four pops of 0.35 s and a 0.5 s check", round(4 * 0.35 + 0.5, 2), 1.9)
+    check("layout: `real`, 32 boxes on a ring of radius 1.6 (circumference)", round(2 * 3.14159 * 1.6, 1), 10.1)
 
 
 # ---------- the plan text
@@ -298,8 +321,8 @@ def plan_text(lo, hi):
     check("plan: anchor phrases not found in the narration of their beat", missing, [])
     log.info(f"plan: {n_anchor} anchored steps; longest stretch between two anchors {gap:.1f} s (beat `{worst}`)")
     check("plan: no stretch between two anchored steps longer than 8 s", gap <= 8.0, True)
-    whole = total * 60 / WPM + 3 * 6 + 0.35 * len(keys) + 3          # rings, pads after beats, closing hold
-    log.info(f"plan: {total} characters, {total / WPM:.1f} min of voice, about {whole / 60:.1f} min of video")
+    whole = total * 60 / WPM + 6 * len(asks) + 0.35 * len(keys) + 3          # rings, pads after beats, closing hold
+    log.info(f"plan: {total} characters, {total / WPM:.1f} min of voice, {len(asks)} rings, about {whole / 60:.1f} min of video")
 
 
 if __name__ == "__main__":
@@ -308,6 +331,6 @@ if __name__ == "__main__":
         plan_text(0, 0)
         sys.exit(0)
     numbers()
-    plan_text(7000, 7800)
+    plan_text(9500, 10300)
     log.info(f"{N_CHECKS} checks, {len(BAD)} failures, {time.time() - t_start:.1f} s")
     sys.exit(1 if BAD else 0)
