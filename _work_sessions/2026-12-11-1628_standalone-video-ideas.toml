@@ -24,9 +24,10 @@ done = [
   "Scene scenes/prisoners_narrated.py + helpers scenes/_prisoners.py (boxes with lids and slips, prisoner figures, row arrows above/below, ring arrows, mini permutations); 229 anchors, 0 problems; dry run 631 animations clean (took ~12 min); 3 off-frame labels fixed; on-screen Armenian linted (0 errors, 2 hints fixed)",
   "Owner: inbox note in ughegh_amprop that the Gemini batch is a clever idea: _claude_inbox/2026-12-11-1839_gemini_batch_tts.md (pushed 9c27029); that repo voices its shorts with Gemini TTS too",
   "DECISIONS #45 (standalone series, V1, cold open, batch TTS)",
+  "Draft 1 at -ql rendered in 9.5 min (925 s video): 8 visual bugs found on the contact sheets (rules wall over text, prisoner 2 left over, lids left open after the walk, count rows vs brace, win box off the frame, empty opener of forever, English in the takeaway, 7 7 > 4); fixed; draft 2 rendered in 6 min with no edge warnings, frames checked",
 ]
 pending = [
-  "First -ql render of PrisonersNarrated running (started ~18:50); then review the contact sheet, fix, and show the owner",
+  "Owner reviews draft 2 (media/videos/prisoners_narrated/480p15/PrisonersNarrated.mp4, 15:25, 28 MB; opened on the PC and sent to the phone)",
   "Owner picks further ideas from IDEAS.md; the nardi idea needs 'long or short nardi' first",
 ]
 next = [
