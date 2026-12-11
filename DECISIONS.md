@@ -2,6 +2,31 @@
 
 Newest first. Superseded entries stay, marked as such.
 
+## 45. Standalone videos on interesting problems; V1 = 100 prisoners, cold-open hook, voiced through the Gemini Batch API
+
+- **Date / status:** 2026-12-11, active (owner: "a few on some interesting topics or some interesting problems with
+  solutions", Josephus as the model; "lets plan the 100 prisoner one"; "Veritasium has a vid on that topic pls check
+  it out"; Q1 prisoners, Q2 Fable review, Q3 "No worries if it gets long", Q4 the malicious guard as a teaser; "make
+  sure that like the beginning is like with a hook"; "don't be lazy about animations"; "do it in like very cheap way
+  ... low quality render"; "Maybe you do a batch request to Gemini to do the text to speech").
+- **Decision:** a new series in `standalone_videos/` (idea list `IDEAS.md`, 54 ideas from Claude and a blind Codex
+  brainstorm). V1 is planned in the discrete series' format (`prisoners_100/PLAN.md`: predict cards, slips, takeaway,
+  final task), compared with Veritasium's video (`_reference_veritasium/`), reviewed by a Fable agent (12 findings and
+  5 suggestions, all checked and applied, `reviews/`), and opens with a cold open: the stakes, "less than one in a
+  billion billion billion", the 100 boxes flying into their loops with 31%, three promises; the random-guess card is
+  dropped because the hook gives its answer away. The narration (28 beats, 11,692 Armenian characters, 14.8 min) is
+  voiced through the Gemini Batch API (`tts_gemini.py batch-submit` / `batch-fetch`, key `GEMINI_API_KEY`: the
+  voice key's project has no billing and the batch call fails there with FAILED_PRECONDITION). Scene
+  `animations/scenes/prisoners_narrated.py` with helpers `_prisoners.py`; drafts at -ql.
+- **Why:** the batch costs half (measured: 28 clips for about $0.10, done in under 3 minutes, against $0.22 at the
+  standard price); the cold open puts the surprising number in the first 20 s; Veritasium's explanation is what the
+  owner likes, and the review found real gaps the number check could not (the return proof, the S8 swap example).
+- **Alternatives rejected:** the standard TTS endpoint (twice the price, no faster here); keeping the random card
+  (spoiled by the hook); naming the colleague who found the strategy (Sven Skyum, per the reviewer's reading of
+  Wikipedia, not confirmed); a shorter video (owner: length is fine).
+- **What would change this:** the owner's review of the draft; a batch that takes hours (then the standard endpoint
+  for small re-voices); the owner preferring another order of ideas.
+
 ## 44. Optimization video 1 (gradient), round 2: exercise and part in the corner, a close-up, a highlighter, a velocity beat
 
 - **Date / status:** 2026-12-09, active; revisits part (2) of #39 for on-screen text only (owner, on the 720p video:
