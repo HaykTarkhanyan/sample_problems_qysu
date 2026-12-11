@@ -23,7 +23,7 @@ IDs are `V1`, `V2`, ... so you can answer "V4 yes, V9 no".
 
 | ID | title | the hook | links to | votes |
 |----|-------|----------|----------|-------|
-| V1 | 100 prisoners and 100 boxes | each opens 50 boxes; one plan saves everyone 31% of the time | permutations, cycles, harmonic numbers | both, both top |
+| V1 | 100 prisoners and 100 boxes (plan: `prisoners_100/PLAN.md`) | each opens 50 boxes; one plan saves everyone 31% of the time | permutations, cycles, harmonic numbers | both, both top |
 | V2 | Conway's soldiers | an army can send a soldier 4 rows up, never 5 | invariants, geometric series, golden ratio | both, both top |
 | V37 | Every 4-digit PIN in 10,003 keystrokes | 40,000 presses the naive way, 10,003 with de Bruijn | Euler circuits, graphs | Codex top 2 |
 | V3 | 1, 2, 4, 8, 16, ... 31 | the obvious pattern breaks at the 6th step | Euler's formula, binomials | mine |

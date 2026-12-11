@@ -1,8 +1,8 @@
-title = "Standalone video ideas (interesting problems, Josephus-style): own web pass + Codex brainstorm, merged list of 54"
+title = "Standalone video ideas (Josephus-style): own web pass + Codex brainstorm, merged list of 54; V1 (100 prisoners) planned and compared with Veritasium"
 date = "2026-12-11"
 time = "16:28"
 session_id = "12a21ce9-4598-4712-9b42-b69e1f66c338"
-areas = ["standalone_videos"]
+areas = ["standalone_videos", "CLAUDE.md"]
 
 done = [
   "Inbox: raised the Lean/Riemann plan note (still waiting for approval, untouched)",
@@ -11,18 +11,28 @@ done = [
   "Web checks: Numberphile Josephus video, Panini 2026 album = 980 stickers, Baek's sofa preprint (arXiv 2411.19826), Noperthedron (arXiv 2508.18475), SoME results pages",
   "Codex (gpt-6-astra, xhigh, --search, ~16 min): 30 ideas + top 8, given only the brief and the list of existing videos; every viewer-task answer checked (Lights Out 2x3 rank and the Conway sum brute-forced)",
   "Merged into standalone_videos/IDEAS.md (V1-V54, [both] / [Codex] marks, merged top 12), IDEAS.html opened with html-review",
+  "Owner: 'store the lists somewhere and lets plan the 100 prisoner one': lists indexed in standalone_videos/README.md and a line in the project CLAUDE.md",
+  "V1 plan (standalone_videos/prisoners_100/PLAN.md) in the discrete series' format: 18 beats, 3 predict cards (random, return, final), 2 slips, takeaway, final task (one swap guarantees success), layout, helpers; facts checked (Gal and Miltersen 2003, Curtin and Warshauer 2006 optimality)",
+  "Owner: 'Veritasium has a vid on that topic pls check it out': fetched with youtube-reference (transcript, 18 frames, README beat map in prisoners_100/_reference_veritasium/); took the Miltersen anecdote, 'your number waits in the last box', the rows-then-rotate count of loops, 'better than two guessing', and the two histograms of how many prisoners find their number; kept our small cases, the in/out-arrow proof, the disjointness argument, the true lower bound (bars under 1/x), optimality",
+  "check_plan_numbers.py: 66 checks, 0 failures (brute force on 2-8 boxes, simulation seed 509: 3150 of 10 000; 1000 games give exactly 300 = 30.0%, below the 30.7% floor, so the video uses 10 000); it caught 0.366 -> 0.365 for 8 prisoners and 14 beats with long still stretches (now at most 7.7 s, 175 anchors)",
 ]
 pending = [
-  "Owner picks which ideas become videos (comments on IDEAS.html go to IDEAS.comments.json)",
-  "Nardi probability idea needs the owner to say which nardi (long or short) before computing numbers",
+  "Owner's answers Q1-Q4 on the V1 plan (framing, review by Fable / Codex / none, length 11.5 min or the cut, the malicious guard teaser) and comments on PLAN.html",
+  "Owner picks further ideas from IDEAS.md; the nardi idea needs 'long or short nardi' first",
 ]
 next = [
-  "For the picked ideas: a plan per video like discrete/videos/PLAN_4_5.md (storyboard, predict cards, final task, number check), review, then narration and scenes",
+  "After the answers: revise the plan, then the Armenian narration (style guide, lint) and the scene (_prisoners.py helpers), dry run, silent draft",
 ]
-files = ["standalone_videos/IDEAS.md", "standalone_videos/IDEAS.html", "standalone_videos/CODEX_IDEAS.md", "standalone_videos/codex_prompt.md"]
-commits = ["the commit that adds standalone_videos/ and this log"]
+files = [
+  "standalone_videos/README.md", "standalone_videos/IDEAS.md", "standalone_videos/IDEAS.html", "standalone_videos/CODEX_IDEAS.md",
+  "standalone_videos/codex_prompt.md", "standalone_videos/prisoners_100/PLAN.md", "standalone_videos/prisoners_100/PLAN.html",
+  "standalone_videos/prisoners_100/check_plan_numbers.py", "standalone_videos/prisoners_100/_reference_veritasium/ (transcript, frames, README; video gitignored)",
+  "CLAUDE.md",
+]
+commits = ["2b3e24c idea lists and this log", "the commit after it: V1 plan, check script, Veritasium reference, README, CLAUDE.md line"]
 notes = [
   "Codex models cache on 2026-12-11: gpt-6.1-terra is listed first but described as an efficient vision/computer-use model; gpt-6-astra ('complex coding and professional work') was used and accepted",
   "codex exec takes --search as a top-level flag: codex --search exec ...",
   "Riemann rearrangement already has a scene (scenes/series_rearrangement.py); Codex suggested it because the README table does not list it",
+  "Veritasium's 'add five to every box number' against a malicious guard only works if the guard does not know the relabelling; the honest fix is a secret random relabelling",
 ]

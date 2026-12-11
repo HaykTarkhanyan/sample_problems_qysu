@@ -32,6 +32,8 @@ static Armenian site from `site/` (GitHub Pages; QA gate `node tools/check_site.
 - `discrete/` + `site/discrete/` — Discrete Mathematics (12 lectures, 8 practice sets). See
   `discrete/README.md` for the full lecture/practice/topic map; do not duplicate that table here.
 - `group_theory/` — Group Theory practice sets (currently practice 10).
+- `standalone_videos/`: narrated videos on interesting problems outside the courses (Josephus-style). The idea
+  list is `standalone_videos/IDEAS.md` (54 ideas, IDs V1-V54); one folder per video, V1 = `prisoners_100/`.
 
 Discrete solutions are AI-generated (Claude + Gemini), typeset in LaTeX, and produced in both English
 and Armenian; the newer courses are site-first (HTML + KaTeX), no LaTeX/PDF track.
