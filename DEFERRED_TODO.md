@@ -2,6 +2,11 @@
 
 Topics cut from current work so they are not lost.
 
+- **The owner's new pause wording in the discrete videos (2026-12-11, style guide A98):** «Դադար տվեք և մտածեք»
+  replaced «Կանգնեցրեք տեսանյութը և փորձեք» in the 100 prisoners video. The five discrete videos (not voiced yet) still
+  use the old wording in their narration and, through `PAUSE_TEXT` / `predict_card` in `animations/scenes/_discrete.py`,
+  on their cards (`predict_card(..., pause_lines=...)` takes the new wording). Switch them when they are next touched.
+
 - **GCP quota requests (owner, 2026-12-04: "park this"; drafts reviewed by nobody yet).** Trial project
   `project-313180ba-2c4a-4140-982`. On 4 Dec the Cloud Quotas API (enabled that day) said `isEligible: true` for both
   CPUs (all regions, now 16) and GPUs (all regions, now 0). Google's free-trial page lists quota increases and GPUs as

@@ -210,9 +210,13 @@ def batch_submit(args):
     man_path = out_dir / "manifest.json"
     old = json.loads(man_path.read_text(encoding="utf-8")) if man_path.exists() else {}
     same = old.get("voice") == args.voice and old.get("model") == args.model and old.get("style") == args.style
+    force = set(getattr(args, "force", None) or [])
+    unknown = force - {b["key"] for b in spec}
+    if unknown:
+        raise SystemExit(f"--force names beats that are not in {args.beats_file}: {sorted(unknown)}")
     todo = [b for b in spec
-            if not (same and old.get("beats", {}).get(b["key"], {}).get("text") == b["text"]
-                    and (out_dir / f"{b['key']}.wav").exists())]
+            if b["key"] in force or not (same and old.get("beats", {}).get(b["key"], {}).get("text") == b["text"]
+                                         and (out_dir / f"{b['key']}.wav").exists())]
     if not todo:
         log.info("all %d beats are up to date, nothing to submit", len(spec))
         return
@@ -363,6 +367,9 @@ def main():
         p.add_argument("--voice", default=DEFAULT_VOICE)
         p.add_argument("--model", default=DEFAULT_MODEL)
         p.add_argument("--style", default=DEFAULT_STYLE)
+        if name == "batch-submit":
+            p.add_argument("--force", nargs="*", default=[],
+                           help="beats to voice again even if their text is unchanged (a glitch in the old take)")
     f = sub.add_parser("batch-fetch")
     f.add_argument("out_dir")
     f.add_argument("--wait", action="store_true", help="poll every 30 s until the batch ends (run in the background)")

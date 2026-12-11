@@ -374,16 +374,20 @@ def pause_card(question):
 OPTION_LETTERS = ("ա", "բ", "գ")
 
 
-def predict_card(question, options, compact=False):
+def predict_card(question, options, compact=False, pause_lines=None):
     """The predict card of plan v2: PAUSE_TEXT, the question and three options lettered ա) բ) գ). Returns
     (card, rows); rows[i] is VGroup(letter, option) so the scene can mark the right one and tag the wrong ones.
     compact=True puts the header on two lines, for side panels about 6 units wide (Codex review of videos 4-5: the
     one-line header made the card 7.7 units wide, and shrinking it pushed the options under Text 22)."""
+    # pause_lines: the header's wording as (first line, second line); the 100 prisoners video uses
+    # ("Դադար տվեք", "և մտածեք") (owner, 2026-12-11); the default keeps the discrete videos' wording
+    first, second = pause_lines or ("Կանգնեցրեք տեսանյութը", "և փորձեք")
     if compact:
-        words = VGroup(label("Կանգնեցրեք տեսանյութը", 24, ORANGE), label("և փորձեք", 24, ORANGE))
+        words = VGroup(label(first, 24, ORANGE), label(second, 24, ORANGE))
         head = VGroup(pause_icon(h=0.5), words.arrange(DOWN, buff=0.06, aligned_edge=LEFT)).arrange(RIGHT, buff=0.25)
     else:
-        head = VGroup(pause_icon(), label(PAUSE_TEXT, 28, ORANGE)).arrange(RIGHT, buff=0.3)
+        text = f"{first} {second}" if pause_lines else PAUSE_TEXT
+        head = VGroup(pause_icon(), label(text, 28, ORANGE)).arrange(RIGHT, buff=0.3)
     rows = VGroup(*[VGroup(label(f"{l})", 28, ORANGE), o).arrange(RIGHT, buff=0.25)
                     for l, o in zip(OPTION_LETTERS, options)]).arrange(DOWN, buff=0.3, aligned_edge=LEFT)
     body = VGroup(head, question, rows).arrange(DOWN, buff=0.35)

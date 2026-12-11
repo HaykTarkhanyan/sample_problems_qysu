@@ -68,11 +68,19 @@ def make_room():
     return boxes, VGroup(*boxes.values())
 
 
+PAUSE = ("Դադար տվեք", "և մտածեք")                    # owner, draft 2 (N9)
+TOK_C, TOK_STEP, TOK_H = (3.9, -0.95), 0.4, 0.37      # owner, draft 2 (N3): bigger prisoners with numbers
+
+
+def tok_pos(k):
+    r, c = divmod(k, 10)
+    return np.array([TOK_C[0] + (c - 4.5) * TOK_STEP, TOK_C[1] + (4.5 - r) * TOK_STEP, 0])
+
+
 def make_tokens():
-    g = VGroup(*[prisoner(None, h=0.26, show_number=False) for _ in range(100)])
+    g = VGroup(*[prisoner(k + 1, h=TOK_H) for k in range(100)])
     for k, t in enumerate(g):
-        r, c = divmod(k, 10)
-        t.move_to([3.6 + (c - 4.5) * 0.3, -0.3 + (4.5 - r) * 0.3, 0])
+        t.move_to(tok_pos(k))
     return g
 
 
@@ -111,7 +119,7 @@ class PrisonersNarrated(DiscreteNarrated):
         return mob
 
     def construct(self):
-        self.head = title("Հարյուր բանտարկյալի խնդիրը")
+        self.head = title("Հարյուր բանտարկյալների խնդիրը")      # owner, 2026-12-11 (N27)
         self.add(self.head)
         self.b_hook()
         self.b_rules()
@@ -151,33 +159,77 @@ class PrisonersNarrated(DiscreteNarrated):
     # ---------------------------------------------------------------- opening
 
     def b_hook(self):
+        """Owner, draft 2: state the problem in the hook (N2), the probability as zeros (N1), a livelier opening,
+        bigger numbered prisoners (N3)."""
         self.beat("hook")
         self.boxes, self.room = make_room()
         self.toks = make_tokens()
+        rows_t = [VGroup(*self.toks[r * 10:(r + 1) * 10]) for r in range(10)]
+        self.play(LaggedStart(*[FadeIn(r, shift=LEFT * 1.8) for r in rows_t], lag_ratio=0.12), run_time=1.6)
+        self.until_phrase("Սենյակում կա հարյուր արկղ")
         rows = [VGroup(*[self.boxes[r * 10 + c + 1] for c in range(10)]) for r in range(10)]
-        self.play(LaggedStart(*[FadeIn(r, shift=DOWN * 0.25) for r in rows], lag_ratio=0.08),
-                  LaggedStart(*[FadeIn(t, scale=0.4) for t in self.toks], lag_ratio=0.004), run_time=1.0)
-        self.until_phrase("կարող է բացել դրանց միայն կեսը")
-        walker = prisoner(1, h=0.6).move_to(self.toks[0])
+        self.play(LaggedStart(*[FadeIn(r, shift=DOWN * 0.5) for r in rows], lag_ratio=0.1), run_time=1.2)
+        self.until_phrase("յուրաքանչյուրում մի բանտարկյալի համար է")
+        show = [3, 27, 58, 91]
+        spots = [np.array([x, 0.1, 0]) for x in (-5.7, -4.15, -2.6, -1.05)]
+        for i in show:
+            self.boxes[i].save_state()
+            self.boxes[i].set_z_index(5)
+        self.play(*[self.boxes[i].animate.scale(2.4).move_to(s) for i, s in zip(show, spots)], run_time=0.6)
+        slips = [self.boxes[i].slip(A100[i]) for i in show]
+        anims = []
+        for i, s in zip(show, slips):
+            s.set_z_index(6)
+            anims += self.boxes[i].open_anims(s)
+        self.play(*anims, run_time=0.5)
+        self.until_phrase("պատահական կարգով")
+        for perm in ((2, 0, 3, 1), (1, 3, 0, 2)):         # two swaps that undo each other
+            cur = [s.get_center() for s in slips]
+            self.play(*[s.animate.move_to(cur[j]) for s, j in zip(slips, perm)], run_time=0.35)
+        anims = []
+        for i, s in zip(show, slips):
+            anims += self.boxes[i].close_anims(s)
+        self.play(*anims, run_time=0.35)
+        self.play(*[Restore(self.boxes[i]) for i in show], run_time=0.5)
+        for i in show:
+            self.boxes[i].set_z_index(0)
+        self.until_phrase("կարող է բացել միայն հիսուն արկղ")
+        walker = prisoner(1, h=0.85).move_to(self.toks[0])
         self.play(FadeIn(walker, scale=0.5), run_time=0.3)
-        self.play(walker.animate.move_to([0.05, -0.3, 0]), run_time=0.6)
+        self.play(walker.animate.move_to([0.25, -0.3, 0]), run_time=0.6)
         half = random.Random(509).sample(range(1, 101), 50)
-        t50 = MathTex(r"50\,/\,100", font_size=36, color=MUTED).move_to([RX, 2.5, 0])
+        t50 = MathTex(r"50\,/\,100", font_size=40, color=MUTED).move_to([RX + 0.4, 2.5, 0])
         self.play(LaggedStart(*[self.boxes[i].flick() for i in sorted(half)], lag_ratio=0.03), FadeIn(t50),
                   run_time=1.3)
-        self.until_phrase("Եթե նրանք պարզապես գուշակեն")
+        self.until_phrase("պետք է գտնի իր համարը")
+        qm = tag("?", 44, ORANGE).next_to(walker, UP, buff=0.12)
+        self.play(FadeIn(qm, scale=1.6), Indicate(walker, color=ORANGE, scale_factor=1.15), run_time=0.7)
+        self.until_phrase("Եթե բոլոր հարյուրը գտնեն")
+        free = VGroup(tex(r"\checkmark", 40, BLUE), tag("բոլորն ազատ են", 26, BLUE)).arrange(RIGHT, buff=0.15)
+        free.move_to([RX + 0.4, 1.6, 0])
+        self.play(LaggedStart(*[t.animate.fill_body(BLUE) for t in self.toks], lag_ratio=0.005), FadeIn(free),
+                  FadeOut(t50), run_time=1.0)
+        self.until_phrase("իսկ եթե գոնե մեկը չգտնի")
+        bad = self.toks[36]
+        nobody = VGroup(tex(r"\times", 40, RED), tag("ոչ ոք", 26, RED)).arrange(RIGHT, buff=0.15).move_to(free)
+        self.play(bad.animate.fill_body(RED).scale(1.6), run_time=0.4)
+        self.play(bad.animate.scale(1 / 1.6), run_time=0.3)
+        self.play(*[t.animate.fill_body(RED, 0.55) for t in self.toks], ReplacementTransform(free, nobody),
+                  run_time=0.6)
+        self.until_phrase("Պատահական գուշակելով")
         rng = random.Random(510)
-        self.coins = VGroup(*[coin(0.07, ORANGE if rng.random() < 0.5 else MUTED).move_to(t.get_center())
+        self.coins = VGroup(*[coin(0.08, ORANGE if rng.random() < 0.5 else MUTED).move_to(t.get_top() + UP * 0.03)
                               for t in self.toks])
         for c in self.coins:
             c.save_state()
             c.stretch(0.08, 0)
-        self.play(FadeOut(walker), FadeOut(t50),
-                  LaggedStart(*[Restore(c) for c in self.coins], lag_ratio=0.008), run_time=1.6)
-        self.until_phrase("միլիարդ միլիարդ միլիարդից մեկ շանսից էլ փոքր է")
-        bad = MathTex(r"P<10^{-27}", font_size=56, color=RED).move_to([RX, 2.4, 0])
-        self.play(FadeIn(bad, scale=1.8), dim(VGroup(self.toks, self.coins), 0.22), run_time=0.6)
-        self.play(Wiggle(bad, scale_value=1.15, rotation_angle=0.02 * TAU, n_wiggles=4), run_time=0.6)
+        self.play(FadeOut(VGroup(walker, qm, nobody)), *[t.animate.fill_body(ORANGE, 1.0) for t in self.toks],
+                  LaggedStart(*[Restore(c) for c in self.coins], lag_ratio=0.008), run_time=1.5)
+        self.until_phrase("զրո ամբողջ է, հետո՝ երեսուն զրո")
+        zeros = MathTex(r"0.", r"\underbrace{00\ldots0}_{30}", r"79\ldots", font_size=58, color=RED)
+        zeros.move_to([RX, 2.25, 0])
+        self.play(FadeIn(zeros, scale=1.8), dim(VGroup(self.toks, self.coins), 0.22), run_time=0.6)
+        self.play(Wiggle(zeros, scale_value=1.12, rotation_angle=0.02 * TAU, n_wiggles=4), run_time=0.6)
         self.until_phrase("Եվ այնուամենայնիվ կա ռազմավարություն")
         targets, self.hook_arrows = loop_targets()
         anims = []
@@ -187,8 +239,8 @@ class PrisonersNarrated(DiscreteNarrated):
         self.play(*anims, run_time=1.8)
         self.play(LaggedStart(*[Create(a) for a in self.hook_arrows], lag_ratio=0.12), run_time=1.0)
         self.until_phrase("գրեթե երեք անգամից մեկ")
-        good = MathTex(r"31\%", font_size=96, color=BLUE).move_to([RX, 2.35, 0])
-        self.play(ReplacementTransform(bad, good), FadeOut(self.coins), dim(self.toks, 1.0), run_time=0.8)
+        good = MathTex(r"31\%", font_size=96, color=BLUE).move_to([RX, 2.25, 0])
+        self.play(ReplacementTransform(zeros, good), FadeOut(self.coins), dim(self.toks, 1.0), run_time=0.8)
         self.play(soft_wiggle(good), run_time=0.8)
         self.until_phrase("Մնացեք մինչև վերջ")
         self.play(FadeOut(self.toks), good.animate.scale(0.6).move_to([5.6, 2.75, 0]), run_time=0.7)
@@ -222,75 +274,46 @@ class PrisonersNarrated(DiscreteNarrated):
         self.finish_beat()
 
     def b_rules(self):
+        """The details the hook leaves out (owner, draft 2: the rules' text no longer runs into the prisoners)."""
         self.beat("rules")
-        headr = tag("Կանոնները", 28, ORANGE)
+        headr = tag("Մանրամասներ", 28, ORANGE)
         self.rp(headr, 2.95)
         self.play(FadeIn(headr), run_time=0.4)
-        self.until_phrase("համարակալված են մեկից մինչև հարյուր")
-        big = []
-        for k in (1, 2, 3, 100):
-            p = prisoner(k, h=0.55).move_to(self.toks[k - 1])
-            big.append(p)
-        self.play(LaggedStart(*[FadeIn(p, scale=0.4) for p in big], lag_ratio=0.2), run_time=0.8)
-        self.play(*[FadeOut(p, scale=0.4) for p in big], run_time=0.5)
-        self.until_phrase("արկղերը՝ նույնպես")
+        self.until_phrase("Արկղերը նույնպես համարակալված են")
         self.play(LaggedStart(*[Indicate(self.boxes[i].num, color=ORANGE, scale_factor=1.6) for i in range(1, 11)],
                               lag_ratio=0.08), run_time=1.0)
-        self.until_phrase("Յուրաքանչյուր արկղում կա թղթիկ")
-        show = [3, 27, 58, 91]
-        spots = [np.array([x, 0.0, 0]) for x in (-5.7, -4.15, -2.6, -1.05)]
-        for i in show:
-            self.boxes[i].save_state()
-            self.boxes[i].set_z_index(5)
-        self.play(*[self.boxes[i].animate.scale(2.5).move_to(s) for i, s in zip(show, spots)], run_time=0.7)
-        slips = [self.boxes[i].slip(A100[i]) for i in show]
-        anims = []
-        for i, s in zip(show, slips):
-            s.set_z_index(6)
-            anims += self.boxes[i].open_anims(s)
-        self.play(*anims, run_time=0.6)
-        self.until_phrase("յուրաքանչյուր թիվ գրված է ճիշտ մեկ թղթիկի վրա")
-        l1 = self.rp(tag("յուրաքանչյուր թիվ՝ ճիշտ մեկ թղթիկի վրա", 24), 2.5)
-        self.play(FadeIn(l1), run_time=0.5)
-        self.until_phrase("պատահականորեն խառնված են")
-        tops = [s.get_center() for s in slips]
-        for perm in ((1, 3, 0, 2), (2, 0, 3, 1)):        # the second undoes the first: slips end where they were
-            cur = [s.get_center() for s in slips]
-            self.play(*[s.animate.move_to(cur[j]) for s, j in zip(slips, perm)], run_time=0.45)
-        self.play(*[s.animate.move_to(t) for s, t in zip(slips, tops)], run_time=0.1)
-        anims = []
-        for i, s in zip(show, slips):
-            anims += self.boxes[i].close_anims(s)
-        self.play(*anims, run_time=0.4)
-        self.play(*[Restore(self.boxes[i]) for i in show], run_time=0.6)
-        for i in show:
-            self.boxes[i].set_z_index(0)
-        self.until_phrase("Բանտարկյալները մեկ առ մեկ մտնում են")
-        self.walker = prisoner(1, h=0.6).move_to(self.toks[0])
-        self.play(FadeIn(self.walker, scale=0.5), run_time=0.3)
-        self.play(self.walker.animate.move_to([0.05, -0.3, 0]), run_time=0.6)
-        self.until_phrase("յուրաքանչյուրը կարող է բացել հիսուն արկղ")
-        half = sorted(random.Random(509).sample(range(1, 101), 50))
-        self.play(*[self.boxes[i].body.animate.set_fill(MUTED, opacity=0.6) for i in half], run_time=0.7)
-        self.until_phrase("պետք է դրանք նորից փակի")
-        l2 = self.rp(tag("բացել 50 արկղ, հետո նորից փակել", 24), 2.05)
-        self.play(*[self.boxes[i].body.animate.set_fill(BG, opacity=1) for i in half], FadeIn(l2), run_time=0.6)
-        self.until_phrase("Եթե յուրաքանչյուր բանտարկյալ գտնի իր համարը")
-        l3a = VGroup(tag("բոլորը գտան՝ բոլորն ազատ են", 24), tex(r"\checkmark", 32, BLUE)).arrange(RIGHT, buff=0.15)
-        self.rp(l3a, 1.6)
-        self.play(FadeIn(l3a), run_time=0.5)
-        self.until_phrase("իսկ եթե գոնե մեկը չգտնի")
-        l3b = VGroup(tag("մեկը չգտավ՝ ոչ ոք", 24), tex(r"\times", 32, RED)).arrange(RIGHT, buff=0.15)
-        self.rp(l3b, 1.15)
-        self.play(FadeIn(l3b), run_time=0.5)
+        self.until_phrase("յուրաքանչյուր համար գրված է ճիշտ մեկ թղթիկի վրա")
+        l1 = self.rp(tag("յուրաքանչյուր համար՝ ճիշտ մեկ թղթիկի վրա", 24), 2.5)
+        self.play(FadeIn(l1), LaggedStart(*[self.boxes[i].flick(BLUE, 0.4) for i in range(1, 101)], lag_ratio=0.02),
+                  run_time=1.6)
+        self.until_phrase("Բանտարկյալները մտնում են մեկ առ մեկ")
+        w1 = prisoner(1, h=0.8).move_to(self.toks[0])
+        w2 = prisoner(2, h=0.8).move_to(self.toks[1])
+        self.play(FadeIn(w1, scale=0.5), run_time=0.3)
+        self.play(w1.animate.move_to([0.25, -0.3, 0]), run_time=0.6)
+        self.play(FadeOut(w1, shift=UP * 0.3), FadeIn(w2, scale=0.5), run_time=0.4)
+        self.play(w2.animate.move_to([0.25, -0.3, 0]), run_time=0.6)
+        self.until_phrase("բացված արկղերը նորից փակում են")
+        b = self.boxes[45]
+        b.save_state()
+        b.set_z_index(5)
+        self.play(b.animate.scale(2.4), run_time=0.4)
+        s = b.slip(A100[45])
+        s.set_z_index(6)
+        self.play(*b.open_anims(s), run_time=0.4)
+        self.play(*b.close_anims(s), run_time=0.4)
+        self.play(Restore(b), run_time=0.4)
+        b.set_z_index(0)
+        l2 = self.rp(tag("բացված արկղերը նորից փակվում են", 24), 2.05)
+        self.play(FadeIn(l2), run_time=0.4)
         self.until_phrase("Նախապես նրանք կարող են պայմանավորվել")
-        self.play(FadeOut(self.walker), self.toks.animate.arrange_in_grid(10, 10, buff=0.03).move_to([3.6, -0.6, 0]),
+        self.play(FadeOut(w2), self.toks.animate.arrange_in_grid(10, 10, buff=0.02).move_to([3.9, -1.1, 0]),
                   run_time=0.9)
         self.until_phrase("խաղը սկսվելուց հետո")
-        wall = Line([0.8, 0.85, 0], [0.8, -3.2, 0], color=MUTED, stroke_width=6)
-        nt = tag("չի կարելի խոսել կամ նշան թողնել", 22, MUTED).move_to([3.6, -2.9, 0])
-        self.play(Create(wall), FadeIn(nt), run_time=0.7)
-        self.rules_bits = VGroup(headr, l1, l2, l3a, l3b, wall, nt)
+        wall = Line([0.75, 0.9, 0], [0.75, -3.25, 0], color=MUTED, stroke_width=6)
+        l3 = self.rp(tag("չի կարելի խոսել կամ նշան թողնել", 24, MUTED), 1.6)
+        self.play(Create(wall), FadeIn(l3), run_time=0.7)
+        self.rules_bits = VGroup(headr, l1, l2, l3, wall)
         self.finish_beat()
 
     def b_random(self):
@@ -302,13 +325,16 @@ class PrisonersNarrated(DiscreteNarrated):
         self.play(t1.animate.move_to([0.05, -0.3, 0]), run_time=0.5)
         pick = sorted(random.Random(7).sample(range(1, 101), 50))
         self.play(LaggedStart(*[self.boxes[i].flick(ORANGE, 0.3) for i in pick], lag_ratio=0.04), run_time=1.2)
-        self.until_phrase("մեկ երկրորդ հավանականությամբ")
-        half = MathTex(r"\tfrac12", font_size=48).move_to([2.4, 2.2, 0])
-        p1 = prisoner(1, h=0.6).next_to(half, LEFT, buff=0.25)
-        self.play(FadeIn(p1), FadeIn(half), run_time=0.5)
+        self.until_phrase("հիսուն հարյուրերորդ")                     # owner, draft 2 (N7): 50/100 = 1/2
+        frac = MathTex(r"\tfrac{50}{100}", font_size=48).move_to([1.9, 2.2, 0])
+        p1 = prisoner(1, h=0.7).next_to(frac, LEFT, buff=0.25)
+        self.play(FadeIn(p1), FadeIn(frac), run_time=0.5)
+        self.until_phrase("այսինքն՝ մեկ երկրորդ")
+        half = MathTex(r"=\tfrac12", font_size=48).next_to(frac, RIGHT, buff=0.12)
+        self.play(FadeIn(half), run_time=0.4)
         self.until_phrase("միմյանց վրա չեն ազդում")
-        row = VGroup(*[prisoner(k, h=0.55) for k in (2, 3, 4, 5)]).arrange(RIGHT, buff=0.45)
-        row.next_to(half, RIGHT, buff=0.4)
+        row = VGroup(*[prisoner(k, h=0.55) for k in (2, 3, 4, 5)]).arrange(RIGHT, buff=0.35)
+        row.next_to(half, RIGHT, buff=0.35)
         cs = VGroup(*[coin(0.09, ORANGE if k % 2 else MUTED).next_to(p, UP, buff=0.08) for k, p in enumerate(row)])
         self.play(LaggedStart(*[FadeIn(p, shift=LEFT * 0.2) for p in row], lag_ratio=0.15), run_time=0.6)
         for c in cs:
@@ -330,7 +356,7 @@ class PrisonersNarrated(DiscreteNarrated):
         self.until_phrase("միայն դրանից հետո՝ յոթ")
         self.play(FadeIn(dec[2]), FadeIn(dec[3]), run_time=0.4)
         self.play(Circumscribe(dec[2], color=ORANGE), run_time=0.8)
-        self.rand_bits = VGroup(t1, half, p1, row, cs, pw, dec)
+        self.rand_bits = VGroup(t1, half, frac, p1, row, cs, pw, dec)
         self.finish_beat()
 
     def b_promise(self):
@@ -351,9 +377,10 @@ class PrisonersNarrated(DiscreteNarrated):
         self.until_phrase("մինչև որ գործընկերը նրան ցույց տվեց")
         n3 = self.rp(tag("ռազմավարությունը գտել է նրանց գործընկերը", 22, MUTED), -1.2)
         self.play(FadeIn(n3), run_time=0.5)
-        self.until_phrase("հիմա կանգնեցրեք տեսանյութը")
+        self.until_phrase("հիմա դադար տվեք և մտածեք")
         from _discrete import pause_icon
-        pi = pause_icon(h=0.6).move_to([6.2, -2.9, 0])
+        pi = VGroup(pause_icon(h=0.5), tag(" ".join(PAUSE), 26, ORANGE)).arrange(RIGHT, buff=0.2)
+        pi.move_to([RX + 0.6, -2.7, 0])
         self.play(FadeIn(pi), run_time=0.3)
         self.play(Indicate(pi, color=ORANGE, scale_factor=1.3), run_time=0.8)
         self.prom_bits = VGroup(big, gt, n2, n3, pi, self.rand_bits[0])
@@ -364,8 +391,8 @@ class PrisonersNarrated(DiscreteNarrated):
         self.play(FadeOut(self.prom_bits), run_time=0.5)
         self.until_phrase("արկղերի միայն կեսը")
         half = sorted(random.Random(11).sample(range(1, 101), 50))
-        self.play(*[self.boxes[i].body.animate.set_fill(MUTED, opacity=0.6) for i in half], run_time=0.5)
-        self.play(*[self.boxes[i].body.animate.set_fill(BG, opacity=1) for i in half], run_time=0.4)
+        self.play(*[self.boxes[i].animate.fill_body(MUTED, 0.6) for i in half], run_time=0.5)
+        self.play(*[self.boxes[i].animate.fill_body(BG, 1.0) for i in half], run_time=0.4)
         self.play(FadeOut(self.room), run_time=0.5)
         self.until_phrase("Վերցնենք երկու բանտարկյալ")
         b1 = Box(1, w=1.4, h=1.1).move_to([-4.2, 0.6, 0])
@@ -379,7 +406,7 @@ class PrisonersNarrated(DiscreteNarrated):
         self.until_phrase("Պատահականորեն՝")
         r1 = VGroup(tag("պատահական", 24), MathTex(r"\tfrac12\cdot\tfrac12=\tfrac14", font_size=40))
         r1.arrange(RIGHT, buff=0.3)
-        self.rp(r1, 1.8, x=2.9, width=4.6)
+        self.rp(r1, 1.8, x=2.3, width=3.8)
         self.play(FadeIn(r1), run_time=0.5)
         self.until_phrase("յուրաքանչյուրը բացում է իր համարով արկղը")
         a1 = straight_arrow(p1, b1, ORANGE)
@@ -394,12 +421,12 @@ class PrisonersNarrated(DiscreteNarrated):
         x1, x2 = cross_mark(p1), cross_mark(p2)
         p_s1, p_s2 = s1.get_center(), s2.get_center()
         self.play(s1.animate.move_to(p_s2), s2.animate.move_to(p_s1), run_time=0.6)
-        self.play(s1[0].animate.set_fill(RED), s2[0].animate.set_fill(RED), ReplacementTransform(c1, x1),
+        self.play(s1.animate.fill_paper(RED), s2.animate.fill_paper(RED), ReplacementTransform(c1, x1),
                   ReplacementTransform(c2, x2), run_time=0.4)
         self.until_phrase("Մեկ երկրորդ։")
         r2 = VGroup(tag("յուրաքանչյուրը՝ իր արկղը", 24), MathTex(r"\tfrac12", font_size=40, color=BLUE))
         r2.arrange(RIGHT, buff=0.3)
-        self.rp(r2, 0.6, x=2.9, width=4.6)
+        self.rp(r2, 0.6, x=2.3, width=3.8)
         self.play(FadeIn(r2), run_time=0.5)
         self.until_phrase("երկուսն էլ բացում են մեկ համարի արկղը")
         self.play(FadeOut(VGroup(x1, x2)), *b1.close_anims(s1), *b2.close_anims(s2), run_time=0.4)
@@ -414,7 +441,7 @@ class PrisonersNarrated(DiscreteNarrated):
         self.play(Transform(s, s_alt), ReplacementTransform(k1, k1b), ReplacementTransform(k2, k2b), run_time=0.6)
         self.until_phrase("համարը՝ զրո")
         r3 = VGroup(tag("երկուսն էլ՝ 1-ին արկղը", 24), MathTex("0", font_size=40, color=RED)).arrange(RIGHT, buff=0.3)
-        self.rp(r3, -0.6, x=2.9, width=4.6)
+        self.rp(r3, -0.6, x=2.3, width=3.8)
         self.play(FadeIn(r3), run_time=0.5)
         self.until_phrase("Երեք ռազմավարություններում էլ")
         h1 = MathTex(r"\tfrac12", font_size=30, color=MUTED).next_to(p1, LEFT, buff=0.15)
@@ -422,10 +449,9 @@ class PrisonersNarrated(DiscreteNarrated):
         self.play(FadeIn(h1), FadeIn(h2), run_time=0.5)
         self.until_phrase("թե արդյոք նրանք հաղթում են միասին")
         res = VGroup(tag("առանձին", 22, MUTED), tag("միասին", 22, BLUE), tag("երբեք միասին", 22, RED))
-        for r, row in zip(res, (r1, r2, r3)):
-            r.next_to(row, RIGHT, buff=0.3)
-            if r.get_right()[0] > 6.85:
-                r.shift(LEFT * (r.get_right()[0] - 6.85))
+        for r, row in zip(res, (r1, r2, r3)):          # owner, draft 2 (N12): a column of its own, clear of the 0
+            fit(r, 2.1)
+            r.move_to([0, row.get_y(), 0]).align_to(np.array([4.6, 0, 0]), LEFT)
         self.play(LaggedStart(*[FadeIn(r) for r in res], lag_ratio=0.3), run_time=0.8)
         self.play(Circumscribe(VGroup(r2, res[1]), color=BLUE), run_time=0.9)
         self.finish_beat()
@@ -437,7 +463,7 @@ class PrisonersNarrated(DiscreteNarrated):
         self.boxes, self.room = make_room()
         tok = prisoner(27, h=0.6).move_to([0.05, 1.6, 0])
         self.play(FadeIn(self.room), FadeIn(tok), run_time=0.6)
-        rule = VGroup(tag("1. բացեք ձեր համարով արկղը", 24), tag("2. հետո՝ թղթիկի համարով արկղը", 24),
+        rule = VGroup(tag("1. բացեք Ձեր համարով արկղը", 24), tag("2. հետո՝ թղթիկի համարով արկղը", 24),
                       tag("3. մինչև գտնեք,", 24))
         for r, y in zip(rule, (2.3, 1.8, 1.3)):
             r.move_to([RX, y, 0]).align_to(np.array([1.0, 0, 0]), LEFT)
@@ -485,7 +511,7 @@ class PrisonersNarrated(DiscreteNarrated):
         self.until_phrase("ութ բանտարկյալի և ութ արկղի")
         self.rule_small = VGroup(rule, r3b)
         self.play(FadeOut(VGroup(self.room, tok, room_arrows, strip, *slips, found, six)),
-                  self.rule_small.animate.scale(0.6).to_corner(DOWN + LEFT, buff=0.3), run_time=0.7)
+                  self.rule_small.animate.scale(0.6).to_corner(DOWN + RIGHT, buff=0.3), run_time=0.7)
         self.row = {i + 1: Box(i + 1).move_to([ROW_XS[i], ROW_Y, 0]) for i in range(8)}
         self.play(LaggedStart(*[FadeIn(self.row[i], shift=DOWN * 0.2) for i in range(1, 9)], lag_ratio=0.1),
                   run_time=1.0)
@@ -493,7 +519,7 @@ class PrisonersNarrated(DiscreteNarrated):
         self.tries = tag("4 փորձ", 26, ORANGE).move_to([6.3, -0.4, 0])
         self.play(FadeIn(self.tries), run_time=0.4)
         self.until_phrase("Երկու համարի բանտարկյալը բացում է")
-        t2 = prisoner(2, h=0.75).move_to([ROW_XS[1], -0.9, 0])
+        t2 = prisoner(2, h=0.75).move_to([ROW_XS[1], -2.15, 0])     # owner, draft 2 (N10): below the arrows
         s2 = self.row[2].slip(S8[2])
         self.play(FadeIn(t2, shift=UP * 0.2), run_time=0.4)
         self.play(*self.row[2].open_anims(s2), run_time=0.5)
@@ -507,7 +533,7 @@ class PrisonersNarrated(DiscreteNarrated):
         self.play(FadeIn(c), FadeIn(cnt), run_time=0.3)
         self.play(*self.row[2].close_anims(s2), *self.row[7].close_anims(s7), FadeOut(VGroup(a27, cnt)), run_time=0.5)
         self.until_phrase("Երեք համարի բանտարկյալը")
-        t3 = prisoner(3, h=0.75).move_to([ROW_XS[2], -0.9, 0])
+        t3 = prisoner(3, h=0.75).move_to([ROW_XS[2], -2.15, 0])
         self.play(FadeOut(VGroup(t2, c)), FadeIn(t3, shift=UP * 0.2), run_time=0.4)
         self.walk_arrows, self.walk_slips = VGroup(), []
         seq = [(None, 3, "երեք համարի արկղում ութ"), (3, 8, "ութում՝ վեց"), (8, 6, "վեցում՝ մեկ"),
@@ -556,8 +582,9 @@ class PrisonersNarrated(DiscreteNarrated):
                               lag_ratio=0.4), Indicate(self.walk_last, color=ORANGE), run_time=1.2)
         card, rows = predict_card(tag("Ձեր արկղից թղթիկներին հետևելիս՝", 24),
                                   [tag("պտտվում է այլ արկղերի մեջ", 24),
-                                   tag("միշտ վերադառնում է ձեր համարին", 24),
-                                   tag("կանգ է առնում իր համարն ունեցող արկղում", 24)], compact=True)
+                                   tag("միշտ վերադառնում է Ձեր համարին", 24),
+                                   tag("կանգ է առնում իր համարն ունեցող արկղում", 24)], compact=True,
+                                  pause_lines=PAUSE)
         fit(card, 7.2)
         card.move_to([3.15, -1.55, 0])
         if card.get_bottom()[1] < -3.75:
@@ -570,7 +597,7 @@ class PrisonersNarrated(DiscreteNarrated):
         self.play(FadeIn(rows[1]), run_time=0.4)
         self.until_phrase("կարող է կանգ առնել մի արկղի վրա")
         self.play(FadeIn(rows[2]), FadeIn(dead), run_time=0.5)
-        self.until_phrase("Կանգնեցրեք տեսանյութը և փորձեք")
+        self.until_phrase("Դադար տվեք և մտածեք")
         self.play(Indicate(card[1][0][0], color=ORANGE, scale_factor=1.3), run_time=0.8)
         self.card, self.rows, self.lolli, self.dead, self.q = card, rows, lolli, dead, q
         self.row_all = row_all
@@ -596,65 +623,83 @@ class PrisonersNarrated(DiscreteNarrated):
         return VGroup(lines, dots, hook)
 
     def b_return_answer(self):
+        """Owner, draft 2 (N15): the old picture (all 8 arcs, crosses and a note over the row) was overloaded. Now the
+        chain from box 3 is laid out on one line, the other boxes aside, and each case is shown on its own."""
+        from manim import CurvedArrow, DashedVMobject
         self.beat("return_answer")
         mark = right_mark(self.rows[1])
         self.play(FadeIn(mark), run_time=0.4)
         self.play(FadeOut(VGroup(self.card, mark, self.lolli, self.dead, self.q, self.walk_arrows, self.walk_last,
-                                 *self.walk_slips, self.s5, self.x3)),
+                                 *self.walk_slips, self.s5, self.x3, self.t3)),
                   *[self.row[i].reset_lid() for i in (1, 3, 5, 6, 8)], run_time=0.5)
-        self.play(VGroup(*self.row.values(), self.t3, self.tries).animate.scale(1 / 0.7).move_to([0, -0.1, 0]),
-                  run_time=0.6)
+        self.play(VGroup(*self.row.values(), self.tries).animate.scale(1 / 0.7).move_to([0, 0.35, 0]), run_time=0.6)
         for i, b in self.row.items():
             b.move_to([ROW_XS[i - 1], ROW_Y, 0])
-        self.t3.move_to([ROW_XS[2], -1.0, 0])
-        self.tries.move_to([6.3, -0.4, 0])
+        self.tries.move_to([5.9, 2.4, 0])
         self.until_phrase("Յուրաքանչյուր արկղից սլաք քաշենք")
-        self.arrows = {i: row_arrow(self.row[i], self.row[S8[i]]) for i in S8}
-        self.play(LaggedStart(*[Create(self.arrows[i]) for i in range(1, 9)], lag_ratio=0.25), run_time=1.6)
+        arrows = {i: row_arrow(self.row[i], self.row[S8[i]]) for i in S8}
+        self.play(LaggedStart(*[Create(arrows[i]) for i in range(1, 9)], lag_ratio=0.25), run_time=1.6)
         self.until_phrase("դուրս է գալիս ճիշտ մեկ սլաք")
-        self.play(Indicate(self.row[3], color=ORANGE), Indicate(self.arrows[3], color=ORANGE), run_time=0.8)
+        self.play(Circumscribe(self.row[3], color=ORANGE), arrows[3].animate.set_color(ORANGE), run_time=0.8)
         self.until_phrase("մտնում է ճիշտ մեկ սլաք")
-        self.play(Indicate(self.arrows[5], color=BLUE), run_time=0.8)
+        self.play(arrows[5].animate.set_color(BLUE), Circumscribe(self.row[3], color=BLUE), run_time=0.8)
         self.until_phrase("որովհետև յուրաքանչյուր թիվ գրված է")
         slips = [self.row[i].slip(S8[i]) for i in range(1, 9)]
-        self.play(*[a.animate.set_stroke(opacity=0.15) for a in self.arrows.values()],
+        self.play(*[a.animate.set_stroke(opacity=0.15) for a in arrows.values()],
                   *[FadeIn(s, shift=UP * 0.2) for s in slips], run_time=0.5)
         self.wait(0.6)
-        self.play(*[FadeOut(s) for s in slips], *[a.animate.set_stroke(opacity=1) for a in self.arrows.values()],
+        self.play(*[FadeOut(s) for s in slips], *[a.animate.set_stroke(opacity=1) for a in arrows.values()],
                   run_time=0.5)
+        # the chain from box 3 on one line; the other three boxes aside
         self.until_phrase("Հիմա հետևեք սլաքներին ձեր արկղից")
-        self.play(*[self.arrows[i].animate.set_color(ORANGE) for i in (3, 8)], Indicate(self.t3), run_time=0.7)
+        chain, cx = [3, 8, 6, 1, 5], [-5.5, -3.5, -1.5, 0.5, 2.5]
+        side = {2: (3.4, -2.45), 7: (4.7, -2.45), 4: (6.1, -1.1)}
+        self.play(*[FadeOut(a) for a in arrows.values()],
+                  *[self.row[b].animate.move_to([x, ROW_Y, 0]) for b, x in zip(chain, cx)],
+                  *[self.row[b].animate.move_to([p[0], p[1], 0]) for b, p in side.items()], run_time=1.2)
+        tok3 = prisoner(3, h=0.7).next_to(self.row[3], DOWN, buff=0.2)
+        hook4 = self_hook(self.row[4], MUTED, 3)
+        self.play(FadeIn(tok3), FadeIn(hook4), run_time=0.4)
+        self.until_phrase("շղթան գրեք մեկ տողով")
+        ch = [straight_arrow(self.row[a], self.row[b], ORANGE, 4, buff=0.6) for a, b in zip(chain, chain[1:])]
+        self.play(LaggedStart(*[Create(a) for a in ch], lag_ratio=0.6), run_time=1.4)
         self.until_phrase("Շղթան երբեք չի կանգնում")
-        self.play(*[self.arrows[i].animate.set_color(ORANGE) for i in (6, 1)], run_time=0.7)
+        st = self.row[5].body.get_right()
+        stub = Line(st + RIGHT * 0.06, st + RIGHT * 0.85, color=ORANGE, stroke_width=4).add_tip(tip_length=0.18,
+                                                                                                 tip_width=0.18)
+        qm = tag("?", 40, ORANGE).next_to(stub, RIGHT, buff=0.1)
+        self.play(Create(stub), FadeIn(qm), run_time=0.6)
         self.until_phrase("արկղերի քանակը վերջավոր է")
-        self.play(LaggedStart(*[Indicate(self.row[i], scale_factor=1.08) for i in range(1, 9)], lag_ratio=0.1),
-                  run_time=1.0)
+        n8 = line("$8$", "արկղ", text_size=26, tex_size=36, color=MUTED).move_to([-2.0, 2.2, 0])
+        self.play(LaggedStart(*[Indicate(self.row[i], scale_factor=1.08) for i in (3, 8, 6, 1, 5, 2, 7, 4)],
+                              lag_ratio=0.1), FadeIn(n8), run_time=1.0)
         self.until_phrase("պետք է հասնի մի արկղի, որտեղ արդեն եղել է")
-        stub = Line(self.row[5].body.get_bottom() + DOWN * 0.06, self.row[5].body.get_bottom() + DOWN * 0.55 + LEFT * 0.2,
-                    color=ORANGE, stroke_width=4)
-        qm = tag("?", 34, ORANGE).next_to(stub, DOWN, buff=0.05)
-        heads = VGroup(*[Dot(self.row[i].body.get_bottom() + DOWN * 0.12 + RIGHT * 0.25, radius=0.07, color=ORANGE)
-                         .set_fill(opacity=0.35) for i in (8, 6, 1)])
-        self.play(Create(stub), FadeIn(qm), FadeIn(heads), run_time=0.7)
+        cands = {b: DashedVMobject(CurvedArrow(self.row[5].body.get_bottom() + DOWN * 0.06,
+                                               self.row[b].body.get_bottom() + DOWN * 0.06, angle=-TAU / 5,
+                                               color=MUTED, stroke_width=3, tip_length=0.16), num_dashes=22)
+                 for b in (8, 6, 1)}
+        self.play(FadeOut(VGroup(stub, qm)), *[Create(c) for c in cands.values()], run_time=0.9)
         self.until_phrase("Կարո՞ղ է դա լինել շղթայի մեջտեղի արկղ")
-        self.play(LaggedStart(*[Indicate(h, color=RED, scale_factor=1.6) for h in heads], lag_ratio=0.3), run_time=1.0)
-        self.until_phrase("երկու մտնող սլաք")
-        ins = VGroup(*[self.arrows[k] for k in (3, 8, 6)])       # the arrows already entering 8, 6 and 1
-        xs = VGroup(*[cross_mark(self.row[i].body, RED, 34).move_to(self.row[i].body.get_bottom() + DOWN * 0.4)
-                      for i in (8, 6, 1)])
-        self.play(*[a.animate.set_color(RED) for a in ins], heads.animate.set_color(RED).set_fill(opacity=1),
-                  run_time=0.5)
-        self.play(FadeIn(xs), run_time=0.4)
+        self.play(LaggedStart(*[Indicate(self.row[b], color=ORANGE) for b in (8, 6, 1)], lag_ratio=0.3),
+                  run_time=1.0)
+        self.until_phrase("միակ մտնող սլաքն արդեն կա")
+        self.play(*[a.animate.set_color(BLUE).set_stroke(width=6) for a in ch[:3]], run_time=0.8)
+        self.until_phrase("երկրորդը չի կարող լինել")
+        xs = VGroup(*[tex(r"\times", 40, RED).next_to(self.row[b].body, DOWN, buff=0.12) for b in (8, 6, 1)])
+        self.play(*[c.animate.set_color(RED) for c in cands.values()], FadeIn(xs, scale=1.4), run_time=0.6)
         self.until_phrase("Ոչ էլ այն արկղը")
-        note = tag("միակ մտնող սլաքը՝ իրենից", 20, MUTED).next_to(self.arrows[4], DOWN, buff=0.1)
-        self.play(Indicate(self.arrows[4], color=BLUE, scale_factor=1.4), FadeIn(note), run_time=0.9)
+        note = tag("միակ մտնող սլաքը՝ իրենից", 22, BLUE).next_to(self.row[4], LEFT, buff=0.3)
+        self.play(Indicate(hook4, color=BLUE, scale_factor=1.3), hook4.animate.set_color(BLUE), FadeIn(note),
+                  run_time=0.9)
         self.until_phrase("Միայն ձեր արկղի մեջ դեռ ոչ մի սլաք չի մտել")
         ring3 = Circle(radius=0.62, color=BLUE, stroke_width=5).move_to(self.row[3].body)
-        self.play(FadeOut(VGroup(xs, heads, stub, qm, note)), *[a.animate.set_color(ORANGE) for a in ins],
-                  Create(ring3), run_time=0.6)
-        self.play(self.arrows[5].animate.set_color(ORANGE).set_stroke(width=5), run_time=0.5)
+        self.play(FadeOut(VGroup(*cands.values(), xs, note, n8)), *[a.animate.set_color(ORANGE).set_stroke(width=4)
+                                                                     for a in ch[:3]], Create(ring3), run_time=0.6)
+        back = CurvedArrow(self.row[5].body.get_top() + UP * 0.06, self.row[3].body.get_top() + UP * 0.06,
+                           angle=TAU / 5, color=ORANGE, stroke_width=5, tip_length=0.2)
+        self.play(Create(back), run_time=0.8)
         self.until_phrase("շղթան փակվում է հենց այնտեղ")
-        self.to_loops8(extra=[ring3])
+        self.to_loops8(fade=[*ch, back, ring3, tok3, hook4])
         self.finish_beat()
 
     def loops8_pos(self):
@@ -665,13 +710,12 @@ class PrisonersNarrated(DiscreteNarrated):
         pos[4] = np.array([4.9, -0.5, 0])
         return pos
 
-    def to_loops8(self, extra=()):
+    def to_loops8(self, fade=()):
         pos = self.loops8_pos()
         self.loop_arrows = VGroup(ring_arrows(5, (-3.6, -0.5), 1.6, 0.75, color=ORANGE, width=3.5, tip=0.16),
                                   ring_arrows(2, (1.7, -0.5), 0.8, 0.75, start_deg=180, width=3.5, tip=0.16),
                                   ring_arrows(1, (4.9, -0.5), 0.0, 0.75, width=3.5, tip=0.14))
-        self.play(*[FadeOut(a) for a in self.arrows.values()], *[FadeOut(e) for e in extra],
-                  FadeOut(self.t3), FadeOut(self.tries),
+        self.play(*[FadeOut(e) for e in fade], FadeOut(self.tries),
                   *[b.animate.scale(0.75).move_to(pos[i]) for i, b in self.row.items()], run_time=1.4)
         self.play(LaggedStart(*[Create(a) for a in self.loop_arrows], lag_ratio=0.3), run_time=0.8)
 
@@ -708,7 +752,7 @@ class PrisonersNarrated(DiscreteNarrated):
         t5 = tex("5", 40, RED).move_to([-3.6, -0.5, 0])
         self.play(la[0].animate.set_color(RED), FadeIn(t5), run_time=0.6)
         self.until_phrase("մեկը՝ երկու")
-        t2 = tex("2", 40, BLUE).move_to([1.7, 0.25, 0])
+        t2 = tex("2", 40, BLUE).move_to([1.7, 0.8, 0])          # owner, draft 2 (N16): clear of the arrow
         self.play(la[1].animate.set_color(BLUE), FadeIn(t2), run_time=0.5)
         self.until_phrase("մեկը՝ մեկ")
         t1 = tex("1", 40, BLUE).move_to([4.9, 0.4, 0])
@@ -743,7 +787,7 @@ class PrisonersNarrated(DiscreteNarrated):
         rule = line("բոլորը հաղթում են", r"$\iff$", "յուրաքանչյուր ցիկլ", r"$\le$", "կեսը",
                     text_size=28, tex_size=36).move_to([0, -3.15, 0])
         fit(rule, 12)
-        gt = MathTex(r"5>4", font_size=36, color=RED).next_to(t5, RIGHT, buff=0.25)
+        gt = MathTex(r">4", font_size=36, color=RED).next_to(t5, RIGHT, buff=0.12)
         self.play(FadeIn(rule), FadeIn(gt), run_time=0.6)
         self.finish_beat()
 
@@ -774,7 +818,7 @@ class PrisonersNarrated(DiscreteNarrated):
         self.play(Indicate(VGroup(arrows[0], tags[0]), color=BLUE, scale_factor=1.05), FadeIn(le), run_time=0.8)
         self.until_phrase("բոլոր հարյուր բանտարկյալներն ազատ կարձակվեին")
         ok = tex(r"\checkmark", 80, BLUE).move_to([RX + 0.4, -0.4, 0])
-        self.play(*[a.animate.set_color(BLUE) for a in arrows], *[b.body.animate.set_stroke(color=BLUE)
+        self.play(*[a.animate.set_color(BLUE) for a in arrows], *[b.animate.stroke_body(BLUE)
                                                                    for b in self.boxes.values()],
                   FadeIn(ok, scale=1.5), run_time=0.8)
         self.real_bits = VGroup(*tags, le, ok)
@@ -823,9 +867,9 @@ class PrisonersNarrated(DiscreteNarrated):
     def b_rotate(self):
         self.beat("rotate")
         ca = self.ca
-        self.until_phrase("ցիկլն առաջին արկղ չունի")
+        self.until_phrase("ցիկլն առաջին արկղի գաղափար չունի")
         self.play(ca["marker"].animate.move_to(ca["rp"][1]), run_time=0.5)
-        self.until_phrase("սկսեք այն հաջորդ արկղից")
+        self.until_phrase("Սկսեք այն հաջորդ արկղից")
         o = self.big_order
         row3 = MathTex(*[rf"{b}\to" for b in o[1:4]], r"\cdots\to", rf"{o[-1]}\to", rf"{o[0]}", font_size=30)
         row3.move_to(ca["row2"])
@@ -863,15 +907,24 @@ class PrisonersNarrated(DiscreteNarrated):
         self.until_phrase("Ընտրենք նրա վաթսուն արկղը")
         chosen = sorted(random.Random(60).sample(range(1, 101), 60))
         rest = [i for i in range(1, 101) if i not in chosen]
-        self.play(*[self.boxes[i].body.animate.set_fill(RED, opacity=0.55) for i in chosen], run_time=0.8)
-        f = MathTex(r"\binom{100}{60}", r"\cdot\frac{60!}{60}", r"\cdot40!", font_size=40).move_to([RX, 1.6, 0])
+        self.play(*[self.boxes[i].animate.fill_body(RED, 0.55) for i in chosen], run_time=0.8)
+        f = MathTex(r"C_{100}^{60}", r"\cdot\frac{60!}{60}", r"\cdot40!", font_size=40).move_to([RX, 1.6, 0])
         self.play(FadeIn(f[0]), run_time=0.4)
         self.until_phrase("զուգորդություն հարյուրից վաթսունական")
-        self.play(Indicate(f[0], color=ORANGE), run_time=0.7)
+        # owner, draft 2 (N18): the combination also as C_100^60, not only as the binomial
+        note = MathTex(r"C_{100}^{60}=\binom{100}{60}=\frac{100!}{60!\,40!}", font_size=32, color=MUTED)
+        note.move_to([RX, 0.6, 0])
+        self.play(Indicate(f[0], color=ORANGE), FadeIn(note, shift=UP * 0.2), run_time=0.8)
         self.until_phrase("Դարձնենք դրանք ցիկլ")
+        # owner, draft 2 (N19): the other forty leave first, so the ring is never drawn under boxes
         rp = ring_points(60, (-4.2, 0.2), 1.6)
-        self.play(*[self.boxes[b].animate.scale(0.36).move_to(p) for b, p in zip(chosen, rp)], run_time=1.0)
-        ring60 = ring_arrows(60, (-4.2, 0.2), 1.6, 0.18, color=RED, width=2, tip=0.07, every=4)
+        prng = random.Random(40)
+        pile_pos = {b: [-1.4 + prng.uniform(-0.9, 0.9), -1.8 + prng.uniform(-0.8, 0.8), 0] for b in rest}
+        for b in chosen:
+            self.boxes[b].set_z_index(3)
+        self.play(*[self.boxes[b].animate.scale(0.5).move_to(pile_pos[b]) for b in rest],
+                  *[self.boxes[b].animate.scale(0.36).move_to(p) for b, p in zip(chosen, rp)], run_time=1.2)
+        ring60 = ring_arrows(60, (-4.2, 0.2), 1.6, 0.18, color=RED, width=2, tip=0.07, every=4).set_z_index(4)
         self.play(Create(ring60), FadeIn(f[1]), run_time=0.7)
         self.until_phrase("նույն պտույտի փաստարկով")
         mk = Dot(rp[0], radius=0.09, color=ORANGE)
@@ -879,12 +932,11 @@ class PrisonersNarrated(DiscreteNarrated):
         self.play(Rotating(mk, about_point=np.array([-4.2, 0.2, 0])), run_time=1.0)
         self.play(FadeOut(mk), run_time=0.2)
         self.until_phrase("Մնացած քառասուն արկղը լրացնենք")
-        prng = random.Random(40)
-        self.play(*[self.boxes[b].animate.scale(0.5).move_to([-1.4 + prng.uniform(-0.9, 0.9), -1.8 + prng.uniform(-0.8, 0.8), 0])
-                    for b in rest], FadeIn(f[2]), run_time=0.9)
+        pile = VGroup(*[self.boxes[b] for b in rest])
+        self.play(Indicate(pile, color=ORANGE, scale_factor=1.04), FadeIn(f[2]), run_time=0.9)
         self.until_phrase("ֆակտորիալները կրճատվում են")
         g = MathTex(r"\frac{100!}{60!\,40!}", r"\cdot\frac{60!}{60}", r"\cdot40!", font_size=40).move_to([RX, 1.6, 0])
-        self.play(ReplacementTransform(f, g), run_time=0.6)
+        self.play(ReplacementTransform(f, g), FadeOut(note), run_time=0.6)
         strikes = VGroup(Line(g[0].get_corner(DOWN + LEFT), g[0].get_right(), color=RED, stroke_width=3),
                          Line(g[1].get_left(), g[1].get_corner(UP + RIGHT), color=RED, stroke_width=3),
                          Line(g[2].get_corner(DOWN + LEFT), g[2].get_corner(UP + RIGHT), color=RED, stroke_width=3))
@@ -893,8 +945,7 @@ class PrisonersNarrated(DiscreteNarrated):
         res = MathTex(r"=\frac{100!}{60}", font_size=44).next_to(g, DOWN, buff=0.35)
         self.play(FadeIn(res), run_time=0.5)
         self.until_phrase("Ոչինչ երկու անգամ չի հաշվված")
-        pile = VGroup(*[self.boxes[b] for b in rest])
-        ghost = dot_ring(60, (-1.4, -1.8), 0.75, color=RED, r=0.03)
+        ghost = dot_ring(60, (0.9, -2.1), 0.75, color=RED, r=0.03).set_z_index(6)
         self.play(FadeIn(ghost), run_time=0.5)
         nx = Cross(ghost, stroke_color=RED, stroke_width=5)
         self.play(Create(nx), run_time=0.4)
@@ -976,6 +1027,8 @@ class PrisonersNarrated(DiscreteNarrated):
         self.finish_beat()
 
     def b_four(self):
+        """Owner, draft 2 (N20): "i dont get what is being done ... the 4 box check". One arrangement is built first
+        (four boxes, their slips, the arrows, the boxes shrinking to dots), so a small picture means something."""
         self.beat("four")
         self.play(FadeOut(VGroup(self.sum_bits, self.bars, self.axes)),
                   VGroup(self.win, self.winbox).animate.scale(0.6).move_to([4.9, 2.8, 0]), run_time=0.6)
@@ -984,15 +1037,29 @@ class PrisonersNarrated(DiscreteNarrated):
         self.play(FadeIn(t), run_time=0.4)
         from itertools import permutations
         perms = list(permutations(range(4)))
-
-        def kind(p):
-            ls = sorted((len(c) for c in cycles(list(p))), reverse=True)
-            return ls[0]
         groups = {1: [], 2: [], 3: [], 4: []}
         for p in perms:
-            groups[kind(p)].append(p)
+            groups[max(len(c) for c in cycles(list(p)))].append(p)
         win_ps = groups[1] + groups[2]
         assert len(win_ps) == 10 and len(groups[3]) == 8 and len(groups[4]) == 6
+        ex_perm = (1, 0, 3, 2)                                  # box 1 <-> 2, box 3 <-> 4: two loops of two
+        sq = [np.array(p) for p in ((-4.4, 1.0, 0), (-2.2, 1.0, 0), (-2.2, -1.0, 0), (-4.4, -1.0, 0))]
+        ex = [Box(i + 1, w=0.9, h=0.7, num_size=30).move_to(sq[i]) for i in range(4)]
+        self.until_phrase("Ահա մեկ դասավորություն")
+        self.play(LaggedStart(*[FadeIn(b, scale=0.6) for b in ex], lag_ratio=0.15), run_time=0.7)
+        self.until_phrase("չորս արկղ և նրանց թղթիկները")
+        slips = [ex[i].slip(ex_perm[i] + 1, size=30) for i in range(4)]
+        self.play(*[a for i in range(4) for a in ex[i].open_anims(slips[i])], run_time=0.6)
+        self.until_phrase("Սլաքներով այն դառնում է փոքր նկար")
+        arr = VGroup(*[Line(sq[a], sq[b], color=MUTED, stroke_width=4, buff=0.62)
+                       .add_tip(tip_length=0.18, tip_width=0.18).add_tip(tip_length=0.18, tip_width=0.18, at_start=True)
+                       for a, b in ((0, 1), (2, 3))])
+        self.play(*[a for i in range(4) for a in ex[i].close_anims(slips[i])], Create(arr), run_time=0.8)
+        self.until_phrase("կետերն արկղերն են")
+        dots = VGroup(*[Dot(sq[i], radius=0.12, color=INK) for i in range(4)])
+        self.play(*[ReplacementTransform(ex[i], dots[i]) for i in range(4)], run_time=0.8)
+        self.until_phrase("սլաքը տանում է թղթիկի համարով արկղին")
+        self.play(Indicate(arr, color=ORANGE, scale_factor=1.05), run_time=0.8)
         cell = 0.95
 
         def block(ps, cols, x_left):
@@ -1007,29 +1074,44 @@ class PrisonersNarrated(DiscreteNarrated):
         labs = VGroup(line("ցիկլ", r"$\le2$", text_size=22, tex_size=30, color=BLUE).next_to(bA, DOWN, buff=0.2),
                       tag("3-ի ցիկլ", 22, RED).next_to(bB, DOWN, buff=0.2),
                       tag("4-ի ցիկլ", 22, RED).next_to(bC, DOWN, buff=0.2))
-        self.until_phrase("բոլոր քսանչորս դասավորությունները")
-        self.play(LaggedStart(FadeIn(bA), FadeIn(bB), FadeIn(bC), lag_ratio=0.4), FadeIn(labs), run_time=1.6)
+        self.until_phrase("քսանչորս եղանակով, ահա բոլորը")
+        idx = win_ps.index(ex_perm)
+        example = VGroup(arr, dots)
+        self.play(example.animate.scale_to_fit_height(bA[idx].height * 0.8).move_to(bA[idx]), run_time=0.6)
+        self.remove(example)
+        self.add(bA[idx])
+        rest = [m for k, m in enumerate(bA) if k != idx] + list(bB) + list(bC)
+        self.play(LaggedStart(*[FadeIn(m, scale=0.7) for m in rest], lag_ratio=0.05), FadeIn(labs), run_time=1.4)
         self.until_phrase("Դրանցից տասում")
         frA = VGroup(*[SurroundingRectangle(m, color=BLUE, buff=0.04, stroke_width=2) for m in bA])
-        frR = VGroup(*[SurroundingRectangle(m, color=RED, buff=0.04, stroke_width=2) for m in [*bB, *bC]])
-        tally = MathTex(r"10/24", font_size=40, color=BLUE).next_to(labs[0], DOWN, buff=0.2)
         self.play(LaggedStart(*[Create(f) for f in frA], lag_ratio=0.1), run_time=1.0)
-        self.play(FadeIn(frR), FadeIn(tally), run_time=0.5)
+        self.until_phrase("երկու փորձից. դրանք կապույտ են")
+        tally = MathTex(r"10/24", font_size=40, color=BLUE).next_to(labs[0], DOWN, buff=0.2)
+        okA = tag("բոլորը գտնում են", 22, BLUE).next_to(tally, DOWN, buff=0.1)
+        self.play(FadeIn(tally), FadeIn(okA), run_time=0.5)
+        self.until_phrase("Մնացած տասնչորսում")
+        frR = VGroup(*[SurroundingRectangle(m, color=RED, buff=0.04, stroke_width=2) for m in [*bB, *bC]])
+        self.play(LaggedStart(*[Create(f) for f in frR], lag_ratio=0.05), run_time=0.9)
+        self.until_phrase("ինչ-որ մեկը չի գտնում. դրանք կարմիր են")
+        failR = tag("ինչ-որ մեկը չի գտնում", 22, RED).next_to(VGroup(labs[1], labs[2]), DOWN, buff=0.45)
+        self.play(FadeIn(failR), Indicate(VGroup(labs[1], labs[2]), color=RED), run_time=0.6)
         self.until_phrase("Բանաձևը տալիս է")
         fm = MathTex(r"1", r"-\tfrac13", r"-\tfrac14", r"=\tfrac5{12}", r"=\tfrac{10}{24}", font_size=46)
-        fm.move_to([1.2, -2.6, 0])
+        fm.move_to([1.2, -2.7, 0])
         self.play(FadeIn(fm[0]), run_time=0.3)
         self.until_phrase("հանած մեկ երրորդ")
-        self.play(FadeIn(fm[1]), Indicate(bB, color=RED, scale_factor=1.03), FadeIn(tex("8/24", 28, RED).next_to(labs[1], DOWN, buff=0.15)),
-                  run_time=0.6)
+        self.play(FadeIn(fm[1]), Indicate(bB, color=RED, scale_factor=1.03),
+                  FadeIn(tex("8/24", 28, RED).next_to(labs[1], DOWN, buff=0.15)), run_time=0.6)
         self.until_phrase("հանած մեկ չորրորդ")
-        self.play(FadeIn(fm[2]), Indicate(bC, color=RED, scale_factor=1.03), FadeIn(tex("6/24", 28, RED).next_to(labs[2], DOWN, buff=0.15)),
-                  run_time=0.6)
+        self.play(FadeIn(fm[2]), Indicate(bC, color=RED, scale_factor=1.03),
+                  FadeIn(tex("6/24", 28, RED).next_to(labs[2], DOWN, buff=0.15)), run_time=0.6)
         self.until_phrase("հինգ տասներկուերորդ")
         self.play(FadeIn(fm[3]), run_time=0.4)
         self.until_phrase("տասը քսանչորսից")
+        self.play(FadeIn(fm[4]), run_time=0.4)
+        self.until_phrase("ճիշտ ինչպես հաշվեցինք")
         ok = tex(r"\checkmark", 44, BLUE).next_to(tally, RIGHT, buff=0.2)
-        self.play(FadeIn(fm[4]), FadeIn(ok), Indicate(tally, color=BLUE), run_time=0.6)
+        self.play(FadeIn(ok), Indicate(VGroup(tally, fm[4]), color=BLUE), run_time=0.7)
         self.finish_beat()
 
     def b_simulate(self):
@@ -1115,9 +1197,9 @@ class PrisonersNarrated(DiscreteNarrated):
         area = Polygon(*[np.array([X(x), Y(1 / x), 0]) for x in np.linspace(50, 100, 60)],
                        np.array([X(100), Y(0), 0]), np.array([X(50), Y(0), 0]), stroke_width=0)
         area.set_fill(ORANGE, opacity=0.25).set_z_index(-1)
-        f1 = MathTex(r"\tfrac1{51}+\cdots+\tfrac1{100}<\int_{50}^{100}\frac{dx}{x}", font_size=38).move_to([RX + 0.3, 0.2, 0])
+        f1 = MathTex(r"\tfrac1{51}+\cdots+\tfrac1{100}<\int_{50}^{100}\frac1x\,dx", font_size=38).move_to([RX + 0.3, 0.2, 0])
         self.play(FadeOut(VGroup(inset, link)), FadeIn(area), FadeIn(f1), run_time=0.8)
-        self.until_phrase("երկուսի բնական լոգարիթմին")
+        self.until_phrase("բնական լոգարիթմ երկու է")
         f1b = MathTex(r"=\ln2\approx0.693", font_size=40, color=ORANGE).next_to(f1, DOWN, buff=0.25)
         self.play(FadeIn(f1b), run_time=0.4)
         self.play(Circumscribe(f1b, color=ORANGE), run_time=0.8)
@@ -1134,11 +1216,11 @@ class PrisonersNarrated(DiscreteNarrated):
         l3 = VGroup(*[MathTex(s, font_size=24, color=MUTED).move_to(l) for s, l in
                       zip((r"500\,000", r"750\,000", r"1\,000\,000"), l2)])
         self.play(ReplacementTransform(l2, l3), run_time=0.6)
-        f2 = MathTex(r"\int_n^{2n}\frac{dx}{x}=\ln2n-\ln n=\ln2", font_size=36).move_to([RX + 0.3, -1.4, 0])
+        f2 = MathTex(r"\int_n^{2n}\frac1x\,dx=\ln2n-\ln n=\ln2", font_size=36).move_to([RX + 0.3, -1.4, 0])
         self.play(FadeIn(f2), run_time=0.5)
         self.until_phrase("բանտարկյալների ցանկացած քանակի դեպքում")
         self.play(Indicate(fv["mil"], color=ORANGE), run_time=0.7)
-        self.until_phrase("մեկ հանած երկուսի լոգարիթմից մեծ")
+        self.until_phrase("մեծ է, քան մեկ հանած լոգարիթմ երկու")
         self.play(FadeOut(VGroup(fv["guess"], fv["f1"], fv["f1b"], f2)), run_time=0.3)
         fl = VGroup(tag("հաղթանակ՝", 26, BLUE), MathTex(r">1-\ln2", font_size=46, color=BLUE)).arrange(RIGHT, buff=0.2)
         fl.move_to([RX + 0.3, 1.5, 0])
@@ -1170,7 +1252,7 @@ class PrisonersNarrated(DiscreteNarrated):
         self.until_phrase("ինչքա՞ն է հավանականությունը")
         card, rows = predict_card(tag("Մեկ համարի բանտարկյալն առանձին՝", 24),
                                   [MathTex(r"31\%", font_size=40), MathTex(r"\tfrac12", font_size=40),
-                                   VGroup(MathTex(r">\tfrac12", font_size=40))], compact=True)
+                                   VGroup(MathTex(r">\tfrac12", font_size=40))], compact=True, pause_lines=PAUSE)
         fit(card, 6.2)
         card.move_to([RX, -0.3, 0])
         self.play(FadeIn(card[0]), FadeIn(card[1][0]), FadeIn(card[1][1]), run_time=0.6)
@@ -1183,7 +1265,7 @@ class PrisonersNarrated(DiscreteNarrated):
         self.play(FadeIn(rows[1]), run_time=0.4)
         self.until_phrase("մեկ երկրորդից ավելի")
         self.play(FadeIn(rows[2]), run_time=0.4)
-        self.until_phrase("Կանգնեցրեք տեսանյութը և փորձեք")
+        self.until_phrase("Դադար տվեք և մտածեք")
         self.play(Indicate(card[1][0][0], color=ORANGE, scale_factor=1.3), run_time=0.8)
         self.fcard, self.frows, self.p1 = card, rows, p1
         self.finish_beat()
@@ -1273,7 +1355,7 @@ class PrisonersNarrated(DiscreteNarrated):
         self.until_phrase("Պատահական գուշակելիս")
         gb, gc = hist(GUESS, top_y, 1.8, MUTED, max(1, max(GUESS.count(v) for v in set(GUESS))))
         self.play(LaggedStart(*[GrowFromEdge(b, DOWN) for b in gb], lag_ratio=0.03), run_time=1.6)
-        self.until_phrase("բոլոր հարյուրը երբեք չեն գտնում")
+        self.until_phrase("բոլոր հարյուրը գրեթե երբեք չեն գտնում")
         z = tex("0", 30, RED).move_to([X(100), top_y + 0.3, 0])
         self.play(FadeIn(z, scale=1.4), run_time=0.4)
         self.until_phrase("Ցիկլերով")
@@ -1320,7 +1402,7 @@ class PrisonersNarrated(DiscreteNarrated):
         other.move_to([4.6, 0.75, 0])
         st2 = Circle(radius=0.15, color=RED, stroke_width=3).move_to(ring_points(3, (4.6, 0.75), 0.4)[0])
         myn = Dot(ring_points(5, (2.2, 0.75), 0.5)[2], radius=0.09, color=ORANGE)
-        r1 = tag("սկսեք ձեր արկղից", 22, RED).next_to(l1, DOWN, buff=0.15).align_to(l1, LEFT)
+        r1 = tag("սկսեք Ձեր արկղից", 22, RED).next_to(l1, DOWN, buff=0.15).align_to(l1, LEFT)
         self.play(FadeIn(other), Create(st2), FadeIn(myn), l1.animate.set_color(RED), FadeIn(r1), run_time=0.8)
         self.until_phrase("Երկրորդը")
         tag30 = tag("2. 30 փորձ", 24).move_to([0, -0.6, 0]).align_to([-6.6, 0, 0], LEFT)
@@ -1346,7 +1428,7 @@ class PrisonersNarrated(DiscreteNarrated):
     def b_takeaway(self):
         self.beat("takeaway")
         rows = [VGroup(ring_arrows(3, (0, 0), 0.25, 0.12, color=ORANGE, width=3, tip=0.07),
-                       tag("թղթիկները սլաքներ են. ձեր արկղից անցնում եք ձեր ցիկլով", 24)).arrange(RIGHT, buff=0.3),
+                       tag("թղթիկները սլաքներ են. Ձեր արկղից անցնում եք Ձեր ցիկլով", 24)).arrange(RIGHT, buff=0.3),
                 line("բոլորը հաղթում են", r"$\iff$", "ոչ մի ցիկլ կեսից երկար չէ", text_size=24, tex_size=32),
                 VGroup(MathTex(r"P_L=\tfrac1L\ (L>50);", font_size=36),
                        VGroup(tag("հաղթանակ՝", 24), MathTex(r"\approx0.312", font_size=36)).arrange(RIGHT, buff=0.12),
@@ -1366,7 +1448,7 @@ class PrisonersNarrated(DiscreteNarrated):
         self.play(FadeIn(body[2][0]), run_time=0.4)
         self.until_phrase("ռազմավարությունը հաղթում է մոտավորապես երեսունմեկ")
         self.play(FadeIn(body[2][1]), run_time=0.4)
-        self.until_phrase("երբեք պակաս չէ մեկ հանած երկուսի լոգարիթմից")
+        self.until_phrase("միշտ մեծ է, քան մեկ հանած լոգարիթմ երկու")
         self.play(FadeIn(body[2][2]), run_time=0.4)
         self.until_phrase("Ոչ ոք ավելի բախտավոր չի դառնում")
         self.play(FadeIn(body[3][0]), FadeIn(body[3][1]), run_time=0.5)
@@ -1405,7 +1487,7 @@ class PrisonersNarrated(DiscreteNarrated):
                          for _ in range(2)]).arrange(RIGHT, buff=0.55).next_to(guard, RIGHT, buff=0.3)
         sw = MathTex(r"\leftrightarrow", font_size=36, color=ORANGE).move_to(blank)
         self.play(FadeIn(blank), FadeIn(sw), run_time=0.5)
-        self.until_phrase("առանց մի բառի դուրս գալ")
+        self.until_phrase("դուրս գալ առանց ոչ մի բան ասելու")
         self.play(FadeOut(VGroup(guard, blank, sw), shift=RIGHT * 0.5), run_time=0.6)
         self.until_phrase("Իսկական խաղում՝ հարյուր բանտարկյալով")
         t100 = tag("100 բանտարկյալ, 50 փորձ", 24, MUTED).move_to([RX, 2.75, 0])
@@ -1413,7 +1495,7 @@ class PrisonersNarrated(DiscreteNarrated):
         self.until_phrase("կարո՞ղ է պահակը միշտ")
         card, rows = predict_card(tag("Մեկ փոխանակում՝ հաղթանակն ապահովվա՞ծ է", 24),
                                   [tag("ոչ, մնում է 31%", 24), tag("այո, միշտ", 24),
-                                   tag("միայն եթե ամենաերկար ցիկլը 51 է", 24)], compact=True)
+                                   tag("միայն եթե ամենաերկար ցիկլը 51 է", 24)], compact=True, pause_lines=PAUSE)
         fit(card, 6.3)
         card.move_to([RX, -0.5, 0])
         self.play(FadeIn(card[0]), FadeIn(card[1][0]), FadeIn(card[1][1]), run_time=0.5)
@@ -1423,7 +1505,7 @@ class PrisonersNarrated(DiscreteNarrated):
         self.play(FadeIn(rows[1]), run_time=0.4)
         self.until_phrase("միայն այն դեպքում, երբ ամենաերկար")
         self.play(FadeIn(rows[2]), run_time=0.4)
-        self.until_phrase("Կանգնեցրեք տեսանյութը և փորձեք")
+        self.until_phrase("Դադար տվեք և մտածեք")
         self.play(Indicate(card[1][0][0], color=ORANGE, scale_factor=1.3), run_time=0.8)
         self.gcard, self.grows, self.t100 = card, rows, t100
         self.finish_beat()
@@ -1542,8 +1624,14 @@ class PrisonersNarrated(DiscreteNarrated):
     def b_teaser(self):
         self.beat("teaser")
         self.play(FadeOut(self.fr_bits), run_time=0.4)
-        self.until_phrase("մի հարց մեկնաբանությունների համար")
-        self.play(self.fin_bits.animate.scale(0.8).move_to([-4.9, 0.3, 0]), run_time=0.6)
+        self.until_phrase("մի հարց տանը մտածելու համար")              # owner, draft 2 (N26)
+        hq = tag("Մի հարց տանը մտածելու համար", 30, ORANGE).move_to([1.6, 2.75, 0])
+        self.play(self.fin_bits.animate.scale(0.8).move_to([-4.9, 0.3, 0]), FadeIn(hq), run_time=0.6)
+        self.until_phrase("պատասխանը գրեք մեկնաբանություններում")
+        cm = tag("Պատասխանը գրեք մեկնաբանություններում", 26, ORANGE).move_to([2.2, -2.75, 0])
+        self.play(FadeIn(cm, shift=UP * 0.2), run_time=0.5)
+        self.until_phrase("Իսկ ի՞նչ կլինի, եթե")
+        self.play(Indicate(hq, color=ORANGE, scale_factor=1.05), run_time=0.6)
         self.until_phrase("պահակը բարյացակամ չէ")
         guard = prisoner(None, h=1.1, color=MUTED, show_number=False).move_to([-0.6, 0.3, 0])
         gring = Circle(radius=0.75, color=RED, stroke_width=4).move_to(guard)
@@ -1553,9 +1641,8 @@ class PrisonersNarrated(DiscreteNarrated):
                        for p in ring_points(100, (3.5, 0.5), 1.9)])
         arrs = ring_arrows(100, (3.5, 0.5), 1.9, 0.11, color=RED, width=1.5, tip=0.06, every=5)
         q = tag("?", 72, ORANGE).move_to([3.5, 0.5, 0])
-        cm = tag("Ձեր պատասխանը՝ մեկնաբանություններում", 26, ORANGE).move_to([2.2, -2.6, 0])
         self.play(LaggedStart(*[FadeIn(s) for s in big], lag_ratio=0.01), Create(arrs), run_time=1.0)
-        self.play(FadeIn(q, scale=1.5), FadeIn(cm), run_time=0.6)
+        self.play(FadeIn(q, scale=1.5), Indicate(cm, color=ORANGE), run_time=0.6)
         self.finish_beat()
         self.wait(3.0)
 

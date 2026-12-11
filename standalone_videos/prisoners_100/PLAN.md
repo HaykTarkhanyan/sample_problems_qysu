@@ -366,3 +366,21 @@ Asked in the session with the interview tool on 2026-12-11; the owner's answers:
 - **Q2** Review of this plan: a Fable agent, Codex, or none? **A Fable agent** (done, see "Review log").
 - **Q3** Length: about 11.5 minutes, or a cut? **"No worries if it gets long"**: no cut.
 - **Q4** The malicious guard? **A teaser for the comments** (beat `teaser`).
+
+## After the owner's review of draft 2 (2026-12-11; these override the beats above)
+
+The owner's notes are stored verbatim with a checklist in `reviews/2026-12-11_owner_draft2_notes.md` (N1-N27, each
+with what was done). From here on the source of the narration is `animations/narration/prisoners.hy.json` (Armenian),
+not the English beats above, and the scene is `animations/scenes/prisoners_narrated.py`. The changes that alter the
+plan's structure:
+
+- `hook` states the whole problem (numbered prisoners, 100 boxes, 50 openings, own number, all or nothing) and says
+  the probability as "zero point, then thirty zeros"; `rules` keeps only the details (boxes numbered too, each number on
+  one slip, boxes closed again, a plan beforehand, no signs). The prisoners are numbered figures in a bigger block.
+- `random` says 50/100 = 1/2 and ties back to the thirty zeros.
+- `return_answer` lays prisoner 3's chain out on one line (3, 8, 6, 1, 5) with the other boxes aside and shows each case
+  separately; the plan's version (all arcs over the row, crosses and a note) was overloaded.
+- `four` builds one arrangement first (boxes, slips, arrows, dots) before the 24 pictures, and names blue and red.
+- Wording: «Դադար տվեք և մտածեք», «ինֆորմատիկայի մասնագետ», «լոգարիթմ երկու», «գրեթե երբեք», «առաջին արկղի գաղափար
+  չունի, դիրքը կարևոր չէ», «առանց ոչ մի բան ասելու», the closing «Մի հարց տանը մտածելու համար ...», the title
+  «Հարյուր բանտարկյալների խնդիրը» (style guide A97-A104).

@@ -105,6 +105,23 @@ assert cycles(T8) == [[1, 5, 3, 8, 6, 2, 7, 4]]
 
 # ---------- boxes, slips, prisoners
 
+class Figure(VGroup):
+    """A prisoner figure: [0] body, [1] head, [2] number. Recolour with `fig.animate.fill_body(...)` (animating
+    fig[0] alone would draw the body over the number)."""
+
+    def fill_body(self, color, opacity=1.0):
+        self[0].set_fill(color, opacity=opacity)
+        return self
+
+
+class Slip(VGroup):
+    """A slip: [0] paper, [1] number. Recolour with `slip.animate.fill_paper(...)`, for the same reason."""
+
+    def fill_paper(self, color, opacity=1.0):
+        self[0].set_fill(color, opacity=opacity)
+        return self
+
+
 class Box(VGroup):
     """A box: body, lid and its number on the front. `open_anims(slip)` lifts the lid and shows the slip above it."""
 
@@ -136,7 +153,7 @@ class Box(VGroup):
         t.scale_to_fit_height(paper.height * 0.62)
         if t.width > paper.width * 0.8:
             t.scale_to_fit_width(paper.width * 0.8)
-        s = VGroup(paper, t)
+        s = Slip(paper, t)
         s.next_to(self.body, side, buff=bh * 0.3)
         return s
 
@@ -161,10 +178,21 @@ class Box(VGroup):
         lid.set_fill(MUTED, opacity=0.45).move_to(self.body.get_top())
         return Transform(self.lid, lid)
 
+    def fill_body(self, color, opacity=1.0):
+        """Recolour the body. Animate it through the box (`box.animate.fill_body(...)`), never as
+        `box.body.animate...`: animating the body alone draws it again on top of the number, which then disappears
+        (draft 3 of the 100 prisoners video: the whole room lost its numbers)."""
+        self.body.set_fill(color, opacity=opacity)
+        return self
+
+    def stroke_body(self, color):
+        self.body.set_stroke(color=color)
+        return self
+
     def flick(self, color=MUTED, run=0.5):
-        """A quick open-and-shut for a small box: the body lights up and goes back."""
-        return Succession(self.body.animate(run_time=run / 2).set_fill(color, opacity=0.7),
-                          self.body.animate(run_time=run / 2).set_fill(BG, opacity=1))
+        """A quick open-and-shut for a small box: the body lights up and goes back (number stays on top)."""
+        return Succession(self.animate(run_time=run / 2).fill_body(color, 0.7),
+                          self.animate(run_time=run / 2).fill_body(BG, 1.0))
 
 
 def prisoner(number=None, h=0.6, color=ORANGE, show_number=True):
@@ -173,10 +201,13 @@ def prisoner(number=None, h=0.6, color=ORANGE, show_number=True):
     body.set_fill(color, opacity=1)
     head = Circle(radius=h * 0.18, stroke_width=0).set_fill(INK, opacity=1)
     head.next_to(body, UP, buff=h * 0.04)
-    g = VGroup(body, head)
+    g = Figure(body, head)
     if show_number and number is not None:
-        n = tex(str(number), 40, BG)
-        n.scale_to_fit_height(h * 0.24) if len(str(number)) < 3 else n.scale_to_fit_width(h * 0.5)
+        # owner, draft 2: "the contrast of 1 on yellow isnt very good" -> bold digits, as large as the body allows
+        n = tex(rf"\mathbf{{{number}}}", 40, BG)
+        n.scale_to_fit_height(h * 0.34)
+        if n.width > h * 0.54:
+            n.scale_to_fit_width(h * 0.54)
         n.move_to(body)
         g.add(n)
     return g
