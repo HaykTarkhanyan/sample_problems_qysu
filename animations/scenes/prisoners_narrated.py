@@ -287,7 +287,7 @@ class PrisonersNarrated(DiscreteNarrated):
         self.play(FadeOut(self.walker), self.toks.animate.arrange_in_grid(10, 10, buff=0.03).move_to([3.6, -0.6, 0]),
                   run_time=0.9)
         self.until_phrase("խաղը սկսվելուց հետո")
-        wall = Line([0.8, 2.5, 0], [0.8, -3.0, 0], color=MUTED, stroke_width=6)
+        wall = Line([0.8, 0.85, 0], [0.8, -3.2, 0], color=MUTED, stroke_width=6)
         nt = tag("չի կարելի խոսել կամ նշան թողնել", 22, MUTED).move_to([3.6, -2.9, 0])
         self.play(Create(wall), FadeIn(nt), run_time=0.7)
         self.rules_bits = VGroup(headr, l1, l2, l3a, l3b, wall, nt)
@@ -508,7 +508,7 @@ class PrisonersNarrated(DiscreteNarrated):
         self.play(*self.row[2].close_anims(s2), *self.row[7].close_anims(s7), FadeOut(VGroup(a27, cnt)), run_time=0.5)
         self.until_phrase("Երեք համարի բանտարկյալը")
         t3 = prisoner(3, h=0.75).move_to([ROW_XS[2], -0.9, 0])
-        self.play(FadeIn(t3, shift=UP * 0.2), run_time=0.4)
+        self.play(FadeOut(VGroup(t2, c)), FadeIn(t3, shift=UP * 0.2), run_time=0.4)
         self.walk_arrows, self.walk_slips = VGroup(), []
         seq = [(None, 3, "երեք համարի արկղում ութ"), (3, 8, "ութում՝ վեց"), (8, 6, "վեցում՝ մեկ"),
                (6, 1, "մեկում՝ հինգ")]
@@ -600,7 +600,8 @@ class PrisonersNarrated(DiscreteNarrated):
         mark = right_mark(self.rows[1])
         self.play(FadeIn(mark), run_time=0.4)
         self.play(FadeOut(VGroup(self.card, mark, self.lolli, self.dead, self.q, self.walk_arrows, self.walk_last,
-                                 *self.walk_slips, self.s5, self.x3)), run_time=0.5)
+                                 *self.walk_slips, self.s5, self.x3)),
+                  *[self.row[i].reset_lid() for i in (1, 3, 5, 6, 8)], run_time=0.5)
         self.play(VGroup(*self.row.values(), self.t3, self.tries).animate.scale(1 / 0.7).move_to([0, -0.1, 0]),
                   run_time=0.6)
         for i, b in self.row.items():
@@ -793,7 +794,7 @@ class PrisonersNarrated(DiscreteNarrated):
         self.play(Create(self.big_ring), run_time=0.8)
         self.until_phrase("Գրենք այն շարքով")
         first = order[:4]
-        row1 = MathTex(*[rf"{b}\to" for b in first], r"\cdots\to", rf"{order[-1]}", font_size=34).move_to([RX, 2.45, 0])
+        row1 = MathTex(*[rf"{b}\to" for b in first], r"\cdots\to", rf"{order[-1]}", font_size=30).move_to([2.9, 2.55, 0])
         marker = Dot(rp[0], radius=0.09, color=ORANGE)
         self.play(FadeIn(marker), run_time=0.2)
         for k in range(4):
@@ -803,7 +804,7 @@ class PrisonersNarrated(DiscreteNarrated):
         back = CurvedArrowBetween(row1[5].get_bottom(), row1[0].get_bottom())
         self.play(Create(back), marker.animate.move_to(rp[0]), run_time=0.7)
         self.until_phrase("Հարյուր արկղի ցանկացած շարք")
-        row2 = MathTex(r"1\to2\to3\to\cdots\to100", font_size=34).move_to([RX, 1.45, 0])
+        row2 = MathTex(r"1\to2\to3\to\cdots\to100", font_size=30).move_to([2.9, 1.3, 0])
         back2 = CurvedArrowBetween(row2.get_right() + LEFT * 0.25 + DOWN * 0.15, row2.get_left() + RIGHT * 0.1 + DOWN * 0.15)
         self.play(FadeIn(row2), Create(back2), run_time=0.7)
         self.until_phrase("առաջին տեղի համար ունենք հարյուր տարբերակ")
@@ -826,7 +827,7 @@ class PrisonersNarrated(DiscreteNarrated):
         self.play(ca["marker"].animate.move_to(ca["rp"][1]), run_time=0.5)
         self.until_phrase("սկսեք այն հաջորդ արկղից")
         o = self.big_order
-        row3 = MathTex(*[rf"{b}\to" for b in o[1:4]], r"\cdots\to", rf"{o[-1]}\to", rf"{o[0]}", font_size=34)
+        row3 = MathTex(*[rf"{b}\to" for b in o[1:4]], r"\cdots\to", rf"{o[-1]}\to", rf"{o[0]}", font_size=30)
         row3.move_to(ca["row2"])
         self.play(FadeOut(VGroup(ca["row2"], ca["back2"])), FadeIn(row3), run_time=0.7)
         self.until_phrase("գրվում է հարյուր անգամ")
@@ -977,7 +978,7 @@ class PrisonersNarrated(DiscreteNarrated):
     def b_four(self):
         self.beat("four")
         self.play(FadeOut(VGroup(self.sum_bits, self.bars, self.axes)),
-                  VGroup(self.win, self.winbox).animate.scale(0.7).move_to([5.0, 2.75, 0]), run_time=0.6)
+                  VGroup(self.win, self.winbox).animate.scale(0.6).move_to([4.9, 2.8, 0]), run_time=0.6)
         self.until_phrase("չորս բանտարկյալի վրա")
         t = tag("4 արկղ, 2 փորձ", 26, MUTED).move_to([-4.6, 2.85, 0])
         self.play(FadeIn(t), run_time=0.4)
@@ -1069,9 +1070,14 @@ class PrisonersNarrated(DiscreteNarrated):
     def b_forever(self):
         self.beat("forever")
         self.fade_all(keep=[self.head], run_time=0.5)
+        qs = VGroup(*[VGroup(tex(n, 34, MUTED), tex(v, 34, c)).arrange(RIGHT, buff=0.5)
+                      for n, v, c in (("100", "0.312", BLUE), (r"1\,000", "?", ORANGE), (r"1\,000\,000", "?", ORANGE))])
+        qs.arrange(DOWN, buff=0.3, aligned_edge=RIGHT).move_to([-3.2, 0.4, 0])
+        nlab = tag("բանտարկյալ", 22, MUTED).next_to(qs, UP, buff=0.3).align_to(qs, LEFT)
+        self.play(FadeIn(nlab), LaggedStart(*[FadeIn(r, shift=DOWN * 0.2) for r in qs], lag_ratio=0.3), run_time=0.9)
         self.until_phrase("բանտարկյալները մեկ միլիոն")
         mil = tex(r"1\,000\,000", 40, ORANGE).move_to([5.0, 2.75, 0])
-        self.play(FadeIn(mil, scale=1.4), run_time=0.5)
+        self.play(FadeIn(mil, scale=1.4), Indicate(qs[2], color=ORANGE), run_time=0.6)
         self.until_phrase("սկզբում ենթադրել էին")
         guess = VGroup(tag("հեղինակների առաջին ենթադրությունը՝", 20, MUTED), MathTex(r"\to0", font_size=34, color=MUTED))
         guess.arrange(RIGHT, buff=0.15).move_to([RX, 1.9, 0])
@@ -1080,6 +1086,7 @@ class PrisonersNarrated(DiscreteNarrated):
         X, Y, axes = self.bars_axes()
         bars = self.fail_bars(X, Y)
         self.until_phrase("Մեր գումարի յուրաքանչյուր գումարելին պատկերենք")
+        self.play(FadeOut(VGroup(qs, nlab)), run_time=0.3)
         self.play(FadeIn(axes), LaggedStart(*[GrowFromEdge(b, DOWN) for b in bars], lag_ratio=0.03), run_time=1.2)
         self.until_phrase("նրա մակերեսը հենց այդ գումարելին է")
         b0 = bars[10]
@@ -1341,8 +1348,9 @@ class PrisonersNarrated(DiscreteNarrated):
         rows = [VGroup(ring_arrows(3, (0, 0), 0.25, 0.12, color=ORANGE, width=3, tip=0.07),
                        tag("թղթիկները սլաքներ են. ձեր արկղից անցնում եք ձեր ցիկլով", 24)).arrange(RIGHT, buff=0.3),
                 line("բոլորը հաղթում են", r"$\iff$", "ոչ մի ցիկլ կեսից երկար չէ", text_size=24, tex_size=32),
-                VGroup(MathTex(r"P_L=\tfrac1L\ (L>50)", font_size=36), MathTex(r"P(\text{win})\approx0.312", font_size=36),
-                       MathTex(r">1-\ln2", font_size=36)).arrange(RIGHT, buff=0.35),
+                VGroup(MathTex(r"P_L=\tfrac1L\ (L>50);", font_size=36),
+                       VGroup(tag("հաղթանակ՝", 24), MathTex(r"\approx0.312", font_size=36)).arrange(RIGHT, buff=0.12),
+                       MathTex(r">1-\ln2", font_size=36)).arrange(RIGHT, buff=0.3),
                 VGroup(tag("յուրաքանչյուրը՝ դեռ", 24), MathTex(r"\tfrac12", font_size=36),
                        tag(", բայց հաղթում են միասին", 24)).arrange(RIGHT, buff=0.15)]
         card = takeaway_card(rows)
@@ -1471,7 +1479,7 @@ class PrisonersNarrated(DiscreteNarrated):
         t7 = tex("7", 40, RED).move_to([-3.6, 0.6, 0])
         self.play(FadeIn(t7), self.tries8.animate.move_to([-3.6, -0.3, 0]), run_time=0.5)
         self.until_phrase("Դեռ երկար է")
-        gt = MathTex(r"7>4", font_size=36, color=RED).next_to(t7, RIGHT, buff=0.2)
+        gt = MathTex(r">4", font_size=36, color=RED).next_to(t7, RIGHT, buff=0.12)
         self.play(FadeIn(gt), run_time=0.4)
         self.until_phrase("մեկ թղթիկ իր տեղը վերադարձնել")
         self.play(Indicate(self.t8[5], color=BLUE, scale_factor=1.2), run_time=0.8)
@@ -1554,9 +1562,9 @@ class PrisonersNarrated(DiscreteNarrated):
 
 # ---------- small helpers that need the scene's palette
 
-def CurvedArrowBetween(a, b, color=MUTED):
+def CurvedArrowBetween(a, b, color=MUTED, angle=-TAU / 10):
     from manim import CurvedArrow
-    return CurvedArrow(a + DOWN * 0.05, b + DOWN * 0.05, angle=-TAU / 6, color=color, stroke_width=2.5, tip_length=0.14)
+    return CurvedArrow(a + DOWN * 0.05, b + DOWN * 0.05, angle=angle, color=color, stroke_width=2.5, tip_length=0.14)
 
 
 def DashedLineX(x0, x1, y, color=BLUE):

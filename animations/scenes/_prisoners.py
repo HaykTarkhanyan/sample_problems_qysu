@@ -151,6 +151,16 @@ class Box(VGroup):
         from manim import Restore
         return [Restore(self.lid), FadeOut(slip, target_position=self.body.get_center(), scale=0.4)]
 
+    def reset_lid(self):
+        """Animation that puts the lid back closed on the body wherever the box is now (after moves and scaling,
+        when Restore would send it to the old place)."""
+        from manim import Transform
+        bw, bh = self.body.width, self.body.height
+        lid = RoundedRectangle(corner_radius=min(bw, bh) * 0.06, width=bw * 1.08, height=bh * 0.16,
+                               stroke_color=MUTED, stroke_width=self.lid.get_stroke_width())
+        lid.set_fill(MUTED, opacity=0.45).move_to(self.body.get_top())
+        return Transform(self.lid, lid)
+
     def flick(self, color=MUTED, run=0.5):
         """A quick open-and-shut for a small box: the body lights up and goes back."""
         return Succession(self.body.animate(run_time=run / 2).set_fill(color, opacity=0.7),
