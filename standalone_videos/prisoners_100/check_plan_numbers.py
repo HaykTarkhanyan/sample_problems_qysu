@@ -115,10 +115,10 @@ S8 = {1: 5, 2: 7, 3: 8, 4: 4, 5: 3, 6: 1, 7: 2, 8: 6}
 def numbers():
     x = 0.5 ** 100
     digits = f"{x:.40f}"[2:]
-    check("random_answer: (1/2)^100", f"{x:.2e}", "7.89e-31")
-    check("random_answer: zeros after the point, then the next four digits", (len(digits) - len(digits.lstrip("0")), digits.lstrip("0")[:4]), (30, "7888"))
-    check("random_ask: c) less than one in a billion billion billion (10^-27)", x < 1e-27, True)
-    check("random_ask: b) about one in a million billion is (1/2)^50 (exponent from the 50 boxes)", (f"{0.5 ** 50:.1e}", round(-__import__("math").log10(0.5 ** 50), 1)), ("8.9e-16", 15.1))
+    check("random: (1/2)^100", f"{x:.2e}", "7.89e-31")
+    check("random: zeros after the point, then the next four digits", (len(digits) - len(digits.lstrip("0")), digits.lstrip("0")[:4]), (30, "7888"))
+    check("hook: smaller than one in a billion billion billion (10^-27)", x < 1e-27, True)
+    check("hook: 31% is 'almost one time in three'", (round(float(p_win(100)) * 3, 2), float(p_win(100)) < 1 / 3), (0.94, True))
 
     # two prisoners, two boxes, one try each: random, own box, both box 1
     perms2 = list(permutations([1, 2]))
