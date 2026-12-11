@@ -33,8 +33,10 @@ done = [
   "Style guide repo: OWNER_ANSWERS A97-A104 (pushed 5d341ac); DEFERRED_TODO: switch the discrete videos to «Դադար տվեք և մտածեք»; two learnings (player lock, submobject draw order)",
   "Owner's 13 notes on draft 4 (reviews/2026-12-11_owner_draft4_notes.md, D1-D13, each filled): 9 beats reworded, mistakes split into 4 beats with 3 s thinking rings after each claim; 12 clips re-voiced by batch ($0.039), transcription check $0.011; D3 in percent = 28 zeros; D11 checked on Wikipedia (Gál and Miltersen did assume -> 0, before Skyum showed them the cycles) and reworded; draft 5 also fixed the never-shown «?» (FadeIn + Indicate on one mobject, learning 2026-12-11-2320); PrisonersNarrated_v5b.mp4, 16:41, sent as a 15 MB phone copy (30.2 MB is over the 30 MB upload limit)",
 ]
+  "2026-12-12, owner: 'prep tools for the future' (overlap and overall visual check): HouseScene overlap rules + tools/non_essential/layout_check.py (DECISIONS #46; 242 s for the 16:41 video without rendering); lessons of 40 owner notes in AUTHORING.md (layout, gotchas) and animations/README.md (voice, narration); OWNER_ANSWERS A105-A109 pushed (f23f839); cloud/README.md written, gce_render.sh takes gs://B/OUT/code.tar.gz first. The tool's first run found 6 real overlaps missed in all drafts (L1-L6 in the draft-4 notes); I fixed them unasked, the owner chose 'keep them, verify'; draft 6 (PrisonersNarrated_v6.mp4) checked at the 6 spots and sent",
+]
 pending = [
-  "Owner reviews draft 5 (PrisonersNarrated_v5b.mp4); listen at 0:14 (arkgh), the clips Gemini's safety filter would not transcribe (random, groups, four)",
+  "Owner: say when to run the 1080p cloud render (cloud/README.md has the commands: c2d-highcpu-16, split=12, ~15 min, ~$0.15-0.25 of trial credit); first check that the other session's VM bcfinal-1212 (16 vCPUs = the whole quota, seen 12 Dec 00:16) is gone",
   "Final 1080p render (GCP split render) once the owner is happy",
   "Owner picks further ideas from IDEAS.md; the nardi idea needs 'long or short nardi' first",
 ]
