@@ -308,6 +308,6 @@ if __name__ == "__main__":
         plan_text(0, 0)
         sys.exit(0)
     numbers()
-    plan_text(7000, 7600)
+    plan_text(7000, 7800)
     log.info(f"{N_CHECKS} checks, {len(BAD)} failures, {time.time() - t_start:.1f} s")
     sys.exit(1 if BAD else 0)
