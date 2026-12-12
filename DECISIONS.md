@@ -2,6 +2,33 @@
 
 Newest first. Superseded entries stay, marked as such.
 
+## 48. V20 Penney's game: Claude plans, Fable writes the script, Codex reviews; the "why" is a fair casino
+
+- **Date / status:** 2026-12-12, active (owner: "next one lets do Penney's game u can start planning then ask fable
+  to write the script with animations planned and then codex does final review then u implement"; then "i meant
+  fable writes the plan like the script of what to say when and what to do when, not the whole video").
+- **Decision:** a new standalone video is made in four hands (standalone_videos/README.md, "Who does what"): Claude
+  picks the story and checks every number (`check_plan_numbers.py`, exact fractions from a Markov chain, not
+  simulation) and writes `BRIEF.md`; a Fable agent writes only the script (narration and what is on screen when);
+  Codex reviews it with an unbiased prompt; Claude applies the checked findings, then does layout, helpers, Armenian
+  narration and the scene. For V20 the second half explains every number with one picture: a fair casino where a
+  gambler joins before every flip and bets on the pattern letter by letter (Li 1980). It gives the waiting times
+  (HH 6, HT 4), the race (8p + 6(1 - p) = 2p + 8(1 - p), p = 1/4), the reason for the reply recipe, and the slip's
+  9/14. Owner's answers: Fable's order (race and trick first, waiting times next to the casino), one slip, a closing
+  question doable by hand (the average wait for HTHT, 20), and the predict cards in INK because ORANGE means heads.
+- **Why:** IDEAS.md warned that the trick's proof alone is too short for a video and would be padded; the casino is
+  substance, not padding, and the same equation answers every question the video raises. Fable's first brief asked
+  for the whole V1-style plan (coordinates, helpers, budget, checks): 47 minutes and the narration only after 30, so
+  the scope was narrowed mid-run. Codex found 21 problems in version 1 (a false "always ends soon", "the game is fair"
+  for HT although HT beats TT 3/4, a predict card whose answer the promise had already shown, the check script not
+  reading the plan's numbers); 18 were applied, F15 is the build's part, F19 and half of F20 were declined
+  (`standalone_videos/penney/PLAN.md`, "Review log").
+- **Alternatives rejected:** Conway's leading numbers as a recipe without proof (Gardner: "I have no idea why it
+  works"); the Markov-chain equations for every race (needs letters in the voice, and longer); dropping the waiting
+  times (they set up the casino); Fable also doing coordinates and checks (slow, and that is the builder's job).
+- **What would change this:** the owner's review of the first draft (length, about 16 min, or the casino part being
+  too long); a viewer test showing the casino loses first-year students.
+
 ## 47. Standalone videos go to umath as Unlisted, with a hook thumbnail; V1 uploaded as `XEu--R7hrDo`
 
 - **Date / status:** 2026-12-12, active (owner: "pls create nice thumbail real nice and clickuble also pls upload to

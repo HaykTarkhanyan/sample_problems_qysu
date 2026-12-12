@@ -1,10 +1,12 @@
-"""Check every number in standalone_videos/penney/PLAN.md (video V20, Penney's game).
+"""Check the numbers of standalone_videos/penney/PLAN.md (video V20, Penney's game).
 
 Exact fractions from a small Markov chain for every race and every waiting time (no simulation needed for those),
 Conway's leading-number formula checked against the chain, the best reply to every 3-flip pattern found by brute
-force, the simulations with seed 509 as the scene will run them. Once PLAN.md has its beats table it also reads the
-plan itself: the narration length of every beat against the budget table, every quoted anchor phrase in the animation
-column against the narration of its beat, and the longest stretch between two anchored steps.
+force, the simulations with seed 509 as the scene will run them. Each value is computed here and compared with the
+value the plan uses; the key ones are also looked up in the plan's own text of their beat (`in_plan`, Codex F11), but
+not every number in every animation step. It also reads the plan's structure: the narration length of every beat
+against the budget table, every quoted anchor phrase against the narration of its beat and in voice order, and the
+longest stretch between two anchored steps.
 
 Run from the repo root:  python standalone_videos/penney/check_plan_numbers.py   (about 2 s; exits 1 on any
 mismatch). --facts prints the reference tables for the plan; --lengths prints the budget table rows.
@@ -322,8 +324,49 @@ def numbers():
     script_numbers(win20, flips, n_thh, waits, s)
 
 
+def plan_rows():
+    """{beat key: the whole table row} of PLAN.md, or {} when there is no beats table yet."""
+    if not PLAN.exists():
+        return {}
+    rows = table_after(PLAN.read_text(encoding="utf-8"), "beats:penney") or []
+    return {r[0].strip("`"): " | ".join(r[1:]) for r in rows}
+
+
+def in_plan(beat, *texts):
+    """The plan's own text of `beat` must contain each of `texts` as written (Codex F11: comparing computed values
+    with constants in this file does not catch a number mistyped in the plan)."""
+    rows = plan_rows()
+    if not rows:
+        return
+    row = rows.get(beat, "")
+    check(f"in plan, beat `{beat}`: {', '.join(texts)}", [t for t in texts if t not in row], [])
+
+
 def script_numbers(win20, flips, n_thh, waits, stream):
-    """The numbers that PLAN.md (Fable's script, version 1) puts on screen or in the voice."""
+    """The numbers that PLAN.md (the script) puts on screen or in the voice; each computed here, and the key ones
+    also looked up in the plan's text of their beat (in_plan)."""
+    in_plan("hook", "I win sixteen of them, and you win only four", "one in eight", "16 for THH, 4 for HHT")
+    in_plan("windows", "12 321, 12 358, 12 535, 12 539, 12 358, 12 716, 12 538, 12 633", "12 499.75", "eight ways")
+    in_plan("race_proof", "flips eight and nine", "flip 7 = T")
+    in_plan("race_hh", "eleven in a row", "one quarter", "7447", "games 2, 5, 12, 20")
+    in_plan("reply_answer", "two games out of three", "1/2 (HH), 1/4 (HTH), 1/4 (start again)", r"p=\tfrac12+\tfrac14p,\ p=\tfrac23")
+    in_plan("table", "seven games out of eight", "three out of four", "two out of three", "7/8, 3/4, 2/3, 2/3, 2/3, 2/3, 3/4, 7/8")
+    in_plan("cycle", "THH beats HHT 3/4, HHT beats HTT 2/3, HTT beats TTH 3/4, TTH beats THH 2/3")
+    in_plan("wait_answer", "six flips on average, against four", "2 + 2 = 4")
+    in_plan("wait_hh", "three flips on average", "two tries, six flips", "6,04 and 3,98")
+    in_plan("clumps", "three heads wait fourteen", "heads, tails, heads ten", "eight", "waits 14, 8, 10, 8, 8, 10, 8, 14")
+    in_plan("casino_play", "0; then 0, 2; then 0, 4, 2")
+    in_plan("casino_pay", "in 3, 2, 10; out 6, 6, 6", "1, 2, 0")
+    in_plan("casino_fair", "60 427", "one-quarter chance", r"(\tfrac34)^m")
+    in_plan("casino_ht", "holds four", "HT 4 + 0 = 4; HH 4 + 2 = 6")
+    in_plan("casino_rule", "eight plus two: ten", "eight plus four plus two, fourteen")
+    in_plan("teams", "0, 0, 0, 4, 2", "0, 0, 8, 0, 0")
+    in_plan("teams_pay", "holds eight, and mine holds two", "four plus two: six")
+    in_plan("teams_solve", "six drams ahead", "only two ahead", "p = 1/4")
+    in_plan("slip_why", "twenty flips on average", "only eighteen", "ten drams ahead", "nine times out of fourteen",
+            "`16+4=20`, `8+2=10`", "`0`, `16+2=18`")
+    in_plan("final_answer", "three games out of four", "TH beats HH 3/4; against HT: HH 1/2, TH 1/2, TT 1/4")
+    in_plan("teaser", "16 + 0 + 4 + 0 = 20")
     _, games = simulate("THH", "HHT", 20, SEED)
     check("hook: the twenty games as listed in the plan's header", games,
           ["THH", "HHT", "TTTHTHTHH", "THTHH", "HHT", "TTTTHH", "THH", "HTTTTTTHH", "HTHTTHTHTHTHTHH", "THTTTTHTTHH",
@@ -399,6 +442,27 @@ def script_numbers(win20, flips, n_thh, waits, stream):
     check("teams_pay: HHT ends: mine 0 0 2; THH ends: yours 0 4 2",
           ([money("HHT", "THH", j)[-1] for j in (1, 2, 3)], [money("THH", "HHT", j)[-1] for j in (1, 2, 3)]), ([0, 0, 2], [0, 4, 2]))
     check("teams_solve: 6p = 2(1 - p) at p = 1/4", 6 * Fraction(1, 4) == 2 * (1 - Fraction(1, 4)), True)
+    # version 2 (Codex review): the slip derived by the teams, the casino rule, the caution, the teaser
+    pay = lambda end, grp: sum(money(end, grp, j)[-1] for j in range(1, len(end) + 1))  # noqa: E731
+    check("slip_why: THTH ends: THTH team 16 + 4 = 20, HTHH team 8 + 2 = 10; HTHH ends: 0 and 16 + 2 = 18",
+          ([money("THTH", "THTH", j)[-1] for j in range(1, 5)], [money("THTH", "HTHH", j)[-1] for j in range(1, 5)],
+           pay("HTHH", "THTH"), [money("HTHH", "HTHH", j)[-1] for j in range(1, 5)]),
+          ([16, 0, 4, 0], [0, 8, 0, 2], 0, [16, 0, 0, 2]))
+    p = race("THTH", "HTHH")
+    check("slip_why: ahead by 10 and 18; 10p = 18(1 - p) gives 9/14", (20 - 10, 18 - 0, 10 * p == 18 * (1 - p), p),
+          (10, 18, True, Fraction(9, 14)))
+    check("teams_why: when THH ends, your team (HHT) 0 + 4 + 2 = 6, mine 8 + 0 + 0 = 8, ahead by 2",
+          (pay("THH", "HHT"), pay("THH", "THH")), (6, 8))
+    check("teams_why: a reply that ends the way it begins pays more: vs HTH, THT ahead by 10 - 4 = 6, HHT by 8 - 4 = 4",
+          (pay("THT", "THT") - pay("THT", "HTH"), pay("HHT", "HHT") - pay("HHT", "HTH")), (6, 4))
+    check("casino_rule: one matching flip 2, two 4, three 8 (HHH: 8 + 4 + 2)", [money("HHH", "HHH", j)[-1] for j in (3, 2, 1)], [2, 4, 8])
+    check("casino_fair: P(no HH in m disjoint pairs) = (3/4)^m, so P(more than 2m flips) <= (3/4)^m",
+          [Fraction(3, 4) ** m for m in (1, 2, 3)], [Fraction(3, 4), Fraction(9, 16), Fraction(27, 64)])
+    check("teaser: HTHT pays 16 + 0 + 4 + 0 = 20 = its average wait", ([money("HTHT", "HTHT", j)[-1] for j in range(1, 5)], wait("HTHT")),
+          ([16, 0, 4, 0], 20))
+    check("promise: P(exactly 16 of 20) at chance 3/4 is about 0.19 (one sample, not luck alone)",
+          round(float(Fraction(4845) * Fraction(3, 4) ** 16 * Fraction(1, 4) ** 4), 3), 0.19)
+    check("wait_hh: HT simulation total 39 840 flips (mean 3,984)", sum(waits[1]), 39840)
     best4 = {a: max(race(p, a) for p in ALL4 if p != a) for a in ALL4}
     lo = min(best4.values())
     check("teaser: the best first picks with four flips are HTHH and THTT; the reply THTH / HTHT wins 9/14",
@@ -455,9 +519,8 @@ def plan_text(lo, hi):
         return
     check("plan: every beat row has four cells", [len(r) for r in beats], [4] * len(beats))
     budget = table_after(text, "budget:penney")
-    if budget is None:          # the script (Fable's part) has no budget table; the build adds one
-        log.info("plan: no budget table yet, per-beat length checks skipped")
-    else:
+    check("plan: the length budget table exists (<!-- budget:penney -->)", budget is not None, True)
+    if budget is not None:
         said = {r[0].strip("`"): (int(r[1]), int(r[2])) for r in budget if r[0].startswith("`")}
         check("plan: the beats in order, as the budget table lists them", keys, list(said))
         check("plan: characters of narration per beat", lengths, {k: v[0] for k, v in said.items()})
@@ -469,6 +532,12 @@ def plan_text(lo, hi):
     asks = [k for k in keys if k.endswith("_ask")]
     check("plan: every _ask beat is followed by its _answer", [keys[keys.index(k) + 1] for k in asks], [k[:-4] + "_answer" for k in asks])
     missing, n_anchor, gap, worst = [], 0, 0.0, ""
+    disorder = []
+    for k, r in zip(keys, beats):
+        pos = [r[1].find(ph) for ph in re.findall(r'"([^"]+)"', r[2]) if ph in r[1]]
+        if pos != sorted(pos):
+            disorder.append(k)
+    check("plan: anchors come in the order the voice says them, in every beat", disorder, [])
     for k, r in zip(keys, beats):
         seconds = len(r[1]) * 60 / WPM
         times = [0.0, seconds]
@@ -489,7 +558,7 @@ def plan_text(lo, hi):
     check("plan: anchor phrases not found in the narration of their beat", missing, [])
     log.info(f"plan: {n_anchor} anchored steps; longest stretch between two anchors {gap:.1f} s (beat `{worst}`)")
     check("plan: no stretch between two anchored steps longer than 8 s", gap <= 8.0, True)
-    whole = total * 60 / WPM + 6 * len(asks) + 0.35 * len(keys) + 3          # rings, pads after beats, closing hold
+    whole = total * 60 / WPM + 6 * len(asks) + 3 + 0.35 * len(keys) + 3      # rings, the slip's 3 s ring, pads, closing hold
     log.info(f"plan: {total} characters, {total / WPM:.1f} min of voice, {len(asks)} rings, about {whole / 60:.1f} min of video")
 
 
@@ -502,6 +571,6 @@ if __name__ == "__main__":
         plan_text(0, 0)
         sys.exit(0)
     numbers()
-    plan_text(6000, 9800)
+    plan_text(7000, 11000)      # brief 7000-9500; version 2 is longer after the review (owner: long is fine)
     log.info(f"{N_CHECKS} checks, {len(BAD)} failures, {time.time() - t_start:.1f} s")
     sys.exit(1 if BAD else 0)
