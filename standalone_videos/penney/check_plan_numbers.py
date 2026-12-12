@@ -319,6 +319,91 @@ def numbers():
     waits = first_wait("HH", SEED, 10_000), first_wait("HT", SEED, 10_000)
     log.info(f"info average wait in 10 000 runs (seed 509): HH {sum(waits[0]) / 1e4:.3f}, HT {sum(waits[1]) / 1e4:.3f}")
     check("simulated waits within 2% of 6 and 4", (abs(sum(waits[0]) / 1e4 - 6) < 0.12, abs(sum(waits[1]) / 1e4 - 4) < 0.08), (True, True))
+    script_numbers(win20, flips, n_thh, waits, s)
+
+
+def script_numbers(win20, flips, n_thh, waits, stream):
+    """The numbers that PLAN.md (Fable's script, version 1) puts on screen or in the voice."""
+    _, games = simulate("THH", "HHT", 20, SEED)
+    check("hook: the twenty games as listed in the plan's header", games,
+          ["THH", "HHT", "TTTHTHTHH", "THTHH", "HHT", "TTTTHH", "THH", "HTTTTTTHH", "HTHTTHTHTHTHTHH", "THTTTTHTTHH",
+           "TTTTHH", "HHHHHHHHHHHT", "HTTTHH", "THH", "TTTHTHH", "TTTTTHTTTTTTHH", "HTHH", "HTTHH", "TTHH", "HHHHHT"])
+    check("hook: the twenty games use 134 flips in all", sum(len(g) for g in games), 134)
+    check("race_hh: exactly the games HHT wins start with HH (games 2, 5, 12, 20)",
+          [i + 1 for i, g in enumerate(games) if g.startswith("HH")], [i + 1 for i, w in enumerate(win20) if w == "HHT"])
+    check("race_hh: game 12 is eleven heads, then tails", games[11], "H" * 11 + "T")
+    check("race_hh: 10 000 games, THH wins 7447", n_thh[3], 7447)
+    g3 = games[2]
+    check("race_proof: game 3's first HH at flips 8 and 9, flip 7 is T, THH complete at flip 9",
+          (g3.find("HH") + 1, g3.find("HH") + 2, g3[6], g3.find("THH") + 3), (8, 9, "T", 9))
+    g4 = games[3]
+    check("rules: game 4 = THTHH, windows THT, HTH, THH; cut into threes: THT, HH (no pattern)",
+          (g4, [g4[i:i + 3] for i in range(3)], g4[:3] in ("HHT", "THH")), ("THTHH", ["THT", "HTH", "THH"], False))
+    counts = {p: sum(1 for i in range(len(stream) - 2) if stream[i:i + 3] == p) for p in ALL3}
+    check("windows: counts of all eight patterns in 100 000 flips (seed 509)", list(counts.values()),
+          [12321, 12358, 12535, 12539, 12358, 12716, 12538, 12633])
+    check("windows: 99 998 windows, one eighth is 12 499.75 (shown as 12 500)", sum(counts.values()), 99998)
+    check("promise: the replies to HTH, TTH, HHH", [reply(a) for a in ("HTH", "TTH", "HHH")], ["HHT", "HTT", "THH"])
+    # reply_answer: the tree for HHT against HTH, starting after the first heads
+    trans = chain(["HHT", "HTH"])
+    check("reply_answer: after H, the flip H leads to state HH (HHT then certain), T to HT",
+          (trans["H"]["H"], trans["H"]["T"], race("HHT", "HTH")), ("HH", "HT", Fraction(2, 3)))
+    check("reply_answer: from HT, H completes HTH, T leads back to the start",
+          (trans["HT"]["H"], trans["HT"]["T"]), (("won", "HTH"), ""))
+    check("reply_answer: HH can only end in HHT (P = 1 from state HH)",
+          all(n == ("won", "HHT") or n == "HH" for n in trans["HH"].values()), True)
+    check("reply_answer: 1/2 : 1/4 = 2 : 1, so 2/3", Fraction(1, 2) / (Fraction(1, 2) + Fraction(1, 4)), Fraction(2, 3))
+    check("reply_opposite: THT against HTH 1/2", race("THT", "HTH"), HALF)
+    check("recipe: no reply overlaps itself (only the whole pattern matches)",
+          all(overlaps(reply(a)) == [3] for a in ALL3), True)
+    check("wait_ask: the example runs HTTHH and TTHHT first show HH and HT at flip 5",
+          ("HTTHH".find("HH") + 2, "TTHHT".find("HT") + 2), (5, 5))
+    check("casino_fair: 10 000 HH runs (seed 509) use 60 427 flips", sum(waits[0]), 60427)
+    # clumps: flips 6 to 29 of the 100 000
+    strip = stream[5:29]
+    check("clumps: flips 6 to 29 of the stream", strip, "TTTTHTHTHHTHTHHHHTTTTTHH")
+    hh = [i + 2 for i in range(len(strip) - 1) if strip[i:i + 2] == "HH"]
+    ht = [i + 2 for i in range(len(strip) - 1) if strip[i:i + 2] == "HT"]
+    check("clumps: HH ends at strip flips 10, 15, 16, 17, 24 (clumps 9-10, 14-17, 23-24 of 1, 3, 1)", hh, [10, 15, 16, 17, 24])
+    check("clumps: HT ends at strip flips 6, 8, 11, 13, 18", ht, [6, 8, 11, 13, 18])
+    check("clumps: gaps between the clumps 11-13 and 18-22: 3 and 5 flips", (14 - 11, 23 - 18), (3, 5))
+    # the casino: the first three HH runs of the seed, the gamblers' money
+    runs, rng = [], random.Random(SEED)
+    for _ in range(3):
+        t = ""
+        while not t.endswith("HH"):
+            t += rng.choice("HT")
+        runs.append(t)
+    check("casino_play, casino_pay: the first three HH runs of the seed", runs, ["THH", "HH", "TTTTHTHTHH"])
+
+    def money(flips_, pat, j):
+        """History of the money of the gambler who walks in before flip j (1-based) and bets on `pat`."""
+        m, hist = 1, [1]
+        for k, c in enumerate(flips_[j - 1:]):
+            if m == 0 or k >= len(pat):
+                break
+            m = 2 * m if c == pat[k] else 0
+            hist.append(m)
+        return hist
+
+    check("casino_play: money at the end of THH: 0, 4, 2", [money("THH", "HH", j)[-1] for j in (1, 2, 3)], [0, 4, 2])
+    g = runs[2]
+    check("casino_pay: ten-flip game, money at the end", [money(g, "HH", j)[-1] for j in range(1, 11)], [0, 0, 0, 0, 0, 0, 0, 0, 4, 2])
+    check("casino_pay: gambler 5 of the ten-flip game: 1, 2, 0", money(g, "HH", 5), [1, 2, 0])
+    check("casino_pay: in 3, 2, 10; out 6 each", ([len(r) for r in runs], [sum(money(r, "HH", j)[-1] for j in range(1, len(r) + 1)) for r in runs]), ([3, 2, 10], [6, 6, 6]))
+    check("casino_ht: per-gambler payouts HT 4 0, HTH 8 0 2, HHH 8 4 2",
+          [[money(p, p, j)[-1] for j in range(1, len(p) + 1)] for p in ("HT", "HTH", "HHH")], [[4, 0], [8, 0, 2], [8, 4, 2]])
+    check("back: HHT and THH pay 8 0 0 each", [[money(p, p, j)[-1] for j in (1, 2, 3)] for p in ("HHT", "THH")], [[8, 0, 0], [8, 0, 0]])
+    check("teams: game 4, your team (HHT) 0 0 0 4 2, my team (THH) 0 0 8 0 0",
+          ([money(g4, "HHT", j)[-1] for j in range(1, 6)], [money(g4, "THH", j)[-1] for j in range(1, 6)]), ([0, 0, 0, 4, 2], [0, 0, 8, 0, 0]))
+    check("teams_pay: HHT ends: mine 0 0 2; THH ends: yours 0 4 2",
+          ([money("HHT", "THH", j)[-1] for j in (1, 2, 3)], [money("THH", "HHT", j)[-1] for j in (1, 2, 3)]), ([0, 0, 2], [0, 4, 2]))
+    check("teams_solve: 6p = 2(1 - p) at p = 1/4", 6 * Fraction(1, 4) == 2 * (1 - Fraction(1, 4)), True)
+    best4 = {a: max(race(p, a) for p in ALL4 if p != a) for a in ALL4}
+    lo = min(best4.values())
+    check("teaser: the best first picks with four flips are HTHH and THTT; the reply THTH / HTHT wins 9/14",
+          (sorted(a for a, v in best4.items() if v == lo), lo, race("THTH", "HTHH"), race("HTHT", "THTT")),
+          (["HTHH", "THTT"], Fraction(9, 14), Fraction(9, 14), Fraction(9, 14)))
 
 
 def facts():
@@ -368,15 +453,19 @@ def plan_text(lo, hi):
             print(f"| `{k}` | {n} | {round(n * 60 / WPM)} |")
         print(f"| total | {total} | {round(total * 60 / WPM)} |")
         return
-    budget = table_after(text, "budget:penney")
     check("plan: every beat row has four cells", [len(r) for r in beats], [4] * len(beats))
-    said = {r[0].strip("`"): (int(r[1]), int(r[2])) for r in budget if r[0].startswith("`")}
-    check("plan: the beats in order, as the budget table lists them", keys, list(said))
-    check("plan: characters of narration per beat", lengths, {k: v[0] for k, v in said.items()})
-    check("plan: seconds per beat at 700 characters a minute", {k: round(n * 60 / WPM) for k, n in lengths.items()}, {k: v[1] for k, v in said.items()})
-    tot_row = next(r for r in budget if r[0].lower().startswith("total"))
-    check("plan: total characters and seconds of voice", (total, round(total * 60 / WPM)), (int(tot_row[1]), int(tot_row[2])))
+    budget = table_after(text, "budget:penney")
+    if budget is None:          # the script (Fable's part) has no budget table; the build adds one
+        log.info("plan: no budget table yet, per-beat length checks skipped")
+    else:
+        said = {r[0].strip("`"): (int(r[1]), int(r[2])) for r in budget if r[0].startswith("`")}
+        check("plan: the beats in order, as the budget table lists them", keys, list(said))
+        check("plan: characters of narration per beat", lengths, {k: v[0] for k, v in said.items()})
+        check("plan: seconds per beat at 700 characters a minute", {k: round(n * 60 / WPM) for k, n in lengths.items()}, {k: v[1] for k, v in said.items()})
+        tot_row = next(r for r in budget if r[0].lower().startswith("total"))
+        check("plan: total characters and seconds of voice", (total, round(total * 60 / WPM)), (int(tot_row[1]), int(tot_row[2])))
     check(f"plan: total inside the planned range {lo}-{hi}", lo <= total <= hi, True)
+    check("plan: no beat over 560 characters", max(lengths.values()) <= 560, True)
     asks = [k for k in keys if k.endswith("_ask")]
     check("plan: every _ask beat is followed by its _answer", [keys[keys.index(k) + 1] for k in asks], [k[:-4] + "_answer" for k in asks])
     missing, n_anchor, gap, worst = [], 0, 0.0, ""
