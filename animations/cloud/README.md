@@ -51,6 +51,7 @@ ffprobe -v error -show_entries format=duration -of csv=p=0 "<local folder>/Priso
 "$G" compute instances list            # TERMINATED or gone; delete it if it is still listed after the run
 ```
 
-Expected (estimate from the 9:37 sequence video, 301 s on 8 vCPUs with split=6, and the prisoners scene being
-about twice as heavy per frame): setup ~3 min, plan pass 1-2 min, chunks ~6-8 min, join ~1 min: about 15 min door
-to door, roughly $0.15-0.25 of the trial credit. Report the real numbers and the spend afterwards.
+Measured on 2026-12-12 (the 100 prisoners video, 16:41, 30,025 frames at 1080p30, c2d-highcpu-16 with split=12,
+36 chunks): setup 2 min 14 s (apt 1:52), render job 589 s (plan pass, 36 chunks in 369 s, join), whole VM about
+12.5 minutes from create to power-off; about $0.15 of the trial credit (VM-minutes times the list price, not checked
+live). The same video takes about 6 minutes at 480p15 on the laptop, and at 1080p30 an estimated hour (not measured).

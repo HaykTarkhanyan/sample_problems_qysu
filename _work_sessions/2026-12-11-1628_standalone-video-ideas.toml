@@ -1,9 +1,16 @@
-title = "Standalone video ideas (Josephus-style): own web pass + Codex brainstorm, merged list of 54; V1 (100 prisoners) planned and compared with Veritasium"
+title = "Standalone videos: 54 ideas (own + Codex), V1 100 prisoners planned, built over 6 drafts with two owner reviews, rendered at 1080p on GCP, uploaded to umath (Unlisted); layout check, planner, explanations"
 date = "2026-12-11"
 time = "16:28"
 session_id = "12a21ce9-4598-4712-9b42-b69e1f66c338"
-areas = ["standalone_videos", "CLAUDE.md"]
-
+areas = [
+  "standalone_videos/",
+  "animations/ (narration, scenes, tools, cloud, youtube)",
+  "_learnings/",
+  "DECISIONS.md",
+  "CLAUDE.md",
+  "armenian-lang-agents (OWNER_ANSWERS A97-A109)",
+  "ughegh_amprop (_claude_inbox note; tracker borrowed)",
+]
 done = [
   "Inbox: raised the Lean/Riemann plan note (still waiting for approval, untouched)",
   "Owner's ask: ideas for non-exercise videos on interesting problems, like the Josephus problem ('Jacobus' in the voice note), web search and Codex",
@@ -35,25 +42,53 @@ done = [
   "2026-12-12, owner: 'prep tools for the future' (overlap and overall visual check): HouseScene overlap rules + tools/non_essential/layout_check.py (DECISIONS #46; 242 s for the 16:41 video without rendering); lessons of 40 owner notes in AUTHORING.md (layout, gotchas) and animations/README.md (voice, narration); OWNER_ANSWERS A105-A109 pushed (f23f839); cloud/README.md written, gce_render.sh takes gs://B/OUT/code.tar.gz first. The tool's first run found 6 real overlaps missed in all drafts (L1-L6 in the draft-4 notes); I fixed them unasked, the owner chose 'keep them, verify'; draft 6 (PrisonersNarrated_v6.mp4) checked at the 6 spots and sent",
   "1080p30 final on GCP (render-1212a, c2d-highcpu-16, split=12): setup 2.5 min, render 589 s (36 chunks in 369 s), whole VM run ~12.5 min, about $0.15 of trial credit (price not checked live); 30,025 frames, 16:41, verified and downloaded to animations/media/videos/prisoners_narrated/1080p30/, VM deleted; 720p phone copy sent",
   "Planner standalone_videos/tracker.py (port 8791) borrowed from ughegh_amprop: ideas and ranking from IDEAS.md, stages from the files, plan in plan_board.json; a plain-words explanation for all 53 ideas in IDEAS.md (owner: 'i dont fully get what they are'); V7 sticker claim corrected (last 20 = first 954, not 500)",
+  "YouTube (owner: 'create nice thumbail real nice and clickuble also pls upload to yotuub umath using pw and set chapters and descroptipon mention veritastium video'): hook thumbnail via standalone_videos/make_thumbnail.py; uploaded through Studio in Playwright (umath, Unlisted, not for kids), description with 28 chapters, the Veritasium credit and the problem's authors set through yt_publish.py, read back (title and description identical, HD, 16:41, 28 chapters parsed); then 3 alternative thumbnails and 8 titles on a review page, owner picked T4 'Կգտնե՞ք Ձեր համարը' and N3 'Գրեթե անհնարինից՝ 31%. հարյուր բանտարկյալների խնդիրը', set and checked in Studio; DECISIONS #47",
+  "Learnings: Mardoto has no '≈'; Studio's 'still checking' dialog and the thumbnail CDN lag; session log TOML validated before commit; the layout check's first run (6 real of 189)",
 ]
 pending = [
-  "V1: title, description, thumbnail (make_yt_thumbnail.py) and upload; then published in standalone_videos/prisoners_100/video.json",
-  "Owner picks the next video in the planner (ranking: V2 Conway's soldiers, V37 de Bruijn PIN, V3 Moser; timely: V19 Secret Santa)",
-  "Bucket gs://qysu-manim-313180/render_2026-12-12a holds code, narration and results (~100 MB): keep until the upload, then verify from the bucket side and delete (gcp-compute rule 6)",
+  "V1 is Unlisted (https://youtu.be/XEu--R7hrDo): owner watches it, then Public (Studio, or ask)",
+  "Owner picks the next video in the planner (python standalone_videos/tracker.py; ranking: V2 Conway's soldiers, V37 de Bruijn PIN, V3 Moser; timely: V19 Secret Santa)",
+  "Bucket gs://qysu-manim-313180/render_2026-12-12a (code, narration, results, ~100 MB): delete after verifying from the bucket side (gcp-compute rule 6) once the owner is happy with the upload",
+  "Intended overlaps of the prisoners scene are not marked (23 moments left in layout_check); mark them only if the scene is touched again",
 ]
 next = [
-  "Apply the owner's notes on draft 4; then 1080p on a GCP VM (split render, gcp-compute skill), YouTube title/description/thumbnail",
+  "Next standalone video: plan it like V1 (PLAN.md, number check, review), and run layout_check before the first render and after every round (AUTHORING.md, Layout)",
+  "A playlist for the standalone series on umath once there are two or three videos (DECISIONS #47)",
 ]
 files = [
-  "standalone_videos/README.md", "standalone_videos/IDEAS.md", "standalone_videos/IDEAS.html", "standalone_videos/CODEX_IDEAS.md",
-  "standalone_videos/codex_prompt.md", "standalone_videos/prisoners_100/PLAN.md", "standalone_videos/prisoners_100/PLAN.html",
-  "standalone_videos/prisoners_100/check_plan_numbers.py", "standalone_videos/prisoners_100/_reference_veritasium/ (transcript, frames, README; video gitignored)",
+  "standalone_videos/README.md",
+  "standalone_videos/IDEAS.md",
+  "standalone_videos/IDEAS.html",
+  "standalone_videos/CODEX_IDEAS.md",
+  "standalone_videos/codex_prompt.md",
+  "standalone_videos/prisoners_100/PLAN.md",
+  "standalone_videos/prisoners_100/PLAN.html",
+  "standalone_videos/prisoners_100/check_plan_numbers.py",
+  "standalone_videos/prisoners_100/_reference_veritasium/ (transcript, frames, README; video gitignored)",
   "CLAUDE.md",
+  "standalone_videos/tracker.py",
+  "standalone_videos/tracker_ui.html",
+  "standalone_videos/plan_board.json",
+  "standalone_videos/make_thumbnail.py",
+  "standalone_videos/prisoners_100/video.json",
+  "standalone_videos/prisoners_100/thumbnails/ + thumbnail_options.py + thumbnail_options.html",
+  "standalone_videos/prisoners_100/reviews/ (draft 2 and draft 4 notes)",
+  "animations/youtube/prisoners.txt",
+  "animations/tools/non_essential/layout_check.py",
+  "animations/scenes/_template.py (layout check)",
+  "animations/AUTHORING.md",
+  "animations/README.md",
+  "animations/cloud/README.md",
+  "animations/cloud/gce_render.sh",
+  "DECISIONS.md #45-#47",
 ]
-commits = ["2b3e24c idea lists and this log", "76b3cca V1 plan v1, check script, Veritasium reference, README, CLAUDE.md line", "ac4d0d4 owner's answers Q1-Q4", "c368f45 plan v2 after the Fable review", "b5bd919 cold-open hook", "91f5a13 narration + batch TTS", "c81b308 scene + helpers + DECISIONS #45"]
+commits = [
+  "2b3e24c..4d6a8d7 on main (24 commits, 11-12 Dec): ideas, plan, narration, scene, drafts 1-6, layout check, planner, explanations, final render, upload, thumbnails; armenian-lang-agents 5d341ac and f23f839 (OWNER_ANSWERS A97-A109)",
+]
 notes = [
   "Codex models cache on 2026-12-11: gpt-6.1-terra is listed first but described as an efficient vision/computer-use model; gpt-6-astra ('complex coding and professional work') was used and accepted",
   "codex exec takes --search as a top-level flag: codex --search exec ...",
   "Riemann rearrangement already has a scene (scenes/series_rearrangement.py); Codex suggested it because the README table does not list it",
   "Veritasium's 'add five to every box number' against a malicious guard only works if the guard does not know the relabelling; the honest fix is a secret random relabelling",
+  "Costs: TTS batches $0.10 + $0.08 + $0.04, transcription checks about $0.05, GCP render about $0.15 of trial credit (not checked live): about $0.42 in all, of which $0.27 real money",
 ]
