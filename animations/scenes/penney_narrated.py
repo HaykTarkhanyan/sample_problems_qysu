@@ -14,6 +14,7 @@ Steps (from animations/):
     NARRATION_DRAFT=1 uv run python tools/render_check.py scenes/penney_narrated.py PenneyNarrated --frames 24
 Length follows the narration: about 16.5 min. A -ql render takes several minutes here.
 """
+import os
 import sys
 from pathlib import Path
 
@@ -22,9 +23,10 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from manim import (  # noqa: E402
-    DOWN, LEFT, RIGHT, UP, Arrow, Brace, Circle, Circumscribe, Create, CurvedArrow, DashedLine, DashedVMobject,
-    FadeIn, FadeOut, LaggedStart, Line, ReplacementTransform, RoundedRectangle, SurroundingRectangle, Transform,
-    VGroup, linear, there_and_back,
+    DOWN, LEFT, RIGHT, UP, ArcBetweenPoints, Arrow, Brace, Circumscribe, Create, CurvedArrow, DashedLine,
+    DashedVMobject, Dot, DoubleArrow, FadeIn, FadeOut, LaggedStart, Line, MoveAlongPath, Rectangle,
+    ReplacementTransform, Restore, RoundedRectangle, SurroundingRectangle, Transform, Triangle, VGroup, VMobject,
+    linear, there_and_back,
 )
 
 from _discrete import (  # noqa: E402
@@ -32,7 +34,7 @@ from _discrete import (  # noqa: E402
     title,
 )
 from _penney import (  # noqa: E402
-    COL, Coin, FaceDown, Gambler, NameCard, Strip, dots, empty_slot, first_runs, ghost, money, pattern, reply,
+    Coin, FaceDown, Gambler, NameCard, Strip, dots, empty_slot, first_runs, ghost, money, pattern, race, reply,
     simulate, stream, window_round,
 )
 from narration import soft_wiggle  # noqa: E402
@@ -49,9 +51,14 @@ ALL3 = list(COUNTS)
 HH_RUNS = first_runs("HH", 3)
 assert HH_RUNS == ["THH", "HH", "TTTTHTHTHH"]
 
+BEATS = ["hook", "promise", "rules", "windows", "race_proof", "race_hh", "reply_ask", "reply_answer",
+         "reply_opposite", "recipe", "table", "cycle", "conway", "wait_ask", "wait_answer", "wait_hh", "clumps",
+         "casino", "casino_play", "casino_pay"]
+
 CARD_YOU, CARD_ME = np.array([-5.0, 2.35, 0]), np.array([5.0, 2.35, 0])
+FRAC_YOU, FRAC_ME = np.array([-3.25, 2.35, 0]), np.array([3.25, 2.35, 0])     # a fraction beside each card
 STRIP_Y = 0.7
-BIG_C = np.array([-2.6, -2.0, 0])
+BIG_C = np.array([-1.9, -2.1, 0])
 
 
 def tag(s, size=24, color=INK):
@@ -72,9 +79,11 @@ def pulse(*mobs, s=1.15):
     return [m.animate(rate_func=there_and_back).scale(s) for m in mobs]
 
 
-def dim(mob, a):
-    """Fill and stroke opacity together (never set_opacity on lines: it fills them)."""
-    return mob.animate.set_fill(opacity=a).set_stroke(opacity=a)
+def shade(mob, k=0.65):
+    """Dim a mobject to (1 - k) of its present opacity, part by part (an unfilled frame stays unfilled); undo it with
+    Restore(mob). Setting opacities by hand filled the name cards grey (draft of 2026-12-12)."""
+    mob.save_state()
+    return mob.animate.fade(k)
 
 
 def note():
@@ -120,12 +129,11 @@ class PenneyNarrated(DiscreteNarrated):
     def construct(self):
         self.head = title("Փեննիի խաղը")
         self.add(self.head)
-        self.b_hook()
-        self.b_promise()
-        self.b_rules()
-        self.b_windows()
-        self.b_race_proof()
-        self.b_race_hh()
+        # PENNEY_FROM=conway renders from that beat on (a beat that starts from an empty screen: hook, conway,
+        # clumps, back, takeaway), for quick checks of a later part
+        start = os.environ.get("PENNEY_FROM", BEATS[0])
+        for key in BEATS[BEATS.index(start):]:
+            getattr(self, f"b_{key}")()
 
     # ---------- the bet
 
@@ -147,13 +155,13 @@ class PenneyNarrated(DiscreteNarrated):
 
         self.until_phrase("Համաչափ մետաղադրամը նետում ենք")
         self.strip = Strip(15, y=STRIP_Y)
-        big = Coin("H", 0.6, word=True).move_to(BIG_C)
-        self.play(FadeIn(big, scale=0.6), run_time=0.3)
+        big = Coin("H", 0.95, word=True).move_to(BIG_C)
+        self.play(FadeIn(big, scale=0.6), run_time=0.25)
         game1 = VGroup()
         for i, side in enumerate("THH", 1):
-            big = VGroup(*self.turn([big], [Coin(side, 0.6, word=True)], run=0.24))[0]
+            big = self.turn([big], [Coin(side, 0.95, word=True)], run=0.24)[0]
             c = self.strip.coin(side, i)
-            self.play(ReplacementTransform(big.copy(), c), run_time=0.3)
+            self.play(ReplacementTransform(big.copy(), c), run_time=0.28)
             game1.add(c)
         self.until_phrase("ում հաջորդականությունն առաջինը հայտնվի")
         win = self.strip.window(1, 3)
@@ -177,23 +185,28 @@ class PenneyNarrated(DiscreteNarrated):
         self.until_phrase("Արդար է թվում")
         self.play(FadeOut(n_you), FadeOut(n_me), FadeOut(big), run_time=0.4)
         self.until_phrase("նույն հավանականությունը՝ մեկ ութերորդ")
-        self.eighths = VGroup(tex(r"\tfrac18", 40).move_to([-2.6, 2.35, 0]), tex(r"\tfrac18", 40).move_to([2.6, 2.35, 0]))
-        self.eq = tex("=", 44).move_to([0, 2.35, 0])
-        self.play(FadeIn(self.eighths), FadeIn(self.eq), run_time=0.5)
+        f1, f2 = tex(r"\tfrac18", 84), tex(r"\tfrac18", 84)
+        left, right, eq = pattern("HHT", r=0.36), pattern("THH", r=0.36), tex("=", 64)
+        VGroup(left, f1, eq, f2, right).arrange(RIGHT, buff=0.45).move_to([0, STRIP_Y, 0])
+        self.play(ReplacementTransform(self.yc.copy(), left), ReplacementTransform(self.mc.copy(), right),
+                  run_time=0.6)
+        self.play(FadeIn(f1, scale=1.3), FadeIn(f2, scale=1.3), FadeIn(eq), run_time=0.4)
 
         self.until_phrase("Դիտեք քսան խաղ")
         tally = [0, 0]
         for g in range(2):
             tally[WIN[g] == "THH"] += 1
-        score = tex(f"{tally[0]}:{tally[1]}", 48).move_to([0, 2.35, 0])
-        self.play(FadeOut(self.eq), FadeIn(score), run_time=0.3)
+        score = tex(f"{tally[0]}:{tally[1]}", 56).move_to([0, 2.35, 0])
+        self.eighths = VGroup(tex(r"\tfrac18", 44).move_to(FRAC_YOU), tex(r"\tfrac18", 44).move_to(FRAC_ME))
+        self.play(ReplacementTransform(f1, self.eighths[0]), ReplacementTransform(f2, self.eighths[1]),
+                  FadeOut(left), FadeOut(right), FadeOut(eq), FadeIn(score), run_time=0.35)
         for g in range(2, 20):
             coins = self.strip.coins(GAMES[g])
             n = len(GAMES[g])
             win = self.strip.window(n - 2, n)
             self.add(coins, win)
             tally[WIN[g] == "THH"] += 1
-            new = tex(f"{tally[0]}:{tally[1]}", 48).move_to(score)
+            new = tex(f"{tally[0]}:{tally[1]}", 56).move_to(score)
             self.remove(score)
             score = new
             self.add(score)
@@ -205,29 +218,24 @@ class PenneyNarrated(DiscreteNarrated):
         self.until_phrase("Ես հաղթում եմ տասնվեցում")
         mine = VGroup(*[self.board[g] for g in range(20) if WIN[g] == "THH"])
         yours = VGroup(*[self.board[g] for g in range(20) if WIN[g] == "HHT"])
-        sixteen = tex("16", 48).move_to(score[0][-2:])
-        four = tex("4", 48).move_to(score[0][0])
-        self.play(soft_wiggle(score), Indicate_rows(mine), run_time=1.0)
+        self.play(soft_wiggle(score, 1.3), Indicate_rows(mine), run_time=1.0)
         self.until_phrase("ընդամենը չորսում")
         self.play(Indicate_rows(yours), *pulse(*self.eighths), run_time=1.0)
-        self.mine_rows, self.your_rows = mine, yours
-        del sixteen, four
 
     def b_promise(self):
         self.beat("promise")
         self.until_phrase("Քսանից տասնվեցն")
         self.play(*pulse(self.score, s=1.25), run_time=0.7)
         self.until_phrase("պատահական չէ")
-        self.play(dim(self.board, 0.3), self.score.animate.set_opacity(0.4), run_time=0.5)
+        self.play(shade(self.board), shade(self.score, 0.5), run_time=0.5)
         self.until_phrase("հավանականությունը երեք քառորդ է")
         big = VGroup(tag("Ես", 30), tex(r"\tfrac34", 80)).arrange(RIGHT, buff=0.35).move_to([0, STRIP_Y, 0])
         self.play(FadeIn(big, scale=0.7), run_time=0.6)
         self.until_phrase("ինչ էլ որ ընտրեք")
         self.yc = self.set_card(self.you, self.yc, "HTH")
         self.until_phrase("ես ունեմ պատասխան")
-        ticks = VGroup()
         self.mc = self.set_card(self.me, self.mc, None)
-        tick = check_mark(36).next_to(self.me, LEFT, buff=0.2)
+        tick = check_mark(36).next_to(self.me, DOWN, buff=0.12)
         self.play(FadeIn(tick, scale=1.4), run_time=0.3)
         for s in ("TTH", "HHH"):
             self.yc = self.set_card(self.you, self.yc, s, run=0.3)
@@ -237,7 +245,6 @@ class PenneyNarrated(DiscreteNarrated):
         self.play(ReplacementTransform(big, ge), FadeOut(tick), run_time=0.6)
         self.yc = self.set_card(self.you, self.yc, "HHT")
         self.mc = self.set_card(self.me, self.mc, "THH")
-        del ticks
 
         self.until_phrase("Մնացեք մինչև վերջ")
         mini = dots("THTHH", r=0.09)
@@ -303,43 +310,52 @@ class PenneyNarrated(DiscreteNarrated):
     def b_windows(self):
         self.beat("windows")
         self.until_phrase("Ինչո՞ւ է խաղն արդար թվում")
-        self.play(FadeOut(self.rules_bits), *pulse(self.yc, self.mc), run_time=0.6)
+        even = VGroup(pattern("HHT", r=0.36), tex("=", 64), tex("?", 64), pattern("THH", r=0.36))
+        even.arrange(RIGHT, buff=0.4).move_to([0, STRIP_Y, 0])
+        self.play(FadeOut(self.rules_bits), run_time=0.3)
+        self.play(ReplacementTransform(self.yc.copy(), even[0]), ReplacementTransform(self.mc.copy(), even[3]),
+                  FadeIn(even[1]), FadeIn(even[2]), run_time=0.5)
         self.until_phrase("ութ եղանակով")
-        xs = [-4.9 + 1.5 * k for k in range(8)]
-        pats = [pattern(p, r=0.16, buff=0.05).move_to([x, STRIP_Y, 0]) for p, x in zip(ALL3, xs)]
+        self.play(FadeOut(even), run_time=0.25)
+        xs = [-4.45 + 1.45 * k for k in range(8)]
+        pats = [pattern(p, r=0.19, buff=0.05).move_to([x, STRIP_Y, 0]) for p, x in zip(ALL3, xs)]
         self.play(LaggedStart(*[FadeIn(p, shift=DOWN * 0.2) for p in pats], lag_ratio=0.2), run_time=1.2)
         self.until_phrase("մեկ ութերորդ")
-        eighths = VGroup(*[tex(r"\tfrac18", 32).next_to(p, DOWN, buff=0.18) for p in pats])
+        eighths = VGroup(*[tex(r"\tfrac18", 44).next_to(p, DOWN, buff=0.25) for p in pats])
         self.play(LaggedStart(*[FadeIn(e) for e in eighths], lag_ratio=0.15), run_time=0.8)
 
         self.until_phrase("երկար շարքում")
         base, top, scale = -2.5, 0.75, 3.25 / 15000
-        axis = Line([-5.8, base, 0], [6.1, base, 0], color=MUTED, stroke_width=2.5)
-        yax = Line([-5.8, base, 0], [-5.8, top + 0.1, 0], color=MUTED, stroke_width=2.5)
-        ticks = VGroup()
-        for v in (0, 5000, 10000, 15000):
+        ax_x = -5.4
+        axis = Line([ax_x, base, 0], [6.45, base, 0], color=MUTED, stroke_width=2.5)
+        yax = Line([ax_x, base, 0], [ax_x, top + 0.1, 0], color=MUTED, stroke_width=2.5)
+
+        def y_tick(v, mob):
             y = base + v * scale
-            ticks.add(Line([-5.9, y, 0], [-5.8, y, 0], color=MUTED, stroke_width=2.5))
-            ticks.add(tex(f"{v // 1000}" + (r"\,000" if v else ""), 28, MUTED).move_to([-6.55, y, 0]))
+            return VGroup(Line([ax_x - 0.1, y, 0], [ax_x, y, 0], color=MUTED, stroke_width=2.5),
+                          mob.next_to([ax_x - 0.1, y, 0], LEFT, buff=0.1))
+
+        ticks = VGroup(*[y_tick(v, tex(f"{v // 1000}" + (r"\,000" if v else ""), 28, MUTED))
+                         for v in (0, 5000, 10000, 15000)])
         self.play(FadeOut(eighths),
                   *[p.animate.move_to([x, base - 0.35, 0]) for p, x in zip(pats, xs)],
                   Create(axis), Create(yax), FadeIn(ticks), run_time=0.8)
         counter = VGroup(tag("նետում՝", 24, MUTED), tex(r"100\,000", 30, MUTED)).arrange(RIGHT, buff=0.15)
-        counter.move_to([-3.6, 1.25, 0])
+        counter.move_to([-3.4, 1.25, 0])
         bars = VGroup(*[RoundedRectangle(corner_radius=0.04, width=0.8, height=COUNTS[p] * scale, stroke_width=0)
                         .set_fill(MUTED, 0.75).move_to([x, base + COUNTS[p] * scale / 2, 0]) for p, x in zip(ALL3, xs)])
         self.play(FadeIn(counter), LaggedStart(*[GrowFromBottom(b) for b in bars], lag_ratio=0.08), run_time=1.6)
         self.until_phrase("մոտավորապես նույնքան հաճախ")
         nums = VGroup(*[tex(f"{COUNTS[p] // 1000}" + r"\," + f"{COUNTS[p] % 1000:03d}", 28)
-                        .next_to(b, UP, buff=0.1) for p, b in zip(ALL3, bars)])
-        y8 = base + 99998 / 8 * scale
-        exp = DashedLine([-5.8, y8, 0], [6.1, y8, 0], color=INK, stroke_width=2, dash_length=0.12)
-        exp_l = tag("մոտ 12 500", 22, INK).next_to(exp, RIGHT, buff=0.08).shift(LEFT * 1.4 + UP * 0.22)
-        self.play(FadeIn(nums), Create(exp), run_time=0.8)
-        self.play(FadeIn(exp_l), run_time=0.3)
+                        .next_to(b.get_top(), DOWN, buff=0.3) for p, b in zip(ALL3, bars)])      # inside the bars
+        y8 = 99998 / 8
+        exp = DashedLine([ax_x, base + y8 * scale, 0], [6.45, base + y8 * scale, 0], color=INK, stroke_width=2,
+                         dash_length=0.12)
+        exp_l = y_tick(y8, tex(r"\approx 12\,500", 28, INK))
+        self.play(FadeIn(nums), Create(exp), FadeIn(exp_l), run_time=0.8)
         self.until_phrase("ով է առաջինը")
-        q = tag("ո՞վ է առաջինը", 28).move_to([3.2, 1.25, 0])
-        self.play(FadeOut(counter), dim(bars, 0.3), FadeIn(q), run_time=0.5)
+        q = tag("ո՞վ է առաջինը", 28).move_to([3.4, 1.25, 0])
+        self.play(FadeOut(counter), shade(bars, 0.5), shade(nums, 0.5), FadeIn(q), run_time=0.5)
         self.play(*pulse(q, s=1.2), run_time=0.5)
         self.until_phrase("ոչ թե որքան հաճախ")
         h = tag("որքան հաճախ՝ նույնը", 26, MUTED).move_to([-3.4, 1.25, 0])
@@ -352,12 +368,14 @@ class PenneyNarrated(DiscreteNarrated):
     def b_race_proof(self):
         self.beat("race_proof")
         self.until_phrase("Ղուշ, ղուշ, գիր հավաքելու համար")
-        self.board.set_fill(opacity=1).set_stroke(opacity=1)
-        self.play(FadeOut(self.chart), FadeIn(self.board), run_time=0.6)
-        self.play(dim(self.board, 0.35), run_time=0.3)
+        self.play(FadeOut(self.chart), run_time=0.4)
+        self.board.restore()                                  # full colours, as at the end of the hook
+        self.board.save_state()
+        self.board.fade(0.65)
+        self.play(FadeIn(self.board), run_time=0.4)
         self.until_phrase("երկու ղուշ իրար հետևից")
-        br = Brace(self.yc[:2], DOWN, buff=0.05, color=INK)
-        self.play(FadeIn(br), *pulse(*self.yc[:2]), run_time=0.6)
+        br = window_round(VGroup(*self.yc[:2]), buff=0.045, width=3)
+        self.play(Create(br), *pulse(*self.yc[:2]), run_time=0.6)
         self.until_phrase("Այս խաղում")
         st = Strip(10, y=STRIP_Y)
         g3 = GAMES[2]
@@ -384,26 +402,26 @@ class PenneyNarrated(DiscreteNarrated):
         coins.submobjects[6] = c7
         self.until_phrase("Գիր, ղուշ, ղուշ")
         win = st.window(7, 9)
-        self.play(Create(win), *pulse(self.mc), run_time=0.6)
+        self.play(FadeOut(top), Create(win), *pulse(self.mc), run_time=0.6)
         self.until_phrase("իմ հաջորդականությունը պատրաստ է")
-        t = who("ես").next_to(top, UP, buff=0.08)
+        t = who("ես").next_to(win, UP, buff=0.12)
         self.play(FadeIn(t, shift=UP * 0.1), run_time=0.4)
         self.until_phrase("ձեզ դեռ մեկ նետում է պետք")
         gT = ghost("T", 0.3).move_to(st.pos(10))
-        dash = DashedVMobject(SurroundingRectangle(VGroup(coins[7], coins[8], gT), buff=0.16, corner_radius=0.12,
+        dash = DashedVMobject(SurroundingRectangle(VGroup(coins[7], coins[8], gT), buff=0.18, corner_radius=0.12,
                                                    color=MUTED, stroke_width=3), num_dashes=40)
-        tu = tag("դուք", 24, MUTED).next_to(dash, DOWN, buff=0.1).shift(RIGHT * 0.6)
+        tu = tag("դուք", 24, MUTED).next_to(gT, RIGHT, buff=0.35)
         self.play(FadeIn(gT), Create(dash), FadeIn(tu), run_time=0.6)
         self.until_phrase("Արդեն ուշ է")
-        x = cross_on(dash)
-        self.play(Create(x), dim(self.you, 0.4), dim(self.yc, 0.4), run_time=0.5)
+        x = cross_on(gT)
+        self.play(Create(x), shade(self.you), shade(self.yc), run_time=0.5)
         self.finish_beat()
-        self.proof_bits = VGroup(br, coins, nums, top, win, t, gT, dash, tu, x)
+        self.proof_bits = VGroup(br, coins, nums, win, t, gT, dash, tu, x)
 
     def b_race_hh(self):
         self.beat("race_hh")
         self.until_phrase("փրկության մեկ ճանապարհ")
-        self.play(FadeOut(self.proof_bits), dim(self.you, 1), dim(self.yc, 1), run_time=0.6)
+        self.play(FadeOut(self.proof_bits), Restore(self.you), Restore(self.yc), run_time=0.6)
         st = Strip(13, y=STRIP_Y)
         g12 = GAMES[11]
         pos = lambda i: st.pos(i + 1)  # noqa: E731  (slot 1 is the empty slot before flip 1)
@@ -431,29 +449,27 @@ class PenneyNarrated(DiscreteNarrated):
         self.play(Create(win), FadeIn(tw), *pulse(self.yc), run_time=0.6)
         self.until_phrase("Իմը չի կարող առաջինը լինել")
         self.play(*pulse(self.mc[0], slot, s=1.35), run_time=0.6)
-        self.play(dim(self.me, 0.4), dim(self.mc, 0.4), run_time=0.3)
-        self.play(dim(self.me, 1), dim(self.mc, 1), run_time=0.3)
+        self.play(shade(self.me), shade(self.mc), run_time=0.3)
+        self.play(Restore(self.me), Restore(self.mc), run_time=0.3)
         self.until_phrase("այն և միայն այն դեպքում")
         self.play(*pulse(br, first, s=1.2), run_time=0.6)
-        row = VGroup(*coins)
-        self.play(FadeOut(VGroup(slot, x0, b11, n11, win, tw, br)),
-                  ReplacementTransform(row, self.board[11].copy().set_fill(opacity=1)), run_time=0.6)
-        self.remove(*[m for m in self.mobjects if m is not self.board and m not in (self.head, self.you, self.me,
-                                                                                     self.yc, self.mc, self.board)])
-        self.add(self.board)
+        back = self.board[11].copy()
+        self.play(FadeOut(VGroup(slot, x0, b11, n11, win, tw, br)), ReplacementTransform(VGroup(*coins), back),
+                  run_time=0.6)
+        self.remove(back)
         self.until_phrase("մեկ երկրորդը բազմապատկած մեկ երկրորդով")
-        f = tex(r"\tfrac12\cdot\tfrac12", 48).move_to([-0.8, STRIP_Y, 0])
+        f = tex(r"\tfrac12\cdot\tfrac12", 64).move_to([-0.8, STRIP_Y + 0.15, 0])
         self.play(FadeIn(f), run_time=0.5)
         self.until_phrase("այսինքն՝ մեկ քառորդ")
-        f2 = tex(r"=\tfrac14", 48).next_to(f, RIGHT, buff=0.15)
-        q_you = tex(r"\tfrac14", 40).move_to([-2.6, 2.35, 0])
+        f2 = tex(r"=\tfrac14", 64).next_to(f, RIGHT, buff=0.15)
+        q_you = tex(r"\tfrac14", 48).move_to(FRAC_YOU)
         self.play(FadeIn(f2), FadeIn(q_you), run_time=0.5)
         self.until_phrase("Մնացած երեք քառորդն իմն է")
-        q_me = tex(r"\tfrac34", 40).move_to([2.6, 2.35, 0])
-        sim = tag("սիմուլյացիա՝ 10 000 խաղ, 7447-ը՝ իմը", 22, MUTED).next_to(VGroup(f, f2), DOWN, buff=0.15)
+        q_me = tex(r"\tfrac34", 48).move_to(FRAC_ME)
+        sim = tag("սիմուլյացիա՝ 10 000 խաղ, 7447-ը՝ իմը", 22, MUTED).next_to(VGroup(f, f2), DOWN, buff=0.2)
         self.play(FadeIn(q_me), FadeIn(sim), run_time=0.5)
         self.until_phrase("ձեր չորս հաղթանակները")
-        self.play(dim(self.board, 1), run_time=0.3)
+        self.play(Restore(self.board), run_time=0.3)
         yb = VGroup(*[SurroundingRectangle(self.board[g][:2], color=INK, buff=0.04, stroke_width=2.5)
                       for g in range(20) if WIN[g] == "HHT"])
         self.play(LaggedStart(*[Create(b) for b in yb], lag_ratio=0.3), run_time=0.9)
@@ -463,6 +479,866 @@ class PenneyNarrated(DiscreteNarrated):
         self.play(LaggedStart(*[Create(b) for b in mb], lag_ratio=0.08), run_time=1.0)
         self.finish_beat()
         self.hh_bits = VGroup(f, f2, q_you, q_me, sim, yb, mb)
+
+
+    # ---------- the trick
+
+    def b_reply_ask(self):
+        self.beat("reply_ask")
+        self.until_phrase("հաջորդ անգամ")
+        self.play(FadeOut(self.board), FadeOut(self.hh_bits), run_time=0.5)
+        self.until_phrase("ղուշ, գիր, ղուշ")
+        self.yc = self.set_card(self.you, self.yc, "HTH")
+        self.mc = self.set_card(self.me, self.mc, None)
+        self.until_phrase("Ես մտքում ունեմ երկու պատասխան")
+        r = 0.42
+        names = [tag("դուք", 28), tag("ես", 28), tag("կամ", 28)]
+        ys = (0.6, -0.9, -2.2)
+        big = pattern("HTH", r).move_to([0, ys[0], 0])
+        rows = VGroup(*[VGroup(*[FaceDown(r) for _ in range(3)]).arrange(RIGHT, buff=0.12).move_to([0, y, 0])
+                        for y in ys[1:]])
+        for n, y in zip(names, ys):
+            n.move_to([-2.2 - n.width / 2, y, 0])
+        self.play(ReplacementTransform(self.yc.copy(), big), FadeIn(names[0]), run_time=0.5)
+        self.play(FadeIn(rows, shift=DOWN * 0.2), FadeIn(names[1]), FadeIn(names[2]), run_time=0.5)
+        self.until_phrase("ամեն նետումի հակառակը")
+        r1 = VGroup(*self.turn(rows[0], [Coin(c, r) for c in "THT"]))
+        opp = tag("հակառակը", 26, MUTED).next_to(r1, RIGHT, buff=0.4)
+        self.play(FadeIn(opp), run_time=0.3)
+        self.until_phrase("կամ ղուշ, ղուշ, գիր")
+        r2 = VGroup(*self.turn(rows[1], [Coin(c, r) for c in "HHT"]))
+        self.until_phrase("Ո՞րն է ձեր դեմ")
+        self.play(FadeOut(VGroup(big, *names, r1, opp, r2)), run_time=0.3)
+        q = VGroup(tag("Դուք՝", 26), pattern("HTH", 0.22), tag("Ո՞ր պատասխանն է ավելի հաճախ հաղթում", 26))
+        q.arrange(RIGHT, buff=0.22)
+        card, opts = predict_card(q, [VGroup(pattern("THT", 0.22), tag("հակառակը", 26)).arrange(RIGHT, buff=0.25),
+                                      pattern("HHT", 0.22), tag("երկուսն էլ՝ նույնքան հաճախ", 26)],
+                                  pause_lines=PAUSE, color=INK)
+        card.move_to([0, -1.2, 0])
+        self.show_card(card, opts, run=0.4)
+        self.until_phrase("Առաջին տարբերակ")
+        self.play(FadeIn(opts[0], shift=RIGHT * 0.2), run_time=0.4)
+        self.until_phrase("Երկրորդ՝")
+        self.play(FadeIn(opts[1], shift=RIGHT * 0.2), run_time=0.4)
+        self.until_phrase("Երրորդ՝")
+        self.play(FadeIn(opts[2], shift=RIGHT * 0.2), run_time=0.4)
+        self.until_phrase("Դադար տվեք և մտածեք")
+        self.play(*pulse(card[1][0]), run_time=0.6)
+        self.finish_beat()
+        self.ring(card, 6.0, color=INK)
+        self.card, self.opts = card, opts
+
+    def show_card(self, card, opts, run=0.6):
+        """The predict card with its header and question; the options come one by one as the voice reads them."""
+        self.play(FadeIn(VGroup(card[0], card[1][0], card[1][1]), shift=UP * 0.2), run_time=run)
+
+    def drop_card(self, *more, run=0.5):
+        self.play(*[FadeOut(m) for m in (self.card[0], self.card[1][0], self.card[1][1], *self.opts, *more)],
+                  run_time=run)
+
+    def b_reply_answer(self):
+        self.beat("reply_answer")
+        mark = right_mark(self.opts[1], color=INK)
+        self.play(Create(mark[0]), FadeIn(mark[1]), run_time=0.5)
+        self.until_phrase("երեք խաղից երկուսում")
+        self.mc = self.set_card(self.me, self.mc, "HHT")
+        two3 = tex(r"\tfrac23", 48).move_to(FRAC_ME)
+        self.drop_card(mark)
+        self.play(FadeIn(two3, scale=1.3), run_time=0.4)
+
+        def edge(a, b, color=MUTED):
+            return Arrow(a, b, buff=0.12, color=color, stroke_width=4, max_tip_length_to_length_ratio=0.12)
+
+        self.until_phrase("սպասենք առաջին ղուշին")
+        root = Coin("H", 0.32).move_to([-5.9, -1.2, 0])
+        root_l = VGroup(tag("առաջին", 22, MUTED), tag("ղուշը", 22, MUTED)).arrange(DOWN, buff=0.07)
+        root_l.next_to(root, UP, buff=0.2).shift(LEFT * 0.15)
+        self.play(FadeIn(root, scale=1.3), FadeIn(root_l), run_time=0.5)
+        self.until_phrase("Եթե հաջորդ նետումը նորից ղուշ է")
+        a = pattern("HH", 0.27).move_to([-3.1, 0.1, 0])
+        e1 = edge(root.get_right(), a.get_left())
+        h1 = tex(r"\tfrac12", 32, MUTED).move_to(e1.get_center() + UP * 0.42 + LEFT * 0.12)
+        self.play(Create(e1), FadeIn(h1), FadeIn(a), run_time=0.6)
+        self.until_phrase("ղուշը կարող է շարունակել ընկնել")
+        a2 = pattern("HHT", 0.27).move_to([0.75, 0.1, 0])
+        run = VGroup(*[Coin("H", 0.13) for _ in range(5)]).arrange(RIGHT, buff=0.08)
+        run.move_to([(a.get_right()[0] + a2.get_left()[0]) / 2, 0.42, 0])
+        e2 = edge(a.get_right(), a2.get_left())
+        self.play(Create(e2), LaggedStart(*[FadeIn(c, scale=1.4) for c in run], lag_ratio=0.5), run_time=0.9)
+        w1 = who("ես").next_to(a2, RIGHT, buff=0.25)
+        self.play(FadeIn(a2), FadeIn(w1), run_time=0.4)
+        self.until_phrase("Սա դեպքերի կեսն է")
+        p1 = tex(r"\tfrac12", 44).move_to([3.6, 0.1, 0])
+        self.play(FadeIn(p1, scale=1.3), run_time=0.4)
+        self.until_phrase("Եթե գալիս է գիր, հետո՝ ղուշ")
+        b = pattern("HT", 0.27).move_to([-3.1, -1.9, 0])
+        e3 = edge(root.get_right(), b.get_left())
+        h3 = tex(r"\tfrac12", 32, MUTED).move_to(e3.get_center() + DOWN * 0.38 + LEFT * 0.12)
+        c = pattern("HTH", 0.27).move_to([0.75, -1.25, 0])
+        e4 = edge(b.get_right(), c.get_left())
+        h4 = tex(r"\tfrac12", 32, MUTED).move_to(e4.get_center() + UP * 0.36)
+        self.play(Create(e3), FadeIn(h3), FadeIn(b), run_time=0.5)
+        self.play(Create(e4), FadeIn(h4), FadeIn(c), run_time=0.5)
+        self.until_phrase("հաղթում եք դուք՝ մեկ քառորդ")
+        w2 = who("դուք").next_to(c, RIGHT, buff=0.25)
+        p2 = tex(r"\tfrac14", 44).move_to([3.6, -1.25, 0])
+        self.play(FadeIn(w2), FadeIn(p2, scale=1.3), run_time=0.4)
+        self.until_phrase("Իսկ եթե գիրից հետո նորից գիր է")
+        d = pattern("HTT", 0.27).move_to([0.75, -2.5, 0])
+        e5 = edge(b.get_right(), d.get_left())
+        h5 = tex(r"\tfrac12", 32, MUTED).move_to(e5.get_center() + DOWN * 0.4)
+        p3 = tex(r"\tfrac14", 44, MUTED).move_to([3.6, -2.5, 0])
+        self.play(Create(e5), FadeIn(h5), FadeIn(d), FadeIn(p3), run_time=0.6)
+        back = VGroup(Line(d.get_bottom() + DOWN * 0.08, [0.75, -3.2, 0], color=MUTED, stroke_width=4),
+                      Line([0.75, -3.2, 0], [-5.9, -3.2, 0], color=MUTED, stroke_width=4),
+                      Arrow([-5.9, -3.22, 0], root.get_bottom(), buff=0.08, color=MUTED, stroke_width=4,
+                            max_tip_length_to_length_ratio=0.12))
+        back_l = tag("սպասում ենք հաջորդ ղուշին", 22, MUTED).move_to([-3.2, -3.48, 0])
+        self.play(LaggedStart(*[Create(m) for m in back], lag_ratio=0.8), FadeIn(back_l), run_time=0.9)
+        self.until_phrase("ամեն ինչ կրկնվում է նույն հավանականություններով")
+        self.play(Circumscribe(back_l, color=INK, buff=0.08), run_time=0.9)
+        self.until_phrase("կեսն ընդդեմ քառորդի")
+        f1, f2 = window_round(p1, buff=0.14), window_round(p2, buff=0.14)
+        self.play(Create(f1), Create(f2), run_time=0.5)
+        self.until_phrase("երկուսը մեկի դեմ")
+        two1 = tex("2:1", 64).move_to([5.4, -0.55, 0])
+        eqs = VGroup(tag("p՝ իմ հավանականությունը", 22, MUTED),
+                     tex(r"p=\tfrac12+\tfrac14\,p", 34, MUTED), tex(r"p=\tfrac23", 34, MUTED)).arrange(DOWN, buff=0.18)
+        eqs.move_to([5.35, -2.2, 0])
+        fit(eqs, 2.7)
+        self.play(FadeIn(two1, scale=1.3), FadeIn(eqs), run_time=0.5)
+        self.play(*pulse(two3, s=1.35), run_time=0.6)
+        self.finish_beat()
+        self.two3 = two3
+        self.tree = VGroup(root, root_l, a, e1, h1, a2, run, e2, w1, p1, b, e3, h3, c, e4, h4, w2, p2, d, e5, h5, p3,
+                           back, back_l, f1, f2, two1, eqs)
+
+    def b_reply_opposite(self):
+        self.beat("reply_opposite")
+        self.until_phrase("Հակառակ հաջորդականությամբ խաղը հավասար է")
+        r = 0.4
+        n1, n2 = tag("դուք", 28), tag("հակառակը", 28)
+        ya, yb = pattern("HTH", r).move_to([-1.4, 0.1, 0]), pattern("THT", r).move_to([-1.4, -1.1, 0])
+        for n, y in ((n1, 0.1), (n2, -1.1)):
+            n.move_to([-3.2 - n.width / 2, y, 0])
+        self.play(FadeOut(self.tree), run_time=0.4)
+        self.play(FadeIn(n1), FadeIn(ya), FadeIn(n2), FadeIn(yb), run_time=0.5)
+        self.until_phrase("ղուշ և գիր բառերը փոխեք տեղերով")
+        both = self.turn([*ya, *yb], [Coin(c, r) for c in "THT" + "HTH"], run=0.6)
+        ya, yb = VGroup(*both[:3]), VGroup(*both[3:])
+        self.until_phrase("երկու հաջորդականությունը կփոխվեն տեղերով")
+        self.play(ya.animate(path_arc=1.6).move_to([-1.4, -1.1, 0]), yb.animate(path_arc=1.6).move_to([-1.4, 0.1, 0]),
+                  run_time=0.8)
+        self.until_phrase("խաղերի կեսում")
+        half = tex(r"\tfrac12:\tfrac12", 60).move_to([2.9, -0.3, 0])
+        even = tag("հավասար մրցավազք", 26, MUTED).next_to(half, DOWN, buff=0.2)
+        self.play(FadeIn(half), FadeIn(even), run_time=0.5)
+        self.until_phrase("Իսկ ղուշ, ղուշ, գիր պատասխանը")
+        n3 = tag("իմ պատասխանը", 28)
+        n3.move_to([-3.2 - n3.width / 2, -2.6, 0])
+        yc = pattern("HHT", r).move_to([-1.4, -2.6, 0])
+        t3 = tex(r"\tfrac23", 60).move_to([2.9, -2.6, 0])
+        self.play(FadeIn(n3), FadeIn(yc), FadeIn(t3), run_time=0.5)
+        self.until_phrase("հավասարապես լավը չեն")
+        self.play(*pulse(half, t3, s=1.25), run_time=0.7)
+        self.finish_beat()
+        self.opp_bits = VGroup(n1, n2, n3, ya, yb, yc, half, even, t3)
+
+    def b_recipe(self):
+        self.beat("recipe")
+        r, step = 0.42, 1.15
+        xs, y1, y2 = [-1.15, 0.0, 1.15], 0.35, -1.45
+        mx = [x - step for x in xs]
+        ny, nm = tag("դուք", 28).move_to([-4.6, y1, 0]), tag("ես", 28).move_to([-4.6, y2, 0])
+        discs = [FaceDown(r, mark=str(k + 1)).move_to([x, y1, 0]) for k, x in enumerate(xs)]
+        slots = [empty_slot(r).move_to([x, y2, 0]) for x in mx]
+        self.play(FadeOut(self.opp_bits), FadeOut(self.two3), run_time=0.4)
+        self.play(FadeIn(ny), FadeIn(nm), *[FadeIn(d) for d in discs], *[FadeIn(s) for s in slots], run_time=0.5)
+        self.until_phrase("Ձեր առաջին երկու նետումը")
+        br = Brace(VGroup(*discs[:2]), UP, buff=0.1, color=INK)
+        self.play(FadeIn(br), run_time=0.4)
+        self.until_phrase("իմ հաջորդականության վերջում")
+        mine = [None] + [discs[k].copy() for k in range(2)]
+        self.play(*[mine[k + 1].animate.move_to([mx[k + 1], y2, 0]) for k in range(2)], run_time=0.7)
+        self.until_phrase("ձեր երկրորդ նետումի հակառակը")
+        self.play(FadeOut(br), *pulse(discs[1], s=1.25), run_time=0.5)
+        bar = VGroup(FaceDown(r, mark=""), tex(r"\overline{2}", 46)).move_to([mx[0], y2, 0])
+        fly = discs[1].copy()
+        self.play(fly.animate.move_to([mx[0], y2, 0]), run_time=0.5)
+        mine[0] = self.turn([fly], [bar])[0]
+        opp = tag("հակառակը", 22, MUTED).next_to(mine[0], DOWN, buff=0.15)
+        self.play(FadeIn(opp), run_time=0.3)
+        self.until_phrase("Դուք ասացիք ղուշ, գիր, ղուշ")
+        yours = self.turn(discs, [Coin(c, r) for c in "HTH"], run=0.5)
+        self.until_phrase("պահում եմ ղուշ, գիր")
+        mine[1], mine[2] = self.turn(mine[1:], [Coin(c, r) for c in "HT"], run=0.5)
+        self.until_phrase("սկզբում դնում եմ ղուշ")
+        mine[0] = self.turn([mine[0]], [Coin("T", r)], run=0.4)[0]
+        mine[0] = self.turn([mine[0]], [Coin("H", r)], run=0.4)[0]
+        self.play(FadeOut(opp), run_time=0.2)
+        self.until_phrase("ավարտվում է այնտեղ, որտեղից սկսվում է ձերը")
+        band = RoundedRectangle(corner_radius=0.2, width=step + 2 * r + 0.3, height=y1 - y2 + 2 * r + 0.3,
+                                stroke_width=0).set_fill(INK, 0.13).move_to([(xs[0] + xs[1]) / 2, (y1 + y2) / 2, 0])
+        band.set_z_index(-1)
+        self.play(FadeIn(band), run_time=0.6)
+        self.until_phrase("իմը կարող է արդեն պատրաստ լինել")
+        win = window_round(VGroup(*mine), buff=0.12)
+        ok = VGroup(check_mark(40), tag("մեկ նետում առաջ", 26)).arrange(RIGHT, buff=0.2).move_to([3.4, y2, 0])
+        gh = ghost("H", r).move_to(yours[2])
+        self.play(Create(win), FadeIn(ok), FadeOut(yours[2]), FadeIn(gh), run_time=0.6)
+        self.until_phrase("ավարտվի այնպես, ինչպես սկսվում է")
+        p, q = mine[0].get_bottom() + DOWN * 0.2, mine[2].get_bottom() + DOWN * 0.2
+        arc = ArcBetweenPoints(p, q, angle=1.2, color=INK, stroke_width=4)
+        ne = tex(r"\ne", 44).next_to(arc, DOWN, buff=0.1)
+        later = tag("ինչո՞ւ՝ ավելի ուշ", 24, MUTED).next_to(ne, DOWN, buff=0.12)
+        self.play(Create(arc), FadeIn(ne), run_time=0.6)
+        self.play(FadeIn(later), run_time=0.3)
+        self.finish_beat()
+        self.recipe_bits = VGroup(ny, nm, *slots, *yours[:2], gh, *mine, band, win, ok, arc, ne, later)
+
+    def b_table(self):
+        self.beat("table")
+        xs = [-4.45 + 1.45 * k for k in range(8)]
+        y1, y2 = 1.2, 0.55
+        self.play(FadeOut(self.recipe_bits), run_time=0.4)
+        ny, nm = tag("դուք", 24).move_to([-6.1, y1, 0]), tag("ես", 24).move_to([-6.1, y2, 0])
+        picks = [pattern(p, 0.2, 0.05).move_to([x, y1, 0]) for p, x in zip(ALL3, xs)]
+        reps = [pattern(reply(p), 0.2, 0.05).move_to([x, y2, 0]) for p, x in zip(ALL3, xs)]
+        self.play(FadeIn(ny), LaggedStart(*[FadeIn(p) for p in picks], lag_ratio=0.1), run_time=0.7)
+        self.play(FadeIn(nm), LaggedStart(*[FadeIn(p, shift=DOWN * 0.3) for p in reps], lag_ratio=0.15), run_time=1.0)
+        self.until_phrase("Երեք ղուշի դեմ")
+        base, hh, ax_x = -3.35, 2.75, -5.4
+        fr = window_round(VGroup(picks[0], reps[0]), buff=0.08)
+        axis = Line([ax_x, base, 0], [6.45, base, 0], color=MUTED, stroke_width=2.5)
+        yax = Line([ax_x, base, 0], [ax_x, base + hh + 0.1, 0], color=MUTED, stroke_width=2.5)
+        ticks = VGroup()
+        for v, s in ((0, "0"), (0.5, r"\tfrac12"), (1, "1")):
+            y = base + v * hh
+            ticks.add(Line([ax_x - 0.1, y, 0], [ax_x, y, 0], color=MUTED, stroke_width=2.5),
+                      tex(s, 30, MUTED).next_to([ax_x - 0.1, y, 0], LEFT, buff=0.1))
+        name = tag("ես հաղթում եմ", 22, MUTED)
+        name.move_to([-6.85 + name.width / 2, base + hh + 0.45, 0])
+        half = DashedLine([ax_x, base + hh / 2, 0], [6.45, base + hh / 2, 0], color=MUTED, stroke_width=2)
+        half.set_z_index(-1)
+        self.play(Create(fr), Create(axis), Create(yax), FadeIn(ticks), FadeIn(name), Create(half), run_time=0.7)
+        chance = [race(reply(p), p) for p in ALL3]
+        bars = [Rectangle(width=0.8, height=float(v) * hh, stroke_width=0).set_fill(MUTED, 1)
+                .move_to([x, base + float(v) * hh / 2, 0]) for v, x in zip(chance, xs)]
+        labs = [tex(rf"\tfrac{{{v.numerator}}}{{{v.denominator}}}", 38).next_to(b, UP, buff=0.08)
+                for v, b in zip(chance, bars)]
+
+        def grow(*ks):
+            return [a for k in ks for a in (GrowFromBottom(bars[k]), FadeIn(labs[k], shift=UP * 0.2))]
+
+        self.until_phrase("ութ խաղից յոթում")
+        self.play(*grow(0, 7), run_time=0.7)
+        self.until_phrase("չորսից երեքում")
+        self.play(*grow(1, 6), fr.animate.move_to(VGroup(picks[1], reps[1])), run_time=0.7)
+        self.until_phrase("երեքից երկուսում")
+        self.play(*grow(2, 3, 4, 5), FadeOut(fr), run_time=0.7)
+        self.until_phrase("Մնացած բոլոր պատասխանները ճշգրիտ հաշվել ենք")
+        marks = VGroup()
+        for p, x, v in zip(ALL3, xs, chance):
+            others = [race(o, p) for o in ALL3 if o not in (p, reply(p))]
+            assert len(others) == 6 and max(others) < v
+            for o in others:
+                y = base + float(o) * hh
+                marks.add(Line([x - 0.4, y, 0], [x + 0.4, y, 0], color=BG, stroke_width=3))
+        marks_l = tag("գծիկները՝ մյուս վեց պատասխանը", 22, MUTED).move_to([(xs[2] + xs[5]) / 2, -0.25, 0])
+        self.play(LaggedStart(*[Create(m) for m in marks], lag_ratio=0.03), FadeIn(marks_l), run_time=1.4)
+        self.until_phrase("միշտ լավագույնն է")
+        tops = VGroup(*[Line(b.get_corner(UP + LEFT), b.get_corner(UP + RIGHT), color=INK, stroke_width=6)
+                        for b in bars])
+        self.play(LaggedStart(*[Create(t) for t in tops], lag_ratio=0.08), run_time=0.8)
+        self.until_phrase("ձեր լավագույն ընտրություններն այս չորսն են")
+        box = RoundedRectangle(corner_radius=0.15, width=xs[5] - xs[2] + 1.36, height=1.5 - base + 0.1, color=INK,
+                               stroke_width=4).move_to([(xs[2] + xs[5]) / 2, (1.5 + base - 0.1) / 2, 0])
+        self.play(Create(box), run_time=0.7)
+        self.until_phrase("պարտվում են երեք խաղից երկուսում")
+        self.play(*pulse(*labs[2:6], s=1.4), run_time=0.8)
+        self.finish_beat()
+        self.picks = picks
+        self.table_bits = VGroup(ny, nm, *reps, axis, yax, ticks, name, half, *bars, *labs, marks, marks_l, tops, box)
+
+    def b_cycle(self):
+        self.beat("cycle")
+        self.until_phrase("ո՞ր հաջորդականությունն է լավագույնը")
+        spots = {"THH": (-2.9, 0.75), "HHT": (1.5, 0.75), "HTT": (1.5, -2.3), "TTH": (-2.9, -2.3)}
+        four = {p: pattern(p, 0.34, 0.08).move_to([*spots[p], 0]) for p in spots}
+        rest = [m for p, m in zip(ALL3, self.picks) if p not in spots]
+        qm = tex("?", 90).move_to([-0.7, -0.78, 0])
+        self.play(FadeOut(self.table_bits), *[FadeOut(m) for m in rest],
+                  *[ReplacementTransform(self.picks[ALL3.index(p)], four[p]) for p in spots], run_time=0.8)
+        self.play(FadeIn(qm, scale=1.5), run_time=0.3)
+
+        def beats(p, q, side):
+            a, b = four[p], four[q]
+            if side in ("top", "bottom"):
+                s, e = (a.get_right(), b.get_left()) if side == "top" else (a.get_left(), b.get_right())
+                lab = UP if side == "top" else DOWN
+            else:
+                s, e = (a.get_bottom(), b.get_top()) if side == "right" else (a.get_top(), b.get_bottom())
+                lab = RIGHT if side == "right" else LEFT
+            v = race(p, q)
+            arr = Arrow(s, e, buff=0.15, color=INK, stroke_width=5, max_tip_length_to_length_ratio=0.12)
+            return arr, tex(rf"\tfrac{{{v.numerator}}}{{{v.denominator}}}", 40).next_to(arr, lab, buff=0.1)
+
+        self.until_phrase("Գիր, ղուշ, ղուշը հաղթում է")
+        a1 = beats("THH", "HHT", "top")
+        self.play(Create(a1[0]), FadeIn(a1[1]), run_time=0.6)
+        self.until_phrase("սա հաղթում է ղուշ, գիր, գիրին")
+        a2 = beats("HHT", "HTT", "right")
+        self.play(Create(a2[0]), FadeIn(a2[1]), run_time=0.6)
+        self.until_phrase("սա՝ գիր, գիր, ղուշին")
+        a3 = beats("HTT", "TTH", "bottom")
+        self.play(Create(a3[0]), FadeIn(a3[1]), run_time=0.6)
+        self.until_phrase("իսկ սա նորից հաղթում է")
+        a4 = beats("TTH", "THH", "left")
+        self.play(Create(a4[0]), FadeIn(a4[1]), run_time=0.6)
+        self.until_phrase("ստացվում է շրջան")
+        none = VGroup(tag("լավագույնը", 28), tag("չկա", 28)).arrange(DOWN, buff=0.1).move_to(qm)
+        rps = VGroup(tag("քար", 26).move_to([5.1, 0.35, 0]), tag("մկրատ", 26).move_to([6.2, -1.75, 0]),
+                     tag("թուղթ", 26).move_to([4.0, -1.75, 0]))
+        ends = ((rps[0].get_corner(DOWN + RIGHT), rps[1].get_top()), (rps[1].get_left(), rps[2].get_right()),
+                (rps[2].get_top(), rps[0].get_corner(DOWN + LEFT)))
+        ar = VGroup(*[Arrow(s, e, buff=0.12, color=MUTED, stroke_width=4, max_tip_length_to_length_ratio=0.18)
+                      for s, e in ends])
+        self.play(FadeOut(qm), FadeIn(none), run_time=0.4)
+        self.play(FadeIn(rps), LaggedStart(*[Create(a) for a in ar], lag_ratio=0.4), run_time=0.9)
+        self.until_phrase("առաջինն ընտրելը թերություն")
+        t1 = tag("1-ին", 26, MUTED).next_to(self.you, RIGHT, buff=0.2)
+        t2 = tag("2-րդ՝ տեսնում է ձերը", 24).next_to(self.me, LEFT, buff=0.2)
+        self.play(shade(self.you), shade(self.yc), FadeIn(t1), FadeIn(t2), run_time=0.6)
+        self.finish_beat()
+        self.fade_all(keep=[self.head], run_time=0.6)
+
+
+    # ---------- waiting times
+
+    def b_conway(self):
+        self.beat("conway")
+        # a time line with the two years, which then shrinks to two plates at the top
+        tl = Arrow([-5.6, -0.6, 0], [5.8, -0.6, 0], buff=0, color=MUTED, stroke_width=5,
+                   max_tip_length_to_length_ratio=0.025)
+        big = []
+        for x, year, name, what in ((-2.9, "1969", "Ուոլթեր Փեննի", "խաղը"),
+                                    (2.6, "1974", "Մարտին Գարդներ", "Scientific American")):
+            big.append(VGroup(Dot([x, -0.6, 0], radius=0.13, color=INK), tex(year, 84).move_to([x, 0.35, 0]),
+                              tag(name, 32).move_to([x, -1.35, 0]), tag(what, 26, MUTED).move_to([x, -1.95, 0])))
+        self.play(Create(tl), run_time=0.5)
+        self.until_phrase("Ուոլթեր Փեննին")
+        self.play(FadeIn(big[0], shift=UP * 0.2), run_time=0.6)
+        self.until_phrase("Մարտին Գարդներն այն")
+        self.play(FadeIn(big[1], shift=UP * 0.2), run_time=0.6)
+        p1 = plate(tag("Ու. Փեննի, 1969՝ խաղը", 26)).move_to([-4.1, 2.45, 0])
+        p2 = plate(tag("Մ. Գարդներ, Scientific American, 1974", 26)).move_to([2.9, 2.45, 0])
+        self.until_phrase("Ջոն Քոնուեյը գտավ մի կանոն")
+        self.play(FadeOut(tl), *[FadeOut(b, target_position=p, scale=0.4) for b, p in zip(big, (p1, p2))],
+                  FadeIn(p1), FadeIn(p2), run_time=0.6)
+        p3 = plate(tag("Ջ. Քոնուեյ՝ կանոնը", 26)).move_to([-4.1, 0.75, 0])
+        r, st = 0.3, 0.72
+        x0 = -0.72
+        top = VGroup(*[Coin(c, r).move_to([x0 + k * st, 1.15, 0]) for k, c in enumerate("THH")])
+        bot = VGroup(*[Coin(c, r).move_to([x0 + k * st, 0.35, 0]) for k, c in enumerate("HHT")])
+        box = RoundedRectangle(corner_radius=0.15, width=4.6, height=1.9, color=MUTED, stroke_width=3)
+        box.move_to([x0 + st, 0.75, 0])
+        out = Arrow(box.get_right(), box.get_right() + RIGHT * 1.1, buff=0.1, color=INK, stroke_width=5)
+        odds = tex("3:1", 60).next_to(out, RIGHT, buff=0.2)
+        self.play(FadeIn(p3, shift=RIGHT * 0.3), Create(box), FadeIn(top), FadeIn(bot), run_time=0.6)
+        self.play(Create(out), FadeIn(odds), run_time=0.5)
+        self.until_phrase("որտեղ է մեկի վերջը նաև մյուսի սկիզբը")
+        self.play(bot.animate.shift(RIGHT * st), run_time=0.6)            # THH's last two = HHT's first two
+        m1 = window_round(VGroup(top[1], top[2], bot[0], bot[1]), buff=0.06)
+        self.play(Create(m1), run_time=0.35)
+        self.play(FadeOut(m1), bot.animate.shift(LEFT * 3 * st), run_time=0.8)   # HHT's last = THH's first
+        m2 = window_round(VGroup(top[0], bot[2]), buff=0.06)
+        self.play(Create(m2), run_time=0.35)
+        self.until_phrase("Գարդները գրել է")
+        quote = VGroup(tag("«Գաղափար չունեմ, թե ինչու է այն գործում։", 28),
+                       tag("Այն պարզապես տալիս է պատասխանը, ասես կախարդանքով,", 28),
+                       tag("ինչպես Քոնուեյի շատ այլ ալգորիթմներ»։", 28, MUTED),
+                       tag("Մարտին Գարդներ", 24, MUTED)).arrange(DOWN, buff=0.17)
+        qf = window_round(quote, color=MUTED, width=2.5, buff=0.25)
+        VGroup(quote, qf).move_to([0, -1.6, 0])
+        self.play(Create(qf), FadeIn(quote[0]), run_time=0.6)
+        self.until_phrase("Այն պարզապես տալիս է պատասխանը")
+        self.play(FadeIn(quote[1]), run_time=0.5)
+        self.until_phrase("ասես կախարդանքով")
+        self.play(FadeIn(quote[2]), FadeIn(quote[3]), soft_wiggle(odds, 1.35), run_time=0.9)
+        self.until_phrase("Որպեսզի հասկանանք")
+        gone = VGroup(p1, p2, p3, box, top, bot, m2, out, odds)
+        q_all = VGroup(qf, quote)
+        self.play(shade(q_all, 0.6), run_time=0.4)
+        self.until_phrase("ավելի պարզ հարցից")
+        first = tag("Նախ՝ մեկ հաջորդականություն, մենակ", 28)
+        mini = VGroup(*[FaceDown(0.2) for _ in range(5)]).arrange(RIGHT, buff=0.08)
+        VGroup(first, mini).arrange(RIGHT, buff=0.5).move_to([0, -3.35, 0])
+        self.play(FadeIn(first, shift=UP * 0.2), run_time=0.4)
+        self.until_phrase("միջինում որքա՞ն ենք սպասում")
+        w = window_round(mini[:2], buff=0.05)
+        self.play(FadeIn(mini), Create(w), run_time=0.4)
+        for k in range(1, 4):
+            self.play(w.animate.move_to(mini[k:k + 2]), run_time=0.35)
+        self.finish_beat()
+        self.conway_bits = VGroup(gone, q_all, mini, w)
+        self.first_line = first
+
+    def target(self, s, at):
+        """A framed target pattern (H H or H T) for the waiting beats."""
+        p = pattern(s, 0.36)
+        return VGroup(window_round(p, color=MUTED, width=2.5, buff=0.15), p).move_to(at)
+
+    def b_wait_ask(self):
+        self.beat("wait_ask")
+        self.play(FadeOut(self.conway_bits), self.first_line.animate.move_to([0, 2.55, 0]), run_time=0.6)
+        self.t_hh, self.t_ht = self.target("HH", [-5.6, 1.15, 0]), self.target("HT", [-5.6, -1.45, 0])
+        runs = []
+        for phrase_first, t, flips, y in ((True, self.t_hh, "HTTHH", 1.15), (False, self.t_ht, "TTHHT", -1.45)):
+            if phrase_first:
+                self.until_phrase("մինչև հայտնվի ղուշ, ղուշ")
+            else:
+                self.until_phrase("Հետո նույնն արեք ղուշ, գիր")
+            self.play(FadeIn(t, shift=RIGHT * 0.2), run_time=0.35)
+            st = Strip(5, y=y, step=0.68, r=0.28, x_left=-3.95)
+            coins = [st.coin(c, i) for i, c in enumerate(flips, 1)]
+            w = st.window(1, 2, buff=0.07)
+            self.play(FadeIn(coins[0], scale=1.3), run_time=0.16)
+            self.play(FadeIn(coins[1], scale=1.3), FadeIn(w), run_time=0.16)
+            for k in range(2, 5):
+                self.play(FadeIn(coins[k], scale=1.3), w.animate.move_to(st.window(k, k + 1, buff=0.07)), run_time=0.22)
+            if phrase_first:
+                self.until_phrase("հաշվեք նետումները")
+            nums = st.numbers(1, 5, size=22)
+            five = tag("5 նետում", 26).move_to([0.3, y, 0])
+            self.play(LaggedStart(*[FadeIn(n) for n in nums], lag_ratio=0.3), FadeIn(five), run_time=0.6)
+            runs.append(VGroup(*coins, w, nums, five))
+        self.until_phrase("մեկ քառորդ")
+        q1, q2 = [tex(r"\tfrac14", 44).next_to(t, DOWN, buff=0.15) for t in (self.t_hh, self.t_ht)]
+        self.play(FadeIn(q1), FadeIn(q2), run_time=0.4)
+        self.until_phrase("Ո՞ր սպասումն է միջինում ավելի երկար")
+        q = VGroup(tag("Միջինում ո՞րն ենք", 26), tag("ավելի երկար սպասում", 26)).arrange(DOWN, buff=0.1)
+        card, opts = predict_card(q, [tag("նույնքան", 26), pattern("HH", 0.24), pattern("HT", 0.24)], compact=True,
+                                  pause_lines=PAUSE, color=INK)
+        card.move_to([4.2, -0.5, 0])
+        self.show_card(card, opts, run=0.5)
+        self.until_phrase("Առաջին տարբերակ")
+        self.play(FadeIn(opts[0], shift=RIGHT * 0.2), run_time=0.4)
+        self.until_phrase("Երկրորդ՝")
+        self.play(FadeIn(opts[1], shift=RIGHT * 0.2), run_time=0.4)
+        self.until_phrase("Երրորդ՝")
+        self.play(FadeIn(opts[2], shift=RIGHT * 0.2), run_time=0.4)
+        self.until_phrase("Դադար տվեք և մտածեք")
+        self.play(*pulse(card[1][0]), run_time=0.6)
+        self.finish_beat()
+        self.ring(card, 6.0, color=INK)
+        self.card, self.opts = card, opts
+        self.wait_bits = VGroup(*runs, q1, q2, self.first_line)
+
+    # states of a wait: 'start', one step in, done
+
+    def state_row(self, last, y):
+        """Boxes 'start' -> H -> H+last with MUTED arrows; returns (boxes, arrows)."""
+        boxes = []
+        for x, c in ((-2.7, tag("սկիզբ", 26)), (0.55, Coin("H", 0.28)), (3.8, pattern("H" + last, 0.28))):
+            f = RoundedRectangle(corner_radius=0.15, width=1.55, height=0.95, color=MUTED, stroke_width=3)
+            boxes.append(VGroup(f, c.move_to(f)).move_to([x, y, 0]))
+        arrows = [Arrow(a.get_right(), b.get_left(), buff=0.08, color=MUTED, stroke_width=5,
+                        max_tip_length_to_length_ratio=0.13) for a, b in zip(boxes, boxes[1:])]
+        return boxes, arrows
+
+    def loop_over(self, box, side, color=MUTED):
+        """A loop arrow over a state box with the coin that causes it."""
+        a = CurvedArrow(box.get_top() + LEFT * 0.35 + UP * 0.05, box.get_top() + RIGHT * 0.35 + UP * 0.05, angle=-3.9,
+                        color=color, stroke_width=4, tip_length=0.16)
+        return a, Coin(side, 0.19).move_to(a.get_top() + UP * 0.27)
+
+    def b_wait_answer(self):
+        self.beat("wait_answer")
+        mark = right_mark(self.opts[1], color=INK)
+        self.play(Create(mark[0]), FadeIn(mark[1]), run_time=0.5)
+        self.until_phrase("միջինում վեց նետում")
+        self.drop_card(mark, self.wait_bits, run=0.4)
+        self.play(self.t_hh.animate.move_to([-5.7, 1.1, 0]), self.t_ht.animate.move_to([-5.7, -1.75, 0]), run_time=0.4)
+        self.n6 = tex("6", 60).next_to(self.t_hh, DOWN, buff=0.2)
+        self.n4 = tex("4", 60).next_to(self.t_ht, DOWN, buff=0.2)
+        self.play(FadeIn(self.n6, scale=1.4), run_time=0.3)
+        self.play(FadeIn(self.n4, scale=1.4), run_time=0.3)
+        self.until_phrase("Սկսենք ղուշ, գիր հաջորդականությունից")
+        y = -1.75
+        bx, ar = self.state_row("T", y)
+        self.play(LaggedStart(FadeIn(bx[0]), Create(ar[0]), FadeIn(bx[1]), Create(ar[1]), FadeIn(bx[2]),
+                              lag_ratio=0.4), run_time=1.2)
+        self.until_phrase("Սկզբում սպասում ենք ղուշի")
+        c1 = Coin("H", 0.2).next_to(ar[0], UP, buff=0.12)
+        l1, lc1 = self.loop_over(bx[0], "T")
+        dot = Dot(radius=0.11, color=INK).move_to(l1.get_start())
+        self.play(ar[0].animate.set_color(INK), FadeIn(c1), Create(l1), FadeIn(lc1), FadeIn(dot), run_time=0.6)
+        self.play(MoveAlongPath(dot, l1.copy()), run_time=0.7)
+        self.until_phrase("Նետումների կեսը ղուշ է")
+        h = tex(r"\tfrac12", 32).next_to(c1, RIGHT, buff=0.12)
+        self.play(FadeIn(h), dot.animate.move_to(bx[1].get_corner(UP + LEFT) + RIGHT * 0.2 + DOWN * 0.02), run_time=0.6)
+        self.until_phrase("դա տևում է երկու նետում")
+        t1 = VGroup(tag("միջինում", 22), tag("2 նետում", 22)).arrange(DOWN, buff=0.07).next_to(ar[0], DOWN, buff=0.15)
+        w = tex(r"w=1+\tfrac12 w,\ \ w=2", 30, MUTED).next_to(t1, DOWN, buff=0.22)
+        self.play(FadeIn(t1), FadeIn(w), run_time=0.5)
+        self.until_phrase("Հետո սպասում ենք գիրի")
+        c2 = Coin("T", 0.2).next_to(ar[1], UP, buff=0.12)
+        self.play(ar[1].animate.set_color(INK), FadeIn(c2), run_time=0.5)
+        self.until_phrase("ևս երկու նետում")
+        t2 = VGroup(tag("միջինում", 22), tag("2 նետում", 22)).arrange(DOWN, buff=0.07).next_to(ar[1], DOWN, buff=0.15)
+        self.play(FadeIn(t2), run_time=0.4)
+        self.until_phrase("եկած ղուշը չի խանգարում")
+        l2, lc2 = self.loop_over(bx[1], "H")
+        self.play(Create(l2), FadeIn(lc2), dot.animate.move_to(l2.get_start()), run_time=0.5)
+        self.play(MoveAlongPath(dot, l2.copy()), run_time=0.7)
+        self.until_phrase("մնում ենք մեկ քայլ առաջ")
+        self.play(*pulse(bx[1], s=1.2), run_time=0.6)
+        self.until_phrase("Երկու գումարած երկու")
+        s = tex("2+2=4", 44).move_to([5.8, y, 0])
+        self.play(FadeIn(s, shift=LEFT * 0.2), *pulse(self.n4, s=1.4), run_time=0.7)
+        self.finish_beat()
+        self.low_loop = VGroup(l2, lc2)
+        self.low_row = VGroup(*bx, *ar, c1, l1, lc1, h, t1, w, c2, t2, s)
+        self.mdot = dot
+
+    def b_wait_hh(self):
+        self.beat("wait_hh")
+        y = 1.1
+        bx, ar = self.state_row("H", y)
+        self.play(FadeOut(self.mdot), LaggedStart(FadeIn(bx[0]), Create(ar[0]), FadeIn(bx[1]), Create(ar[1]),
+                                                  FadeIn(bx[2]), lag_ratio=0.3), run_time=0.9)
+        self.until_phrase("Առաջին ղուշին նորից սպասում ենք")
+        c1 = Coin("H", 0.2).next_to(ar[0], UP, buff=0.12)
+        l1, lc1 = self.loop_over(bx[0], "T")
+        t1 = tag("2 նետում", 22).next_to(ar[0], DOWN, buff=0.12)
+        self.play(ar[0].animate.set_color(INK), FadeIn(c1), Create(l1), FadeIn(lc1), FadeIn(t1), run_time=0.7)
+        self.until_phrase("հաջորդ նետումը որոշիչ է")
+        dot = Dot(radius=0.11, color=INK).move_to(bx[1].get_bottom())
+        self.play(FadeIn(dot), *pulse(bx[1], s=1.2), run_time=0.6)
+        self.until_phrase("ղուշ, և պատրաստ է")
+        c2 = Coin("H", 0.2).next_to(ar[1], UP, buff=0.12)
+        t2 = tag("1 նետում", 22).next_to(ar[1], DOWN, buff=0.12)
+        self.play(ar[1].animate.set_color(INK), FadeIn(c2), FadeIn(t2), run_time=0.5)
+        self.until_phrase("գիր, և վերադառնում ենք սկզբին")
+        back = CurvedArrow(bx[1].get_bottom() + DOWN * 0.08, bx[0].get_bottom() + DOWN * 0.08, angle=-1.25, color=RED,
+                           stroke_width=6, tip_length=0.2)
+        ct = Coin("T", 0.2).move_to(back.get_bottom() + DOWN * 0.02)
+        self.play(Create(back), FadeIn(ct), run_time=0.5)
+        self.play(MoveAlongPath(dot, back.copy()), *pulse(self.low_loop, s=1.2), run_time=0.8)
+        self.until_phrase("մեկ փորձը միջինում արժե երեք նետում")
+        br = Brace(Line(ar[0].get_left(), ar[1].get_right()), UP, buff=0.65, color=INK)
+        s3 = tex("2+1=3", 40).next_to(br, UP, buff=0.08)
+        self.play(FadeIn(br), FadeIn(s3), run_time=0.5)
+        self.until_phrase("փորձերի կեսն անհաջող է")
+        hr = tex(r"\tfrac12", 34, RED).next_to(ct, DOWN, buff=0.06)
+        self.play(FadeIn(hr, scale=1.3), run_time=0.4)
+        self.until_phrase("միջինում պետք է երկու փորձ")
+        p = VGroup(tex(r"2\cdot 3=6", 44), tag("փորձ · նետում", 22, MUTED), tex(r"w=3+\tfrac12 w", 32, MUTED))
+        p.arrange(DOWN, buff=0.16).move_to([5.85, y - 0.1, 0])
+        self.play(FadeIn(p, shift=LEFT * 0.2), run_time=0.5)
+        self.until_phrase("այսինքն՝ վեց նետում")
+        sim = tag("սիմուլյացիա, 10 000-ական փորձ՝ մոտ 6,04 և 3,98 նետում", 22, MUTED).move_to([2.6, -3.5, 0])
+        self.play(*pulse(self.n6, s=1.4), FadeIn(sim), run_time=0.7)
+        self.finish_beat()
+        self.fade_all(keep=[self.head], run_time=0.5)
+
+    def b_clumps(self):
+        self.beat("clumps")
+        s = STREAM[5:29]
+        assert s == "TTTTHTHTHHTHTHHHHTTTTTHH"
+        st = Strip(24, y=0.0, step=0.54, r=0.235)
+        coins = [st.coin(c, i) for i, c in enumerate(s, 1)]
+
+        def bracket(end, up, level=0):
+            y = st.y + (0.4 + 0.2 * level) * (1 if up else -1)
+            a, b = st.pos(end - 1), st.pos(end)
+            d = 0.1 * (-1 if up else 1)
+            m = VMobject(color=INK, stroke_width=4)
+            m.set_points_as_corners([[a[0] - 0.12, y + d, 0], [a[0] - 0.12, y, 0], [b[0] + 0.12, y, 0],
+                                     [b[0] + 0.12, y + d, 0]])
+            return m
+
+        hh_e = [i + 2 for i in range(23) if s[i:i + 2] == "HH"]
+        ht_e = [i + 2 for i in range(23) if s[i:i + 2] == "HT"]
+        assert hh_e == [10, 15, 16, 17, 24] and ht_e == [6, 8, 11, 13, 18]
+        ub = {e: bracket(e, True, 1 if e == 16 else 0) for e in hh_e}
+        lb = {e: bracket(e, False) for e in ht_e}
+        ln = VGroup(pattern("HH", 0.3), tag("5 անգամ", 30)).arrange(RIGHT, buff=0.25).move_to([-4.9, 1.6, 0])
+        lt = VGroup(pattern("HT", 0.3), tag("5 անգամ", 30)).arrange(RIGHT, buff=0.25).move_to([-4.9, -1.6, 0])
+        self.play(LaggedStart(*[FadeIn(c) for c in coins], lag_ratio=0.05), run_time=0.9)
+        self.play(*[Create(b) for b in (*ub.values(), *lb.values())], FadeIn(ln), FadeIn(lt), run_time=0.7)
+        self.until_phrase("Ղուշ, ղուշի վերջը կարող է լինել")
+        self.play(LaggedStart(*pulse(ub[15], ub[16], ub[17], s=1.35), lag_ratio=0.5), run_time=1.5)
+        self.until_phrase("իրար հետևից չորս ղուշի մեջ")
+        fr = window_round(VGroup(*coins[13:17]), buff=0.07)
+        ft = tag("մեկ խմբում՝ 3", 26).move_to([st.pos(15)[0] + 0.27, st.y + 1.1, 0])
+        self.play(Create(fr), FadeIn(ft), run_time=0.6)
+        self.until_phrase("այն հայտնվում է խմբերով")
+        hulls = VGroup(*[RoundedRectangle(corner_radius=0.2, width=(b - a) * 0.54 + 0.62, height=1.35, stroke_width=0)
+                         .set_fill(INK, 0.14).move_to([(st.pos(a)[0] + st.pos(b)[0]) / 2, st.y + 0.1, 0])
+                         for a, b in ((9, 10), (14, 17), (23, 24))])
+        hulls.set_z_index(-1)
+        self.play(FadeIn(hulls), run_time=0.6)
+        self.until_phrase("երկար դադարներ")
+        gaps = VGroup()
+        for a, b, n in ((10, 14, 3), (17, 23, 5)):
+            yy = st.y + 0.62
+            g = DoubleArrow([st.pos(a)[0] + 0.33, yy, 0], [st.pos(b)[0] - 0.33, yy, 0], buff=0, color=MUTED,
+                            stroke_width=4, tip_length=0.16)
+            gaps.add(g, tex(str(n), 34).next_to(g, UP, buff=0.1))
+        self.play(FadeIn(gaps), run_time=0.6)
+        self.until_phrase("Ղուշ, գիրի վերջը երբեք նոր սկիզբ չէ")
+        self.play(LaggedStart(*pulse(*[lb[e] for e in ht_e], s=1.5), lag_ratio=0.35), run_time=1.5)
+        self.until_phrase("այն հայտնվում է ցրված")
+        ticks = VGroup(*[Triangle(color=INK, stroke_width=0).set_fill(INK, 1).scale(0.09)
+                         .move_to([st.pos(e)[0], st.y - 0.62, 0]) for e in ht_e])
+        self.play(LaggedStart(*[FadeIn(t, shift=UP * 0.15) for t in ticks], lag_ratio=0.2), run_time=0.8)
+
+        self.until_phrase("Երեք նետումի դեպքում նույնն է")
+        self.play(*[FadeOut(m) for m in (*coins, *ub.values(), *lb.values(), ln, lt, fr, ft, hulls, gaps, ticks)],
+                  run_time=0.4)
+        xs, ax_x, base, sc = [-4.45 + 1.45 * k for k in range(8)], -5.4, -2.7, 4.2 / 16
+        axis = Line([ax_x, base, 0], [6.45, base, 0], color=MUTED, stroke_width=2.5)
+        yax = Line([ax_x, base, 0], [ax_x, base + 16 * sc + 0.1, 0], color=MUTED, stroke_width=2.5)
+        tk = VGroup()
+        for v in (0, 4, 8, 12, 16):
+            yy = base + v * sc
+            tk.add(Line([ax_x - 0.1, yy, 0], [ax_x, yy, 0], color=MUTED, stroke_width=2.5),
+                   tex(str(v), 30, MUTED).next_to([ax_x - 0.1, yy, 0], LEFT, buff=0.1))
+        name = tag("միջինում քանի՞ նետում ենք սպասում", 24, MUTED)
+        name.move_to([-6.2 + name.width / 2, base + 16 * sc + 0.5, 0])
+        pats = [pattern(p, 0.19, 0.05).move_to([x, base - 0.38, 0]) for p, x in zip(ALL3, xs)]
+        waits = [sum(2 ** k for k in range(1, 4) if p[-k:] == p[:k]) for p in ALL3]
+        assert waits == [14, 8, 10, 8, 8, 10, 8, 14]
+        bars = [Rectangle(width=0.8, height=w * sc, stroke_width=0).set_fill(MUTED, 1)
+                .move_to([x, base + w * sc / 2, 0]) for w, x in zip(waits, xs)]
+        labs = [tex(str(w), 40).next_to(b, UP, buff=0.1) for w, b in zip(waits, bars)]
+        self.play(Create(axis), Create(yax), FadeIn(tk), FadeIn(name), *[FadeIn(p) for p in pats], run_time=0.6)
+
+        def grow(v):
+            return [a for w, b, l in zip(waits, bars, labs) if w == v for a in (GrowFromBottom(b), FadeIn(l))]
+
+        self.until_phrase("երեք ղուշին միջինում սպասում ենք")
+        self.play(*pulse(pats[0], s=1.5), run_time=0.7)
+        self.until_phrase("տասնչորս նետում")
+        self.play(*grow(14), run_time=0.7)
+        self.until_phrase("ղուշ, գիր, ղուշին՝ տասը")
+        self.play(*grow(10), run_time=0.7)
+        self.until_phrase("որոնց վերջը սկիզբ չէ՝ ութ")
+        self.play(*grow(8), run_time=0.7)
+        self.finish_beat()
+        self.wait_chart = VGroup(axis, yax, tk, name, *pats, *bars, *labs)
+        self.wait_labs = labs
+
+    # ---------- the fair casino
+
+    def fair_bet(self, size=1.0):
+        """1 with a ghost coin, two arrows to 2 and 0, one half each. Parts: stake, up, down."""
+        stake = VGroup(tex("1", 50), ghost("H", 0.26)).arrange(RIGHT, buff=0.15)
+        two, zero = tex("2", 50), tex("0", 50, RED)
+        two.move_to(stake.get_right() + RIGHT * 1.7 + UP * 0.55)
+        zero.move_to(stake.get_right() + RIGHT * 1.7 + DOWN * 0.55)
+        ups = []
+        for t, d in ((two, UP), (zero, DOWN)):
+            a = Arrow(stake.get_right(), t.get_left(), buff=0.15, color=MUTED, stroke_width=4,
+                      max_tip_length_to_length_ratio=0.14)
+            ups.append(VGroup(a, tex(r"\tfrac12", 30, MUTED).move_to(a.get_center() + d * 0.36), t))
+        return VGroup(stake, *ups).scale(size)
+
+    def gambler_at(self, st, j, amount=1, h=1.15, size=56, dy=1.45):
+        return Gambler(amount, h=h, size=size).move_to(st.pos(j) + UP * dy)
+
+    def set_money(self, g, amount):
+        """Animation: the gambler's money changes in place."""
+        new = g.money_to(amount)
+        return Transform(g.money, new)
+
+    def till(self, name, value, y):
+        """One line of the casino's till: a label and a number."""
+        n = tag(name, 26)
+        v = tex(value, 44)
+        row = VGroup(n, v).arrange(RIGHT, buff=0.25)
+        return row.move_to([-6.5 + row.width / 2, y, 0])
+
+    def b_casino(self):
+        self.beat("casino")
+        self.play(*pulse(*self.wait_labs, s=1.3), run_time=0.8)
+        self.until_phrase("կազինո, որտեղ ամեն խաղադրույք արդար է")
+        self.play(FadeOut(self.wait_chart), run_time=0.4)
+        self.c_head = tag("Արդար կազինո", 32).move_to([-4.9, 2.4, 0])
+        self.fb = self.fair_bet(2.0).move_to([0, -0.6, 0])
+        self.play(FadeIn(self.c_head, shift=RIGHT * 0.3), FadeIn(self.fb), run_time=0.6)
+        self.until_phrase("ձեր գումարը կկրկնապատկվի")
+        self.play(*pulse(self.fb[1], s=1.25), run_time=0.7)
+        self.until_phrase("այն կկորչի")
+        self.play(*pulse(self.fb[2], s=1.25), run_time=0.7)
+        self.until_phrase("ներս է մտնում նոր խաղացող")
+        self.cst = Strip(3, y=-1.55, step=2.1, r=0.5, x_left=-2.6)
+        self.c_slots = [empty_slot(0.5).move_to(self.cst.pos(i)) for i in (1, 2, 3)]
+        g = self.gambler_at(self.cst, 1)
+        g.money.set_opacity(0)
+        self.play(self.fb.animate.scale(0.5).move_to([4.6, 1.95, 0]), *[FadeIn(s) for s in self.c_slots],
+                  run_time=0.5)
+        self.play(FadeIn(g, shift=RIGHT * 2.2), run_time=0.7)
+        self.until_phrase("մեկ դրամով")
+        self.play(g.money.animate.set_opacity(1), run_time=0.4)
+        self.until_phrase("խաղադրույք է անում որևէ հաջորդականության վրա")
+        blanks = VGroup(*[FaceDown(0.32) for _ in range(2)]).arrange(RIGHT, buff=0.14)
+        self.c_frame = window_round(blanks, color=MUTED, width=2.5, buff=0.16)
+        VGroup(self.c_frame, blanks).next_to(self.c_head, DOWN, buff=0.3)
+        self.play(Create(self.c_frame), FadeIn(blanks), run_time=0.5)
+        self.until_phrase("տառ առ տառ")
+        self.play(LaggedStart(*pulse(*blanks, s=1.3), lag_ratio=0.7), run_time=1.0)
+        self.until_phrase("ամեն անգամ դնելով իր ամբողջ գումարը")
+        self.play(*pulse(g.money, s=1.6), run_time=0.7)
+        self.finish_beat()
+        self.g1, self.blanks = g, blanks
+
+    def bet_coin(self, g, side):
+        """The letter a gambler bets on next: a ghost coin to the right of his money."""
+        return ghost(side, 0.3).next_to(g.money, RIGHT, buff=0.14)
+
+    def b_casino_play(self):
+        self.beat("casino_play")
+        st, g1 = self.cst, self.g1
+        self.until_phrase("Վերցնենք ղուշ, ղուշ")
+        self.c_pat = VGroup(*self.turn(self.blanks, [Coin("H", 0.32) for _ in range(2)]))
+        b1 = self.bet_coin(g1, "H")
+        self.until_phrase("Առաջին խաղացողը դնում է ղուշի վրա")
+        tin = self.till("կազինոն ստացել է՝", "1", -2.75)
+        self.play(FadeIn(b1, scale=1.4), FadeIn(tin), run_time=0.5)
+        self.until_phrase("գալիս է գիր")
+        f1 = st.coin("T", 1)
+        self.play(FadeIn(f1, scale=1.4), FadeOut(self.c_slots[0]), run_time=0.35)
+        self.until_phrase("նա դուրս է")
+        x1 = cross_on(g1[0])
+        self.play(self.set_money(g1, 0), FadeOut(b1), Create(x1), run_time=0.4)
+        out1 = VGroup(g1, x1)
+        self.play(shade(out1, 0.5), run_time=0.3)
+
+        def count(n):
+            new = tex(str(n), 44).move_to(tin[1])
+            return Transform(tin[1], new)
+
+        self.until_phrase("Երկրորդը դնում է ղուշի վրա")
+        g2 = self.gambler_at(st, 2)
+        b2 = self.bet_coin(g2, "H")
+        self.play(FadeIn(g2, shift=RIGHT * 1.5), FadeIn(b2, shift=RIGHT * 1.5), count(2), run_time=0.5)
+        self.until_phrase("և շահում՝ երկու դրամ")
+        f2 = st.coin("H", 2)
+        self.play(FadeIn(f2, scale=1.4), FadeOut(self.c_slots[1]), run_time=0.3)
+        self.play(self.set_money(g2, 2), FadeOut(b2), run_time=0.4)
+        self.until_phrase("ներս է մտնում երրորդ խաղացողը")
+        g3 = self.gambler_at(st, 3)
+        b3 = self.bet_coin(g3, "H")
+        self.play(FadeIn(g3, shift=RIGHT * 1.5), FadeIn(b3, shift=RIGHT * 1.5), count(3), run_time=0.5)
+        self.until_phrase("իր երկու դրամը նորից դնում է ղուշի վրա")
+        b2 = self.bet_coin(g2, "H")
+        self.play(FadeIn(b2, scale=1.4), *pulse(self.c_pat[1], s=1.3), run_time=0.5)
+        self.until_phrase("Ղուշ. երկրորդն այժմ ունի չորս")
+        f3 = st.coin("H", 3)
+        self.play(FadeIn(f3, scale=1.4), FadeOut(self.c_slots[2]), run_time=0.3)
+        self.play(self.set_money(g2, 4), FadeOut(b2), run_time=0.4)
+        self.until_phrase("իսկ երրորդը՝ երկու")
+        self.play(self.set_money(g3, 2), FadeOut(b3), run_time=0.4)
+        self.until_phrase("Ղուշ, ղուշը հայտնվեց")
+        w = st.window(2, 3, buff=0.12)
+        ok = check_mark(44).next_to(w, RIGHT, buff=0.15)
+        self.play(Create(w), FadeIn(ok), run_time=0.5)
+        self.until_phrase("խաղը կանգ է առնում")
+        self.play(*pulse(tin, s=1.15), run_time=0.6)
+        self.finish_beat()
+        self.tin = tin
+        self.g_money = (g2, g3)
+        self.game_flips = VGroup(f1, f2, f3)
+        self.game_rest = VGroup(out1, w, ok)
+
+    def b_casino_pay(self):
+        self.beat("casino_pay")
+        self.until_phrase("ամեն նետումի համար վերցրել է մեկ դրամ")
+        self.play(LaggedStart(*pulse(*self.game_flips, s=1.25), lag_ratio=0.5), run_time=1.0)
+        self.play(*pulse(self.tin[1], s=1.4), run_time=0.5)
+        self.until_phrase("Վճարում է չորս գումարած երկու")
+        tout = self.till("կազինոն վճարում է՝", "4+2=6", -3.4)
+        g2, g3 = self.g_money
+        c4, c2 = g2.money.copy(), g3.money.copy()
+        self.play(FadeIn(tout[0]), c4.animate.move_to(tout[1][0][0]).scale(0.8), c2.animate.move_to(tout[1][0][2]).scale(0.8),
+                  run_time=0.6)
+        self.remove(c4, c2)
+        self.play(FadeIn(tout[1]), run_time=0.3)
+        lx = [3.75, 5.05, 6.3]                                    # ledger columns
+        self.l_head = VGroup(tag("նետում", 24, MUTED).move_to([lx[1], 0.2, 0]),
+                             tag("վճար", 24, MUTED).move_to([lx[2], 0.2, 0]))
+        rows = [VGroup(tag(f"խաղ {k}", 24).move_to([lx[0], 0.2 - 0.55 * k, 0]),
+                       tex(str(len(r)), 40).move_to([lx[1], 0.2 - 0.55 * k, 0]),
+                       tex("6", 40).move_to([lx[2], 0.2 - 0.55 * k, 0])) for k, r in enumerate(HH_RUNS, 1)]
+        self.play(FadeIn(self.l_head), FadeIn(rows[0]), run_time=0.4)
+
+        self.until_phrase("ամեն խաղում վճարում է հենց վեց")
+        self.play(FadeOut(VGroup(self.game_flips, self.game_rest)), FadeOut(g2), FadeOut(g3),
+                  FadeOut(self.tin), FadeOut(tout), run_time=0.3)
+        for k in (1, 2):
+            run = HH_RUNS[k]
+            st = Strip(len(run), y=-1.45, step=0.94, r=0.38, x_left=-6.35 if k == 2 else -2.6)
+            coins, gs = [], []
+            for j, c in enumerate(run, 1):
+                g = self.gambler_at(st, j, h=0.85, size=42, dy=1.08)
+                f = st.coin(c, j)
+                gs.append(g)
+                coins.append(f)
+                self.add(g, f)
+                anims = []
+                for i, gg in enumerate(gs, 1):
+                    hist = money(run[:j], "HH", i)
+                    now = hist[-1]
+                    if now != gg.amount:
+                        anims.append(self.set_money(gg, now))
+                self.play(FadeIn(f, scale=1.2), *anims, run_time=0.2)
+            assert [g.amount for g in gs if g.amount] == [4, 2]
+            self.play(FadeIn(rows[k], shift=LEFT * 0.2), run_time=0.3)
+            if k == 1:
+                self.play(*[FadeOut(m) for m in (*coins, *gs)], run_time=0.2)
+        self.until_phrase("գումար ունի միայն այն խաղացողը")
+        rings = VGroup(*[window_round(gs[i], buff=0.07) for i in (8, 9)])
+        self.play(Create(rings), run_time=0.5)
+        self.until_phrase("շահել է բոլոր խաղադրույքները")
+        zeros = VGroup(*gs[:8])
+        self.play(shade(zeros, 0.6), run_time=0.5)
+        self.until_phrase("Երկու նետում առաջ եկածը")
+        b9 = Brace(VGroup(coins[8], coins[9]), DOWN, buff=0.1, color=INK)
+        n9 = tex("4", 44).next_to(b9, DOWN, buff=0.08)
+        self.play(FadeIn(b9), *pulse(gs[8], s=1.2), run_time=0.5)
+        self.play(FadeIn(n9), run_time=0.3)
+        self.until_phrase("Վերջին նետումից առաջ եկածը")
+        b10 = Brace(coins[9], DOWN, buff=0.1, color=INK)
+        n10 = tex("2", 44).next_to(b10, DOWN, buff=0.08)
+        self.play(ReplacementTransform(b9, b10), FadeOut(n9), *pulse(gs[9], s=1.2), run_time=0.5)
+        self.play(FadeIn(n10), run_time=0.3)
+        self.until_phrase("Ավելի վաղ եկածներից յուրաքանչյուրը պարտվել է")
+        hist = VGroup(tex("1", 38), tex(r"\to", 34, MUTED), tex("2", 38), tex(r"\to", 34, MUTED), tex("0", 38, RED))
+        hist.arrange(RIGHT, buff=0.12).next_to(gs[4], UP, buff=0.18)
+        five = gs[4].copy()
+        for part in (five[0][0], five[0][1]):
+            part.set_stroke(opacity=1).set_fill(opacity=1)
+        five.money.set_opacity(1)
+        self.play(FadeOut(VGroup(b10, n10)), FadeIn(five), FadeIn(hist), run_time=0.5)
+        self.until_phrase("եթե նա երկու անգամ շահած լիներ")
+        gh = ghost("H", 0.38).next_to(coins[5], DOWN, buff=0.16)
+        dash = DashedVMobject(window_round(VGroup(coins[4].copy().match_y(gh), gh), color=MUTED, buff=0.07),
+                              num_dashes=30)
+        f5 = Coin("H", 0.38).match_y(gh).match_x(coins[4])
+        self.play(FadeIn(f5), FadeIn(gh), Create(dash), run_time=0.6)
+        self.until_phrase("արդեն կանգ կառներ")
+        x = cross_on(VGroup(f5, gh))
+        self.play(Create(x), run_time=0.5)
+        self.finish_beat()
+        self.ledger = VGroup(self.l_head, *rows)
+        self.ten = VGroup(*coins, *gs, rings, five, hist, gh, dash, f5, x)
+
+
+def plate(mob):
+    """A name plate: text in a MUTED frame."""
+    return VGroup(window_round(mob, color=MUTED, width=2.5, buff=0.17), mob)
 
 
 def Indicate_rows(rows):

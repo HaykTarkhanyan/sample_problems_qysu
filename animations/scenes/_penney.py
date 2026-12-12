@@ -234,7 +234,8 @@ class NameCard(VGroup):
 class Gambler(VGroup):
     """A neutral figure (head and body in MUTED outline) with its money as a number above the head."""
 
-    def __init__(self, amount=1, h=0.55):
+    def __init__(self, amount=1, h=0.55, size=30):
+        self.size = size
         head = Circle(radius=h * 0.18, color=INK, stroke_width=2.5).set_fill(BG, 1)
         body = RoundedRectangle(corner_radius=h * 0.12, width=h * 0.5, height=h * 0.5, color=MUTED,
                                 stroke_width=2.5).set_fill(BG, 1)
@@ -245,7 +246,7 @@ class Gambler(VGroup):
         super().__init__(fig, self.money)
 
     def _money(self, amount):
-        return tex(str(amount), 30, RED if amount == 0 else INK)
+        return tex(str(amount), self.size, RED if amount == 0 else INK)
 
     def money_to(self, amount):
         """A new money label in the old one's place (the scene transforms self.money into it, then calls
