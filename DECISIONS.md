@@ -2,6 +2,27 @@
 
 Newest first. Superseded entries stay, marked as such.
 
+## 47. Standalone videos go to umath as Unlisted, with a hook thumbnail; V1 uploaded as `XEu--R7hrDo`
+
+- **Date / status:** 2026-12-12, active (owner: "pls create nice thumbail real nice and clickuble also pls upload to
+  yotuub umath using pw and set chapters and descroptipon mention veritastium video as well").
+- **Decision:** the standalone videos follow the umath route of #37 (Studio upload in Playwright, finished as Unlisted,
+  not made for kids; description and thumbnail through `timestamp_generation_agentic/scripts/yt_publish.py --channel
+  umath`, read back through the API), but with their own title style (the problem's name, then the hook) and a hook
+  thumbnail from `standalone_videos/make_thumbnail.py` (a struck-out 'before', one huge number, a short question, a
+  picture from the video on the right) instead of the course card. No playlist yet. Description: summary, «⏳ Թեմաներ»
+  with chapters grouped from the beat starts (each at least 10 s, sub-steps indented), credit to the source video in
+  English (Veritasium, «The Riddle That Seems Impossible Even If You Know The Answer»), the problem's authors, the AI
+  voice line. Kept in `animations/youtube/<key>.txt`.
+- **Why:** these videos compete for clicks outside a course, so the thumbnail has to state the surprise (~0% struck
+  out, 31% huge); Unlisted lets the owner watch the uploaded version before anyone else (#37's reason). Read back on
+  2026-12-12: title and description identical to the file, Unlisted, HD, 16:41, maxres thumbnail, 28 chapters parsed
+  on the watch page.
+- **Alternatives rejected:** the course thumbnail (series, topic, plot strip: reads as a lecture); Public at once (no
+  chance to check the processed upload); typing the description in Studio (the API text is exact and checkable).
+- **What would change this:** a series playlist once there are two or three standalone videos; the owner switching
+  to Public on upload.
+
 ## 46. Overlaps in videos are found by a check in HouseScene, run without rendering (`layout_check.py`)
 
 - **Date / status:** 2026-12-12, active (owner, after five drafts of the 100 prisoners video: "pls try to update our
