@@ -12,6 +12,18 @@ Same pipeline as the discrete series (`animations/`, DECISIONS #42).
 | `CODEX_IDEAS.md` | Codex's raw brainstorm (30 ideas, gpt-6-astra, web search), kept as written |
 | `codex_prompt.md` | the brief Codex got |
 
+## Who does what for a new video (owner, 2026-12-12)
+
+1. **Claude plans:** picks the content and the story, checks the facts and every number (`<folder>/check_plan_numbers.py`)
+   and writes a short brief (`<folder>/BRIEF.md`).
+2. **A Fable agent writes the script only:** what is said, and what happens on screen at each line (the narration and
+   the on-screen events, each tied to a phrase of the narration). Nothing else: no layout coordinates, helper lists,
+   length budget tables or number checks; those stay with Claude. (V20, 2026-12-12: the brief asked Fable for the
+   whole V1-style PLAN.md, and after 30 minutes it had only the narration; the owner: "i meant fable writes the plan
+   like the script of what to say when and what to do when, not the whole video".)
+3. **Codex reviews the script** (unbiased brief: the files, the owner's rules and sources, never Claude's findings).
+4. **Claude implements:** layout, helpers, the Armenian narration (style guide), the scene, drafts, voice, render.
+
 ## Planner (what is next, and where each video stands)
 
 `python standalone_videos/tracker.py` (from the repo root) opens http://127.0.0.1:8791: a board of every idea and

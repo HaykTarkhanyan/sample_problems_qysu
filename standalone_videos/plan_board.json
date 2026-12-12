@@ -4,9 +4,14 @@
   "V1": {
    "priority": 1,
    "next_step": "On umath as Unlisted (XEu--R7hrDo, 12 Dec): switch to Public in Studio when happy"
+  },
+  "V20": {
+   "priority": 2,
+   "next_step": "Plan: Fable writes PLAN.md from BRIEF.md, then a Codex review, then the build"
   }
  },
  "release": [
-  "V1"
+  "V1",
+  "V20"
  ]
 }
