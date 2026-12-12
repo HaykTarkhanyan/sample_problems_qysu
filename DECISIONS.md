@@ -5,7 +5,10 @@ Newest first. Superseded entries stay, marked as such.
 ## 47. Standalone videos go to umath as Unlisted, with a hook thumbnail; V1 uploaded as `XEu--R7hrDo`
 
 - **Date / status:** 2026-12-12, active (owner: "pls create nice thumbail real nice and clickuble also pls upload to
-  yotuub umath using pw and set chapters and descroptipon mention veritastium video as well").
+  yotuub umath using pw and set chapters and descroptipon mention veritastium video as well"). Revisited the same
+  night: from four thumbnails and eight titles (`standalone_videos/prisoners_100/thumbnail_options.html`, made by
+  `thumbnail_options.py`) the owner picked T4, the viewer's question «Կգտնե՞ք Ձեր համարը» over the room of boxes, and
+  title N3 «Գրեթե անհնարինից՝ 31%. հարյուր բանտարկյալների խնդիրը»; both set through the API and read back in Studio.
 - **Decision:** the standalone videos follow the umath route of #37 (Studio upload in Playwright, finished as Unlisted,
   not made for kids; description and thumbnail through `timestamp_generation_agentic/scripts/yt_publish.py --channel
   umath`, read back through the API), but with their own title style (the problem's name, then the hook) and a hook
