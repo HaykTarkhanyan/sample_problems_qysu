@@ -133,6 +133,7 @@ class Coin(VGroup):
     def __init__(self, side, r=0.3, word=False, stroke=None, size=None):
         self.side = side
         ring = Circle(radius=r, color=COL[side], stroke_width=stroke or max(2.5, 10 * r)).set_fill(BG, 1)
+        ring.layout_ok = True        # rings sit inside windows and cards on purpose; the letter is still checked
         text = WORD[side] if word else LETTER[side]
         glyph = label(text, size or (r * (45 if word else 95)), COL[side]).move_to(ring)
         super().__init__(ring, glyph)
@@ -143,6 +144,7 @@ class FaceDown(VGroup):
 
     def __init__(self, r=0.3, mark="?"):
         ring = Circle(radius=r, color=MUTED, stroke_width=max(2.5, 10 * r)).set_fill(MUTED, 0.25)
+        ring.layout_ok = True
         q = tex(r"\textbf{" + mark + "}", r * 110, INK).move_to(ring) if mark else VGroup()
         super().__init__(ring, q)
 
