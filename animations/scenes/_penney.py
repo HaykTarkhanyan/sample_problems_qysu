@@ -77,6 +77,53 @@ def reply(a):
     return {"H": "T", "T": "H"}[a[1]] + a[0] + a[1]
 
 
+def race(a, b):
+    """P(pattern a appears before pattern b) for a fair coin, exact (a Fraction), from the chain of remembered
+    suffixes; the same computation as check_plan_numbers.py."""
+    from fractions import Fraction
+    half = Fraction(1, 2)
+
+    def reduce(s):
+        for k in range(len(s), -1, -1):
+            if any(p.startswith(s[len(s) - k:]) for p in (a, b)):
+                return s[len(s) - k:]
+        return ""
+
+    states, todo, rows = {""}, [""], {}
+    while todo:
+        s = todo.pop()
+        rows[s] = {}
+        for c in "HT":
+            t = s + c
+            if t.endswith(a) or t.endswith(b):
+                rows[s][c] = ("won", t.endswith(a))
+                continue
+            n = reduce(t)
+            rows[s][c] = n
+            if n not in states:
+                states.add(n)
+                todo.append(n)
+    names = sorted(rows)
+    idx = {n: i for i, n in enumerate(names)}
+    m = [[Fraction(0)] * (len(names) + 1) for _ in names]
+    for s, nxt in rows.items():
+        m[idx[s]][idx[s]] += 1
+        for c, n in nxt.items():
+            if isinstance(n, tuple):
+                m[idx[s]][-1] += half if n[1] else 0
+            else:
+                m[idx[s]][idx[n]] -= half
+    for c in range(len(names)):
+        p = next(r for r in range(c, len(m)) if m[r][c] != 0)
+        m[c], m[p] = m[p], m[c]
+        m[c] = [v / m[c][c] for v in m[c]]
+        for r in range(len(m)):
+            if r != c and m[r][c] != 0:
+                f = m[r][c]
+                m[r] = [x - f * y for x, y in zip(m[r], m[c])]
+    return m[idx[""]][-1]
+
+
 # ---------- coins
 
 class Coin(VGroup):

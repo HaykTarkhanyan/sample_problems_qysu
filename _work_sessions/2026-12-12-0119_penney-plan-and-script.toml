@@ -1,0 +1,61 @@
+title = "V20 Penney's game: plan and number checks, script by Fable, Codex review applied (version 2), Armenian narration, scene started (6 of 34 beats); paused by the owner"
+date = "2026-12-12"
+time = "01:19"
+session_id = "5bda2594-c7c6-410a-9a66-b61b139b5aef"
+areas = [
+  "standalone_videos/penney/",
+  "standalone_videos/README.md",
+  "standalone_videos/plan_board.json",
+  "animations/narration/",
+  "animations/scenes/ (_penney.py, penney_narrated.py, _discrete.py)",
+  "DECISIONS.md",
+]
+done = [
+  "Inbox: raised the Lean/Riemann note (still waiting for the owner's approval, untouched)",
+  "Owner: next standalone video = Penney's game; pipeline: Claude plans, Fable writes the script, Codex final review, Claude implements",
+  "Facts checked on the web: Penney 1969 (J. Recr. Math. 2, 241), Gardner Oct 1974 (Sci. Am. 231), Conway's leading numbers, Gardner's 'I have no idea why it works' (Colossal Book 2001 p. 306, via Miller arXiv:1904.09888), Li 1980, Guibas-Odlyzko 1981",
+  "check_plan_numbers.py: exact fractions from a Markov chain for every race and wait, Conway's formula on all 3- and 4-flip pairs, best replies by brute force, the fair-casino payouts, seed-509 simulations; later in_plan checks that the key numbers appear in their beat's text, anchor order, the budget table (114 checks, 0 failures)",
+  "BRIEF.md for the writer: facts, numbers, story (cold open, race proof, reply trick, cycle, waiting times, fair casino, teams, slip, final task, teaser), visual rules, the owner's rules",
+  "Fable agent wrote PLAN.md version 1 (32 beats, 9770 chars, 285 anchors); scope narrowed mid-run on the owner's correction: Fable writes only the script (say/show when), Claude does layout, helpers, budget, checks (standalone_videos/README.md, 'Who does what')",
+  "Owner's answers: Q1 Fable's order, Q3 one slip, Q4 a teaser doable by hand (wait for HTHT = 20), Q5 cards in INK (ORANGE = heads)",
+  "Codex review (gpt-6-astra, xhigh, --search, ~25 min): 21 findings in reviews/2026-12-12_codex_script.md; 18 applied after checking each (always ends soon -> long games are rare; HT game 'fair' -> 'even against the best reply'; promise no longer gives the card away; 9/14 derived by the teams; the recipe's why in teams_why; casino_rule; conditions in the takeaway), F15 is the build's, F19 and half of F20 declined; review log in PLAN.md",
+  "PLAN.md version 2: 34 beats, 10 738 characters, 305 anchors, longest still stretch 7.9 s; DECISIONS #48",
+  "Armenian narration animations/narration/penney.hy.json (34 beats, 12 439 chars): lint 0 errors, hints fixed (articles, redundant menq, negatives, ուստի density)",
+  "Scene: helpers scenes/_penney.py (coins Ղ/Գ, face-down, ghost, strip with window, name cards, dots, gamblers, pure functions incl. an exact race solver); _discrete.py predict_card and ring take an optional colour (default ORANGE); penney_narrated.py with the first 6 beats (hook, promise, rules, windows, race_proof, race_hh): import and dry run clean; silent draft clips built; a -ql test render of these 6 beats started",
+]
+pending = [
+  "Owner: 'dont start core video work though, plan and everything is good, pause and we proceed tmrw' (02:46)",
+  "The test render of the first 6 beats (media/checks/PenneyNarrated/) was running when paused: look at its contact sheet before writing more",
+  "Armenian wording to ask the owner (not decided): «հաջորդականություն» for a coin pattern, «համընկնում է ինքն իր հետ» for 'overlaps itself', «խմբերով» for clumps, «մրցավազք» for the race, «խաղացող» for a casino gambler, «Լի ազգանունով հեղինակի հոդվածում», declined spoken patterns («ղուշ, ղուշ, գիրին»), the title «Փեննիի խաղը»",
+  "Scene: beats reply_ask .. teaser (28 of 34) still to write; then check_anchors, layout_check, a silent -ql draft for the owner",
+  "Voice (Gemini batch TTS, about $0.10) only after the owner's go",
+]
+next = [
+  "Read the test render's contact sheet; fix the look of the first 6 beats",
+  "Ask the owner the Armenian wording questions (interview tool), record answers in OWNER_ANSWERS of the style guide repo",
+  "Write the remaining 28 beats in parts (import test and dry run after each), run layout_check, render a silent draft, send it to the owner",
+]
+files = [
+  "standalone_videos/penney/BRIEF.md",
+  "standalone_videos/penney/PLAN.md",
+  "standalone_videos/penney/check_plan_numbers.py",
+  "standalone_videos/penney/video.json",
+  "standalone_videos/penney/reviews/2026-12-12_codex_prompt.md",
+  "standalone_videos/penney/reviews/2026-12-12_codex_script.md",
+  "standalone_videos/README.md",
+  "standalone_videos/plan_board.json",
+  "animations/narration/penney.hy.json",
+  "animations/scenes/_penney.py",
+  "animations/scenes/penney_narrated.py",
+  "animations/scenes/_discrete.py",
+  "DECISIONS.md #48",
+]
+commits = [
+  "1495693, 6875ae9, b12f050 and the session-end commit on main (12 Dec)",
+]
+notes = [
+  "Fable took 47 min for the script because the first brief asked for the whole V1-style plan; with the narrowed scope it finished about 20 min after the message",
+  "Codex models cache 2026-12-12: gpt-reserve (fast, affordable) is new and listed first; gpt-6-astra used again",
+  "The Pages workflow runs only on site/** changes, so these pushes deployed nothing",
+  "No paid calls this session (no TTS, no cloud)",
+]

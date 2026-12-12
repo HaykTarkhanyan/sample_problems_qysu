@@ -374,25 +374,26 @@ def pause_card(question):
 OPTION_LETTERS = ("ա", "բ", "գ")
 
 
-def predict_card(question, options, compact=False, pause_lines=None):
+def predict_card(question, options, compact=False, pause_lines=None, color=ORANGE):
     """The predict card of plan v2: PAUSE_TEXT, the question and three options lettered ա) բ) գ). Returns
     (card, rows); rows[i] is VGroup(letter, option) so the scene can mark the right one and tag the wrong ones.
     compact=True puts the header on two lines, for side panels about 6 units wide (Codex review of videos 4-5: the
     one-line header made the card 7.7 units wide, and shrinking it pushed the options under Text 22)."""
     # pause_lines: the header's wording as (first line, second line); the 100 prisoners video uses
     # ("Դադար տվեք", "և մտածեք") (owner, 2026-12-11); the default keeps the discrete videos' wording
+    # color: ORANGE in the series; the Penney video passes INK because ORANGE means heads there (owner, Q5)
     first, second = pause_lines or ("Կանգնեցրեք տեսանյութը", "և փորձեք")
     if compact:
-        words = VGroup(label(first, 24, ORANGE), label(second, 24, ORANGE))
-        head = VGroup(pause_icon(h=0.5), words.arrange(DOWN, buff=0.06, aligned_edge=LEFT)).arrange(RIGHT, buff=0.25)
+        words = VGroup(label(first, 24, color), label(second, 24, color))
+        head = VGroup(pause_icon(color, h=0.5), words.arrange(DOWN, buff=0.06, aligned_edge=LEFT)).arrange(RIGHT, buff=0.25)
     else:
         text = f"{first} {second}" if pause_lines else PAUSE_TEXT
-        head = VGroup(pause_icon(), label(text, 28, ORANGE)).arrange(RIGHT, buff=0.3)
-    rows = VGroup(*[VGroup(label(f"{l})", 28, ORANGE), o).arrange(RIGHT, buff=0.25)
+        head = VGroup(pause_icon(color), label(text, 28, color)).arrange(RIGHT, buff=0.3)
+    rows = VGroup(*[VGroup(label(f"{l})", 28, color), o).arrange(RIGHT, buff=0.25)
                     for l, o in zip(OPTION_LETTERS, options)]).arrange(DOWN, buff=0.3, aligned_edge=LEFT)
     body = VGroup(head, question, rows).arrange(DOWN, buff=0.35)
     rows.align_to(body, LEFT).shift(RIGHT * 0.3)
-    return fit(framed(body, color=ORANGE)), rows
+    return fit(framed(body, color=color)), rows
 
 
 def right_mark(row, color=BLUE):
@@ -452,9 +453,9 @@ class DiscreteNarrated(NarratedScene, HouseScene):
             raise ValueError(f"phrase {phrase!r} not in beat {self._key!r}")
         return self._t0 + i / len(text) * self._dur - lead
 
-    def ring(self, card, seconds=6.0):
-        """The thinking time after a predict card's question: an ORANGE ring fills beside the card, then fades."""
-        r = Arc(radius=0.32, start_angle=TAU / 4, angle=-TAU, color=ORANGE, stroke_width=7)
+    def ring(self, card, seconds=6.0, color=ORANGE):
+        """The thinking time after a predict card's question: a ring fills beside the card, then fades."""
+        r = Arc(radius=0.32, start_angle=TAU / 4, angle=-TAU, color=color, stroke_width=7)
         for side in (RIGHT, DOWN, LEFT, UP):               # the first side with room (video 5: under the card it ran off)
             r.next_to(card, side, buff=0.2)
             if r.get_right()[0] <= 6.8 and r.get_left()[0] >= -6.8 and r.get_bottom()[1] >= -3.75 and r.get_top()[1] <= 3.1:
