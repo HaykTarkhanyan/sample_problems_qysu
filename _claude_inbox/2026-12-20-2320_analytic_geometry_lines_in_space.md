@@ -1,7 +1,7 @@
 # Analytic geometry: problems 87-92 (lines in space), to consider for a video
 
 From Aik on 20 Dec 2026: "add meris geom problems screenshot to sample ploblems qysu inbox as analytic geom probs to
-consider for a video". A student sent the page on 6 Dec and said these were hard to understand too.
+consider for a video". The page reached Aik on 6 Dec with the comment that these were hard to understand too.
 
 **Bring up:** should one of these become a video, and which?
 
