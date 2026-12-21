@@ -1,0 +1,283 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>V20 Penney&#x27;s game: critical review of silent draft 2</title><style>
+:root { color-scheme: light dark; --text: #1f2328; --muted: #59636e; --line: #d1d9e0; --soft: #f6f8fa; --link: #0033a0; }
+@media (prefers-color-scheme: dark) { :root { --text: #e6edf3; --muted: #9198a1; --line: #3d444d; --soft: #161b22; --link: #79a6ff; } }
+body { margin: 0 auto; max-width: 980px; padding: 24px 16px 64px; color: var(--text); background: Canvas;
+       font: 16px/1.6 system-ui, "Segoe UI", sans-serif; }
+a { color: var(--link); }
+nav { background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 10px 18px; margin: 16px 0 24px; }
+nav ul { margin: 6px 0; padding-left: 18px; }
+nav ul ul { font-size: .93em; }
+nav a { text-decoration: none; }
+nav a.here { font-weight: 700; text-decoration: underline; }
+@media (min-width: 1280px) {
+  nav { position: fixed; top: 16px; left: 16px; width: 248px; max-height: calc(100vh - 32px); overflow-y: auto;
+        margin: 0; box-sizing: border-box; font-size: .9em; line-height: 1.4; }
+  nav li { margin: 4px 0; }
+  body { margin-left: max(288px, calc((100vw - 980px) / 2)); margin-right: auto; }
+}
+details { border-top: 1px solid var(--line); padding: 8px 0; }
+summary { cursor: pointer; font-size: 1.3em; font-weight: 650; padding: 4px 0; }
+.table { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: .94em; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: var(--soft); }
+code { background: var(--soft); border-radius: 4px; padding: 1px 5px; font-size: .9em; }
+pre { background: var(--soft); border-radius: 6px; padding: 12px; overflow-x: auto; }
+pre code { padding: 0; }
+img { max-width: 100%; }
+</style></head><body><h1 id="v20-penneys-game-critical-review-of-silent-draft-2">V20 Penney's game: critical review of silent draft 2</h1>
+<p>Claude (Opus 5.6), 2026-12-22. Read: the brief, script version 2, the Armenian narration, the Codex review, the owner's notes on both 100 prisoners drafts. Watched: <code>PenneyNarrated_v2_captions.mp4</code> (17:32), one frame every 7 s plus full-size frames of the crowded moments. Numbers were recomputed with a separate script (exact fractions, a Markov chain that does not use the overlap formula).</p>
+<p>Limits: the draft is silent, so pacing is judged from estimated clip lengths, and nobody has tried this on a student.</p>
+<nav><strong>Contents</strong><ul><li><a href="#verdict">Verdict</a></li><li><a href="#fix-before-the-voice">Fix before the voice</a><ul><li><a href="#r1-the-homework-question-is-already-answered-in-the-video">R1. The homework question is already answered in the video</a></li><li><a href="#r2-the-promise-whatever-you-choose-is-never-proven">R2. The promise "whatever you choose" is never proven</a></li><li><a href="#r3-looking-only-at-where-ones-end-is-the-others-beginning-is-false">R3. "Looking only at where one's end is the other's beginning" is false</a></li><li><a href="#r4-the-reason-given-for-stopping-is-not-enough">R4. The reason given for stopping is not enough</a></li><li><a href="#r5-the-first-waiting-time-uses-the-reasoning-the-question-is-meant-to-break">R5. The first waiting time uses the reasoning the question is meant to break</a></li><li><a href="#r6-find-the-slip-cant-be-found">R6. "Find the slip" can't be found</a></li></ul></li><li><a href="#teaching">Teaching</a></li><li><a href="#hook">Hook</a></li><li><a href="#screen">Screen</a></li><li><a href="#keep-as-it-is">Keep as it is</a></li><li><a href="#suggested-order-of-work">Suggested order of work</a></li></ul></nav><details open id="verdict"><summary>Verdict</summary>
+<p><strong>Not ready for the voice.</strong> The first 6:20 (bet, short proof, trick, circle) is strong and needs only small fixes. The second half has a very good idea, the casino, but it ends on a number the viewer has known since 3:00, while the thing the video promised (a reply that beats <strong>any</strong> pick) is never proven. The tools to prove it are already on screen. Fixing that is one beat, and it turns the weakest part into the best one.</p>
+<p>There are also two incorrect statements (R3, R4) and a closing question that the video itself answers (R1).</p>
+</details><details open id="fix-before-the-voice"><summary>Fix before the voice</summary>
+<h3 id="r1-the-homework-question-is-already-answered-in-the-video">R1. The homework question is already answered in the video</h3>
+<p>17:14 asks for the average wait of H T H T. At 14:57 the voice says that T H T H waits twenty flips, and the table shows 16 + 4 = 20. H T H T is the same pattern with the words swapped, and the swap trick is taught at 4:26. The question gives itself away.</p>
+<p><strong>Fix:</strong> goes away if the slip is replaced (R6). Otherwise ask something else, for example the wait for H H H H (30).</p>
+<h3 id="r2-the-promise-whatever-you-choose-is-never-proven">R2. The promise "whatever you choose" is never proven</h3>
+<p>0:42 promises a reply to every pick. The video proves it for H H T and H T H. For the rest, 5:27 says "we computed every other reply exactly", which is "trust us".</p>
+<p>At 14:03 the "promised why" has a gap. It says: my lead is small, so I must win often. That follows only if the viewer's lead is <strong>not</strong> small, and the video never says why it isn't. The heading on screen, «Ինչո՞ւ է կանոնը լավագույնը» ("why is the rule the best"), promises even more, and nothing in the beat shows "best". Also, "your team still holds six" is true for only four of the eight picks; for the other four it is four.</p>
+<p><strong>Fix:</strong> a real proof fits in the same beat:</p>
+<ul>
+<li>When I win: my pattern ends with your first two flips, so your team holds at least 4. Mine holds exactly 8. <strong>I lead by at most 4.</strong></li>
+<li>When you win: your team holds at least 8. My first flip is the opposite of your second, so your last two flips can't be my beginning, and my team holds at most 2. <strong>You lead by at least 6.</strong></li>
+<li>On average nobody leads, so the one with the smaller lead must win more often: me, against every pick.</li>
+</ul>
+<p>Then the table from 5:27 comes back with its numbers explained:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>pick</th>
+<th>HHH</th>
+<th>HHT</th>
+<th>HTH</th>
+<th>HTT</th>
+<th>THH</th>
+<th>THT</th>
+<th>TTH</th>
+<th>TTT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>your lead when you win</td>
+<td>14</td>
+<td>6</td>
+<td>8</td>
+<td>8</td>
+<td>8</td>
+<td>8</td>
+<td>6</td>
+<td>14</td>
+</tr>
+<tr>
+<td>my lead when I win</td>
+<td>2</td>
+<td>2</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>my odds</td>
+<td>7:1</td>
+<td>3:1</td>
+<td>2:1</td>
+<td>2:1</td>
+<td>2:1</td>
+<td>2:1</td>
+<td>3:1</td>
+<td>7:1</td>
+</tr>
+</tbody>
+</table></div>
+<p>This also gives the real reason for the front flip, which the video postpones at 5:22 and then explains only halfway. A nice extra: with the wrong front flip the race is exactly 1/2 in all six cases where it is a different pattern from yours.</p>
+<h3 id="r3-looking-only-at-where-ones-end-is-the-others-beginning-is-false">R3. "Looking only at where one's end is the other's beginning" is false</h3>
+<p>6:39 (<code>conway</code>) says «նայելով միայն, թե որտեղ է մեկի վերջը նաև մյուսի սկիզբը», and the takeaway (15:43) repeats the idea. The odds also depend on how each pattern overlaps <strong>itself</strong>. H H H against T H H and H H T against H H H have the same overlaps between the two patterns, but the second player wins 7/8 in one and 1/2 in the other. The English script said "from the way they overlap", which was fine; the "only" came in with the Armenian.</p>
+<p><strong>Fix:</strong> drop «միայն» and mention both overlaps. Suggested wording, for the owner to confirm: «նայելով, թե որտեղ է մեկի վերջը նաև մյուսի կամ հենց իր սկիզբը».</p>
+<h3 id="r4-the-reason-given-for-stopping-is-not-enough">R4. The reason given for stopping is not enough</h3>
+<p>11:12 says that stopping at a moment that depends on the flips is allowed "because long games are rare". Counterexample: bet 1 dram, double after every loss, stop at the first win. Long games are just as rare (2 flips on average) and every bet is fair, yet you always finish 1 dram ahead. What saves our casino is a second fact: <strong>only a few drams are ever at stake</strong>, at most 3 per flip for H H. Codex F1 asked for exactly this ("the total stake per flip is bounded ... at most 3 drams"); the review log says "accepted", but only the "long games are rare" half went into the script.</p>
+<p><strong>Fix:</strong> "long games are rare, and at most three drams are at stake on any flip". Or use it as the slip (R6).</p>
+<h3 id="r5-the-first-waiting-time-uses-the-reasoning-the-question-is-meant-to-break">R5. The first waiting time uses the reasoning the question is meant to break</h3>
+<p>7:10 asks whether equal frequency means equal wait. The answer then starts: "half of the flips are heads, so on average that takes two flips". That is frequency turned into a wait, the exact inference the viewer is being taught to distrust. The same logic gives 4 for H H (a quarter of the pairs), and the right answer is 6.</p>
+<p>The valid argument is on screen in small grey type and never spoken: w = 1 + w/2.</p>
+<p><strong>Fix:</strong> say it: "one flip; half of the time we are done, half of the time we start again. So the wait is one plus half of the wait: two." This is also your V1 note D7 (say the small step).</p>
+<h3 id="r6-find-the-slip-cant-be-found">R6. "Find the slip" can't be found</h3>
+<p>14:41 claims that the pattern with the shorter wait wins more often. In three-flip games this is <strong>always true</strong> (checked on every pair), so everything the viewer has seen supports it. They get 3 seconds, and the refutation needs new four-flip patterns and a table whose entries (16 + 4, 8 + 2, 16 + 2) appear without being derived. It is also only a claim: there is no argument with a wrong step in it.</p>
+<p><strong>Fix:</strong> replace it with the doubling gambler from R4, about the same length:</p>
+<blockquote>
+<p>Every bet is fair. I bet one dram on heads; if I lose, I double, until I win. I always end one dram ahead. So a fair casino can be beaten. Where is the slip?</p>
+</blockquote>
+<p>Answer by hand: with 1023 drams you can lose ten times in a row. That happens once in 1024 games and costs 1023; the other 1023 games win 1 each. Average: zero. It is a famous myth, it has a real wrong step, it explains R4, and it removes the spoiler in R1.</p>
+</details><details open id="teaching"><summary>Teaching</summary>
+<div class="table"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>where</th>
+<th>problem</th>
+<th>fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R7</td>
+<td>8:59</td>
+<td>The waits 14, 10 and 8 are announced before the casino derives them, so at 11:58 it predicts nothing new</td>
+<td>Move the three-flip chart from <code>clumps</code> to the end of <code>casino_rule</code></td>
+</tr>
+<tr>
+<td>R8</td>
+<td>7:44 to 11:58</td>
+<td>"6 against 4" is explained three times: states, clumps, casino. Your V1 note D5: don't explain the same thing twice</td>
+<td>Keep the states and the casino; cut <code>clumps</code> to one picture</td>
+</tr>
+<tr>
+<td>R9</td>
+<td>4:49 to 5:27</td>
+<td>The viewer never uses the recipe; the table gives all eight answers at once</td>
+<td>Before the table: "You pick T T T. What do I answer?", 4 s ring</td>
+</tr>
+<tr>
+<td>R10</td>
+<td>10:45 to 11:33</td>
+<td><code>casino_fair</code> is the key step and the most overloaded beat: fair bet, sum, balance, result, ledger, caution, bound, reference in 48 s</td>
+<td>End the beat on "average number of flips = 6"; move the caution to the slip; Li's paper on screen only</td>
+</tr>
+<tr>
+<td>R11</td>
+<td>10:08</td>
+<td>"Took in three, pays six": a viewer will ask where the extra three came from</td>
+<td>One sentence: winnings stay on the table and are paid when the game ends; some games lose money for the casino, long ones earn it</td>
+</tr>
+<tr>
+<td>R12</td>
+<td>4:19, 13:53, 15:24</td>
+<td>p means my chance, then yours, then T H T H's</td>
+<td>Keep p = your chance everywhere</td>
+</tr>
+<tr>
+<td>R13</td>
+<td>14:41 to 17:32</td>
+<td>After the climax come four endings in a row (slip, summary, task, homework), and none tells the viewer to go and play</td>
+<td>Add one line to the summary: the recipe in one sentence, "try it on a friend"</td>
+</tr>
+</tbody>
+</table></div>
+</details><details open id="hook"><summary>Hook</summary>
+<div class="table"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>where</th>
+<th>problem</th>
+<th>fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R14</td>
+<td>0:07 to 0:14</td>
+<td>Both games shown slowly last exactly three flips, which plants the wrong idea ("flips are cut into threes") that 1:03 then has to correct</td>
+<td>Show one longer game slowly, with the window sliding</td>
+</tr>
+<tr>
+<td>R15</td>
+<td>0:14</td>
+<td>"Let us play for money", then the notes vanish and are never counted</td>
+<td>Keep a running total: after twenty games you are down 1200 drams. Stronger than 4:16</td>
+</tr>
+<tr>
+<td>R16</td>
+<td>1:26 to 1:49</td>
+<td>23 s and 100 000 flips to show that eight patterns are equally likely, which the hook already said and nobody doubts</td>
+<td>Cut to one sentence and the eight 1/8 labels, about 10 s</td>
+</tr>
+</tbody>
+</table></div>
+</details><details open id="screen"><summary>Screen</summary>
+<div class="table"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>where</th>
+<th>problem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R17</td>
+<td>5:27 to 6:23</td>
+<td>The cards at the top still show H T H against H H T while the table and the circle are about other patterns</td>
+</tr>
+<tr>
+<td>R18</td>
+<td>5:43</td>
+<td>The other six replies are lines inside the bars and read like stacked bars. Dots beside each bar would be clearer</td>
+</tr>
+<tr>
+<td>R19</td>
+<td>1:03, 6:18, 13:11, 13:53, 14:07, 15:45</td>
+<td>«ձեր», «ձերը», «ձեզնից» in lower case inside labels; your rule A103 says «Ձեր» on screen</td>
+</tr>
+<tr>
+<td>R20</td>
+<td>1:45</td>
+<td>The counts on the bars are grey on grey, nearly unreadable</td>
+</tr>
+<tr>
+<td>R21</td>
+<td>11:26</td>
+<td>The exponent m touches the ledger, and «նետումների քանակը» runs into the stand of the balance</td>
+</tr>
+<tr>
+<td>R22</td>
+<td>2:20</td>
+<td>The dashed frame cuts through the flip numbers 8 and 9</td>
+</tr>
+<tr>
+<td>R23</td>
+<td>11:33 to 11:54, 12:22, 15:31 to 15:52</td>
+<td>Half of the frame or more is empty while small objects sit at the top; they could be much larger</td>
+</tr>
+</tbody>
+</table></div>
+</details><details open id="keep-as-it-is"><summary>Keep as it is</summary>
+<ul>
+<li>The short proof (1:50 to 3:08): flip 7 turned face down, "not heads, or it would have come earlier". The best minute of the video.</li>
+<li>The tree for H T H (3:42 to 4:26) and the swap argument for the opposite pattern.</li>
+<li>The ledger of three games: in 3, 2, 10 and out 6, 6, 6.</li>
+<li>"You lead by six when you win, I lead by two when I win, so I must win three times as often" (13:43). The core insight; R2 only extends it to every pick.</li>
+<li>Every number I recomputed matches: all eight replies, the waits I checked (18 and 20), 9/14.</li>
+</ul>
+</details><details open id="suggested-order-of-work"><summary>Suggested order of work</summary>
+<ol type="1">
+<li>New <code>teams_why</code> with the general proof and the table (R2).</li>
+<li>New slip with the doubling gambler; shorten <code>casino_fair</code> (R4, R6, R10; also solves R1).</li>
+<li>Small narration fixes: R3, R5, R9, R11, R13.</li>
+<li>Cuts and moves: R7, R8, R16.</li>
+<li>Hook (R14, R15), then the screen fixes (R12, R17 to R23).</li>
+</ol>
+<p>Rough guess at the new length: 16:30 to 17:15 against 17:32 now, with the general proof added.</p>
+</details><script>
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav a'));
+  var targets = links.map(function (a) { return document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))); });
+  links.forEach(function (a, i) {
+    a.addEventListener('click', function () {
+      for (var d = targets[i] && targets[i].closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
+    });
+  });
+  function mark() {
+    var here = -1;
+    targets.forEach(function (t, i) { if (t && t.getBoundingClientRect().top < 120) here = i; });
+    links.forEach(function (a, i) { a.classList.toggle('here', i === here); });
+  }
+  window.addEventListener('scroll', mark, { passive: true });
+  mark();
+})();
+</script></body></html>
