@@ -16,13 +16,13 @@ done = [
   "Draft 3 rendered on the laptop (16 min, next to another session's renders), six visual fixes, draft 4 rendered on GCP: render 371 s, VM about 10 min, about $0.11 of trial credit; VM deleted, video MD5 verified; results stay in gs://qysu-manim-313180/render_2026-12-22a",
   "Owner: full renders go to Google Cloud from now on (CLAUDE.md)",
   "Owner: 'voice it with batch api': 40 clips, 18.1 min, $0.124 (batch back in under 3 min); 88 breaths softened, -17 LUFS; transcription check $0.05, no swallowed words found in 39 clips, teams_table refused by the safety filter",
-  "Voiced draft 5 (18:52) rendered on GCP on a c2d-highcpu-8 with split=6, because another session's VM held the other 8 vCPUs: render 485 s, VM 12 min",
+  "Voiced draft 5 (18:52) rendered on GCP on a c2d-highcpu-8 with split=6, because another session's VM held the other 8 vCPUs: render 485 s, VM 12 min; cue check on the real voice: 327 of 328 pictures on time, one 0.7 s late (10:27)",
   "Scene: PENNEY_TO next to PENNEY_FROM, so a part can be checked in about a minute",
 ]
 pending = [
   "Owner: review the voiced draft 5 (18:52, media/videos/penney_narrated/1080p30/voiced/PenneyNarrated.mp4), above all teams_any to slip_cond",
   "Armenian wording new in version 3, not yet confirmed by the owner (listed in the session's last message)",
-  "Listen by hand: try_answer 5:26 (one 'gir' heard as 'kir') and teams_table 14:55 (not transcribed)",
+  "Listen by hand: try_answer 5:19 (one 'gir' heard as 'kir') and teams_table 14:48 (not transcribed)",
   "Inbox, raised and still open: the Lean/Riemann plan waits for approval (Q4); analytic geometry problems 87-92 to consider for a video",
 ]
 next = [
