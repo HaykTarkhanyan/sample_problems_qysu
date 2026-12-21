@@ -8,6 +8,16 @@ For this repo the owner has given standing permission (2026-11-11): commit finis
 and push it without asking first. Pushing deploys the site through the Pages workflow; watch that run and
 report its result. Branch switches and anything destructive still need a question.
 
+## Render full videos on Google Cloud, not on this laptop
+
+A render of a whole narrated video, silent drafts included, goes to a GCP VM with `animations/cloud/gce_render.sh`
+(commands in `animations/cloud/README.md`; for a silent draft pack `media/narration_draft/<key>/` as
+`media/narration/<key>/`). The owner asked for this on 2026-12-22 ("just do on google cloud pls next time"), after a
+silent draft took 14 min on the laptop next to another session's renders; the same video takes about 12 min on the VM
+and leaves the laptop free. That counts as the OK for a render VM on the trial account (about $0.15 of credit each):
+say what was launched, report the cost after, and check `gcloud compute instances list` first because the 16 vCPUs are
+shared. Quick checks of a few beats (`PENNEY_FROM` / `PENNEY_TO`, `layout_check.py`) stay local.
+
 ## Edit code with the Edit/Write tools, never a shell heredoc
 
 Change `.js`, `.html`, `.css`, `.tex` and `.py` files with the Edit or Write tool. Do not pipe code

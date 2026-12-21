@@ -2,6 +2,26 @@
 
 Newest first. Superseded entries stay, marked as such.
 
+## 49. V20 Penney's game: the casino proves that the recipe beats every pick, and the slip is the doubling gambler
+
+- **Date / status:** 2026-12-22, active (owner on the review of silent draft 2: "apply all"). Changes the content of
+  #48, not its way of working.
+- **Decision:** (1) The second half ends on a general proof read off the two teams: when I win, my pattern ends with
+  your first two flips, so I lead by at most 4; when you win, my first flip (the opposite of your second) keeps your
+  last two from being my beginning, so you lead by at least 6; on average nobody leads, so I win more often against
+  every pick. Then all eight leads (14, 6, 8, 8, 8, 8, 6, 14 against 2, 2, 4, 4, 4, 4, 2, 2) give the table's odds.
+  (2) "Find the slip" is "double the bet after every loss and a fair casino can always be beaten".
+- **Why:** version 2 promised a reply to every pick and proved it for two; its casino ended on the 1/4 already known
+  since 3:00. The old slip ("the shorter average wait wins the race") is true for every three-flip race, so a viewer
+  had nothing to find, and its refutation said that T H T H waits 20, which answers the closing question (H T H T).
+  The new one has a real wrong step and shows why our own casino may stop: long games are rare **and** at most 3 drams
+  are bet on one flip. "Long games are rare" alone is not enough (the doubler's games are just as short).
+- **Alternatives rejected:** a new closing question with the old slip kept (the slip stays unfindable); a fourth proof
+  by a Markov chain per pick (eight computations instead of one argument); leaving "we computed it" (true, but it asks
+  for trust exactly where the title trick is).
+- **What would change this:** viewers getting lost between `teams_solve` and `teams_table`, or the length (about 18.5
+  min) hurting retention; then `final_ask` / `final_answer` go first.
+
 ## 48. V20 Penney's game: Claude plans, Fable writes the script, Codex reviews; the "why" is a fair casino
 
 - **Date / status:** 2026-12-12, active (owner: "next one lets do Penney's game u can start planning then ask fable

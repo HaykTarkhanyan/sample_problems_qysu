@@ -345,32 +345,45 @@ def in_plan(beat, *texts):
 def script_numbers(win20, flips, n_thh, waits, stream):
     """The numbers that PLAN.md (the script) puts on screen or in the voice; each computed here, and the key ones
     also looked up in the plan's text of their beat (in_plan)."""
-    in_plan("hook", "I win sixteen of them, and you win only four", "one in eight", "16 for THH, 4 for HHT")
-    in_plan("windows", "12 321, 12 358, 12 535, 12 539, 12 358, 12 716, 12 538, 12 633", "12 499.75", "eight ways")
+    in_plan("hook", "I win sixteen of them, and you win only four", "one in eight", "16 for THH, 4 for HHT", "twelve hundred drams")
+    in_plan("windows", "eight ways", "one eighth")
     in_plan("race_proof", "flips eight and nine", "flip 7 = T")
     in_plan("race_hh", "eleven in a row", "one quarter", "7447", "games 2, 5, 12, 20")
-    in_plan("reply_answer", "two games out of three", "1/2 (HH), 1/4 (HTH), 1/4 (start again)", r"p=\tfrac12+\tfrac14p,\ p=\tfrac23")
+    in_plan("reply_answer", "two games out of three", "1/2 (HH), 1/4 (HTH), 1/4 (start again)", r"p=\tfrac14+\tfrac14p,\ p=\tfrac13")
+    in_plan("try_answer", "seven games out of eight", "HTT against TTT: 7/8")
     in_plan("table", "seven games out of eight", "three out of four", "two out of three", "7/8, 3/4, 2/3, 2/3, 2/3, 2/3, 3/4, 7/8")
     in_plan("cycle", "THH beats HHT 3/4, HHT beats HTT 2/3, HTT beats TTH 3/4, TTH beats THH 2/3")
-    in_plan("wait_answer", "six flips on average, against four", "2 + 2 = 4")
-    in_plan("wait_hh", "three flips on average", "two tries, six flips", "6,04 and 3,98")
-    in_plan("clumps", "three heads wait fourteen", "heads, tails, heads ten", "eight", "waits 14, 8, 10, 8, 8, 10, 8, 14")
+    in_plan("wait_answer", "six flips on average, against four", "one plus half of itself", "2 + 2 = 4")
+    in_plan("wait_hh", "three flips on average", "three plus half of itself, six flips", "6,04 and 3,98")
+    in_plan("clumps", "four heads in a row hold three", "3 clumps (1, 3, 1)")
     in_plan("casino_play", "0; then 0, 2; then 0, 4, 2")
-    in_plan("casino_pay", "in 3, 2, 10; out 6, 6, 6", "1, 2, 0")
-    in_plan("casino_fair", "60 427", "one-quarter chance", r"(\tfrac34)^m")
+    in_plan("casino_pay", "in 3, 2, 10; out 6, 6, 6", "1, 2, 0", "3-6=-3")
+    in_plan("casino_fair", "60 427", "average number of flips is six")
     in_plan("casino_ht", "holds four", "HT 4 + 0 = 4; HH 4 + 2 = 6")
     in_plan("casino_rule", "eight plus two: ten", "eight plus four plus two, fourteen")
+    in_plan("casino_all", "fourteen, ten and eight", "waits 14, 8, 10, 8, 8, 10, 8, 14")
     in_plan("teams", "0, 0, 0, 4, 2", "0, 0, 8, 0, 0")
     in_plan("teams_pay", "holds eight, and mine holds two", "four plus two: six")
     in_plan("teams_solve", "six drams ahead", "only two ahead", "p = 1/4")
-    in_plan("slip_why", "twenty flips on average", "only eighteen", "ten drams ahead", "nine times out of fourteen",
-            "`16+4=20`, `8+2=10`", "`0`, `16+2=18`")
+    in_plan("teams_any", "at least four drams", "exactly eight", "at most four")
+    in_plan("teams_front", "at least eight drams", "at most two", "at least six")
+    in_plan("teams_table", "`14`, `6`, `8`, `8`, `8`, `8`, `6`, `14`", "`2`, `2`, `4`, `4`, `4`, `4`, `2`, `2`",
+            "Fourteen against two: seven games out of eight", "six against two, three out of four", "eight against four, two out of three")
+    in_plan("slip_claim", "bets 1, 2, 4, 8; in all -1, -3, -7, +1")
+    in_plan("slip_why", "one thousand twenty-three drams", "ten bets", "one thousand twenty-four", "exactly zero")
+    in_plan("slip_cond", "at most three drams", r"(\tfrac34)^m")
     in_plan("final_answer", "three games out of four", "TH beats HH 3/4; against HT: HH 1/2, TH 1/2, TT 1/4")
     in_plan("teaser", "16 + 0 + 4 + 0 = 20")
+    rows = plan_rows()
+    if rows:                                   # R1: the closing question must not be answered earlier in the video
+        check("teaser: no other beat shows or says the wait 20 of HTHT / THTH",
+              [k for k, r in rows.items() if k != "teaser" and any(t in r for t in ("16+4", "16 + 4", "twenty flips"))], [])
     _, games = simulate("THH", "HHT", 20, SEED)
     check("hook: the twenty games as listed in the plan's header", games,
           ["THH", "HHT", "TTTHTHTHH", "THTHH", "HHT", "TTTTHH", "THH", "HTTTTTTHH", "HTHTTHTHTHTHTHH", "THTTTTHTTHH",
            "TTTTHH", "HHHHHHHHHHHT", "HTTTHH", "THH", "TTTHTHH", "TTTTTHTTTTTTHH", "HTHH", "HTTHH", "TTHH", "HHHHHT"])
+    check("hook: 100 drams a game, 4 wins and 16 losses: -1200", 100 * (4 - 16), -1200)
+    check("hook: the slow game HTTHH ends with THH at flip 5, no HHT or THH before", ("HTTHH".find("THH") + 3, "HTTHH".find("HHT")), (5, -1))
     check("hook: the twenty games use 134 flips in all", sum(len(g) for g in games), 134)
     check("race_hh: exactly the games HHT wins start with HH (games 2, 5, 12, 20)",
           [i + 1 for i, g in enumerate(games) if g.startswith("HH")], [i + 1 for i, w in enumerate(win20) if w == "HHT"])
@@ -382,10 +395,6 @@ def script_numbers(win20, flips, n_thh, waits, stream):
     g4 = games[3]
     check("rules: game 4 = THTHH, windows THT, HTH, THH; cut into threes: THT, HH (no pattern)",
           (g4, [g4[i:i + 3] for i in range(3)], g4[:3] in ("HHT", "THH")), ("THTHH", ["THT", "HTH", "THH"], False))
-    counts = {p: sum(1 for i in range(len(stream) - 2) if stream[i:i + 3] == p) for p in ALL3}
-    check("windows: counts of all eight patterns in 100 000 flips (seed 509)", list(counts.values()),
-          [12321, 12358, 12535, 12539, 12358, 12716, 12538, 12633])
-    check("windows: 99 998 windows, one eighth is 12 499.75 (shown as 12 500)", sum(counts.values()), 99998)
     check("promise: the replies to HTH, TTH, HHH", [reply(a) for a in ("HTH", "TTH", "HHH")], ["HHT", "HTT", "THH"])
     # reply_answer: the tree for HHT against HTH, starting after the first heads
     trans = chain(["HHT", "HTH"])
@@ -395,6 +404,12 @@ def script_numbers(win20, flips, n_thh, waits, stream):
           (trans["HT"]["H"], trans["HT"]["T"]), (("won", "HTH"), ""))
     check("reply_answer: HH can only end in HHT (P = 1 from state HH)",
           all(n == ("won", "HHT") or n == "HH" for n in trans["HH"].values()), True)
+    check("reply_answer: your chance p = 1/4 + p/4 gives 1/3", (Fraction(1, 4) + Fraction(1, 3) / 4, race("HTH", "HHT")), (Fraction(1, 3), Fraction(1, 3)))
+    check("try_answer: the recipe's reply to TTT is HTT, 7/8", (reply("TTT"), race("HTT", "TTT")), ("HTT", Fraction(7, 8)))
+    check("conway: the overlaps between two patterns are not enough (HHH, THH and HHT, HHH share them, 7/8 against 1/2)",
+          ([(lead("HHH", "THH"), lead("THH", "HHH")), (lead("HHT", "HHH"), lead("HHH", "HHT"))], race("THH", "HHH"), race("HHH", "HHT")),
+          ([(0, 3), (0, 3)], Fraction(7, 8), HALF))
+    check("wait_answer, wait_hh: w = 1 + w/2 gives 2, w = 3 + w/2 gives 6", (1 + Fraction(2, 2), 3 + Fraction(6, 2)), (2, 6))
     check("reply_answer: 1/2 : 1/4 = 2 : 1, so 2/3", Fraction(1, 2) / (Fraction(1, 2) + Fraction(1, 4)), Fraction(2, 3))
     check("reply_opposite: THT against HTH 1/2", race("THT", "HTH"), HALF)
     check("recipe: no reply overlaps itself (only the whole pattern matches)",
@@ -442,21 +457,39 @@ def script_numbers(win20, flips, n_thh, waits, stream):
     check("teams_pay: HHT ends: mine 0 0 2; THH ends: yours 0 4 2",
           ([money("HHT", "THH", j)[-1] for j in (1, 2, 3)], [money("THH", "HHT", j)[-1] for j in (1, 2, 3)]), ([0, 0, 2], [0, 4, 2]))
     check("teams_solve: 6p = 2(1 - p) at p = 1/4", 6 * Fraction(1, 4) == 2 * (1 - Fraction(1, 4)), True)
-    # version 2 (Codex review): the slip derived by the teams, the casino rule, the caution, the teaser
+    # version 3 (review of 2026-12-22): the recipe beats every pick, proved by the teams' leads
     pay = lambda end, grp: sum(money(end, grp, j)[-1] for j in range(1, len(end) + 1))  # noqa: E731
-    check("slip_why: THTH ends: THTH team 16 + 4 = 20, HTHH team 8 + 2 = 10; HTHH ends: 0 and 16 + 2 = 18",
-          ([money("THTH", "THTH", j)[-1] for j in range(1, 5)], [money("THTH", "HTHH", j)[-1] for j in range(1, 5)],
-           pay("HTHH", "THTH"), [money("HTHH", "HTHH", j)[-1] for j in range(1, 5)]),
-          ([16, 0, 4, 0], [0, 8, 0, 2], 0, [16, 0, 0, 2]))
-    p = race("THTH", "HTHH")
-    check("slip_why: ahead by 10 and 18; 10p = 18(1 - p) gives 9/14", (20 - 10, 18 - 0, 10 * p == 18 * (1 - p), p),
-          (10, 18, True, Fraction(9, 14)))
-    check("teams_why: when THH ends, your team (HHT) 0 + 4 + 2 = 6, mine 8 + 0 + 0 = 8, ahead by 2",
-          (pay("THH", "HHT"), pay("THH", "THH")), (6, 8))
-    check("teams_why: a reply that ends the way it begins pays more: vs HTH, THT ahead by 10 - 4 = 6, HHT by 8 - 4 = 4",
-          (pay("THT", "THT") - pay("THT", "HTH"), pay("HHT", "HHT") - pay("HHT", "HTH")), (6, 4))
+    r = reply
+    check("teams_any: when I win, your team holds 4 or 6 and mine exactly 8, for all eight picks",
+          (sorted({pay(r(a), a) for a in ALL3}), sorted({pay(r(a), r(a)) for a in ALL3})), ([4, 6], [8]))
+    check("teams_front: when you win, your team holds 8 or more and mine 0 or 2, for all eight picks",
+          (min(pay(a, a) for a in ALL3), sorted({pay(a, r(a)) for a in ALL3})), (8, [0, 2]))
+    yours, mine = [pay(a, a) - pay(a, r(a)) for a in ALL3], [pay(r(a), r(a)) - pay(r(a), a) for a in ALL3]
+    check("teams_table: your leads and my leads", (yours, mine), ([14, 6, 8, 8, 8, 8, 6, 14], [2, 2, 4, 4, 4, 4, 2, 2]))
+    check("teams_any, teams_front: my lead at most 4, yours at least 6", (max(mine), min(yours)), (4, 6))
+    check("teams_table: odds yours : mine give the exact chances of the table",
+          [Fraction(u, u + m) for u, m in zip(yours, mine)], [race(r(a), a) for a in ALL3])
+    # the slip: double after every loss, stop at the first win
+    total, bets, seen = 0, [], []
+    for f, stake in zip("TTTH", (1, 2, 4, 8)):
+        total += stake if f == "H" else -stake
+        bets.append(stake)
+        seen.append(total)
+    check("slip_claim: bets 1, 2, 4, 8 on T T T H leave -1, -3, -7, +1", (bets, seen), ([1, 2, 4, 8], [-1, -3, -7, 1]))
+    check("slip_claim: whenever the first win comes, the doubler is 1 ahead (first 60 flips)",
+          {2 ** n - sum(2 ** k for k in range(n)) for n in range(60)}, {1})
+    check("slip_why: ten bets cost 1023; one try in 1024 loses them all, the others win 1: mean 0",
+          (sum(2 ** k for k in range(10)), HALF ** 10, HALF ** 10 * -1023 + (1 - HALF ** 10) * 1), (1023, Fraction(1, 1024), 0))
+
+    def at_stake(flips_, pat):
+        """The most money bet on one flip: every gambler still in bets all he has."""
+        return max(sum(h[j - i] for i in range(1, j + 1) for h in [money(flips_[:j - 1] + "?", pat, i)] if len(h) > j - i)
+                   for j in range(1, len(flips_) + 1))
+
+    check("slip_cond: at most 2 + 1 = 3 drams are bet on one flip in every HH game (all 4094 games of up to 12 flips, played to HH)",
+          max(at_stake(t[:t.find("HH") + 2], "HH") for n in range(2, 12) for q in product("HT", repeat=n) for t in ["".join(q)] if "HH" in t), 3)
     check("casino_rule: one matching flip 2, two 4, three 8 (HHH: 8 + 4 + 2)", [money("HHH", "HHH", j)[-1] for j in (3, 2, 1)], [2, 4, 8])
-    check("casino_fair: P(no HH in m disjoint pairs) = (3/4)^m, so P(more than 2m flips) <= (3/4)^m",
+    check("slip_cond: P(no HH in m disjoint pairs) = (3/4)^m, so P(more than 2m flips) <= (3/4)^m",
           [Fraction(3, 4) ** m for m in (1, 2, 3)], [Fraction(3, 4), Fraction(9, 16), Fraction(27, 64)])
     check("teaser: HTHT pays 16 + 0 + 4 + 0 = 20 = its average wait", ([money("HTHT", "HTHT", j)[-1] for j in range(1, 5)], wait("HTHT")),
           ([16, 0, 4, 0], 20))
@@ -558,7 +591,7 @@ def plan_text(lo, hi):
     check("plan: anchor phrases not found in the narration of their beat", missing, [])
     log.info(f"plan: {n_anchor} anchored steps; longest stretch between two anchors {gap:.1f} s (beat `{worst}`)")
     check("plan: no stretch between two anchored steps longer than 8 s", gap <= 8.0, True)
-    whole = total * 60 / WPM + 6 * len(asks) + 3 + 0.35 * len(keys) + 3      # rings, the slip's 3 s ring, pads, closing hold
+    whole = total * 60 / WPM + 6 * len(asks) - 2 + 5 + 0.35 * len(keys) + 3  # rings (try_ask's is 4 s), the slip's 5 s ring, pads, closing hold
     log.info(f"plan: {total} characters, {total / WPM:.1f} min of voice, {len(asks)} rings, about {whole / 60:.1f} min of video")
 
 
@@ -571,6 +604,6 @@ if __name__ == "__main__":
         plan_text(0, 0)
         sys.exit(0)
     numbers()
-    plan_text(7000, 11000)      # brief 7000-9500; version 2 is longer after the review (owner: long is fine)
+    plan_text(7000, 12500)      # brief 7000-9500; versions 2 and 3 are longer after the reviews (owner: long is fine)
     log.info(f"{N_CHECKS} checks, {len(BAD)} failures, {time.time() - t_start:.1f} s")
     sys.exit(1 if BAD else 0)
