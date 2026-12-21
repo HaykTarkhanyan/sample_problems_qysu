@@ -41,6 +41,10 @@ printf 'prisoners_narrated.py:PrisonersNarrated' > "$S/scenes.txt"
 - Windows paths in `--metadata-from-file`, in single quotes; `scenes` comes from a file because gcloud splits
   `--metadata` values on commas.
 
+When another session's VM holds 8 of the 16 vCPUs, use `c2d-highcpu-8` with `split=6` instead of waiting: the Penney
+video (18:52, 40 beats) took 485 s to render there against 371 s on `c2d-highcpu-16` with `split=12` (18:57, silent),
+both plus about 2 min 10 s of setup (2026-12-22).
+
 ## Watch, fetch, clean up
 
 ```bash
