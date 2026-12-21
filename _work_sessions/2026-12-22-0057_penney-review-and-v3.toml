@@ -1,4 +1,4 @@
-title = "V20 Penney's game: critical review of silent draft 2 (23 findings), all applied: script version 3, 40 beats, silent draft 3"
+title = "V20 Penney's game: critical review of silent draft 2 (23 findings), all applied: script version 3, 40 beats, silent draft 4"
 date = "2026-12-22"
 time = "00:57"
 session_id = "b9fdcd19-bd66-4315-aed3-3d641a3d1a39"
@@ -13,16 +13,18 @@ done = [
   "Main findings: the homework (HTHT) was answered at 14:57; 'a reply to every pick' was proven for two picks only; 'looking only at where one's end is the other's beginning' is false; 'long games are rare' alone does not justify stopping (half of Codex F1 had been dropped); the slip was true for every 3-flip race",
   "Owner: 'apply all'. Script version 3 (40 beats): general proof (teams_any, teams_front, teams_table), new slip (doubling after every loss: slip_claim, slip_why, slip_cond), the viewer answers a friend's TTT (try_ask, try_answer), waits 14/10/8 moved behind the casino (casino_all), w = 1 + w/2 spoken, a running total in the hook (-1200), windows cut, 'play a friend' in the takeaway",
   "check_plan_numbers.py: 131 checks, 0 failures (the general proof for all eight picks, the slip's zero mean, at most 3 drams bet per flip in HH, the closing question not answered earlier in the plan)",
+  "Draft 3 rendered on the laptop (16 min, next to another session's renders), six visual fixes, draft 4 rendered on GCP: render 371 s, VM about 10 min, about $0.11 of trial credit; VM deleted, video MD5 verified; results stay in gs://qysu-manim-313180/render_2026-12-22a",
+  "Owner: full renders go to Google Cloud from now on (CLAUDE.md)",
   "Scene: PENNEY_TO next to PENNEY_FROM, so a part can be checked in about a minute",
 ]
 pending = [
-  "Owner: review the captioned silent draft 3, above all teams_any to slip_cond",
+  "Owner: review the captioned silent draft 4 (18:57, media/videos/penney_narrated/480p15/PenneyNarrated_v4_captions.mp4), above all teams_any to slip_cond",
   "Armenian wording new in version 3, not yet confirmed by the owner (listed in the session's last message)",
   "Voice (Gemini batch TTS, about $0.10) only after the owner's go",
   "Inbox, raised and still open: the Lean/Riemann plan waits for approval (Q4); analytic geometry problems 87-92 to consider for a video",
 ]
 next = [
-  "Apply the owner's notes on draft 3, then the voice, transcribe_check, final render",
+  "Apply the owner's notes on draft 4, then the voice, transcribe_check, final render",
 ]
 files = [
   "standalone_videos/penney/reviews/2026-12-22_claude_review.md",
@@ -34,10 +36,10 @@ files = [
   "standalone_videos/plan_board.json",
 ]
 commits = [
-  "a7823d8 (the review) and the version 3 commit on main (22 Dec)",
+  "a7823d8 (the review), 15bc16c (version 3) and the session-end commit on main (22 Dec)",
 ]
 notes = [
   "A finding marked 'accepted' in a review log can still be half applied: compare the fix with the finding's own text",
   "Another session was rendering shorts at the same time (1.5 GB of 15.6 GB RAM free), so all checks here ran one after another",
-  "No paid calls",
+  "No paid API calls; one GCP VM on the trial credit",
 ]
