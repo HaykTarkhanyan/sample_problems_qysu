@@ -102,6 +102,10 @@ class Cues:
         self.inner = [f for f in found if f not in used]
         self.ends = [(0, head, head)] + [r[:3] for r in self.rests] + [(len(self.text), tail, tail)]
 
+    def until(self, i):
+        """The second at which everything before character i has been said: the start of the pause, if the voice rests there."""
+        return next((stop for b, stop, _ in getattr(self, "ends", []) if b == i), self.at(i))
+
     def at(self, i):
         """The second at which character i of the text starts."""
         if not self.rests:
