@@ -13,12 +13,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from manim import (  # noqa: E402
     DEGREES, DOWN, LEFT, RIGHT, UP, Arc, Circle, Create, DashedVMobject, FadeOut, Line, MathTex, RoundedRectangle,
-    ValueTracker, VGroup, VMobject, Wait, linear, logger, there_and_back,
+    ValueTracker, VGroup, VMobject, Wait, linear, logger, smooth, squish_rate_func, there_and_back,
 )
 
 from _la3d import (  # noqa: E402
-    BG, BLUE, INK, MUTED, ORANGE, RED, LA3DNarrated, LiveRow, Operation, PathView, Turn, View, _CIRCLE, _corners, _Raw,
-    _Seg, _Sprite, clip_line, label, number_text, tex, whole_frames,
+    BG, BLUE, INK, MUTED, ORANGE, RED, Glyphs, LA3DNarrated, LiveRow, Operation, PathView, Pool, Turn, View, _CIRCLE,
+    _corners, _Raw, _Seg, _Sprite, clip_line, label, number_text, tex, whole_frames,
 )
 
 # ---------------------------------------------------------------- places on the screen (from the test shot)
@@ -143,6 +143,38 @@ class Row(LiveRow):
         right = self.at[0] + (i + 1) * self.step
         s = "" if abs(abs(value) - 1) < 1e-6 else number_text(value, self.digits)
         return right - g.width("xyzt"[i]) - g.width(s) - g.width("+") * 1.12, right
+
+
+class Number(Pool):
+    """A live number get() with its left end and baseline at `at`, shown and hidden by op."""
+
+    def __init__(self, get, at, size=38, digits=2, color=INK):
+        super().__init__(12)
+        self.op = ValueTracker(0.0)
+        g = Glyphs.of(size)
+
+        def redo(m):
+            v, a = float(get()), self.op.get_value()
+            s = number_text(v, digits)
+            s = ("-" if v < 0 and float(s.replace(",", ".")) != 0 else "") + s
+            m.draw(g.text(s, at[0], at[1], color, a)[0] if a > 0.003 else [])
+        redo(self)
+        self.add_updater(redo)
+
+
+class GrowingCard(VMobject):
+    """A frame whose lower edge follows the tracker `bottom` (the takeaway card grows with its lines)."""
+
+    def __init__(self, x0, x1, top, bottom, color=MUTED, width=2.0, radius=0.16):
+        super().__init__(stroke_color=color, stroke_width=width)
+        self.op, self.bottom = ValueTracker(0.0), ValueTracker(bottom)
+
+        def follow(m):
+            y = self.bottom.get_value()
+            m.set_points(RoundedRectangle(corner_radius=radius, width=x1 - x0, height=top - y).points)
+            m.move_to([(x0 + x1) / 2, (top + y) / 2, 0]).set_stroke(opacity=self.op.get_value())
+        follow(self)
+        self.add_updater(follow)
 
 
 def box(x0, x1, y0, y1, color=INK, width=2.5, dashed=False, radius=0.08):
@@ -505,20 +537,23 @@ class ElimBase(LA3DNarrated):
             logger.warning(f"LATE: {self._key} runs {over:.1f} s over its clip")
         super().finish_beat()
 
-    def clear(self, t=0.7, keep=()):
-        """Fade everything out and forget it."""
-        kept = set(map(id, keep))
-        targets = {i.op: 0.0 for sp in self.spaces if id(sp) not in kept for i in sp.items}
-        targets.update({m.op: 0.0 for m in self.mobjects if hasattr(m, "op") and id(m) not in kept})
-        targets = {k: v for k, v in targets.items() if k.get_value() > 1e-6}
-        if targets:
-            self.go(targets, t=t)
-        for sp in self.spaces:
-            if id(sp) not in kept:
-                self.remove(sp.mob)
-        self.remove(*[m for m in self.mobjects if hasattr(m, "op") and id(m) not in kept])
-        self.spaces = [sp for sp in self.spaces if id(sp) in kept]
-        self.flights = {sp: f for sp, f in self.flights.items() if id(sp) in kept}
+    def leave(self):
+        """Call this before building the picture of a new chapter: what is on the screen now goes in arrive()."""
+        self.past = (self.spaces, [m for m in self.mobjects if hasattr(m, "op")])
+        self.spaces = []
+
+    def arrive(self, *targets, t=1.0):
+        """One dissolve: the old picture fades out in the first half, the new targets come in in the second."""
+        spaces, mobs = self.past
+        gone = [i.op for sp in spaces for i in sp.items] + [m.op for m in mobs]
+        anims = [k.animate(rate_func=squish_rate_func(smooth, 0, 0.55)).set_value(0.0) for k in gone if k.get_value() > 1e-6]
+        new = {}
+        for w in targets:
+            new.update(w)
+        late = squish_rate_func(smooth, 0.42, 1)
+        self.play(*anims, *[k.animate(rate_func=late).set_value(v) for k, v in new.items()], run_time=t)
+        self.remove(*[sp.mob for sp in spaces], *mobs)
+        self.flights = {sp: f for sp, f in self.flights.items() if sp in self.spaces}
 
     # ---- small gestures
     def ripple(self, sp, p, k=5.5):
@@ -598,13 +633,17 @@ class System:
         self.h13 = sp.hinge(self.p[0], self.p[2], width=5, start=on_13)
         self.rows, self.name = [], []
         for i, (yy, c) in enumerate(zip(rows_y, COLORS)):
-            kw = {"digits": 2, "fade": 0} if i == 2 else {}
-            self.rows.append(scene.keep(Row(self.p[i].row, (middle - 2.35, yy, 0), c, size=size, step=1.36, **kw)))
+            self.rows.append(scene.keep(Row(self.p[i].row, (middle - 2.35, yy, 0), c, size=size, step=1.36)))
             self.name.append(scene.new(MathTex(f"R_{i + 1}", font_size=size, color=c).move_to((middle - 2.62, yy + 0.1, 0))))
         self.rows_y = rows_y
 
     def ops(self, i, a=1.0):
         return {self.rows[i].op: a, self.name[i].op: a}
+
+    def fine(self):
+        """From here row 3 counts with two decimals and keeps small coefficients at full strength: for the slide
+        3(1 - c)(y - z) = d, where 0,03 still means a plane."""
+        self.rows[2].digits, self.rows[2].fade_below = 2, 0
 
     def dim(self, a):
         """The whole system at the strength a (planes, rows, frame)."""

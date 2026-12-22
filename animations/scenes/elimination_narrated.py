@@ -25,9 +25,9 @@ from manim import (  # noqa: E402
     DOWN, LEFT, RIGHT, UP, Arrow, Circle, Dot, Line, MathTex, RoundedRectangle, ValueTracker, VGroup, smooth, squish_rate_func,
 )
 
-from _la3d import BLUE, INK, MUTED, ORANGE, RED, Operation, Turn, fit, label, live_number, tex  # noqa: E402
+from _la3d import BLUE, INK, MUTED, ORANGE, RED, Operation, Turn, fit, label, tex  # noqa: E402
 from elimination_kit import (  # noqa: E402
-    COLORS, LEFT_X, PANEL, R1, X0, YS, YZ, ElimBase, Flat, P, Row, Stage, System, TwoRows, around, box, c3, check, chevron,
+    COLORS, LEFT_X, PANEL, R1, X0, YS, YZ, ElimBase, Flat, GrowingCard, Number, P, Row, Stage, System, TwoRows, around, box, c3, check, chevron,
     circle, cross, even, off, on, op_tex, pause_sign, plated, pulse, square, under,
 )
 
@@ -50,9 +50,9 @@ W = {
     "outside": "Հարթությունը տեսադաշտից դուրս է",
     "none": "Լուծում չունի",
     "many": "Անվերջ շատ լուծումներ",
-    "take_turn": ("Գումարել մյուսի բազմապատիկը՝ պտույտ ընդհանուր կետի կամ", "ընդհանուր ուղղի շուրջը (զուգահեռ են՝ պտույտ չկա)"),
+    "take_turn": ("Գումարել մյուսի բազմապատիկը՝ պտույտ ընդհանուր կետի", "կամ ընդհանուր ուղղի շուրջը (զուգահեռ են՝ պտույտ չկա)"),
     "take_gone": "Տառն անհետացավ՝ զուգահեռ է այդ տառի առանցքին",          # Q5
-    "take_scale": "Տեղերով փոխել, բազմապատկել զրոյից տարբեր թվով՝ նկարը նույնն է",
+    "take_scale": ("Տեղերով փոխել, բազմապատկել զրոյից տարբեր թվով՝", "նկարը նույնն է"),
     "take_none": "լուծում չկա",
     "take_extra": "հավասարումն ավելորդ է",
     "take_back": "Յուրաքանչյուր քայլը կարելի է հետ անել՝ լուծումները նույնն են",
@@ -176,7 +176,7 @@ class EliminationNarrated(ElimBase):
 
     def b_two_lines(self):
         self.beat("two_lines")
-        self.clear(0.6)
+        self.leave()
         fl = self.fl = Flat(self)
         self.c, self.tz, self.tf = ValueTracker(0.0), Turn(), Turn()
         self.scaled = False
@@ -191,7 +191,7 @@ class EliminationNarrated(ElimBase):
         self.two = TwoRows(self, line1, lambda: line2() * (0.5 if self.scaled else 1.0))
         dots = [fl.sp.dot((x, 5 - x, 0), BLUE, 0.075) for x in (0, 1, 3, 4, 5)]
         self.dot2 = fl.dot(POINT)
-        self.go(fl.ops(), t=0.7)
+        self.arrive(fl.ops())
         self.until_phrase("Առաջին հավասարումն է")
         self.go(self.two.ops(0), t=0.6)
         self.until_phrase("Դրան բավարարող կետերը")
@@ -316,9 +316,9 @@ class EliminationNarrated(ElimBase):
         for g in self.guides:
             g.grown.set_value(1.0)
         self.go(on(*self.sum, self.point_name, *self.guides), {self.old2.op: 0.0, self.l2.act: 0.0}, t=0.6)
-        self.wait(0.5)
-        self.go(off(self.sum[0], self.sum[2]), t=0.3)
-        self.go(on(put), t=0.4)
+        self.wait(0.6)
+        self.sum[0].slide = self.sum[2].slide = None                   # they fade where they are now
+        self.go(off(self.sum[0], self.sum[2]), on(put), t=0.6)
         x, ys = X0 + 0.9, (-1.86, -2.46, -3.18)
         one = self.new(left_at(tex("-2+3=1", 38, ORANGE), x, ys[0]), check((6.2, ys[0], 0), 36))
         five = self.new(left_at(tex("c\\,(2+3)=5c", 38, BLUE), x, ys[1]), check((6.2, ys[1], 0), 36))
@@ -330,13 +330,17 @@ class EliminationNarrated(ElimBase):
         self.go(on(five), t=0.5)
         self.until_phrase("Երկու ճիշտ հավասարության գումարը")
         self.go(on(total), t=0.6)
+        self.wait(0.2)                                                 # "whatever c is": c runs, the point stays on the line
+        self.go(off(*self.guides), {self.old2.op: 0.45, self.l2.act: 1.0, self.c: 0.3}, t=1.7)
+        self.go({self.c: 0.0}, self.ripple(fl.sp, (*POINT, 0)), t=1.6)
+        self.go({self.old2.op: 0.0, self.l2.act: 0.0}, t=0.4)
 
         # a parallel shift would miss the point; so would a turn about (0, 1)
         shift = ValueTracker(0.0)
         ghost = fl.line(lambda: L2 + np.array([0, 0, shift.get_value()]), ORANGE, width=3.5, glow=0.2)
         miss = self.new(cross(fl.at(3.35, 5.55)))
         self.until_phrase("Զուգահեռ տեղաշարժվելիս")
-        self.go(off(*self.guides), {ghost.op: 0.8}, t=0.3)
+        self.go({ghost.op: 0.8}, t=0.3)
         self.go({shift: 1.7}, t=1.4)
         self.go(on(miss), t=0.3)
         ring = self.new(Circle(radius=0.17, color=INK, stroke_width=4).move_to(fl.at(0, 1)))
@@ -361,13 +365,13 @@ class EliminationNarrated(ElimBase):
 
     def b_why_same(self):
         self.beat("why_same")
-        self.go(off(*self.left_over, self.old2, self.op2, *self.two.cards), self.main_ops(0), {self.l2.act: 0.0}, t=0.6)
+        self.go(off(*self.left_over, self.old2, self.op2, *self.two.cards), self.main_ops(0), {self.l2.act: 0.0}, t=0.4)
         self.c.set_value(0.0)
         new, G = [], {}
         turn = L2 + 0.3 * L1
         for side, x, words in ((0, -3.85, W["old"]), (1, 3.85, W["new"])):
-            new.append(self.new(box(x - 2.9, x + 2.9, -2.45, 3.4, color=MUTED, width=2.0, radius=0.14), label(words, 28).move_to((x, 3.0, 0))))
-            fl = Flat(self, unit=0.4, middle=(x - 1.25, -0.8), numbers=False, size=20)
+            new.append(self.new(box(x - 2.9, x + 2.9, -2.62, 3.5, color=MUTED, width=2.0, radius=0.14), label(words, 28).move_to((x, 3.1, 0))))
+            fl = Flat(self, unit=0.46, middle=(x - 1.1, -0.86), numbers=False, size=20)
             a, b = fl.line(L1, BLUE, 4.0, 0.4), fl.line(turn if side else L2, ORANGE, 4.0, 0.4)
             d = fl.sp.dot((*POINT, 0), INK, 0.085, glow=1.0, top=True)
             r1 = self.keep(Row(lambda: L1, (x - 2.3, 2.15, 0), BLUE, size=36))
@@ -383,14 +387,14 @@ class EliminationNarrated(ElimBase):
         show = {}
         for g in G.values():
             show.update({**g["fl"].ops(), **on(g["a"], g["b"], g["d"], g["r1"], g["r2"], *g["names"])})
-        self.go(on(*new, there), show, t=0.8)
-        ask = self.new(tex("?", 72).move_to((G[1]["x"] + 1.65, 0.1, 0)))
+        self.go(on(*new, there), show, t=0.6)
+        ask = self.new(tex("?", 72).move_to((G[1]["x"] + 1.85, 0.2, 0)))
         self.until_phrase("նոր լուծումնե՞ր")
         self.go(on(ask), t=0.5)
 
         q_new, q_old = square(G[1]["fl"].sp, (*POINT, 0), 0.17), square(G[0]["fl"].sp, (*POINT, 0), 0.17)
-        key = self.new(box(-0.1, 0.1, -0.1, 0.1, width=3.2, radius=0.01).move_to((G[1]["x"] + 0.28, -1.0, 0)),
-                       left_at(label(W["any_point"], 22), G[1]["x"] + 0.46, -1.0))
+        key = self.new(box(-0.1, 0.1, -0.1, 0.1, width=3.2, radius=0.01).move_to((G[1]["x"] + 0.32, -0.62, 0)),
+                       left_at(label(W["any_point"], 22), G[1]["x"] + 0.5, -0.62))
         self.until_phrase("Վերցնենք նոր համակարգին")
         self.go(off(ask), on(q_new, key), t=0.6)
         ok1 = self.new(*[check((g["x"] + 2.35, 2.25, 0)) for g in G.values()])
@@ -429,8 +433,8 @@ class EliminationNarrated(ElimBase):
         form = left_at(colored([("(c-1)", ORANGE), ("x", ORANGE), ("+", ORANGE), ("(c+1)", ORANGE), ("y", ORANGE), ("=", ORANGE),
                                 ("1+5c", ORANGE)], 42), X0 + 0.35, -1.12)
         formula = self.new(fit(form, 5.9))
-        self.go(off(*self.left_over), t=0.45)
-        self.go(self.main_ops(1.0), on(two.cards[1], self.op2, formula), t=0.6)
+        self.go(off(*self.left_over), t=0.35)
+        self.go(self.main_ops(1.0), on(two.cards[1], self.op2, formula), t=0.5)
         mark, cond = self.new(around(form[0], 0.05)),self.new(tex("c-1=0", 42).move_to((X0 + 1.2, -2.0, 0)))
         self.allow_overlap(mark)                                       # a frame round one part of the formula
         self.until_phrase("իքսի գործակիցը")
@@ -453,17 +457,15 @@ class EliminationNarrated(ElimBase):
         sample = square(fl.sp, lambda: (x.get_value(), 3, 0), 0.12)
         y0 = -1.2
         read = self.new(tex("x=", 42).move_to((X0 + 1.05, y0, 0)), left_at(tex("y=3", 42), X0 + 3.1, y0 - 0.02))
-        num = self.keep(live_number(x.get_value, (X0 + 1.52, y0 - 0.145, 0), 42, INK, 1))
-        num.op = ValueTracker(1.0)
-        self.go(on(sample, read), t=0.4)
+        num = self.keep(Number(x.get_value, (X0 + 1.52, y0 - 0.145), 42, 1))
+        self.go(on(sample, read, num), t=0.4)
         self.until_phrase("ցանկացած թիվ")
         self.go({x: 5.6}, t=1.1)
         self.go({x: -0.6}, t=1.5)
         rule = self.rule = self.caption(W["gone"])
         self.marks2 = [chevron(fl.sp, (4.62, 3, 0), RIGHT), chevron(fl.sp, (4.62, 0, 0), RIGHT)]
         self.until_phrase("Հիշեք")
-        self.remove(num)
-        self.go(off(sample, read), self.main_ops(1.0), t=0.5)
+        self.go(off(sample, read, num), self.main_ops(1.0), t=0.5)
         self.go(on(rule, *self.marks2), t=0.7)
         self.finish_beat()
         self.left_over = [hole]
@@ -491,7 +493,11 @@ class EliminationNarrated(ElimBase):
         self.go(off(two.cards[0], self.rule, *self.marks1, *self.marks2), t=0.6)
         self.until_phrase("միայն գրառումը")
         self.go(on(same), t=0.6)
-        ways = self.new(tex(r"\underset{:\,k}{\overset{\cdot\,k}{\rightleftarrows}}\qquad k\neq 0", 52).move_to((PANEL - 0.6, -1.5, 0)))
+        there_back = [Arrow((-0.75, 0.12, 0), (0.75, 0.12, 0), color=INK, buff=0, stroke_width=4.5, max_tip_length_to_length_ratio=0.14),
+                      Arrow((0.75, -0.12, 0), (-0.75, -0.12, 0), color=INK, buff=0, stroke_width=4.5, max_tip_length_to_length_ratio=0.14)]
+        arrows = VGroup(*there_back, tex(r"\cdot\,k", 36).move_to((0, 0.42, 0)), tex(r":k", 36).move_to((0, -0.42, 0))).move_to((PANEL - 1.0, -1.5, 0))
+        ways = self.new(arrows, tex("R_2", 44, ORANGE).move_to((PANEL - 2.25, -1.5, 0)),
+                        colored([("k", INK), ("R_2", ORANGE)], 44).move_to((PANEL + 0.35, -1.5, 0)), tex(r"k\neq 0", 44).move_to((PANEL + 2.1, -1.5, 0)))
         self.until_phrase("բազմապատկել կամ բաժանել")
         self.go(on(ways), t=0.7)
         by2 = self.new(op_tex([("R_2", ORANGE), (r":2", INK)], YS[1]))
@@ -507,13 +513,14 @@ class EliminationNarrated(ElimBase):
         self.until_phrase("զրոյով բազմապատկելիս")
         everywhere = fl.sp.plane((0, 0, 1, 0), INK, opacity=0.13, edge=0.1)
         wrong = self.new(colored([(r"0\cdot", INK), ("R_2", ORANGE), (r":\quad", INK), ("0=0", INK)], 46).move_to((PANEL - 0.5, -1.5, 0)))
-        self.go(off(ways, by2, two.cards[1], same), on(wrong), t=0.6)
-        self.go({self.l2.op: 0.0, self.dot2.op: 0.0}, on(everywhere), t=1.2)
+        self.go(off(ways, by2, two.cards[1], same), t=0.3)
+        self.go(on(wrong), t=0.4)
+        self.go({self.l2.op: 0.0, self.dot2.op: 0.0, fl.nums.op: 0.0}, on(everywhere), t=1.2)
         self.until_phrase("ցանկացած կետ է բավարարում")
         no = self.new(cross((PANEL + 1.75, -1.5, 0), 0.2, 7))
         self.go(on(no), t=0.4)
         self.wait(0.9)
-        self.go(off(everywhere), on(self.l2, self.dot2), t=0.8)
+        self.go(off(everywhere), on(self.l2, self.dot2, fl.nums), t=0.8)
 
         self.until_phrase("տեղերով փոխել")
         a, b = two.rows
@@ -531,11 +538,11 @@ class EliminationNarrated(ElimBase):
     def b_planes(self):
         self.beat("planes")
         if hasattr(self, "fl"):                                        # the flat picture tips over and goes
-            self.fly(self.fl.sp, (1.3, {"phi": 58, "theta": -112}))
-        self.clear(1.1)
+            self.fly(self.fl.sp, (1.5, {"phi": 58, "theta": -112}))
+        self.leave()
         st = self.st = Stage(self, phi=66, theta=122)
         self.fly(st.sp, (14.0, {"phi": 70, "theta": 133}), (33.0, {"phi": 68, "theta": 126}))
-        self.go(st.frame(), t=0.7)
+        self.arrive(st.frame(), t=1.6)
         self.until_phrase("Առաջին և երրորդ հարթությունները")
         for i in (0, 2):
             st.p[i].op.set_value(1.0)
@@ -655,6 +662,7 @@ class EliminationNarrated(ElimBase):
         self.go(on(st.ops[4]), t=0.35)
         st.trails[4].now()
         self.go(st.t[4].run(), t=2.9)
+        self.fly(st.sp, (13.0, {"phi": 57, "theta": 132}))             # a slow drift while the two planes are explained
         self.go(off(st.trails[4], st.ops[4], st.cards[0]), {st.rows[0].close_by: 1.0, st.p[0].act: 0.0}, t=0.7)
         self.until_phrase("նույն ուղղի շուրջն էր")
         self.go(pulse(st.glow[3].op, 0.55), t=1.6)
@@ -700,7 +708,7 @@ class EliminationNarrated(ElimBase):
 
     def b_slip_ask(self):
         self.beat("slip_ask")
-        self.clear(0.6)
+        self.leave()
         fl = self.fl = Flat(self)
         self.s, self.u, self.v = Turn(), Turn(), Turn()                # both at once; then line 2 alone, line 1 alone
         cs, cu = even(L1[:2], L2[:2], 1.0), even(L2[:2], L1[:2], 1.0)
@@ -717,9 +725,8 @@ class EliminationNarrated(ElimBase):
         self.two = TwoRows(self, lambda: L1 + cv(self.v.s()) * np.array([0.0, 2, 6]), lambda: L2 + cu(self.u.s()) * L1)
         self.dot2 = fl.dot(POINT)
         head = self.new(label(W["slip"], 38).move_to((PANEL, 3.25, 0)))
-        self.go(on(head), t=0.4)
+        self.arrive(on(head), fl.ops(), t=1.1)
         self.until_phrase("Վերադառնանք մեր երկու ուղղին")
-        self.go(fl.ops(), t=0.6)
         self.go(on(self.l1, self.l2, self.dot2), self.two.ops(0), self.two.ops(1), t=0.8)
 
         # the new rows on the right, each fed by an arrow from an old row
@@ -764,8 +771,8 @@ class EliminationNarrated(ElimBase):
         self.go(lit.grow(), t=1.2)
         extra = [square(fl.sp, (x, 3, 0), 0.12) for x in (0, 1, 3, 4, 5)]
         y0 = -1.3
-        new_ok = self.new(tex(r"2\cdot 3=6", 40).move_to((PANEL + 1.75, y0, 0)), check((PANEL + 2.85, y0, 0)))
-        old_no = self.new(tex(r"0+3=3\ne 5", 40).move_to((PANEL - 1.5, y0, 0)), cross((PANEL + 0.15, y0, 0)))
+        new_ok = self.new(tex(r"2\cdot 3=6", 40).move_to((PANEL - 1.8, y0, 0)), check((PANEL - 0.7, y0, 0)))   # the new rows
+        old_no = self.new(tex(r"0+3=3\ne 5", 40).move_to((PANEL + 1.2, y0, 0)), cross((PANEL + 2.75, y0, 0)))  # the old row 1
         which = self.new(plated(tex(r"(0,\,3)", 34)).move_to(fl.at(0, 3) + np.array([0.55, 0.42, 0])))
         self.until_phrase("այս մեկը")
         self.go(on(extra[0], which), t=0.5)
@@ -816,24 +823,26 @@ class EliminationNarrated(ElimBase):
 
     def b_parallel(self):
         self.beat("parallel")
-        self.clear(0.6)
+        if hasattr(self, "fl"):                                        # "not always one point": said over the old point
+            self.go(self.ripple(self.fl.sp, (*POINT, 0), 7), t=1.3)
+        self.leave()
         # all three planes 45-65 degrees from edge-on at the start and again for the slide; in between the camera glides, and
         # each turning plane passes edge-on once in the middle of its 90-120 degree turn
         view = {"phi": 66, "theta": -16}
         A, B = self.A, self.B = System(self, -3.55, 4, view), System(self, 3.55, 3, view)
-        for s in (A, B):
-            self.fly(s.sp, (10.0, {"theta": -18}), (18.0, {"theta": -40}))
         split = self.new(Line((0, 3.6, 0), (0, -2.9, 0), color=MUTED, stroke_width=2))
-        self.go(on(split, A.box, B.box), t=0.6)
         self.until_phrase("Ահա երկու համակարգ")
-        for i in range(3):
-            self.go(A.ops(i), B.ops(i), t=0.45)
+        self.arrive(on(split, A.box, B.box), A.ops(0), B.ops(0), t=1.0)
+        for s in (A, B):
+            self.fly(s.sp, (7.0, {"theta": -18}), (15.0, {"theta": -40}))
+        for i in (1, 2):
+            self.go(A.ops(i), B.ops(i), t=0.4)
         for i in range(3):
             for s in (A, B):
                 s.p[i].op.set_value(1.0)
                 s.p[i].grown.set_value(0.0)
             self.go({A.p[i].grown: 1.0, B.p[i].grown: 1.0}, t=0.7)
-        ends = [self.new(box(r.at[0] + 3 * r.step + 0.36, r.at[0] + 3 * r.step + 0.78, s.rows_y[2] - 0.14, s.rows_y[2] + 0.36))
+        ends = [self.new(box(r.at[0] + 3 * r.step + 0.43, r.at[0] + 3 * r.step + 0.78,s.rows_y[2] - 0.14, s.rows_y[2] + 0.36))
                 for s, r in ((A, A.rows[2]), (B, B.rows[2]))]
         self.until_phrase("չորս")
         self.go(on(ends[0]), t=0.35)
@@ -887,6 +896,8 @@ class EliminationNarrated(ElimBase):
     def b_run_away(self):
         self.beat("run_away")
         A, B, sp = self.A, self.B, self.A.sp
+        A.fine()
+        B.fine()
         self.go(B.dim(0.22), {B.p[0].op: 0.1}, t=0.7)
         n = np.array([0, 1, -1]) / np.sqrt(2)
         foot = np.array([-0.4, 0.75, 0.75])                            # a point of plane 2
@@ -894,12 +905,11 @@ class EliminationNarrated(ElimBase):
         tip = lambda: foot + min(gap(), 2.35) * n                      # noqa: E731  (the plane leaves the box, the arrow stays in)
         arrows = [sp.arrow(foot, tip, INK, 4, tip=0.2, top=True), sp.arrow(tip, foot, INK, 4, tip=0.2, top=True)]
         words = self.new(label(W["distance"], 26).move_to((-4.55, -3.45, 0)))
-        num = self.keep(live_number(gap, (words.get_right()[0] + 0.12, -3.56, 0), 38, INK, 2))
-        num.op = ValueTracker(1.0)
-        self.remove(num)
+        num = self.keep(Number(gap, (words.get_right()[0] + 0.12, -3.56), 38, 2))
         self.until_phrase("հարթությունները զուգահեռ են")
-        self.go(on(*arrows, words), t=0.6)
-        self.add(num)
+        self.go(pulse(A.p[1].act), t=1.0)
+        self.go(pulse(A.p[2].act), t=1.0)
+        self.go(on(*arrows, words, num), t=0.6)
         self.until_phrase("սահում է")
         self.go({A.p[2].act: 1.0}, t=0.3)
         self.go({A.c: 0.5}, t=2.4)
@@ -911,10 +921,11 @@ class EliminationNarrated(ElimBase):
         self.until_phrase("ճիշտ մեկ է")
         self.wait(0.6)
         A.c.set_value(1.0)                                             # a click: no plane, no distance, 0 = 1
-        self.remove(num)
+        for m in (*arrows, words, num):
+            m.op.set_value(0.0)
         r = A.rows[2]
         verdict_box = self.new(box(r.at[0] + 3 * r.step - 0.3, r.at[0] + 3 * r.step + 0.8, A.rows_y[2] - 0.16, A.rows_y[2] + 0.38))
-        self.go(off(*arrows, words, gone), {A.p[2].act: 0.0}, on(verdict_box), t=0.4)
+        self.go(off(gone), {A.p[2].act: 0.0}, on(verdict_box), t=0.4)
         spots = self.spots = [np.array(q, float) for q in ((0, 0, 2.1), (0.5, 2.0, 1.0), (-0.8, -0.5, 0.2), (1.0, 1.2, -0.9))]
         pts = [square(sp, q, 0.11) for q in spots]
         bad = [self.new(cross(sp.at(q) + np.array([0.3, 0.16, 0]), 0.1, 4.5)) for q in spots]
@@ -978,8 +989,9 @@ class EliminationNarrated(ElimBase):
         many = self.new(label(W["many"], 32).move_to((3.55, -3.55, 0)))
         self.until_phrase("ցանկացած թիվ")
         self.go(on(walker), t=0.25)
-        self.go({a: 0.0}, on(names[0]), t=0.8)
-        self.go({a: 1.0}, on(names[1]), t=1.0)
+        stay = [square(sp, q, 0.07) for q in ((1, 0, 0), (0, 1, 1))]   # the two named points stay marked
+        self.go({a: 0.0}, on(names[0], stay[0]), t=0.8)
+        self.go({a: 1.0}, on(names[1], stay[1]), t=1.0)
         self.go({a: 2.0}, on(many), t=1.0)
         self.go({a: -0.9}, t=1.4)
         self.finish_beat()
@@ -988,25 +1000,27 @@ class EliminationNarrated(ElimBase):
 
     def b_takeaway(self):
         self.beat("takeaway")
-        self.clear(0.6)
-        x_text, x_pic, size = -3.2, -5.05, 26
+        self.leave()
+        x_text, x_pic, size = -3.3, -5.05, 24                          # the largest size at which every line fits
+        def two_lines(words, y):
+            return self.new(*[left_at(label(w, size), x_text, y + dy) for w, dy in zip(words, (0.23, -0.23))])
         ys = (2.4, 0.85, -0.42, -1.65, -2.9)
-        frame = self.new(box(-6.75, 6.75, -3.65, 3.55, width=2.0, color=MUTED, radius=0.16))
+        edges = (1.55, 0.2, -1.05, -2.2, -3.65)                        # the card's lower edge after each line
+        frame = self.keep(GrowingCard(-6.75, 6.75, 3.45, edges[0]))
         # 1: a small flat picture and a small box, both turning
         fl = Flat(self, xr=(-1, 5), yr=(-1, 5), unit=0.2, middle=(-5.8, ys[0]), numbers=False, size=8)
         t2, t3 = Turn(), Turn()
         c = even(L2[:2], L1[:2], 1.0)
-        a = fl.line(L1, BLUE, 3.5, 0.3)
-        b = fl.line(lambda: L2 + c(t2.s()) * L1, ORANGE, 3.5, 0.5)
+        a = fl.line(L1, BLUE, 3.5, 0.12)                               # a wide glow has square ends that show at this size
+        b = fl.line(lambda: L2 + c(t2.s()) * L1, ORANGE, 3.5, 0.15)
         d = fl.sp.dot((*POINT, 0), INK, 0.07, glow=0.8, top=True)
         small = self.space(origin=P, unit=0.25, box=2.0, phi=78, theta=124, persp=0.03, sx=-4.2, sy=ys[0], pool=300)
         q1 = small.plane((0, 1, 1, 1), BLUE)
         q2 = small.plane(lambda: YZ - c3(t3.s()) * R1, ORANGE)
         h = small.hinge(q1, q2, width=4, start=P)
-        one = self.new(*[left_at(fit(label(w, size), 9.7), x_text, ys[0] + dy) for w, dy in zip(W["take_turn"], (0.24, -0.24))])
+        one = two_lines(W["take_turn"], ys[0])
         self.until_phrase("Երբ մի հավասարմանը գումարում ենք")
-        self.go(on(frame, one), t=0.6)
-        self.go(on(a, b, d, fl.axes[0], fl.axes[1]), t=0.6)
+        self.arrive(on(frame, one, a, b, d, fl.axes[0], fl.axes[1]), t=1.1)
         self.until_phrase("ուղիղը պտտվում է")
         self.go(t2.run(), t=2.4)
         self.go(on(q1, q2, h), t=0.6)
@@ -1015,10 +1029,10 @@ class EliminationNarrated(ElimBase):
 
         # 2: a line and the axis it is parallel to
         g = Flat(self, xr=(-1, 5), yr=(-1, 3), unit=0.26, middle=(x_pic, ys[1]), numbers=False, size=8)
-        par = [g.line((0, 1, 2), ORANGE, 3.5, 0.4), chevron(g.sp, (3.4, 2, 0), RIGHT, 0.15, width=3.5), chevron(g.sp, (3.4, 0, 0), RIGHT, 0.15, width=3.5)]
+        par = [g.line((0, 1, 2), ORANGE, 3.5, 0.15),chevron(g.sp, (3.4, 2, 0), RIGHT, 0.15, width=3.5), chevron(g.sp, (3.4, 0, 0), RIGHT, 0.15, width=3.5)]
         two = self.new(left_at(label(W["take_gone"], size), x_text, ys[1]))
         self.until_phrase("Տառն անհետացավ")
-        self.go(on(two, g.axes[0], g.axes[1], *par), t=0.7)
+        self.go(on(two, g.axes[0], g.axes[1], *par), {frame.bottom: edges[1]}, t=0.7)
 
         # 3: two rows trade places
         k = ValueTracker(0.0)
@@ -1030,27 +1044,27 @@ class EliminationNarrated(ElimBase):
                 bar.move_to((x_pic + 0.5 * sign * np.sin(np.pi * s), ys[2] + 0.22 * sign * np.cos(np.pi * s), 0))
         swap = self.new(*bars)
         swap.add_updater(places)
-        three = self.new(left_at(fit(label(W["take_scale"], size), 9.7), x_text, ys[2]))
+        three = two_lines(W["take_scale"], ys[2])
         self.until_phrase("Տեղերով փոխելը")
-        self.go(on(three, swap), t=0.6)
+        self.go(on(three, swap), {frame.bottom: edges[2]}, t=0.6)
         self.go({k: 1.0}, t=1.3)
 
         # 4: the two endings
         none = self.new(tex("0=1", 42).move_to((x_pic, ys[3], 0)), left_at(label(W["take_none"], size), x_text, ys[3]))
         extra = self.new(tex("0=0", 42).move_to((1.05, ys[3], 0)), left_at(label(W["take_extra"], size), 2.05, ys[3]))
         self.until_phrase("Զրո հավասար է մեկի")
-        self.go(on(none), t=0.6)
+        self.go(on(none), {frame.bottom: edges[3]}, t=0.6)
         self.until_phrase("զրո հավասար է զրոյի")
         self.go(on(extra), t=0.6)
 
         # 5: there and back
-        five_text = left_at(fit(label(W["take_back"], size), 9.4), x_text, ys[4])
+        five_text = left_at(label(W["take_back"], size), x_text, ys[4])
         arrows = VGroup(Arrow((-0.6, 0.13, 0), (0.6, 0.13, 0), color=INK, buff=0, stroke_width=5, max_tip_length_to_length_ratio=0.2),
                         Arrow((0.6, -0.13, 0), (-0.6, -0.13, 0), color=INK, buff=0, stroke_width=5, max_tip_length_to_length_ratio=0.2))
         five = self.new(arrows.move_to((x_pic, ys[4], 0)), five_text)
-        around5 = self.new(box(-6.45, 6.5, ys[4] - 0.42, ys[4] + 0.42, radius=0.12))
+        around5 = self.new(box(-6.5, 6.55, ys[4] - 0.42, ys[4] + 0.42, radius=0.12))
         self.until_phrase("յուրաքանչյուր քայլը կարելի է հետ անել")
-        self.go(on(five), t=0.6)
+        self.go(on(five), {frame.bottom: edges[4]}, t=0.6)
         self.wait(0.4)
         self.go(on(around5), t=0.6)
         self.finish_beat()
@@ -1060,7 +1074,7 @@ class EliminationNarrated(ElimBase):
 
     def b_task_ask(self):
         self.beat("task_ask")
-        self.clear(0.6)
+        self.leave()
         self.ta, self.tb, self.third = Turn(), Turn(), False
         m1, m2 = np.array([1.0, -1, 1]), np.array([2.0, 1, 8])
         ca, cb = even(m2[:2], -m1[:2], 2.0), even(m1[:2], (0.0, 1.0), 1.0)
@@ -1069,9 +1083,9 @@ class EliminationNarrated(ElimBase):
         self.l1, self.l2 = fl.line(self.m1, BLUE), fl.line(self.m2, ORANGE)
         self.ghosts = [fl.trail(lambda s: m2 - ca(s) * m1, self.ta, ORANGE), fl.trail(lambda s: m1 + cb(s) * np.array([0.0, 1, 2]), self.tb, BLUE)]
         self.two = TwoRows(self, self.m1, lambda: self.m2() / (3 if self.third else 1))
-        self.ca, self.cb = (lambda: ca(self.ta.s())), (lambda: cb(self.tb.s()))
+        self.cb = lambda: cb(self.tb.s())
         head = self.new(label(W["your_turn"], 38).move_to((PANEL, 3.25, 0)))
-        self.go(on(head), fl.ops(), t=0.7)
+        self.arrive(on(head), fl.ops(), t=1.0)
         self.until_phrase("Իքս հանած իգրեկ")
         self.go(self.two.ops(0), self.l1.grow(), t=0.9)
         self.until_phrase("երկու իքս գումարած իգրեկ")
@@ -1099,7 +1113,7 @@ class EliminationNarrated(ElimBase):
         self.go(off(self.pause, self.xy), t=0.5)
         self.until_phrase("իքս չկա")
         self.go(on(mark), t=0.6)
-        op_a = self.keep(Operation("R_2", "-", self.ca, "R_1", under(YS[1]), (ORANGE, BLUE)))
+        op_a = self.new(op_tex([("R_2", ORANGE), ("+", INK), (r"(-2)\,", INK), ("R_1", BLUE)], YS[1]))    # as the voice says it
         self.until_phrase("բազմապատկած մինուս երկուսով")
         self.go(off(self.hole, mark), on(op_a), {self.l2.act: 1.0}, t=0.5)
         self.ghosts[0].now()
@@ -1127,8 +1141,10 @@ class EliminationNarrated(ElimBase):
         name = self.new(tex(r"(3,\,2)", 36).move_to(fl.at(3, 2) + np.array([0.68, 0.4, 0])))
         self.until_phrase("իքսը երեք է")
         self.go(on(dot, nums, name), {two.rows[0].close_by: 1.0}, self.ripple(fl.sp, (3, 2, 0)), t=0.8)
-        sums = [self.new(VGroup(tex(s, 36), check(size=36)).arrange(RIGHT, buff=0.25).move_to(under(y), aligned_edge=LEFT))
-                for s, y in zip(("3-2=1", "6+2=8"), YS)]
+        sums = []                                                      # in the given equations, so with their left sides
+        for y, c, left, s in ((-1.35, BLUE, "x-y:", "3-2=1"), (-2.1, ORANGE, "2x+y:", r"2\cdot 3+2=8")):
+            words = VGroup(tex(left, 40, c).move_to((X0 + 1.75, y, 0), aligned_edge=RIGHT), left_at(tex(s, 40), X0 + 2.1, y))
+            sums.append(self.new(words, check((X0 + 4.9, y, 0))))
         self.go(off(op_b, right, two.cards[0]), t=0.35)
         for s in sums:
             self.go(on(s), t=0.4)
@@ -1139,16 +1155,19 @@ class EliminationNarrated(ElimBase):
 
     def b_closing(self):
         self.beat("closing")
-        self.clear(0.6)
+        self.leave()
         sp = self.space(origin=(0.5, 0.5, 0.5), unit=1.02, box=2.0, phi=64, theta=-18, persp=0.04, sx=LEFT_X, sy=0.3)
         frame = sp.frame()
-        axes, names = sp.axes(1.25, at=(0, 0, 0), size=32, color=MUTED)
+        axes, names = sp.axes(1.25, at=(0, 0, 0), size=36, color=INK)  # they stand behind and between the planes
         n1, n2 = (1, 1, 1, 2), (1, 0, 1, 1)
-        p1, p2 = sp.plane(n1, BLUE), sp.plane(n2, ORANGE)
+        p1, p2 = sp.plane(n1, BLUE, opacity=0.40), sp.plane(n2, ORANGE, opacity=0.22)
         two = TwoRows(self, lambda: np.array(n1, float), lambda: np.array(n2, float))
         head = self.new(fit(label(W["home"], 32), 6.0).move_to((PANEL, 3.2, 0)))
+        comments = self.new(fit(label(W["comments"], 28), 6.0).move_to((PANEL, -1.4, 0)))
         self.fly(sp, (22.0, {"theta": -30, "phi": 66}))
-        self.go(on(head, frame), t=0.7)
+        self.arrive(on(head, frame), t=1.1)
+        self.until_phrase("պատասխանը գրեք մեկնաբանություններում")
+        self.go(on(comments), t=0.6)
         self.until_phrase("Առաջին հավասարումն է")
         p1.op.set_value(1.0)
         p1.grown.set_value(0.0)
@@ -1166,10 +1185,9 @@ class EliminationNarrated(ElimBase):
         o = [sp.dot((0, 0, 0), INK, 0.085, top=True), circle(sp, (0, 0, 0), 0.24)]
         o_name = sp.tag(tex("O", 38), (0, 0, 0), direction=DOWN + 0.4 * LEFT, buff=0.24)
         self.allow_overlap(o_name, *names)                             # they stand on the see-through planes
-        comments = self.new(fit(label(W["comments"], 28), 6.0).move_to((PANEL, -1.4, 0)))
-        credit = self.new(fit(label(W["credit"], 22, MUTED)).move_to((0, -3.62, 0)))
+        credit =self.new(fit(label(W["credit"], 22, MUTED)).move_to((0, -3.62, 0)))
         self.until_phrase("անցնի սկզբնակետով")
         self.go(on(*o, o_name, *axes, *names), t=0.7)
-        self.go(self.ripple(sp, (0, 0, 0)), on(comments, credit), t=0.9)
+        self.go(self.ripple(sp, (0, 0, 0)), on(credit), t=0.9)
         self.finish_beat()
         self.wait(2.0)
