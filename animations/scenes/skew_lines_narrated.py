@@ -217,12 +217,12 @@ class SkewLinesNarrated(Film):
         """Line i (0 blue, 1 orange) as (point, direction, from, to) for the present value of `conf`: 0 our lines, 1 and 2
         two other positions, 3 the general picture, then 4 = ours, 5 = general, 6 = ours."""
         ours = ((A, D1, -7.0, 7.2), (C, D2, -1.6, 4.8))[i]
-        # directions chosen so that on the way the lines stay at least 1.4 apart and are never seen from the end
+        # directions chosen so that on the way the lines stay at least 1.6 apart and are never seen from the end
         general = ((FOOT, DB, -20.0, 20.0), (FOOT + HIGH * (1 - self.drop()) * UPZ, -DO, -20.0, 20.0))[i]
-        first = ((np.array([1.5, 2.5, 0.0]), np.array([0.6, 0.1, 1.5]), -12.0, 12.0),
-                 (np.array([3.0, 1.5, 0.5]), np.array([-0.7, -1.2, 0.8]), -12.0, 12.0))[i]
-        second = ((np.array([2.0, 2.2, -0.6]), np.array([-0.5, 1.3, 0.8]), -12.0, 12.0),
-                  (np.array([2.8, 2.6, 1.8]), np.array([-0.8, -1.3, -0.5]), -12.0, 12.0))[i]
+        first = ((np.array([1.5, 2.5, 0.0]), np.array([0.6, 1.1, 0.9]), -12.0, 12.0),
+                 (np.array([3.0, 1.5, 0.5]), np.array([-1.2, -0.5, 1.0]), -12.0, 12.0))[i]
+        second = ((np.array([2.0, 2.2, -0.6]), np.array([0.4, 1.4, 0.6]), -12.0, 12.0),
+                  (np.array([2.8, 2.6, 1.8]), np.array([-1.6, 0.3, -0.2]), -12.0, 12.0))[i]
         row = (ours, first, second, general, ours, general, ours)
         x = self.conf()
         k = min(int(x), len(row) - 2)
@@ -348,7 +348,7 @@ class SkewLinesNarrated(Film):
     def b_data(self):
         self.beat("data")
         s = self.s
-        s.fly(3.6, **{**LEFT_PIC, "persp": 0.02})
+        s.fly(3.6, **{**LEFT_PIC, "persp": 0.02}, drift=dict(theta=-0.8))          # a slow drift: it shows the depth
         small = VGroup(*[label(t, 22, MUTED) for t in TITLE]).arrange(RIGHT, buff=0.12)
         small[1].align_to(small[0], UP)
         small.move_to([-6.75 + small.width / 2, 3.62, 0])
@@ -460,7 +460,7 @@ class SkewLinesNarrated(Film):
         self.until_phrase("ընդհանուր կետ չունեն")
         self.play(*pulse(*self.panel, s=1.1), *self.rows(put(done(W["no_meet"], 30), PANEL, -0.4)), run_time=1.0)
         self.wait(max(0.2, self._beat_end - self.renderer.time - 1.2))
-        s.fly(4.4, phi=62, theta=-196, zoom=0.78, look=(1.2, 0.6, -1.0), at=(-2.5, 0.0), low=-3.6)
+        s.fly(4.4, phi=62, theta=-196, zoom=0.78, look=(1.2, 0.6, -1.0), at=(-2.5, 0.0), low=-3.6, drift=dict(theta=-0.7))
         self.play(*[a.hide() for a in axes], run_time=0.6)
         self.finish_beat()
 
@@ -506,7 +506,8 @@ class SkewLinesNarrated(Film):
     def b_distance(self):
         self.beat("distance")
         s = self.s
-        s.fly(3.6, phi=60, theta=-196, zoom=0.60, persp=0.02, look=(1.6, 2.1, 0.3), at=(-1.7, 0.1), right=7.05)
+        s.fly(3.6, phi=60, theta=-196, zoom=0.60, persp=0.02, look=(1.6, 2.1, 0.3), at=(-1.7, 0.1), right=7.05,
+              drift=dict(theta=-0.7))
         self.play(*self.clear_panel(), *[g.hide() for g in self.gone], *self.lit(0.0), *self.both(op=1.0, sail=1.0),
                   run_time=1.0)
         run = ValueTracker(0.0)                                      # both ends run along the lines
@@ -816,10 +817,13 @@ class SkewLinesNarrated(Film):
         for i in self.lift_top:
             i.now()
         top.master.set_value(0.0)
-        self.play(*[g.hide() for g in self.gone], *self.clear_panel(), self.axes3.hide(), run_time=0.6)
+        first, rest = self.gone[:3], self.gone[3:]                   # segment 1 with its ends stays
+        self.play(*[g.hide() for g in rest], *self.clear_panel(), self.axes3.hide(), run_time=0.6)
         # the picture from above goes to the right; the one from the side comes up on the left when there is room for it
         top.master.set_value(1.0)
         s.master.set_value(0.0)
+        for g in first:
+            g.op.set_value(0.0)
         top.fly(1.9, zoom=0.66, look=(1.5, 2.1, 0), at=(3.6, -0.15), left=0.5, right=7.0, low=-2.9, top=2.4)
         s.fly(2.7, phi=62, theta=-196, zoom=0.50, look=(1.5, 2.1, 0.2), at=(-3.5, -0.35), right=-0.5, top=2.6)
         self.play(*self.lit(0.0), *self.both(op=1.0, sail=0.6), run_time=1.0)
@@ -909,7 +913,7 @@ class SkewLinesNarrated(Film):
     def b_system(self):
         self.beat("system")
         s = self.s
-        s.fly(3.0, **{**LEFT_PIC, "theta": -186, "zoom": 0.60, "look": (0.9, 1.4, -0.9)})
+        s.fly(3.0, **{**LEFT_PIC, "theta": -186, "zoom": 0.60, "look": (0.9, 1.4, -0.9)}, drift=dict(theta=-0.7))
         t, r = ValueTracker(-2.5), ValueTracker(0.0)
         x, y = lambda: blue(t.get_value()), lambda: orange(r.get_value())
         self.play(FadeOut(self.result), run_time=0.8)
@@ -953,8 +957,11 @@ class SkewLinesNarrated(Film):
                   run_time=0.8)
         self.until_phrase("ցանկացած երկու խաչվող ուղղի")
         s.halo.set_value(1.0)
-        s.fly(5.8, phi=66, theta=-200, zoom=0.92, look=tuple(FOOT + 1.2 * UPZ), at=(-1.4, -0.1), right=7.05, persp=0.0)
-        self.conf.go(3.0, 5.8)
+        s.fly(5.8, phi=66, theta=-200, zoom=0.92, look=tuple(FOOT + 1.2 * UPZ), at=(-1.4, -0.1), right=7.05, persp=0.0,
+              drift=dict(theta=-0.7))
+        self.conf.go(0.3, 1.0, speed=0.6)                            # an even speed: no swing in the middle
+        self.conf.go(2.7, 4.0, delay=1.0, speed=0.6)
+        self.conf.go(3.0, 1.0, delay=5.0)
         self.until_phrase("նշանակենք էն")
         root = FOOT - 2.7 * DB - 3.1 * DO                            # in the plane of the blue line, in front of it
         triad = [s.arrow(root, root + 1.1 * d, c, 7, tip=0.25) for d, c in ((DB, BLUE), (DO, ORANGE), (UPZ, INK))]
@@ -1016,7 +1023,7 @@ class SkewLinesNarrated(Film):
     def b_formula(self):
         self.beat("formula")
         s = self.s
-        s.fly(3.4, phi=64, theta=-158, zoom=0.60, look=(1.1, 1.4, -0.8), at=(-2.7, 0.0), right=2.0)
+        s.fly(3.4, phi=64, theta=-158, zoom=0.60, look=(1.1, 1.4, -0.8), at=(-2.7, 0.0), right=2.0, drift=dict(theta=-0.7))
         self.conf.go(4.0, 2.7, delay=0.3)                            # back to our two lines
         self.play(*[g.hide() for g in (*self.gone, self.floor_g, self.ground)], *self.clear_panel(), run_time=0.5)
         self.until_phrase("այդ մասի երկարությունը")
