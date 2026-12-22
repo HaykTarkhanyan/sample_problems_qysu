@@ -171,7 +171,7 @@ class Stage(Space):
         a, b = xy[:2].mean(axis=0), xy[2:].mean(axis=0)
         fall = (alpha[0] + (alpha[1] - alpha[0]) * u[:, 0]) * self.fade(a + u * (b - a))
         cut = clip_polygon(xy, 7.08, 3.98)
-        if len(cut) < 3 or fall.max() < 0.003:
+        if len(cut) < 3 or fall.max() < 0.012:
             return []
         rgba = np.column_stack([np.tile(ManimColor(color).to_rgb(), (stops, 1)), fall])
         return [shape(np.column_stack([cut, np.zeros(len(cut))]), rgba, (np.array([*a, 0.0]), np.array([*b, 0.0])))]
@@ -400,7 +400,7 @@ class SkewLinesHero(SpaceMixin, HouseScene):
             apart = ramp(t(), go + 0.3, go + 2.2)                   # one white light turns into two coloured ones
             for q, col in order:
                 out += sp.spark(q, interpolate_color(ManimColor(INK), ManimColor(col), apart), on_ * dim, r=0.085,
-                                glow=(0.62 + 0.38 * apart) * pulse)
+                                glow=(0.92 + 0.08 * apart) * pulse)
             return out
 
         def shortest():
