@@ -38,7 +38,8 @@ from scipy.interpolate import PchipInterpolator
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from manim import (  # noqa: E402
-    DEGREES, LEFT, RIGHT, UP, UR, Dot, FadeIn, ManimColor, MathTex, ValueTracker, VGroup, VMobject, linear, logger,
+    DEGREES, LEFT, RIGHT, UP, UR, Dot, FadeIn, ManimColor, MathTex, ValueTracker, VGroup, VMobject, config, linear,
+    logger,
 )
 
 from _discrete import (  # noqa: E402,F401  (re-exported for the scene files)
@@ -855,6 +856,13 @@ class PathView(View):
 
 # ---------------------------------------------------------------- scenes
 
+def whole_frames(seconds):
+    """seconds as a whole number of frames, a hair less: manim takes np.arange(0, run_time, 1 / fps), and a leftover
+    such as 3.2 - 2.4 = 0.8000000000000003 gives one frame too many, a hitch in a camera move split over several plays
+    (found in the skew lines test shot)."""
+    return max(1, round(seconds * config.frame_rate)) / config.frame_rate - 1e-6
+
+
 class SpaceMixin:
     """Put before HouseScene or DiscreteNarrated in the bases."""
 
@@ -874,6 +882,8 @@ class SpaceMixin:
         for m in self.mobjects:
             if isinstance(m, Pool) and len(m.submobjects) < 2 * m.used:
                 m.reserve(2 * m.used + 50)
+        if kwargs.get("run_time"):
+            kwargs["run_time"] = whole_frames(kwargs["run_time"])
         super().play(*args, **kwargs)
 
 
@@ -991,6 +1001,14 @@ def _self_check():
     assert np.allclose(np.cross(u, [2, 3, -1]), 0) and np.allclose(np.cross(np.array([3, -1, 2]) - p, u), 0)
     assert meet([0, 3, -3, 0], [0, 3, -3, 1]) is None
     assert number_text(-0.25) == "0,2" and number_text(3.0) == "3"
+    # every duration gives exactly its number of frames
+    rate = config.frame_rate
+    for fps in (15, 30, 60):
+        config.frame_rate = fps
+        for k in range(1, 40 * fps):
+            for s in (k / fps, k / fps + 4e-16, k / fps - 4e-16, 7.3 + k / fps - 7.3):
+                assert len(np.arange(0, whole_frames(s), 1 / fps)) == k
+    config.frame_rate = rate
     print(f"ok: {ok} clipped planes, {hits} rays through more than one plane in the right order, "
           f"{crossings} crossings of lines, camera, hinge")
 
