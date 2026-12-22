@@ -159,10 +159,9 @@ In the test shot also: «Ամենակարճ հատվածն ուղղահայաց 
 | `task_ask` | 161 | 14 |
 | `task_answer` | 389 | 33 |
 | `question` | 156 | 13 |
-| thinking rings (`ask`, `task_ask`) | | 12 |
-| total | 6199 | 543 = 9:03 |
+| total | 6199 | 531 = 8:51 |
 
-At about 700 characters a minute (the Penney video: 13 422 characters in 18:52, pauses included).
+At about 700 characters a minute, pauses and thinking rings included (the Penney video: 13 422 characters in 18:52).
 If it has to be shorter: `zero`, then `system`, then the last sentence of `front`.
 
 ## Wordings for the owner
@@ -182,7 +181,7 @@ source, not a decision.
 | S8 | Coordinates are read as a noun: «կապույտ ուղղի կետը երեք, հինգ, հինգն է», «ուղղորդ վեկտորը մեկ, մեկ, երկուսն է» | Or «(...) կոորդինատներով կետն է» |
 | S9 | Letters with glued endings: «տեն», «էռը», «էնը», «էնի», «ցեն», «էմը», «իքսը», «իգրեկը», «զետը»; the points are «ա, բե, ցե, դե» | As in the derivative videos («դելտան», «տե զրո»). Is «ցեն» clear as "the point C"? |
 | S10 | -5/2 is read «մինուս երկուսուկես», 3/2 «մեկուկես», 2,12 «երկու ամբողջ տասներկու հարյուրերորդ» | |
-| S11 | «ո՛չ հատվում են, ո՛չ էլ զուգահեռ են» | Or with negative verbs: «ո՛չ հատվում են, ո՛չ էլ զուգահեռ» |
+| S11 | «ո՛չ հատվում են, ո՛չ էլ զուգահեռ են» | Or shorter: «ո՛չ հատվում են, ո՛չ էլ զուգահեռ» |
 | S12 | «թվում է, թե դրանք հատվում են» in the voice, «կարծես հատվում են» on the screen | Is «կարծես» fine as a caption? |
 | S13 | «զուգահեռ են երևում» = are seen as parallel | Or «զուգահեռ են թվում» everywhere |
 | S14 | «իսկական երկարություն / հեռավորություն» = true length | Or «իրական» |

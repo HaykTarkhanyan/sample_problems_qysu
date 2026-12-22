@@ -1,13 +1,13 @@
-"""Test shot of the video "two lines that never meet" (linear_algebra/skew_lines/BRIEF.md): 28 s, silent.
+"""Test shot of the video "two lines that never meet" (linear_algebra/skew_lines/BRIEF.md): 29.4 s, silent.
 
 From the front (no perspective) the two lines cross and the crossing glows. The camera turns: the one bright point is
 two points, 3 apart. It rises to the view from above: the lines look parallel, and the shortest segment MN grows between
 them. One camera path, driven by one clock; every picture is a function of the clock, so a frame does not depend on the
 frames before it and split_render may cut the shot anywhere.
 
-Draft (from animations/, 480p15, about 1.5 min on the laptop):
+Draft (from animations/, 480p15, 1.5-3 min on the laptop):
     python tools/non_essential/with_lock.py <venv python> tools/render_check.py scenes/skew_lines_hero.py SkewLinesHero
-Final: 1080p60 on Google Cloud, quality=h (cloud/README.md).
+Final: 1080p60 on Google Cloud, quality=h (cloud/README.md): 2 min of rendering on c2d-highcpu-8 with split=6.
 """
 import sys
 from pathlib import Path
@@ -133,6 +133,7 @@ def _glow(steps=34, reach=9.0):
 
 
 GLOW = _glow()
+LINE_GLOW = ((10, .010), (8.4, .013), (7, .017), (5.8, .022), (4.7, .029), (3.7, .038), (2.9, .05), (2.2, .07), (1.6, .10))
 
 
 def disc(c, r, color, alpha):
@@ -235,8 +236,7 @@ class Stage(Space):
         n = np.array([-d[1], d[0]])
         grad = (np.array([*s[0], 0.0]), np.array([*s[-1], 0.0]))
         out = []
-        layers = [(m, glow * g) for m, g in ((10, .010), (8.4, .013), (7, .017), (5.8, .022), (4.7, .029), (3.7, .038), (2.9, .05), (2.2, .07), (1.6, .10))] if glow else []
-        for m, g in [*layers, (1.0, 1.0)]:
+        for m, g in [*((m, glow * g) for m, g in LINE_GLOW if glow), (1.0, 1.0)]:
             seen = np.nonzero(a * g > 0.0015)[0]                     # wide glow layers would reach over the border
             if not len(seen):
                 continue
@@ -423,10 +423,16 @@ class SkewLinesHero(SpaceMixin, HouseScene):
         self.add(self.clock, sp.mob)
         self.gizmo(sp)
 
-        self.float(sp, MathTex("3", font_size=46, color=INK), mid, (0.0, 0.36),
+        def beside():
+            """A little above the dashed segment, at a right angle to it on the screen."""
+            d = sp.at(P2) - sp.at(P1)
+            size = np.linalg.norm(d)
+            return (0.0, 0.4) if size < 1e-3 else (-0.4 * d[1] / size, 0.4 * d[0] / size)
+
+        self.float(sp, MathTex("3", font_size=48, color=INK), mid, beside,
                            lambda: ramp(t(), go + 4.6, go + 5.6) * (1 - 0.45 * ramp(t(), top - 1.0, self.MEET + 0.6)))
         length = MathTex(r"\frac{3}{\sqrt{2}}\approx 2{,}12", font_size=46, color=INK)
-        self.float(sp, length, (M + N) / 2, (-0.5 - length.width / 2, 0.0),
+        self.float(sp, length, (M + N) / 2, lambda: (-0.5 - length.width / 2, 0.0),
                    lambda: ramp(t(), self.MEET + 1.9, self.MEET + 2.7))
 
         cap = [label(s, 30).to_edge(DOWN, buff=0.42) for s in (
@@ -450,14 +456,15 @@ class SkewLinesHero(SpaceMixin, HouseScene):
             if left < 1e-4:
                 return
             dt = left if anims or left <= 1.2 else 1.0
-            # a hair less than dt: np.arange(0, 0.8, 1 / 60) has 49 steps, and the extra frame would be a hitch
+            # a hair less than dt: manim takes np.arange(0, run_time, 1 / fps), and with 3.2 - 2.4 = 0.8000000000000003
+            # that is one frame too many, seen as a hitch in the camera move
             self.play(self.clock.animate(run_time=dt - 1e-6, rate_func=linear).set_value(round(now + dt, 6)), *anims)
             anims = ()
 
     def float(self, sp, mob, point, shift, alpha):
         """A flat label that stays beside a point of space; alpha() is its opacity."""
         def follow(m):
-            m.move_to(sp.at(point) + np.array([*shift, 0.0]) if alpha() > 0 else (0, 0, 0))
+            m.move_to(sp.at(point) + np.array([*shift(), 0.0]) if alpha() > 0 else (0, 0, 0))
             m.set_opacity(alpha())
         follow(mob)
         mob.add_updater(follow)
