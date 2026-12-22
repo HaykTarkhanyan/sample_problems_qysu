@@ -9,9 +9,11 @@ The camera is a function of the scene's own time (`Stage.fly`): a move is only s
 animations can come and go while it runs, a new move starts with the speed of the old one, and a frame never depends on
 the frames before it (split_render may cut anywhere).
 
-`Film` is the base of the narrated scene: it renders waits as moving pictures while a camera move is running, logs cues
-that come too late, and can play a few beats alone.
+`Film` is the base of the narrated scene: it renders waits as moving pictures while a camera move is running, takes the
+times of the cues from the pauses of the recorded voice (skew_lines_voice.py), logs pictures that come too late, and can
+play a few beats alone.
 """
+import json
 import os
 import sys
 from pathlib import Path
@@ -26,6 +28,7 @@ from _la3d import (  # noqa: E402,F401  (re-exported for the scene file)
     BG, BLUE, INK, MUTED, ORANGE, RED, Glyphs, LA3DNarrated, Pool, Space, View, _call, _corners, _Raw, _rgb, fit, label,
     number_text, tex,
 )
+from skew_lines_voice import Voice  # noqa: E402
 
 # soft glows on a dark ground show blocks and a pulse at every key frame with manim's default (x264, crf 23)
 config.video_encoder_options = {**config.video_encoder_options, "crf": "14", "aq-mode": "3"}
@@ -145,7 +148,7 @@ class Track:
     """A number as a function of the scene's time, made of scheduled moves that join with the same speed."""
 
     def __init__(self, scene, value):
-        self.scene, self.start, self.moves = scene, float(value), []
+        self.scene, self.start, self.moves, self.arrives = scene, float(value), [], 0.0
 
     def __call__(self, t=None):
         t = self.scene.renderer.time if t is None else t
@@ -163,6 +166,9 @@ class Track:
         to rest."""
         t0 = self.scene.renderer.time + delay
         t1, a = t0 + seconds, self(t0)
+        if self.arrives - t0 > 0.1:                                  # the last move had no time to arrive
+            self.scene.log["cut"].append(dict(beat=self.scene._key, at=t0 - self.scene._t0, missing=self.arrives - t0))
+        self.arrives = t1
         self.moves.append((t0, t1, a, float(b), (a - self(t0 - 1e-4)) / 1e-4 if start is None else start, speed))
         if coast:
             self.moves.append((t1, t1 + coast, float(b), b + speed * coast / 2, speed, 0.0))
@@ -252,6 +258,7 @@ class Stage(Space):
         self.mob.add_updater(self._redraw)
         self.floor, self.soft, self.weight, self.axes_item = floor, soft, weight, None
         self.master = ValueTracker(1.0)                              # opacity of the whole picture
+        self.sunk = ValueTracker(1.0)                                # 1: the lines are dim under the floor, 0: they are not
         self.centre = np.array([2.5, 2.5])                           # the middle of the floor grid
         self.quiet, self.lines = [], []
         self.halo = ValueTracker(1.0)                                # the farther line is cut where the nearer one passes
@@ -486,7 +493,7 @@ class Stage(Space):
         return out
 
     def _lines(self, a, _):
-        out, below = [], 1 - 0.8 * self.aside() * self.grid.op.get_value()       # dim under the floor
+        out, below = [], 1 - 0.8 * self.aside() * self.grid.op.get_value() * self.sunk.get_value()      # dim under the floor
         order = self.by_depth()
         q0, q1 = (order[1].at(v) for v in order[1].get()[2:])
         near, _, _ = self.ends(q0, q1)
@@ -755,6 +762,7 @@ class Film(LA3DNarrated):
     def setup(self):
         super().setup()
         self.spans, self.partial, self.caption = [], False, None
+        self.voices, self.log = {}, dict(cues=[], beats=[], cut=[])
 
     def moving(self, t0, t1):
         """The picture changes by itself from t0 to t1 (a camera move): waits must be rendered frame by frame."""
@@ -774,23 +782,40 @@ class Film(LA3DNarrated):
         self._beat_end = self.renderer.time + seconds + self.PAD
         return seconds
 
+    def spoken(self, phrase):
+        """Seconds from the start of the beat to the phrase, by the pauses of its recording (skew_lines_voice.py)."""
+        if self._key not in self.voices:
+            beat = self._beats[self._key]
+            self.voices[self._key] = Voice(beat["text"], Path(self.NARRATION_DIR) / beat["file"])
+        return self.voices[self._key].find(phrase)
+
     def until_phrase(self, phrase, lead=0.3):
-        text = self._beats[self._key]["text"]
-        late = self.renderer.time - (self._t0 + text.find(phrase) / len(text) * self._dur)
-        if late > 0.4:
-            logger.warning(f"late by {late:.1f} s in {self._key}: {phrase}")
-        super().until_phrase(phrase, lead)
+        """Wait until `lead` seconds before the voice reaches the phrase; a picture that comes later is logged."""
+        said = self.spoken(phrase)
+        rest = self._t0 + max(0.0, said - lead) - self.renderer.time
+        if rest > 1 / config.frame_rate:
+            self.wait(rest)
+        start = self.renderer.time - self._t0
+        self.log["cues"].append(dict(beat=self._key, phrase=phrase, lead=lead, said=said, start=start))
+        if start - said > 0.1:
+            logger.warning(f"late by {start - said:.1f} s in {self._key}: {phrase}")
 
     def cue(self, phrase, lead=0.3):
         """Seconds until the voice reaches the phrase (for moves that must arrive with it)."""
-        text = self._beats[self._key]["text"]
-        return max(0.2, self._t0 + text.find(phrase) / len(text) * self._dur - lead - self.renderer.time)
+        return max(0.2, self._t0 + self.spoken(phrase) - lead - self.renderer.time)
 
     def finish_beat(self):
         late = self.renderer.time - self._beat_end
+        self.log["beats"].append(dict(beat=self._key, start=self._t0, clip=self._dur, over=late))
         if late > 0.05:
             logger.warning(f"beat {self._key} runs {late:.1f} s over its clip")
         super().finish_beat()
+
+    def tear_down(self):
+        """SKEW_LOG = a file: what cue_check.py reads (when every picture came, moves that were cut short)."""
+        if os.environ.get("SKEW_LOG"):
+            Path(os.environ["SKEW_LOG"]).write_text(json.dumps(self.log, ensure_ascii=False, indent=1), encoding="utf-8")
+        super().tear_down()
 
     def run_beats(self):
         names = list(self.BEATS)
