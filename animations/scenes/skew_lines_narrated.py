@@ -4,7 +4,7 @@ Narration: narration/skew_lines.hy.json (24 beats); drawing layer and camera: sk
 The false crossing and the question; the lines in coordinates; why they do not meet and are not parallel; three segments
 (card); the shortest one is perpendicular to both lines; nothing is shorter than the gap of the shadows, and one level
 segment reaches it; any two skew lines (the part along n never changes); the formula; when the lines meet; from which
-side the distance is seen; takeaway; problem 91 (card); problem 92 for the comments.
+side the distance is seen; takeaway; a task (card); a question for the comments.
 
 Steps (from animations/, Python of the main checkout, every run through tools/non_essential/with_lock.py):
     tools/non_essential/check_anchors.py scenes/skew_lines_narrated.py narration/skew_lines.hy.json
@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from manim import (  # noqa: E402
     DOWN, LEFT, RIGHT, TAU, UP, Arc, ArcBetweenPoints, Circle, Create, FadeIn, FadeOut, Line, ReplacementTransform,
-    RoundedRectangle, Transform, ValueTracker, VGroup, linear, there_and_back,
+    RoundedRectangle, Transform, ValueTracker, VGroup, linear, squish_rate_func, there_and_back,
 )
 
 from _discrete import pause_icon, tex_parts  # noqa: E402
@@ -49,7 +49,7 @@ W = {
     "level": "1. հորիզոնական է",                                     # W15
     "square": "2. ստվերն ուղղահայաց է",                              # W16
     "projection": ("ուղղահայաց պրոյեկցիա", "(առանց հեռանկարի)"),     # W17
-    "credit": "Վ. Միքայելյան, վարժություն E.2.13, մաս 2, էջ 37",      # W18
+    "credit": ("Վարժություն E.2.13 (մաս 2)՝ Վ. Միքայելյանի", "գծային հանրահաշվի դասախոսություններից, էջ 37"),      # W18
     "your_turn": "Ձեր հերթն է",                                      # W19
     "find_view": ("1. գտեք դիտման", "մի ուղղություն"),               # W20
     "compute": ("2. հաշվեք", "հեռավորությունը"),                     # W21
@@ -57,8 +57,7 @@ W = {
     "comments": "Պատասխանը գրեք մեկնաբանություններում",              # W23
     "end_1": "1. հաշվեք հեռավորությունը",                            # W21
     "end_2": "2. գտեք ուղղություն, որով այն երևում է",               # W24
-    # the author and the title of the second problem book are still missing (owner); the brackets mark the gap
-    "credit_2": "[գիրք 2՝ հեղինակ, վերնագիր], խնդիրներ 87, 91 և 92, էջ 45",        # W25, the gap is for the owner
+    "any": "Ցանկացած երկու խաչվող ուղիղ", "ours": "Մեր օրինակը",      # W25, which lines are on the screen
     "segment": "հատված", "shadow": "ստվեր",
 }
 PAUSE = "Դադար տվեք և մտածեք"                                        # A98
@@ -104,7 +103,7 @@ PART_A, PART_B = 2.9, 2.3                                            # the joini
 SHEET_1, SHEET_2 = 4.5 * unit(RIGHT_G - 0.28 * AWAY_G), 3.1 * unit(0.5 * RIGHT_G + AWAY_G)      # half sides of the planes
 SHEET_AT = [-SHEET_1 - SHEET_2, SHEET_1 - SHEET_2, SHEET_1 + SHEET_2, SHEET_2 - SHEET_1]
 
-# problem 91 and problem 92
+# the task and the closing question
 Q1, U, Q2, V = (np.array(v, float) for v in ((9, -2, 0), (4, -3, 1), (0, -7, 2), (-2, 9, 2)))
 S1, S2, NORMAL = Q1 - 2 * U, Q2 + V, np.array([-3.0, -2, 6])
 assert np.allclose(S2 - S1, NORMAL) and np.isclose(NORMAL @ U, 0) and np.isclose(NORMAL @ V, 0)
@@ -177,8 +176,8 @@ class SkewLinesNarrated(Film):
     # ---------- what the picture is made of
 
     def build(self):
-        self.panel = []
-        self.conf = Track(self, 0.0)                                 # which pair of lines is shown (see `line_now`)
+        self.panel, self.which = [], None
+        self.conf = Track(self, 0.0)                                # which pair of lines is shown (see `line_now`)
         self.drop = Track(self, 0.0)                                 # `zero`: 1 = the upper line has come down
         self.height = Track(self, 2.7)                               # `hook`: the lines are drawn up to here
         self.s = s = Stage(self, phi=90, theta=-90, zoom=0.80, look=tuple(MID), at=(0, 1.15), low=-2.25)
@@ -261,6 +260,18 @@ class SkewLinesNarrated(Film):
     def clear_panel(self, *keep):
         out = [FadeOut(m) for m in self.panel if m not in keep]
         self.panel = [m for m in self.panel if m in keep]
+        return out
+
+    def case(self, key):
+        """The quiet label at the top right from `general` to `any`: "any" two skew lines, "ours" or None. In `general` it
+        comes when the letters and the axes go; later the old text goes before the lines change and the new one comes when
+        they have arrived."""
+        out = [FadeOut(self.which)] if self.which is not None else []
+        self.which = None
+        if key is not None:
+            self.which = label(W[key], 22, MUTED)
+            self.which.move_to([6.75 - self.which.width / 2, 3.62, 0])
+            out.append(FadeIn(self.which))
         return out
 
     def names(self, *keys, show=True):
@@ -354,8 +365,8 @@ class SkewLinesNarrated(Film):
         self.play(self.marks.hide(), self.link.hide(), self.three.hide(), Transform(self.head, small), run_time=1.4)
         self.until_phrase("Կապույտն անցնում է")
         r1 = put(VGroup(tex("A=(1,3,1)", 36, BLUE), tex("B=(2,4,3)", 36, BLUE)).arrange(RIGHT, buff=0.35), PANEL, 2.75)
-        credit = label(W["credit"], 22, MUTED)
-        credit.move_to([6.75 - credit.width / 2, 3.62, 0])
+        credit = words(W["credit"], 22, MUTED, buff=0.1)
+        credit.move_to([6.75 - credit.width / 2, 3.5, 0])
         self.play(*self.names("A", "B"), *self.rows(r1), FadeIn(credit), run_time=0.8)
         self.until_phrase("մեկ, մեկ, երկուսն է")
         self.v1 = s.arrow(A, B, BLUE, 8, tip=0.3)
@@ -646,7 +657,7 @@ class SkewLinesNarrated(Film):
         self.ca = s.seg(C, x, INK, 6.5, glow=0.9)
         self.x_dot = s.dot(x, INK, 0.09, glow=0.8)
         self.play(*[FadeOut(b) for b in self.bars], FadeOut(self.why), *[g.hide() for g in self.seg3],
-                  *[t.hide() for t in (*self.tags3, self.tick)], run_time=0.8)
+                  *[t.hide() for t in (*self.tags3, self.tick)], s.sunk.animate.set_value(0.0), run_time=0.8)
         self.until_phrase("ցե կետում")
         self.play(self.ca.show(), *self.names("A", "C"), *self.both(op=1.0), run_time=0.9)
         self.until_phrase("սահեցնենք կապույտ ուղղով")
@@ -720,7 +731,7 @@ class SkewLinesNarrated(Film):
         low = np.array([A[0], A[1], C[2]])                           # right under A, at the height of C
         s.fly(3.6, phi=70, theta=-194, zoom=0.62, persp=0.0, look=(0.6, 1.6, -1.6), at=(-2.4, -0.25), right=2.2, low=-3.6)
         self.play(*self.subtitle(None), self.mc.hide(), self.square_m.hide(), self.square_c.hide(),
-                  *self.names("M", "C", show=False), *self.both(shadow=1.0, op=0.8), run_time=0.6)
+                  *self.names("M", "C", show=False), *self.both(shadow=1.0, op=0.8), s.sunk.animate.set_value(1.0), run_time=0.6)
         self.until_phrase("որքա՞ն կարճ")
         seg = s.seg(C, A, INK, 6.5, glow=0.9)
         tips = [s.dot(p, c, 0.08, glow=0.6) for p, c in ((A, BLUE), (C, ORANGE))]
@@ -964,7 +975,7 @@ class SkewLinesNarrated(Film):
         a, b = self.a, self.bb = ValueTracker(0.0), ValueTracker(0.0)  # how much of each end's slide is done
         self.play(*self.clear_panel(), self.mc.hide(), self.square_m.hide(), self.square_c.hide(), *[g.hide() for g in self.gone],
                   *self.names("M", "C", show=False), s.grid.hide(), self.axes3.hide(), *self.both(shadow=0.0, sail=0.0),
-                  run_time=0.5)
+                  *self.case("any"), run_time=0.5)
         self.until_phrase("ցանկացած երկու խաչվող ուղղի")
         s.halo.set_value(1.0)
         s.fly(5.1, phi=66, theta=-200, zoom=0.92, look=tuple(FOOT + 1.2 * UPZ), at=(-1.4, -0.1), right=7.05, persp=0.0,
@@ -1037,7 +1048,7 @@ class SkewLinesNarrated(Film):
         s = self.s
         s.fly(3.4, phi=64, theta=-158, zoom=0.60, look=(1.1, 1.4, -0.8), at=(-2.7, 0.0), right=2.0, drift=dict(theta=-0.7))
         self.conf.go(4.0, 2.7, delay=0.3)                            # back to our two lines
-        self.play(*[g.hide() for g in (*self.gone, self.floor_g, self.ground)], *self.clear_panel(), run_time=0.5)
+        self.play(*[g.hide() for g in (*self.gone, self.floor_g, self.ground)], *self.clear_panel(), *self.case(None), run_time=0.5)
         self.until_phrase("այդ մասի երկարությունը")
         self.wait(1.7)
         d_name = s.tag(tex("d", 44), (M + C) / 2, s.beside(M, C, 0.36))
@@ -1050,7 +1061,7 @@ class SkewLinesNarrated(Film):
         f1 = put(tex("AC=(-1,-4,-5)", 38), PANEL, 2.65)
         f2 = put(tex("n=(2,-2,0)", 38), PANEL, 2.05)
         self.play(*self.names("A", "C"), ac.grow(), self.square_m.hide(), self.square_c.hide(), *self.rows(f1), run_time=0.9)
-        self.play(n.grow(), n_name.show(), *self.rows(f2), run_time=0.8)
+        self.play(n.grow(), n_name.show(), *self.rows(f2), *self.case("ours"), run_time=0.8)
         self.until_phrase("սկալյար արտադրյալի մոդուլը")
         q = tex_parts(["d=", r"\frac{|AC\cdot n|}{|n|}"], 48)
         put(q, PANEL, 0.85)
@@ -1083,7 +1094,8 @@ class SkewLinesNarrated(Film):
         s.fly(3.2, phi=66, theta=-200, zoom=0.80, look=tuple(FOOT + 1.2 * UPZ), at=(-2.5, -0.1), right=2.1)
         self.conf.go(5.0, 2.8, delay=0.4)                            # two lines without names again
         self.play(*[g.hide() for g in self.gone], self.mc.hide(), self.square_m.hide(), self.square_c.hide(),
-                  *self.names("A", "C", show=False), s.grid.hide(), self.axes3.hide(), *self.clear_panel(self.quotient), run_time=0.5)
+                  *self.names("A", "C", show=False), s.grid.hide(), self.axes3.hide(), *self.clear_panel(self.quotient),
+                  *self.case(None), run_time=0.5)
         self.play(self.quotient.animate.move_to([PANEL + self.quotient.width / 2, 2.4, 0]), run_time=0.7)
         self.until_phrase("որպես որոշիչ")
         rows = (r"\begin{vmatrix} x_2-x_1 & y_2-y_1 & z_2-z_1\\ a_1 & a_2 & a_3\\ b_1 & b_2 & b_3 \end{vmatrix}")
@@ -1094,6 +1106,7 @@ class SkewLinesNarrated(Film):
                 if abs(g.get_y() - ys) < det[0].height / 6 and g.width > 0.035:      # not the bars
                     g.set_color(col)
         self.play(*self.rows(det), run_time=0.8)
+        self.play(*self.case("any"), run_time=0.5)
         self.until_phrase("Եթե ուղիղները զուգահեռ չեն")
         upper = lambda: HIGH * (1 - self.drop()) * UPZ
         corners = [FOOT + 0.86 * c for c in SHEET_AT]
@@ -1105,7 +1118,7 @@ class SkewLinesNarrated(Film):
         zero = tex("=0", 40).next_to(det, RIGHT, buff=0.14)
         self.panel.append(zero)
         self.drop.go(1.0, 1.9)
-        self.play(FadeIn(zero), run_time=0.6)
+        self.play(FadeIn(zero), *self.case(None), run_time=0.6)      # from here on the two lines are not skew
         self.until_phrase("նույն հարթության մեջ են")
         self.play(*[g.op.animate(rate_func=there_and_back).set_value(0.3) for g in (low, high)], run_time=0.9)
         self.until_phrase("հատվում են")
@@ -1136,7 +1149,7 @@ class SkewLinesNarrated(Film):
         root = centre - 1.05 * along                                 # between the two lines on the screen
         sight = s.seg(lambda: root + (far - 0.8) * way(), root, INK, 3, dashes=21)
         sign = s.tag(eye(), lambda: root + far * way(), (0, 0))
-        self.play(sign.show(), sight.to(0.8), run_time=0.8)
+        self.play(sign.show(), sight.to(0.8), *self.case("ours"), run_time=0.8)
         self.until_phrase("հարթության մեջ ընտրենք")
         part = ValueTracker(0.0)                                     # 0 one plane in the middle, 1 a plane through each line
 
@@ -1198,7 +1211,7 @@ class SkewLinesNarrated(Film):
         s = self.s
         frame = box(13.0, 5.95).move_to([0, 0.27, 0])
         self.allow_overlap(frame)                                    # the small pictures stand inside it
-        self.play(s.master.animate.set_value(0.0), *self.clear_panel(), FadeIn(frame), run_time=0.6)
+        self.play(s.master.animate.set_value(0.0), *self.clear_panel(), *self.case(None), FadeIn(frame), run_time=0.6)
         for g in self.gone:
             g.op.set_value(0.0)
         x0, minis = -5.0, []
@@ -1283,12 +1296,12 @@ class SkewLinesNarrated(Film):
         self.play(*self.rows(stop), run_time=0.5)
         self.finish_beat()
         self.think([stop.get_right()[0] + 0.45, stop.get_y(), 0])
-        self.lines91 = (f1, f2)
+        self.task_lines = (f1, f2)
 
     def b_task_view(self):
         self.beat("task_view")
         s = self.s
-        self.play(*self.clear_panel(*self.lines91), run_time=0.4)
+        self.play(*self.clear_panel(*self.task_lines), run_time=0.4)
         s.fly(max(8.0, self.cue("Նայում ենք այս ուղղությամբ")), theta=154)           # slowly, already towards the answer
         self.until_phrase("հորիզոնական ուղղություն")
         g1 = put(tex_parts(["u=(4,-3,", "1", ")"], 40, BLUE), PANEL, 0.35)
@@ -1369,12 +1382,16 @@ class SkewLinesNarrated(Film):
         s.master.set_value(0.0)
         s.gizmo().now()
         self.until_phrase("Եվ մի հարց")
-        self.play(old.master.animate.set_value(0.0), *self.clear_panel(), run_time=0.3)
         x = 0.9
         home = put(label(W["home"], 31), x, 2.7, 5.9)
         f1 = put(tex("(-3,6,3)+t\\,(4,-3,2)", 40, BLUE), x, 1.75, 5.9)
         f2 = put(tex("(4,-1,-7)+r\\,(8,-3,3)", 40, ORANGE), x, 1.05, 5.9)
-        self.play(FadeIn(home), FadeIn(f1), FadeIn(f2), s.master.animate.set_value(1.0), run_time=0.6)
+        # one picture dissolves into the other, so the screen is never empty; the words come after the old ones have gone
+        out, come = squish_rate_func(linear, 0.0, 0.5), squish_rate_func(linear, 0.4, 1.0)
+        self.play(old.master.animate(rate_func=linear).set_value(0.0), s.master.animate(rate_func=linear).set_value(1.0),
+                  *[FadeOut(m, rate_func=out) for m in self.panel], *[FadeIn(m, rate_func=come) for m in (home, f1, f2)],
+                  run_time=0.9)
+        self.panel = []
         self.until_phrase("պատասխանը գրեք մեկնաբանություններում")
         say = put(label(W["comments"], 26, MUTED), x, -1.55, 5.9)
         self.play(FadeIn(say), run_time=0.7)
@@ -1385,9 +1402,7 @@ class SkewLinesNarrated(Film):
         self.until_phrase("դիտման մի ուղղություն")
         self.play(FadeIn(p2), run_time=0.7)
         self.finish_beat()
-        ends = VGroup(label(W["credit"], 22, MUTED), label(W["credit_2"], 22, MUTED)).arrange(DOWN, buff=0.14, aligned_edge=LEFT)
-        put(ends, -6.75, -3.4, 13)
-        self.play(FadeIn(ends), run_time=0.8)
+        self.play(FadeIn(put(label(" ".join(W["credit"]), 22, MUTED), -6.75, -3.4, 13)), run_time=0.8)
         self.wait(2.0)
 
 
