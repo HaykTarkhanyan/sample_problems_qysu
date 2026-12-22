@@ -103,6 +103,7 @@ class Row(LiveRow):
         self.close_by, self.lift = ValueTracker(0.0), ValueTracker(0.0)
         super().__init__(get_row, at, size=size, color=color, step=step, **kw)
         self.op.set_value(0.0)
+        self.redo(self)                                            # drawn hidden: nothing redraws it in a still wait
 
     def redo(self, _):
         r, g, a, k = self.get_row(), self.g, self.op.get_value(), self.close_by.get_value()
@@ -542,16 +543,19 @@ class ElimBase(LA3DNarrated):
         self.past = (self.spaces, [m for m in self.mobjects if hasattr(m, "op")])
         self.spaces = []
 
+    def dissolve(self, old, new, t=1.0):
+        """One picture into the next: the targets `old` run first, the targets `new` start before the old ones are gone."""
+        first, second = squish_rate_func(smooth, 0, 0.75), squish_rate_func(smooth, 0.2, 1)
+        self.play(*[k.animate(rate_func=first).set_value(v) for k, v in old.items() if abs(k.get_value() - v) > 1e-6],
+                  *[k.animate(rate_func=second).set_value(v) for k, v in new.items()], run_time=t)
+
     def arrive(self, *targets, t=1.0):
-        """One dissolve: the old picture fades out in the first half, the new targets come in in the second."""
+        """The new picture (targets) comes in while everything that was there at leave() goes."""
         spaces, mobs = self.past
-        gone = [i.op for sp in spaces for i in sp.items] + [m.op for m in mobs]
-        anims = [k.animate(rate_func=squish_rate_func(smooth, 0, 0.55)).set_value(0.0) for k in gone if k.get_value() > 1e-6]
         new = {}
         for w in targets:
             new.update(w)
-        late = squish_rate_func(smooth, 0.42, 1)
-        self.play(*anims, *[k.animate(rate_func=late).set_value(v) for k, v in new.items()], run_time=t)
+        self.dissolve({k: 0.0 for k in [i.op for sp in spaces for i in sp.items] + [m.op for m in mobs]}, new, t)
         self.remove(*[sp.mob for sp in spaces], *mobs)
         self.flights = {sp: f for sp, f in self.flights.items() if sp in self.spaces}
 

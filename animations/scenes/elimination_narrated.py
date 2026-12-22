@@ -111,7 +111,8 @@ class EliminationNarrated(ElimBase):
         for tracker, v in st.frame().items():                          # the box is there from the first frame
             tracker.set_value(v)
         self.fly(st.sp, (10.5, {"phi": 69, "theta": 131}), (13.6, {"phi": 76, "theta": 128}), (17.4, {"phi": 78, "theta": 124}),
-                 (20.4, {"phi": 53, "theta": 124}), (22.6, {"phi": 53, "theta": 125}), (28.5, {"phi": 63, "theta": 118}))
+                 (20.4, {"phi": 53, "theta": 124}), (22.6, {"phi": 53, "theta": 125}), (28.5, {"phi": 63, "theta": 118}),
+                 (38.4, {"phi": 67, "theta": 128}))                    # it still drifts while the question stands
         frames = [self.new(box(X0 - 0.06, 6.7, y - 0.24, y + 0.5, color=c)) for y, c in zip(YS, COLORS)]
         self.beat("hook")
         for i in range(3):
@@ -145,7 +146,7 @@ class EliminationNarrated(ElimBase):
         self.until_phrase("զետը՝ երկու")
         self.go(st.bright(), on(st.walls[0]), {st.rows[0].close_by: 1.0}, self.ripple(st.sp, P), t=0.9)
 
-        self.until_phrase("համակարգը լուծելու մեկ քայլ է")
+        self.until_phrase("Յուրաքանչյուր պտույտը")
         steps = [self.new(op_tex(parts, y, 34)) for parts, y in (
             ([(r"4.\;", MUTED), ("R_1", BLUE), ("-", INK), ("R_2", ORANGE)], YS[0]),
             ([(r"2.\;", MUTED), ("R_2", ORANGE), ("-", INK), ("2", INK), ("R_3", RED), (r"\qquad 3.\;", MUTED), ("R_2", ORANGE),
@@ -317,7 +318,8 @@ class EliminationNarrated(ElimBase):
             g.grown.set_value(1.0)
         self.go(on(*self.sum, self.point_name, *self.guides), {self.old2.op: 0.0, self.l2.act: 0.0}, t=0.6)
         self.wait(0.6)
-        self.sum[0].slide = self.sum[2].slide = None                   # they fade where they are now
+        for s in self.sum:
+            s.slide = None                                             # from here on they fade where they are
         self.go(off(self.sum[0], self.sum[2]), on(put), t=0.6)
         x, ys = X0 + 0.9, (-1.86, -2.46, -3.18)
         one = self.new(left_at(tex("-2+3=1", 38, ORANGE), x, ys[0]), check((6.2, ys[0], 0), 36))
@@ -365,8 +367,7 @@ class EliminationNarrated(ElimBase):
 
     def b_why_same(self):
         self.beat("why_same")
-        self.go(off(*self.left_over, self.old2, self.op2, *self.two.cards), self.main_ops(0), {self.l2.act: 0.0}, t=0.4)
-        self.c.set_value(0.0)
+        old = {**off(*self.left_over, self.old2, self.op2, *self.two.cards), **self.main_ops(0), self.l2.act: 0.0}
         new, G = [], {}
         turn = L2 + 0.3 * L1
         for side, x, words in ((0, -3.85, W["old"]), (1, 3.85, W["new"])):
@@ -387,8 +388,9 @@ class EliminationNarrated(ElimBase):
         show = {}
         for g in G.values():
             show.update({**g["fl"].ops(), **on(g["a"], g["b"], g["d"], g["r1"], g["r2"], *g["names"])})
-        self.go(on(*new, there), show, t=0.6)
-        ask = self.new(tex("?", 72).move_to((G[1]["x"] + 1.85, 0.2, 0)))
+        self.dissolve(old, {**on(*new, there), **show})
+        self.c.set_value(0.0)
+        ask =self.new(tex("?", 72).move_to((G[1]["x"] + 1.85, 0.2, 0)))
         self.until_phrase("նոր լուծումնե՞ր")
         self.go(on(ask), t=0.5)
 
@@ -433,9 +435,8 @@ class EliminationNarrated(ElimBase):
         form = left_at(colored([("(c-1)", ORANGE), ("x", ORANGE), ("+", ORANGE), ("(c+1)", ORANGE), ("y", ORANGE), ("=", ORANGE),
                                 ("1+5c", ORANGE)], 42), X0 + 0.35, -1.12)
         formula = self.new(fit(form, 5.9))
-        self.go(off(*self.left_over), t=0.35)
-        self.go(self.main_ops(1.0), on(two.cards[1], self.op2, formula), t=0.5)
-        mark, cond = self.new(around(form[0], 0.05)),self.new(tex("c-1=0", 42).move_to((X0 + 1.2, -2.0, 0)))
+        self.dissolve(off(*self.left_over), {**self.main_ops(1.0), **on(two.cards[1], self.op2, formula)})
+        mark, cond = self.new(around(form[0], 0.05)), self.new(tex("c-1=0", 42).move_to((X0 + 1.2, -2.0, 0)))
         self.allow_overlap(mark)                                       # a frame round one part of the formula
         self.until_phrase("իքսի գործակիցը")
         self.go(on(mark), t=0.5)
@@ -448,7 +449,7 @@ class EliminationNarrated(ElimBase):
         row = two.rows[1]
         hole = self.new(box(row.letter(0)[0] - 0.42, row.letter(0)[0] + 0.24, YS[1] - 0.2, YS[1] + 0.46, dashed=True))
         self.until_phrase("երկու իգրեկ հավասար է վեցի")
-        self.go(off(formula, mark, cond, self.trail2, self.op2), on(hole), {self.l2.act: 0.0}, t=0.6)
+        self.go(off(formula, mark, cond, self.trail2), on(hole), {self.l2.act: 0.0}, t=0.6)     # R2 + 1 R1 stays in its card
 
         # this row alone: x is free, y is 3
         self.until_phrase("Եթե նայենք միայն այս հավասարմանը")
@@ -468,20 +469,20 @@ class EliminationNarrated(ElimBase):
         self.go(off(sample, read, num), self.main_ops(1.0), t=0.5)
         self.go(on(rule, *self.marks2), t=0.7)
         self.finish_beat()
-        self.left_over = [hole]
+        self.left_over = [hole, self.op2]
 
     def b_finish_2d(self):
         self.beat("finish_2d")
         two, fl = self.two, self.fl
         self.go(off(*self.left_over, two.cards[1]), on(two.cards[0]), t=0.6)
-        op = self.keep(Operation("R_1", "-", lambda: self.c1(), "R_2", under(YS[0]), (BLUE, ORANGE), digits=1))
+        op = self.op1 = self.keep(Operation("R_1", "-", lambda: self.c1(), "R_2", under(YS[0]), (BLUE, ORANGE), digits=1))
         self.until_phrase("հանում ենք նոր երկրորդի կեսը")
         self.trail1.now()
         self.go(on(op), {self.l1.act: 1.0}, t=0.4)
         self.go(self.tf.run(), t=2.6)
         self.marks1 = [chevron(fl.sp, (2, 4.62, 0), UP), chevron(fl.sp, (0, 4.62, 0), UP)]
         self.until_phrase("իքսը հավասար է երկուսի")
-        self.go(off(self.trail1, op), {self.l1.act: 0.0, two.rows[0].close_by: 1.0}, on(*self.marks1), t=0.6)
+        self.go(off(self.trail1), {self.l1.act: 0.0, two.rows[0].close_by: 1.0}, on(*self.marks1), t=0.6)
         self.until_phrase("նույն կետի շուրջն էր")
         self.go(self.ripple(fl.sp, (*POINT, 0)), t=1.0)
         self.finish_beat()
@@ -490,7 +491,7 @@ class EliminationNarrated(ElimBase):
         self.beat("scale_swap")
         two, fl = self.two, self.fl
         same = self.caption(W["same_picture"])
-        self.go(off(two.cards[0], self.rule, *self.marks1, *self.marks2), t=0.6)
+        self.go(off(two.cards[0], self.op1, self.rule, *self.marks1, *self.marks2), t=0.6)
         self.until_phrase("միայն գրառումը")
         self.go(on(same), t=0.6)
         there_back = [Arrow((-0.75, 0.12, 0), (0.75, 0.12, 0), color=INK, buff=0, stroke_width=4.5, max_tip_length_to_length_ratio=0.14),
@@ -675,7 +676,7 @@ class EliminationNarrated(ElimBase):
     def b_read_off(self):
         self.beat("read_off")
         st = self.st
-        self.fly(st.sp, (8.0, {"phi": 63, "theta": 119}))
+        self.fly(st.sp, (8.0, {"phi": 63, "theta": 119}), (18.5, {"phi": 62, "theta": 124}))
         self.go(st.bright(), on(st.walls[2]), t=0.9)
         self.until_phrase("իգրեկը՝ մինուս մեկ")
         self.go(on(st.walls[1]), t=0.6)
@@ -1032,7 +1033,7 @@ class EliminationNarrated(ElimBase):
         par = [g.line((0, 1, 2), ORANGE, 3.5, 0.15),chevron(g.sp, (3.4, 2, 0), RIGHT, 0.15, width=3.5), chevron(g.sp, (3.4, 0, 0), RIGHT, 0.15, width=3.5)]
         two = self.new(left_at(label(W["take_gone"], size), x_text, ys[1]))
         self.until_phrase("Տառն անհետացավ")
-        self.go(on(two, g.axes[0], g.axes[1], *par), {frame.bottom: edges[1]}, t=0.7)
+        self.dissolve({frame.bottom: edges[1]}, on(two, g.axes[0], g.axes[1], *par), t=0.9)   # the card makes room first
 
         # 3: two rows trade places
         k = ValueTracker(0.0)
@@ -1046,14 +1047,14 @@ class EliminationNarrated(ElimBase):
         swap.add_updater(places)
         three = two_lines(W["take_scale"], ys[2])
         self.until_phrase("Տեղերով փոխելը")
-        self.go(on(three, swap), {frame.bottom: edges[2]}, t=0.6)
+        self.dissolve({frame.bottom: edges[2]}, on(three, swap), t=0.9)
         self.go({k: 1.0}, t=1.3)
 
         # 4: the two endings
         none = self.new(tex("0=1", 42).move_to((x_pic, ys[3], 0)), left_at(label(W["take_none"], size), x_text, ys[3]))
         extra = self.new(tex("0=0", 42).move_to((1.05, ys[3], 0)), left_at(label(W["take_extra"], size), 2.05, ys[3]))
         self.until_phrase("Զրո հավասար է մեկի")
-        self.go(on(none), {frame.bottom: edges[3]}, t=0.6)
+        self.dissolve({frame.bottom: edges[3]}, on(none), t=0.9)
         self.until_phrase("զրո հավասար է զրոյի")
         self.go(on(extra), t=0.6)
 
@@ -1064,7 +1065,7 @@ class EliminationNarrated(ElimBase):
         five = self.new(arrows.move_to((x_pic, ys[4], 0)), five_text)
         around5 = self.new(box(-6.5, 6.55, ys[4] - 0.42, ys[4] + 0.42, radius=0.12))
         self.until_phrase("յուրաքանչյուր քայլը կարելի է հետ անել")
-        self.go(on(five), {frame.bottom: edges[4]}, t=0.6)
+        self.dissolve({frame.bottom: edges[4]}, on(five), t=0.9)
         self.wait(0.4)
         self.go(on(around5), t=0.6)
         self.finish_beat()
@@ -1120,9 +1121,9 @@ class EliminationNarrated(ElimBase):
         self.go(self.ta.run(), t=2.8)
         by3 = self.new(op_tex([("R_2", ORANGE), (r":3", INK)], YS[1]))
         self.until_phrase("երեք իգրեկ հավասար է վեցի")
-        self.go(off(self.ghosts[0], self.flat2, op_a), {self.l2.act: 0.0}, t=0.5)
+        self.go(off(self.ghosts[0], self.flat2), {self.l2.act: 0.0}, t=0.5)
         self.until_phrase("իգրեկը հավասար է երկուսի")
-        self.go(on(by3), t=0.3)
+        self.go(off(op_a), on(by3), t=0.3)
         self.go(off(r), t=0.25)
         self.third = True
         self.go(on(r), t=0.3)
