@@ -59,7 +59,7 @@ W = {
     "your_turn": "Ձեր հերթն է",
     "home": "Մի հարց տանը մտածելու համար",
     "comments": "Պատասխանը գրեք մեկնաբանություններում",
-    "credit": "Օրինակները՝ Վ. Միքայելյանի «Գծային հանրահաշիվ. տեսություն և ալգորիթմներ» գրքից",   # Q14
+    "credit": "Օրինակները՝ Վ. Միքայելյանի գծային հանրահաշվի դասախոսություններից",
 }
 
 BEATS = ["hook", "two_lines", "turn_ask", "turn_answer", "why_same", "zero", "finish_2d", "scale_swap", "planes", "turn1",
@@ -110,8 +110,8 @@ class EliminationNarrated(ElimBase):
         st = self.st = Stage(self)
         for tracker, v in st.frame().items():                          # the box is there from the first frame
             tracker.set_value(v)
-        self.fly(st.sp, (9.3, {"phi": 69, "theta": 131}), (12.4, {"phi": 76, "theta": 128}), (16.2, {"phi": 78, "theta": 124}),
-                 (19.8, {"phi": 53, "theta": 124}), (21.8, {"phi": 53, "theta": 125}), (28.2, {"phi": 63, "theta": 118}),
+        self.fly(st.sp, (8.2, {"phi": 69, "theta": 131}), (11.1, {"phi": 76, "theta": 128}), (14.6, {"phi": 78, "theta": 124}),
+                 (17.6, {"phi": 53, "theta": 124}), (20.6, {"phi": 53, "theta": 125}), (28.2, {"phi": 63, "theta": 118}),
                  (36.8, {"phi": 67, "theta": 128}))                    # it still drifts while the question stands
         frames = [self.new(box(X0 - 0.06, 6.7, y - 0.24, y + 0.5, color=c)) for y, c in zip(YS, COLORS)]
         self.beat("hook")
@@ -127,24 +127,28 @@ class EliminationNarrated(ElimBase):
         self.until_phrase("մեկ ընդհանուր կետ")
         self.go(on(st.dot), {q.op: 0.5 for q in st.pairs.values()}, self.ripple(st.sp, P), t=1.0)
 
-        self.until_phrase("Հերթով պտտենք դրանք")
+        self.wait(0.35)
         self.go(st.focus(1), t=0.5)
         st.trails[1].now()
-        self.until_phrase("հետևենք ընդհանուր կետին")
+        self.until_phrase("Հերթով պտտենք դրանք")                       # all four turns are done when the reading starts
         self.go(st.t[1].run(), self.ripple(st.sp, P), t=1.75)
-        self.go(st.rest(), st.focus(2), {st.rows[2].close_by: 1.0}, t=0.45)
+        self.go(st.rest(), st.focus(2), {st.rows[2].close_by: 1.0}, t=0.4)
         st.trails[2].now()
         self.go(st.t[2].run(), self.ripple(st.sp, P), t=1.75)
-        self.go(st.rest(), st.focus(3), t=0.45)
+        self.go(st.rest(), st.focus(3), t=0.4)
         st.trails[3].now()
         self.go(st.t[3].run(), self.ripple(st.sp, P), t=1.75)
         self.divide(st)
-        self.go(st.rest(), st.focus(4), t=0.5)
+        self.go(st.rest(), st.focus(4), t=0.4)
         st.trails[4].now()
+        self.go(st.t[4].run(), self.ripple(st.sp, P), t=1.8)
+        self.go(st.bright(), {st.rows[0].close_by: 1.0}, t=0.5)
         self.until_phrase("իքսը երեք է")
-        self.go(st.t[4].run(), early(st.walls[2].op, 1.0, 0, 0.3), early(st.walls[1].op, 1.0, 0.45, 0.75), t=2.0)
+        self.go(on(st.walls[2]), t=0.5)
+        self.until_phrase("իգրեկը՝ մինուս մեկ")
+        self.go(on(st.walls[1]), t=0.5)
         self.until_phrase("զետը՝ երկու")
-        self.go(st.bright(), on(st.walls[0]), {st.rows[0].close_by: 1.0}, self.ripple(st.sp, P), t=0.9)
+        self.go(on(st.walls[0]), self.ripple(st.sp, P), t=0.9)
 
         self.until_phrase("Յուրաքանչյուր պտույտը")
         steps = [self.new(op_tex(parts, y, 34)) for parts, y in (
