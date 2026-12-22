@@ -1387,7 +1387,7 @@ class SkewLinesNarrated(Film):
         f1 = put(tex("(-3,6,3)+t\\,(4,-3,2)", 40, BLUE), x, 1.75, 5.9)
         f2 = put(tex("(4,-1,-7)+r\\,(8,-3,3)", 40, ORANGE), x, 1.05, 5.9)
         # one picture dissolves into the other, so the screen is never empty; the words come after the old ones have gone
-        out, come = squish_rate_func(linear, 0.0, 0.5), squish_rate_func(linear, 0.4, 1.0)
+        out, come = squish_rate_func(linear, 0.0, 0.45), squish_rate_func(linear, 0.45, 1.0)
         self.play(old.master.animate(rate_func=linear).set_value(0.0), s.master.animate(rate_func=linear).set_value(1.0),
                   *[FadeOut(m, rate_func=out) for m in self.panel], *[FadeIn(m, rate_func=come) for m in (home, f1, f2)],
                   run_time=0.9)
