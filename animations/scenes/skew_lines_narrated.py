@@ -111,13 +111,11 @@ assert np.allclose(S2 - S1, NORMAL) and np.isclose(NORMAL @ U, 0) and np.isclose
 R1, U2, R2, V2 = (np.array(v, float) for v in ((-3, 6, 3), (4, -3, 2), (4, -1, -7), (8, -3, 3)))
 
 # ---------------------------------------------------------------- views (phi, theta as in _la3d.View)
-SIDE = dict(phi=60, theta=-196, persp=0.0)
 LEFT_PIC = dict(phi=62, theta=-196, zoom=0.56, look=(1.3, 1.9, 0.3), at=(-2.6, 0.1), right=2.0, low=-3.6, top=3.3)
 EQUAL = dict(phi=55, theta=-297, zoom=0.98, persp=0.0, look=(1.22, 1.72, 0.74), at=(-3.6, 0.25), right=0.2, low=-3.6)
 FACE_1 = dict(phi=54.7356, theta=-135, zoom=0.74, persp=0.0, look=tuple(M), at=(-1.3, -1.75), right=7.05, low=-3.6)
 FACE_2 = dict(phi=67.6, theta=-164.05, zoom=0.74, look=tuple((A + K + C) / 3), at=(-0.7, 0.2))
 PANEL = 2.45                                                         # left edge of the formulas
-FULL = dict(left=-7.05, right=7.05, low=-3.6, top=3.3)
 
 
 # ---------------------------------------------------------------- small flat things
