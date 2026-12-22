@@ -2,6 +2,26 @@
 
 Newest first. Superseded entries stay, marked as such.
 
+## 50. Two linear algebra videos as a showcase for V. Mikaelian, on a new 3D base that draws the geometry itself
+
+- **Date / status:** 2026-12-22, active (owner: "select 2 videos which would be awesome if they were animated", "from
+  topics in the beggining of course", "pitch video for mikaelian", "if your idea is good keep it", "all in Armenian").
+- **Decision:** (1) The problem is E.2.13 (distance between skew lines), the lecture topic is what row operations do to
+  lines and planes (sections 5.1-5.2). (2) Both use `animations/scenes/_la3d.py`: a flat narrated scene with its own
+  camera, which cuts see-through planes along each other and paints them back to front. (3) 1080p60 on the cloud
+  (`quality=h`); a 20-30 s test shot is approved before a scene is built. (4) One Claude agent per video, each in its own
+  worktree, local renders one at a time (`tools/non_essential/with_lock.py`).
+- **Why:** (1) in both, motion carries the argument, and the book has no figure for either (Figure 5.2 shows four still
+  cases, then none through the elimination chapters). (2) `_ag3d.py` sorts each plane by its centre, which is wrong for
+  planes that cross, and its `say()` clashes with `NarratedScene.say()`; in the new base 1440 of 1440 test rays through
+  several planes come out in the right order, and cards, `layout_check` and `split_render` work unchanged. Perspective is
+  a number that can be 0, which the proof by the view from above needs. (3) slow camera moves are the point of these two.
+- **Alternatives rejected:** eigenvectors by geometry (E.24.6), polar decomposition and SVD (owner: new students need the
+  early topics more); the lights panel of section 7.4 (close to V30, Lights Out); extending `_ag3d.py` (three finished
+  scenes depend on it); the book's own order in 3D (a swap and five turns; four turns without a swap do it).
+- **What would change this:** the owner or V. Mikaelian not liking the test shots; 60 fps not visibly better than 30 (then
+  back to 1080p30, half the render time).
+
 ## 49. V20 Penney's game: the casino proves that the recipe beats every pick, and the slip is the doubling gambler
 
 - **Date / status:** 2026-12-22, active (owner on the review of silent draft 2: "apply all"). Changes the content of

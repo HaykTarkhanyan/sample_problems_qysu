@@ -6,8 +6,8 @@ even where his book does it differently (owner, 2026-12-22).
 
 | folder | video | source of the numbers |
 |--------|-------|-----------------------|
-| `skew_lines/` | two lines that never meet: the distance between them | exercise E.2.13, page 37 |
-| `elimination/` | what elimination does to the picture | Examples 5.4, 5.11, 5.12, 5.13 (pages 51-55), 7.10 (page 73) |
+| `skew_lines/` | two lines that never meet: the distance between them | exercise E.2.13 part 2, page 37; problems 91 and 92 of a second problem book |
+| `elimination/` | what elimination does to the picture | Examples 5.4, 5.11, 5.12, 5.13 (pages 51-55); our own order of steps |
 
 **Source:** V. Mikaelian, *Linear Algebra, Theory and Algorithms*, edition of 18 February 2025, 460 pages, PDF page =
 printed page. The PDF is not in this repo. Its text layer loses minus signs and roots, so check formulas on the page
