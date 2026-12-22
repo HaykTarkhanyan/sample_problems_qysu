@@ -58,7 +58,7 @@ W = {
     "end_1": "1. հաշվեք հեռավորությունը",                            # W21
     "end_2": "2. գտեք ուղղություն, որով այն երևում է",               # W24
     # the author and the title of the second problem book are still missing (owner); the brackets mark the gap
-    "credit_2": "[ գիրք 2՝ հեղինակ, վերնագիր ], խնդիրներ 87, 91 և 92, էջ 45",      # W25
+    "credit_2": "[գիրք 2՝ հեղինակ, վերնագիր], խնդիրներ 87, 91 և 92, էջ 45",        # W25, the gap is for the owner
     "segment": "հատված", "shadow": "ստվեր",
 }
 PAUSE = "Դադար տվեք և մտածեք"                                        # A98
@@ -216,7 +216,7 @@ class SkewLinesNarrated(Film):
         two other positions, 3 the general picture, then 4 = ours, 5 = general, 6 = ours."""
         ours = ((A, D1, -7.0, 7.2), (C, D2, -1.6, 4.8))[i]
         # directions chosen so that on the way the lines stay at least 1.8 apart, are never seen from the end and turn slowly
-        # on the screen (at most 38 degrees a second in `general`)
+        # on the screen (at most about 45 degrees a second in `general`)
         general = ((FOOT, DB, -20.0, 20.0), (FOOT + HIGH * (1 - self.drop()) * UPZ, -DO, -20.0, 20.0))[i]
         first = ((np.array([1.5, 2.5, 0.0]), np.array([0.9, 1.3, 0.3]), -24.0, 24.0),
                  (np.array([3.0, 1.5, 0.5]), np.array([0.4, 0.8, 1.4]), -24.0, 24.0))[i]
@@ -553,8 +553,9 @@ class SkewLinesNarrated(Film):
         self.tags3 = [s.tag(plate(str(i + 1)), p, sh) for i, (p, sh) in enumerate(spots)]
         self.until_phrase("Ահա երեք հատված")
         self.play(*[g.grow() for g in self.seg3], FadeOut(self.room), run_time=1.6)
-        self.until_phrase("Առաջինը միացնում է")
+        self.wait(max(0.1, s.view.tracks["theta"].arrives - self.renderer.time))      # the lines stay pale until the camera stands
         self.play(*self.both(op=1.0), run_time=0.8)
+        self.until_phrase("Առաջինը միացնում է")
         self.play(self.tags3[0].show(), run_time=0.5)
         self.until_phrase("Երկրորդը ա կետից")
         self.play(self.tags3[1].show(), *self.names("A"), run_time=0.5)
@@ -903,14 +904,16 @@ class SkewLinesNarrated(Film):
         self.until_phrase("ամենակարճը էմ ցե հատվածն է")
         bright = top.seg(M, C, INK, 7, glow=1.8)
         self.play(self.mc.show(), bright.show(), run_time=0.8)
-        self.until_phrase("երեք բաժանած արմատ երկու")
+        self.until_phrase("ուղիղների հեռավորությունը երեք")
         s.fly(3.0, phi=60, theta=-184, zoom=0.62, look=(0.9, 1.4, -0.9), at=(-1.9, 0.0), right=7.05, top=3.3)
         name, frame = self.room                                      # the empty frame of `distance`, now with its number
         value = tex(r"\frac{3}{\sqrt2}\approx 2{,}12", 48).move_to(frame)
         self.play(top.master.animate.set_value(0.0), FadeOut(f_c), FadeOut(f_m), FadeOut(self.signs[0]), FadeOut(self.signs[1]),
                   FadeOut(self.ok1), FadeOut(yes), self.read_z.hide(), *[i.hide() for i in (*self.lift_side, *self.lift_shade)],
-                  self.axes3.show(), run_time=1.0)
-        self.play(FadeIn(name), FadeIn(frame), FadeIn(value, scale=1.1), run_time=0.8)
+                  self.axes3.show(), run_time=0.9)
+        self.play(FadeIn(name), FadeIn(frame), run_time=0.6)
+        self.until_phrase("երեք բաժանած արմատ երկու")
+        self.play(FadeIn(value, scale=1.1), run_time=0.7)
         self.finish_beat()
         self.wait(1.0)
         self.result = VGroup(name, frame, value)
@@ -964,12 +967,12 @@ class SkewLinesNarrated(Film):
                   run_time=0.5)
         self.until_phrase("ցանկացած երկու խաչվող ուղղի")
         s.halo.set_value(1.0)
-        s.fly(5.8, phi=66, theta=-200, zoom=0.92, look=tuple(FOOT + 1.2 * UPZ), at=(-1.4, -0.1), right=7.05, persp=0.0,
+        s.fly(5.1, phi=66, theta=-200, zoom=0.92, look=tuple(FOOT + 1.2 * UPZ), at=(-1.4, -0.1), right=7.05, persp=0.0,
               drift=dict(theta=-0.7))
-        self.conf.go(0.3, 1.0, speed=0.6)                            # an even speed: no swing in the middle
-        self.conf.go(2.7, 4.0, delay=1.0, speed=0.6)
-        self.conf.go(3.0, 1.0, delay=5.0)
-        self.until_phrase("նշանակենք էն")
+        self.conf.go(0.3, 0.85, speed=0.7)                           # an even speed: no swing in the middle
+        self.conf.go(2.7, 3.4, delay=0.85, speed=0.7)
+        self.conf.go(3.0, 0.85, delay=4.25)
+        self.until_phrase("արտադրյալը նշանակենք", lead=0.2)
         root = FOOT - 2.7 * DB - 3.1 * DO                            # in the plane of the blue line, in front of it
         triad = [s.arrow(root, root + 1.1 * d, c, 7, tip=0.25) for d, c in ((DB, BLUE), (DO, ORANGE), (UPZ, INK))]
         names = [s.tag(tex(n, 38, c), root + 1.1 * d, sh) for n, d, c, sh in
@@ -978,7 +981,8 @@ class SkewLinesNarrated(Film):
         eq = put(tex_parts(["n=", "d_1", r"\times", "d_2"], 44), 2.75, 2.7)
         eq[1].set_color(BLUE)
         eq[3].set_color(ORANGE)
-        self.play(triad[0].grow(), triad[1].grow(), names[0].show(), names[1].show(), run_time=0.8)
+        self.play(triad[0].grow(), triad[1].grow(), names[0].show(), names[1].show(), run_time=0.6)
+        self.until_phrase("նշանակենք էն")
         self.play(triad[2].grow(), names[2].show(), *[q.show() for q in squares], *self.rows(eq), run_time=0.9)
 
         self.until_phrase("բաժանենք երկու մասի")
@@ -1365,12 +1369,12 @@ class SkewLinesNarrated(Film):
         s.master.set_value(0.0)
         s.gizmo().now()
         self.until_phrase("Եվ մի հարց")
-        self.play(old.master.animate.set_value(0.0), *self.clear_panel(), run_time=0.5)
+        self.play(old.master.animate.set_value(0.0), *self.clear_panel(), run_time=0.3)
         x = 0.9
         home = put(label(W["home"], 31), x, 2.7, 5.9)
         f1 = put(tex("(-3,6,3)+t\\,(4,-3,2)", 40, BLUE), x, 1.75, 5.9)
         f2 = put(tex("(4,-1,-7)+r\\,(8,-3,3)", 40, ORANGE), x, 1.05, 5.9)
-        self.play(FadeIn(home), FadeIn(f1), FadeIn(f2), s.master.animate.set_value(1.0), run_time=0.9)
+        self.play(FadeIn(home), FadeIn(f1), FadeIn(f2), s.master.animate.set_value(1.0), run_time=0.6)
         self.until_phrase("պատասխանը գրեք մեկնաբանություններում")
         say = put(label(W["comments"], 26, MUTED), x, -1.55, 5.9)
         self.play(FadeIn(say), run_time=0.7)
