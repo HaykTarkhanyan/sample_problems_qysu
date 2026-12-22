@@ -521,8 +521,9 @@ class Stage(Space):
                     self.stroke(u + 2 * i * step * (v - u), u + (2 * i + 1) * step * (v - u), color, width, a, **kw)]
         return self._add(build, band)
 
-    def dot(self, p, color=INK, radius=0.08, glow=0.0, core=INK, band=DOT):
-        """A point; glow may be a callable (it is multiplied by the opacity). It goes out when it leaves the picture."""
+    def dot(self, p, color=INK, radius=0.08, glow=0.0, core=INK, band=DOT, vignette=False):
+        """A point; glow may be a callable (it is multiplied by the opacity). It goes out when it leaves the picture;
+        with vignette it fades towards the border together with the line it stands on."""
         gp = _call(p)
 
         def build(a, _):
@@ -530,6 +531,8 @@ class Stage(Space):
             x, y = self.at(q)[:2]
             x0, x1, y0, y1 = self.borders()
             a = a * float(smooth((min(x - x0, x1 - x, y - y0, y1 - y) + 0.3) / 0.35))
+            if vignette:
+                a = a * float(self.fade(np.array([[x, y]]))[0])
             return self.spark(q, color, a, radius * (0.6 + 0.4 * self.weight), glow() if callable(glow) else glow,
                               core) if a > 0.004 else []
         return self._add(build, band)
