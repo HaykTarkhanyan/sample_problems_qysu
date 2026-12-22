@@ -16,7 +16,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from manim import DOWN, FadeIn, FadeOut, ManimColor, MathTex, ValueTracker, VMobject, interpolate_color, linear  # noqa: E402
+from manim import DOWN, FadeIn, FadeOut, ManimColor, MathTex, ValueTracker, VMobject, config, interpolate_color, linear  # noqa: E402
 
 from _la3d import BG, BLUE, INK, MUTED, ORANGE, HouseScene, Pool, Space, SpaceMixin, label  # noqa: E402
 
@@ -29,6 +29,9 @@ M, N = A - 2.5 * D1, C                                               # the short
 FLOOR = -4.7
 assert np.allclose(P1, [3, 5, 5]) and np.allclose(P2, [3, 2, 5]) and np.isclose(np.linalg.norm(P1 - P2), 3)
 assert np.isclose((N - M) @ D1, 0) and np.isclose((N - M) @ D2, 0) and np.isclose(np.linalg.norm(N - M), 3 / np.sqrt(2))
+
+# soft glows on a dark ground show blocks and a pulse at every key frame with manim's default (x264, crf 23)
+config.video_encoder_options = {**config.video_encoder_options, "crf": "13", "aq-mode": "3"}
 
 BACK = np.array(ManimColor(BG).to_rgb())
 
@@ -117,10 +120,11 @@ def clip_polygon(xy, w, h):
     return xy
 
 
-def _glow(steps=18, reach=8.5):
+def _glow(steps=34, reach=9.0):
     """Radii (in dot radii) and opacities of stacked discs that add up to a smooth round glow."""
     rad = np.linspace(reach, 1.0, steps)
-    want = 0.75 * np.exp(-((rad / 3.1) ** 1.25))                     # opacity wanted at each radius
+    want = np.exp(-((rad / 3.0) ** 1.25))                            # opacity wanted at each radius, 0 at the rim
+    want = 0.72 * (want - want[0] * (rad / reach) ** 2)
     out, have = [], 0.0
     for m, w in zip(rad, want):
         out.append((m, (w - have) / (1 - have)))
@@ -158,7 +162,7 @@ class Stage(Space):
     @property
     def box(self):
         """Lines have faded out at this border: left, right, bottom, top."""
-        return -7.05, 7.05, self.low(), 3.82
+        return -7.05, 7.05, self.low(), 3.78
 
     def sheet(self, p, q, p2, q2, color, alpha, stops=8):
         """The quadrilateral p q q2 p2, coloured from the side pq (alpha[0]) to the side p2 q2 (alpha[1])."""
@@ -233,8 +237,12 @@ class Stage(Space):
         out = []
         layers = [(m, glow * g) for m, g in ((10, .010), (8.4, .013), (7, .017), (5.8, .022), (4.7, .029), (3.7, .038), (2.9, .05), (2.2, .07), (1.6, .10))] if glow else []
         for m, g in [*layers, (1.0, 1.0)]:
-            c0, c1 = w * m / 2
-            pts = np.array([s[0] + n * c0, s[-1] + n * c1, s[-1] - n * c1, s[0] - n * c0])
+            seen = np.nonzero(a * g > 0.0015)[0]                     # wide glow layers would reach over the border
+            if not len(seen):
+                continue
+            i, j = max(seen[0] - 1, 0), min(seen[-1] + 1, stops - 1)
+            c0, c1 = (w[0] + (w[1] - w[0]) * np.array([i, j]) / (stops - 1)) * m / 2
+            pts = np.array([s[i] + n * c0, s[j] + n * c1, s[j] - n * c1, s[i] - n * c0])
             out.append(shape(np.column_stack([pts, np.zeros(4)]), np.column_stack([rgb, a * g]), grad))
         return out
 
@@ -266,7 +274,7 @@ class SkewLinesHero(SpaceMixin, HouseScene):
         }
         ax = track((go, 0.0), (side, -0.3), (rise, -0.3), (top, -2.65))
         ay = track((go, 1.0), (side, 2.0), (rise, 2.0), (top, 0.35))
-        low = track((go + 0.8, -2.95), (go + 3.0, -3.88), (top - 3.0, -3.88), (top - 0.8, -2.95))   # room for the captions
+        low = track((go + 0.8, -2.95), (go + 3.0, -3.78), (top - 3.0, -3.78), (top - 0.8, -2.95))   # room for the captions
         view = sp.view
 
         def look(name):
@@ -284,7 +292,7 @@ class SkewLinesHero(SpaceMixin, HouseScene):
         sp.cue = lambda: aside()
         aside = lambda: open_() * smooth(look("phi") / 26)           # and 0 again from above
 
-        lines2 = ((A, D1, BLUE, -7.0, 6.5), (C, D2, ORANGE, -1.6, 3.6))   # point, direction, colour, drawn from .. to
+        lines2 = ((A, D1, BLUE, -7.0, 7.2), (C, D2, ORANGE, -1.6, 4.8))   # point, direction, colour, drawn from .. to
 
         def by_depth():
             """The farther line first."""

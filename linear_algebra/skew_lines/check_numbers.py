@@ -80,6 +80,12 @@ check("answer", f"3: M = (-3/2, 1/2, -4) to C, 3/sqrt2 = {comma(gap)}",
       M == V(R(-3, 2), R(1, 2), -4) and same((C - M).norm(), gap) and comma(gap) == "2,12")
 check("answer", "3 < 2 < 1 in length", gap < sqrt(R(62, 11)) < 3)
 
+seen = lambda d: [comma(shadow(b - a, d).norm()) for a, b in ((P1, P2), (A, K), (M, C))]
+deg = sp.pi / 180
+e = lambda phi, theta: V(sp.sin(phi * deg) * sp.cos(theta * deg), sp.sin(phi * deg) * sp.sin(theta * deg), sp.cos(phi * deg))
+check("ask", "from phi 80, theta -135 the three look equally long", seen(e(80, -135)) == ["2,15", "2,14", "2,12"])
+check("ask", "from the side view (60, -196) they do not", seen(e(60, -196)) == ["2,91", "2,16", "1,39"])
+
 print("== slide: C stays, the other end runs along the blue line")
 check("slide", "|XC|^2 = 9/2 + 6 (t + 5/2)^2", same((C - L1).dot(C - L1), R(9, 2) + 6 * (t + R(5, 2)) ** 2))
 check("slide", f"at A (t = 0): sqrt42 = {comma(sqrt(42))}; at M: {comma(gap)}; past M it grows again",
