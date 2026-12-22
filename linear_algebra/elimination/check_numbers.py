@@ -162,6 +162,8 @@ def slip():
     check("slip_why", "on the way there both lines turn about (2, 3)", on(l1 + c * l2, (2, 3)) and on(l2 + c * l1, (2, 3)))
     check("slip_why", "(0, 3) solves the new pair but not the old one (0 + 3 = 3, not 5)",
           on(row(0, 2, 6), (0, 3)) and not on(l1, (0, 3)))
+    check("slip_why", "both at once is the matrix (1 1; 1 1), determinant 0: it cannot be undone; R1 + 2 R2 with R2 + R1 "
+          "has determinant -1 and could be", sp.Matrix([[1, 1], [1, 1]]).det() == 0 and sp.Matrix([[1, 2], [1, 1]]).det() == -1)
     first = l2 + l1
     second = l1 + first
     check("slip_why", "one after the other: 2y = 6, then R1 + new R2 is x + 3y = 11, a different line through (2, 3)",
