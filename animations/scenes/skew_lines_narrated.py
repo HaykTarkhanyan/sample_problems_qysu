@@ -217,12 +217,13 @@ class SkewLinesNarrated(Film):
         """Line i (0 blue, 1 orange) as (point, direction, from, to) for the present value of `conf`: 0 our lines, 1 and 2
         two other positions, 3 the general picture, then 4 = ours, 5 = general, 6 = ours."""
         ours = ((A, D1, -7.0, 7.2), (C, D2, -1.6, 4.8))[i]
-        # directions chosen so that on the way the lines stay at least 1.6 apart and are never seen from the end
+        # directions chosen so that on the way the lines stay at least 1.8 apart, are never seen from the end and turn slowly
+        # on the screen (at most 38 degrees a second in `general`)
         general = ((FOOT, DB, -20.0, 20.0), (FOOT + HIGH * (1 - self.drop()) * UPZ, -DO, -20.0, 20.0))[i]
-        first = ((np.array([1.5, 2.5, 0.0]), np.array([0.6, 1.1, 0.9]), -12.0, 12.0),
-                 (np.array([3.0, 1.5, 0.5]), np.array([-1.2, -0.5, 1.0]), -12.0, 12.0))[i]
-        second = ((np.array([2.0, 2.2, -0.6]), np.array([0.4, 1.4, 0.6]), -12.0, 12.0),
-                  (np.array([2.8, 2.6, 1.8]), np.array([-1.6, 0.3, -0.2]), -12.0, 12.0))[i]
+        first = ((np.array([1.5, 2.5, 0.0]), np.array([0.9, 1.3, 0.3]), -24.0, 24.0),
+                 (np.array([3.0, 1.5, 0.5]), np.array([0.4, 0.8, 1.4]), -24.0, 24.0))[i]
+        second = ((np.array([2.0, 2.2, -0.6]), np.array([-0.5, 1.5, -0.2]), -24.0, 24.0),
+                  (np.array([2.8, 2.6, 1.8]), np.array([-1.0, 1.0, 0.7]), -24.0, 24.0))[i]
         row = (ours, first, second, general, ours, general, ours)
         x = self.conf()
         k = min(int(x), len(row) - 2)
@@ -1146,8 +1147,8 @@ class SkewLinesNarrated(Film):
         self.until_phrase("նայենք այդ ուղղությամբ")
         # the plane comes apart into one plane through each line; the camera takes the place of the eye and sees both edge-on
         s.fly(4.4, delay=0.5, phi=58, theta=-135, zoom=1.12, look=tuple((M + C) / 2), at=(-1.6, -0.75), persp=0.0)
-        self.play(*[b.hide() for b in (*bad, *both, *names)], middle.hide(), *[w.show() for w in walls], run_time=0.5)
-        self.play(part.animate.set_value(1.0), sight.hide(), run_time=1.2)
+        self.play(*[b.hide() for b in (*bad, *both, *names)], run_time=0.4)
+        self.play(part.animate.set_value(1.0), middle.hide(), *[w.show() for w in walls], sight.hide(), run_time=1.4)
         self.play(sign.hide(), run_time=0.7)
         self.until_phrase("առանց հեռանկարի")
         w17 = put(words(W["projection"], 27), 2.6, 2.5, 4.1)
@@ -1179,7 +1180,7 @@ class SkewLinesNarrated(Film):
     def b_takeaway(self):
         self.beat("takeaway")
         s = self.s
-        frame = box(13.0, 6.1).move_to([0, 0.35, 0])
+        frame = box(13.0, 5.95).move_to([0, 0.27, 0])
         self.allow_overlap(frame)                                    # the small pictures stand inside it
         self.play(s.master.animate.set_value(0.0), *self.clear_panel(), FadeIn(frame), run_time=0.6)
         for g in self.gone:
@@ -1351,10 +1352,10 @@ class SkewLinesNarrated(Film):
         say = put(label(W["comments"], 26, MUTED), x, -1.55, 5.9)
         self.play(FadeIn(say), run_time=0.7)
         self.until_phrase("այս երկու ուղղի հեռավորությունը")
-        p1 = put(label(W["end_1"], 26), x, 0.05, 5.9)
+        p1, p2 = put(label(W["end_1"], 24), x, 0.05, 5.9), put(label(W["end_2"], 24), x, -0.6, 5.9)
+        p1.scale(p2.height / label(W["end_2"], 24).height, about_edge=LEFT)      # both prompts in the same size
         self.play(FadeIn(p1), run_time=0.7)
         self.until_phrase("դիտման մի ուղղություն")
-        p2 = put(label(W["end_2"], 26), x, -0.6, 5.9)
         self.play(FadeIn(p2), run_time=0.7)
         self.finish_beat()
         ends = VGroup(label(W["credit"], 22, MUTED), label(W["credit_2"], 22, MUTED)).arrange(DOWN, buff=0.14, aligned_edge=LEFT)

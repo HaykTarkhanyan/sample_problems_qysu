@@ -159,7 +159,7 @@ Phrases in « » are anchors, copied from the Armenian text of the beat. W1, W2,
 - **`shadow`:** W14 stands in three lines, `task_ask`: W21 in two (the panel is 4,4 units wide).
 - **`system`:** XY as a column; X and Y start at M and C, leave them and come back; the two right angles are there only when
   they stand at M and C, because elsewhere they would be false.
-- **`general`:** the lines go through two other positions without touching (at least 1,6 apart); the arrows d1, d2, n
+- **`general`:** the lines go through two other positions without touching (at least 1,8 apart); the arrows d1, d2, n
   stand in front of the lines, in the plane of the blue one; the part of w in that plane is first one dashed segment, so
   that w, c n and it are a right triangle, and then the blue and the orange arrow.
 - **`takeaway`:** the small pictures move: the crossing comes apart, the last one turns from phi 55 to ABOVE.
