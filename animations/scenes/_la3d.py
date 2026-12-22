@@ -14,6 +14,10 @@ What `Space` adds:
   true), `persp=0.05` is manim's default look; it can be animated;
 - everything takes book coordinates; `origin` and `unit` map them to the screen.
 
+For turning planes: `Turn` (an eased turn with a memory for `Space.trail`), `plane(..., along=)` with `item.light(1)` for
+the active plane, `hinge(..., start=P)` that grows from the common point, `LiveRow` and `Operation` for the equation and
+"R3 + 0,43 R1" under it, `PathView` for one camera path over many plays (first written for the elimination test shot).
+
 Use:
     class Hero(SpaceMixin, HouseScene) ...            # or LA3DNarrated for a narrated video
         sp = self.space(origin=(3, -1, 2), unit=0.9, box=2.4, phi=65, theta=-50)
@@ -25,15 +29,16 @@ Self-check of the geometry (from animations/, about 3 s, no render):  uv run pyt
 Demo render (480p15):  uv run python tools/render_check.py scenes/_la3d.py LA3DDemo
 """
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
+from scipy.interpolate import PchipInterpolator
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from manim import (  # noqa: E402
-    DEGREES, LEFT, RIGHT, UP, UR, WHITE, Dot, FadeIn, ManimColor, MathTex, Polygon, Text, ValueTracker, VGroup,
-    VMobject, interpolate_color, linear, logger,
+    DEGREES, LEFT, RIGHT, UP, UR, Dot, FadeIn, ManimColor, MathTex, ValueTracker, VGroup, VMobject, linear, logger,
 )
 
 from _discrete import (  # noqa: E402,F401  (re-exported for the scene files)
@@ -102,6 +107,9 @@ def meet(row1, row2):
     return p, d / np.linalg.norm(d)
 
 
+GLOW = [(1 - i / 10, 0.035) for i in range(10)]          # (share of the full width, opacity): soft, no visible steps
+
+
 class _Seg:
     def __init__(self, p, q, color, width, opacity=1.0, glow=0.0, halo=0.0, top=False):
         self.p, self.q, self.color, self.width = np.asarray(p, float), np.asarray(q, float), color, width
@@ -160,24 +168,78 @@ def _split_seg(seg, n, d):
     return ([first], [second], []) if a < 0 else ([second], [first], [])
 
 
+def _cross_seen(s1, s2, eye):
+    """Where two segments cross for a viewer at `eye`: their parameters (t1, t2), or None."""
+    def cut(a, b):
+        n = np.cross(a.p - eye, a.q - eye)
+        size = np.linalg.norm(n)
+        if size < 1e-12:
+            return None
+        u, v = (b.p - eye) @ n / size, (b.q - eye) @ n / size
+        return None if abs(u - v) < 1e-9 else u / (u - v)
+    t2, t1 = cut(s1, s2), cut(s2, s1)
+    return (t1, t2) if t1 is not None and t2 is not None and 1e-6 < t1 < 1 - 1e-6 and 1e-6 < t2 < 1 - 1e-6 else None
+
+
+def _order_cell(segs, sprites, eye, depth, tries=20):
+    """Lines and points with no plane between them, back to front. Lines stay whole (overlapping pieces show as beads
+    on a see-through line); only when lines overlap in a ring is one of them cut between two of its crossings."""
+    n, m = len(segs), len(sprites)
+    if n + m == 0:
+        return []
+    after = [set() for _ in range(n + m)]                      # after[i]: what must be painted after i
+    seen = [[] for _ in range(n)]
+    for i in range(n):
+        for j in range(i + 1, n):
+            hit = _cross_seen(segs[i], segs[j], eye)
+            if hit is None:
+                continue
+            x, y = segs[i].p + hit[0] * (segs[i].q - segs[i].p), segs[j].p + hit[1] * (segs[j].q - segs[j].p)
+            zx, zy = depth(np.array([x, y]))
+            seen[i].append(hit[0])
+            seen[j].append(hit[1])
+            if abs(zx - zy) > 1e-7:
+                (after[i] if zx < zy else after[j]).add(j if zx < zy else i)
+    for k, sp in enumerate(sprites):
+        ray = sp.p - eye
+        ray = ray / np.linalg.norm(ray)
+        for i, g in enumerate(segs):
+            d, w = g.q - g.p, g.p - eye
+            d1, w1 = d - (d @ ray) * ray, w - (w @ ray) * ray    # seen along the ray: distance from the point's place
+            t = np.clip(-(w1 @ d1) / max(d1 @ d1, 1e-12), 0, 1)
+            if np.linalg.norm(w1 + t * d1) < 0.35:
+                nearer = depth(g.p + t * d)[0] > depth(sp.p)[0] + 1e-3
+                (after[n + k] if nearer else after[i]).add(i if nearer else n + k)
+    items = segs + sprites
+    z = depth(np.array([(g.p + g.q) / 2 for g in segs] + [q.p for q in sprites]))
+    waits = [0] * (n + m)
+    for i in range(n + m):
+        for j in after[i]:
+            waits[j] += 1
+    left, out = set(range(n + m)), []
+    while left:
+        free = [i for i in left if waits[i] == 0]
+        if not free:                                           # a ring: cut a line between two of its crossings
+            i = max((i for i in left if i < n), key=lambda i: len(seen[i]), default=None)
+            if i is None or len(seen[i]) < 2 or tries == 0:
+                return out + [items[i] for i in sorted(left, key=lambda i: z[i])]
+            t = np.sort(seen[i])
+            cut = segs[i].p + (t[0] + t[1]) / 2 * (segs[i].q - segs[i].p)
+            more = segs[:i] + segs[i + 1:] + [segs[i].part(segs[i].p, cut), segs[i].part(cut, segs[i].q)]
+            return _order_cell(more, sprites, eye, depth, tries - 1)
+        i = min(free, key=lambda i: z[i])
+        left.remove(i)
+        out.append(items[i])
+        for j in after[i]:
+            waits[j] -= 1
+    return out
+
+
 def paint_order(polys, segs, sprites, eye, depth):
     """Everything back to front. polys split each other, segs and sprites; `eye` is the camera position and
     depth(points) grows towards the camera (it orders lines and points inside one cell)."""
     if not polys:
-        pieces = []
-        for s in segs:                                   # long lines in short pieces, sorted by depth: two lines that
-            k = 24                                       # only seem to cross are drawn in the right order there
-            ts = np.linspace(0, 1, k + 1)
-            for i in range(k):
-                a, b = ts[i], min(1.0, ts[i + 1] + 0.12 / k)            # a small overlap hides the joints
-                pieces.append(s.part(s.p + a * (s.q - s.p), s.p + b * (s.q - s.p)))
-        mids = [(p.p + p.q) / 2 for p in pieces] + [s.p for s in sprites]
-        if not mids:
-            return []
-        z = depth(np.array(mids))
-        z[len(pieces):] += 1e-3                          # a dot on a line is drawn over it
-        items = pieces + list(sprites)
-        return [items[i] for i in np.argsort(z, kind="stable")]
+        return _order_cell(list(segs), list(sprites), eye, depth)
     root, rest = polys[0], polys[1:]
     n, d = root.n, root.d
     below, above, on = ([], [], []), ([], [], []), []
@@ -219,10 +281,13 @@ class View:
         return self.t[name].get_value()
 
     def rot(self):
-        a, b = -self.get("phi") * DEGREES, -self.get("theta") * DEGREES - np.pi / 2
-        rx = np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]])
-        rz = np.array([[np.cos(b), -np.sin(b), 0], [np.sin(b), np.cos(b), 0], [0, 0, 1]])
-        return rx @ rz
+        key = (self.get("phi"), self.get("theta"))
+        if getattr(self, "_seen", None) != key:                   # asked for hundreds of times in one frame
+            a, b = -key[0] * DEGREES, -key[1] * DEGREES - np.pi / 2
+            rx = np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]])
+            rz = np.array([[np.cos(b), -np.sin(b), 0], [np.sin(b), np.cos(b), 0], [0, 0, 1]])
+            self._seen, self._rot = key, rx @ rz
+        return self._rot
 
     def depth(self, pts):
         return np.atleast_2d(pts) @ self.rot()[2]
@@ -237,6 +302,41 @@ class View:
 
 
 # ---------------------------------------------------------------- items
+
+@lru_cache(maxsize=None)
+def _rgb(color):
+    return tuple(ManimColor(color).to_rgb())
+
+
+def _corners(pts, closed=False):
+    """The points of a manim path (cubic curves) through the corners pts."""
+    a = np.vstack([pts, pts[:1]]) if closed else pts
+    p, q = a[:-1], a[1:]
+    return np.stack([p, p + (q - p) / 3, p + 2 * (q - p) / 3, q], axis=1).reshape(-1, 3)
+
+
+class _Raw:
+    """One shape as bare numbers. Building manim objects for every stroke of every frame took 0.1 s per frame, most of
+    it for parsing colours; this takes a few milliseconds."""
+    NONE = np.zeros((1, 4))
+    background_stroke_rgbas, background_stroke_width = NONE, 0
+
+    def __init__(self, points, fill=None, fill_opacity=0.0, stroke=None, width=0.0, stroke_opacity=0.0):
+        self.points, self.stroke_width = points, width
+        self.fill_rgbas = self.NONE if fill is None else np.array([[*(fill if isinstance(fill, tuple) else _rgb(fill)),
+                                                                    min(fill_opacity, 1.0)]])
+        self.stroke_rgbas = self.NONE if stroke is None else np.array([[*_rgb(stroke), min(stroke_opacity, 1.0)]])
+
+    def family_members_with_points(self):
+        return [self]
+
+
+_CIRCLE = Dot(radius=1.0).points.copy()
+
+
+def _disc(centre, radius, color, opacity):
+    return _Raw(centre + radius * _CIRCLE, color, opacity)
+
 
 class Pool(VGroup):
     """A group whose picture changes every frame. manim flattens the family of every moving mobject when an animation
@@ -299,7 +399,7 @@ class Item:
 
 
 class Space:
-    def __init__(self, scene, origin=(0, 0, 0), unit=1.0, box=2.5, pool=400, **view):
+    def __init__(self, scene, origin=(0, 0, 0), unit=1.0, box=2.5, pool=1500, **view):
         self.scene, self.unit = scene, float(unit)
         self.origin = np.asarray(origin, dtype=float)
         half = np.broadcast_to(np.asarray(box, dtype=float), (3,)) if np.ndim(box) < 2 else None
@@ -350,8 +450,9 @@ class Space:
             return part.draw(self.view)
         if isinstance(part, _Seg):
             return self._stroke(part)
-        shade = interpolate_color(ManimColor(part.color), WHITE, 0.22 * abs(part.n @ LIGHT))
-        face = Polygon(*self.view.screen(part.pts), stroke_width=0).set_fill(shade, opacity=part.opacity)
+        k = 0.22 * abs(part.n @ LIGHT)                                 # a little lighter when it faces the light
+        shade = tuple(c + k * (1 - c) for c in _rgb(part.color))
+        face = _Raw(_corners(self.view.screen(part.pts), closed=True), shade, part.opacity)
         return [face] + [m for s in part.marks for m in self._stroke(s)]
 
     def _stroke(self, s):
@@ -360,56 +461,102 @@ class Space:
             return []
         layers = [(s.width + s.halo, BG, s.opacity)] if s.halo > 0 else []
         if s.glow > 0:
-            layers += [(s.width * k, s.color, s.opacity * s.glow * a) for k, a in ((5.5, 0.08), (3.4, 0.14), (2.0, 0.25))]
+            layers += [(s.width * (1 + 6 * k), s.color, s.opacity * s.glow * o) for k, o in GLOW]
         layers.append((s.width, s.color, s.opacity))
-        return [VMobject(stroke_color=c, stroke_width=w, stroke_opacity=o).set_points_as_corners(ends)
-                for w, c, o in layers]
+        path = _corners(ends)
+        return [_Raw(path, stroke=c, width=w, stroke_opacity=o) for w, c, o in layers]
 
     # ---- objects (points, rows and numbers may be callables, read every frame)
-    def plane(self, row, color, opacity=0.34, grid=0, edge=2.0):
+    def plane(self, row, color, opacity=0.30, grid=0.0, edge=2.0, along=None, centre=None):
         """The plane a x + b y + c z = d, row = (a, b, c, d), cut by the box. A row with a = b = c = 0 draws nothing.
-        grid = n draws n lines each way on the plane (they make a turn easier to see)."""
-        get = _call(row)
 
-        def build(a, _):
-            r = get()
+        item.light(1) makes it the active plane: thicker glowing edge, fuller colour and a grid that turns with the plane
+        like marks on glass, its lines parallel to `along` (the direction of the hinge). grid = step (book units) shows
+        the grid all the time. item.grow() opens the plane out of `centre` (default: the origin of the space)."""
+        get, act = _call(row), ValueTracker(0.0)
+        direction = None if along is None else _call(along)
+        middle = _call(self.origin if centre is None else centre)
+
+        def build(a, grown):
+            r, k = get(), act.get_value()
             pts = clip_plane(r[:3], r[3], self.lo, self.hi)
-            if pts is None:
+            if pts is None or grown < 0.01:
                 return []
             n = r[:3] / np.linalg.norm(r[:3])
             q = self.w(pts)
-            marks = [_Seg(q[i], q[(i + 1) % len(q)], color, edge, a) for i in range(len(q))]
-            if grid:
-                marks += [_Seg(p1, p2, color, 1.0, 0.35 * a) for p1, p2 in _grid(q, n, grid)]
-            return [_Poly(q, n, float(q[0] @ n), color, opacity * a, marks)]
+            c = self.w(middle())
+            c = c - ((c - q[0]) @ n) * n                                   # the centre, dropped onto the plane
+            q = c + grown * (q - c)
+            marks = [_Seg(q[i], q[(i + 1) % len(q)], color, edge + 1.6 * k, a, 0.7 * k) for i in range(len(q))]
+            strength = max(0.30 if grid else 0.0, 0.34 * k)
+            if strength > 0.005:
+                u = np.cross(n, [0, 0, 1.0]) if direction is None else direction()
+                u = u - (u @ n) * n
+                u = np.cross(n, [0, 1.0, 0]) if np.linalg.norm(u) < 1e-6 else u
+                u = u / np.linalg.norm(u)
+                marks += [_Seg(*e, color, 1.3, strength * a) for e in _grid(q, c, u, np.cross(n, u), (grid or 1.0) * self.unit)]
+            return [_Poly(q, n, float(q[0] @ n), color, (opacity + 0.10 * k) * a, marks)]
         item = self._add(build)
-        item.row, item.color = get, color
+        item.row, item.color, item.act = get, color, act
+        item.light = lambda v, **kw: act.animate(**kw).set_value(v)
         return item
 
-    def hinge(self, plane1, plane2, color=INK, width=5, glow=1.0, top=True):
-        """The line where two planes meet, cut by the box (nothing while they are parallel)."""
+    def trail(self, row_at, turn, color):
+        """Where a turning plane has just been: its outline a few moments ago (they close up when it stops) and a thin
+        outline of the place it started from. row_at(s) is the row at the share s of the turn, `turn` a Turn."""
+        def outline(s, width, opacity):
+            r = row_at(s)
+            pts = clip_plane(r[:3], r[3], self.lo, self.hi)
+            if pts is None:
+                return []
+            q = self.w(pts)
+            return [_Seg(q[i], q[(i + 1) % len(q)], color, width, opacity) for i in range(len(q))]
+
+        def build(a, _):
+            u = turn.u.get_value()
+            if u <= 0:
+                return []
+            out = outline(0.0, 1.4, 0.45 * a * min(1.0, 6 * u))
+            for k, o in enumerate((0.50, 0.34, 0.22, 0.12), 1):
+                lag = k * Turn.LAG / 4
+                if turn.s() - turn.s(lag) > 1e-3:
+                    out += outline(turn.s(lag), 1.8, o * a)
+            return out
+        return self._add(build)
+
+    def hinge(self, plane1, plane2, color=INK, width=5, glow=1.0, top=True, start=None):
+        """The line where two planes meet, cut by the box (nothing while they are parallel). With start = a point of the
+        line, grow() lets it grow from there to both sides."""
         def ends():
             m = meet(plane1.row(), plane2.row())
             return None if m is None else clip_line(*m, self.lo, self.hi)
-        return self._segment(ends, color, width, glow, 0.0, top)
+        return self._segment(ends, color, width, glow, 0.0, top, start=start)
 
-    def line(self, p, d, color=INK, width=5, glow=0.0, halo=0.0, top=False):
-        """The line p + t d, cut by the box."""
+    def line(self, p, d, color=INK, width=5, glow=0.0, halo=0.0, top=False, start=None):
+        """The line p + t d, cut by the box; start as in hinge(). halo (a number or a callable) leaves a gap in the lines
+        behind it, so one sees which is nearer; halo = 0 hides that."""
         gp, gd = _call(p), _call(d)
-        return self._segment(lambda: clip_line(gp(), gd(), self.lo, self.hi), color, width, glow, halo, top)
+        return self._segment(lambda: clip_line(gp(), gd(), self.lo, self.hi), color, width, glow, halo, top,
+                             start=start)
 
     def seg(self, p, q, color=INK, width=4, glow=0.0, halo=0.0, dashes=0, top=False):
         """The segment from p to q (not cut by the box); dashes = n draws it as n dashes."""
         gp, gq = _call(p), _call(q)
         return self._segment(lambda: (gp(), gq()), color, width, glow, halo, top, dashes)
 
-    def _segment(self, ends, color, width, glow, halo, top, dashes=0):
+    def _segment(self, ends, color, width, glow, halo, top, dashes=0, start=None):
+        begin = None if start is None else _call(start)
+
         def build(a, g):
             e = ends()
             if e is None or g < 1e-3:
                 return []
             p, q = self.w(e[0]), self.w(e[1])
-            q = p + g * (q - p)
+            if begin is None:
+                q = p + g * (q - p)
+            else:
+                m = self.w(begin())
+                p, q = m + g * (p - m), m + g * (q - m)
             if np.linalg.norm(q - p) < 1e-9:
                 return []
             h = halo() if callable(halo) else halo
@@ -428,9 +575,8 @@ class Space:
 
             def draw(view):
                 c = view.screen(q)[0]
-                rings = [Dot(c, radius=radius * k, color=color, fill_opacity=o * a * glow)
-                         for k, o in ((2.6, 0.12), (1.8, 0.22))] if glow else []
-                return [*rings, Dot(c, radius=radius, color=color, fill_opacity=a)]
+                rings = [_disc(c, radius * (1 + 2.4 * k), color, 1.6 * o * a * glow) for k, o in GLOW] if glow else []
+                return [*rings, _disc(c, radius, color, a)]
             return [_Sprite(q, draw, top)]
         return self._add(build)
 
@@ -450,7 +596,7 @@ class Space:
                     return []
                 t = (e - s) / size * min(tip, 0.6 * size)
                 m = np.array([-t[1], t[0], 0]) * 0.42
-                return [Polygon(e, e - t + m, e - t - m, stroke_width=0).set_fill(color, opacity=a)]
+                return [_Raw(_corners(np.array([e, e - t + m, e - t - m]), closed=True), color, a)]
             size = np.linalg.norm(v - u)
             short = v - (v - u) / size * min(0.7 * tip, 0.5 * size)        # the shaft ends inside the tip
             return [_Seg(u, short, color, width, a, 0.0, 0.0, top), _Sprite(v, draw, top)]
@@ -511,24 +657,21 @@ class Space:
         return mob
 
 
-def _grid(q, n, k):
-    """k lines each way across the convex polygon q (normal n), as pairs of end points."""
-    c = q.mean(axis=0)
-    u = np.cross(n, [0, 0, 1.0])
-    u = np.array([1.0, 0, 0]) if np.linalg.norm(u) < 1e-6 else u / np.linalg.norm(u)
-    v = np.cross(n, u)
-    P = np.column_stack([(q - c) @ u, (q - c) @ v])
+def _grid(q, centre, u, v, step):
+    """Lines parallel to u and to v through the convex polygon q, `step` apart, counted from `centre`: they belong to the
+    plane and do not move on it when the polygon changes its shape."""
+    pts = np.column_stack([(q - centre) @ u, (q - centre) @ v])
     out = []
     for axis in (0, 1):
-        lo, hi = P[:, axis].min(), P[:, axis].max()
-        for s in np.linspace(lo, hi, k + 2)[1:-1]:
-            hits = []
-            for i in range(len(P)):
-                a, b = P[i], P[(i + 1) % len(P)]
+        lo, hi = pts[:, axis].min(), pts[:, axis].max()
+        for k in range(int(np.ceil(lo / step)), int(np.floor(hi / step)) + 1):
+            s, hits = k * step, []
+            for i in range(len(pts)):
+                a, b = pts[i], pts[(i + 1) % len(pts)]
                 if (a[axis] - s) * (b[axis] - s) < 0:
                     hits.append(a + (b - a) * (s - a[axis]) / (b[axis] - a[axis]))
             if len(hits) == 2:
-                out.append(tuple(c + h[0] * u + h[1] * v for h in hits))
+                out.append(tuple(centre + h[0] * u + h[1] * v for h in hits))
     return out
 
 
@@ -545,7 +688,9 @@ class Glyphs:
         row = MathTex(*self.CHARS, font_size=size)
         base = row[0].get_bottom()[1]
         self.g = {c: row[i].shift(-base * UP) for i, c in enumerate(self.CHARS)}
-        self.digit = max(self.g[c].width for c in "0123456789") * 1.12
+        self.wide = {c: self.g[c].width for c in self.CHARS}
+        self.digit = max(self.wide[c] for c in "0123456789") * 1.12
+        self.paths = {}
 
     @classmethod
     def of(cls, size):
@@ -554,20 +699,20 @@ class Glyphs:
         return cls._cache[size]
 
     def put(self, c, x, y, color, opacity=1.0):
-        """Copy of c with its left edge at x and the baseline at y."""
-        m = self.g[c].copy()
-        return m.shift(RIGHT * (x - m.get_left()[0]) + UP * y).set_fill(color, opacity=opacity)
+        """The shapes of c with its left edge at x and the baseline at y."""
+        if c not in self.paths:
+            self.paths[c] = [m.points - RIGHT * self.g[c].get_left()[0] for m in self.g[c].family_members_with_points()]
+        return [_Raw(p + RIGHT * x + UP * y, color, opacity) for p in self.paths[c]]
 
     def width(self, s):
-        return sum(self.g[c].width * 1.5 if c in ",+-=" else self.digit if c.isdigit() else self.g[c].width * 1.1
-                   for c in s)
+        return sum(self.wide[c] * 1.5 if c in ",+-=" else self.digit if c.isdigit() else self.wide[c] * 1.1 for c in s)
 
     def text(self, s, x, y, color, opacity=1.0):
         """s from x to the right; returns (mobjects, end x)."""
         out = []
         for c in s:
             w = self.width(c)
-            out.append(self.put(c, x + (w - self.g[c].width) / 2, y, color, opacity))
+            out += self.put(c, x + (w - self.wide[c]) / 2, y, color, opacity)
             x += w
         return out, x
 
@@ -596,10 +741,13 @@ def live_number(get, at, size=34, color=INK, digits=2):
 
 class LiveRow(Pool):
     """The equation of a row (a, b, c, d) or (a, b, d), read from get_row() every frame. The letters stay in fixed
-    columns; a coefficient that is exactly 0 takes its whole term away and leaves the place empty."""
+    columns; a coefficient that is exactly 0 takes its whole term away and leaves the place empty. Below `fade` a term
+    gets paler on its way to 0 (so it does not end on '0,0z'), and the plus of the next term goes with it; fade=0 turns
+    this off, for rows whose small coefficients still matter. When every term is gone, 0 = d is written out."""
 
-    def __init__(self, get_row, at, size=36, color=INK, digits=1, step=1.42):
+    def __init__(self, get_row, at, size=36, color=INK, digits=1, step=1.42, fade=0.3):
         super().__init__(40)
+        self.fade_below = fade
         self.get_row, self.at, self.g, self.col = _call(get_row), np.asarray(at, float), Glyphs.of(size), color
         self.digits, self.step = digits, step * size / 36
         self.op = ValueTracker(1.0)
@@ -608,20 +756,21 @@ class LiveRow(Pool):
 
     def redo(self, _):
         r, g, a = self.get_row(), self.g, self.op.get_value()
-        out, first, (x0, y0) = [], True, self.at[:2]
+        out, before, (x0, y0) = [], 0.0, self.at[:2]
         for i, v in enumerate(r[:-1]):
             if abs(v) < 1e-6:
                 continue
-            var = "xyzt"[i]
+            var, o = "xyzt"[i], min(1.0, abs(v) / self.fade_below) if self.fade_below else 1.0
             s = "" if abs(abs(v) - 1) < 1e-6 else number_text(v, self.digits)
             right = x0 + (i + 1) * self.step                       # right edge of the letter
             left = right - g.width(var) - g.width(s)
-            out += g.text(s + var, left, y0, self.col, a)[0]
-            if v < 0 or not first:
-                out += g.text("-" if v < 0 else "+", left - g.width("+") * 1.12, y0, self.col, a)[0]
-            first = False
+            out += g.text(s + var, left, y0, self.col, a * o)[0]
+            sign = o if v < 0 else min(o, before)
+            if sign > 0:
+                out += g.text("-" if v < 0 else "+", left - g.width("+") * 1.12, y0, self.col, a * sign)[0]
+            before = max(before, o)
         x = x0 + (len(r) - 1) * self.step
-        if first:                                                  # 0 = d: the row has lost every letter
+        if before == 0:                                            # 0 = d: the row has lost every letter
             out += g.text("0", x - g.width("0"), y0, self.col, a)[0]
         more, x = g.text("=", x + 0.12, y0, self.col, a)
         d = r[-1]
@@ -633,6 +782,75 @@ class LiveRow(Pool):
 
     def hide(self, **kw):
         return self.op.animate(**kw).set_value(0.0)
+
+
+class Operation(VGroup):
+    """The operation under a row, 'R3 + 0,43 R1', with a live multiple get() between the two names. target and source are
+    LaTeX names, colors their colours; show() / hide() fade all of it."""
+
+    def __init__(self, target, sign, get, source, at, colors, size=36, digits=2):
+        super().__init__()
+        self.op = ValueTracker(0.0)
+        self.parts = VGroup(MathTex(target, font_size=size, color=colors[0]), MathTex(sign, font_size=size, color=INK),
+                            MathTex(source, font_size=size, color=colors[1]))
+        g, room = Glyphs.of(size), "0," + "0" * digits
+        a, b, c = self.parts
+        a.move_to(at, aligned_edge=LEFT)
+        base = a[0][0].get_bottom()[1]                              # the baseline: the foot of the letter R
+        b.next_to(a, RIGHT, buff=0.14).set_y(a[0][0].get_center()[1])
+        c.next_to(b, RIGHT, buff=0.14 + g.width(room) + 0.08)
+        c.shift(UP * (base - c[0][0].get_bottom()[1]))
+        middle = c.get_left()[0] - 0.08 - g.width(room) / 2
+        self.number = Pool(8)
+        self.add(self.parts, self.number)
+
+        def redo(_):
+            o = self.op.get_value()
+            self.parts.set_opacity(o)
+            s = number_text(get(), digits)
+            self.number.draw(g.text(s, middle - g.width(s) / 2, base, INK, o)[0])
+        redo(self)
+        self.add_updater(redo)
+
+    def show(self, **kw):
+        return self.op.animate(**kw).set_value(1.0)
+
+    def hide(self, **kw):
+        return self.op.animate(**kw).set_value(0.0)
+
+
+class Turn:
+    """One turn (or slide): a tracker u that runs evenly in time from 0 to 1 + LAG (play turn.run(t)); s() is the eased
+    share that is done, s(lag) the share a moment ago, for Space.trail."""
+    LAG = 0.22
+
+    def __init__(self):
+        self.u = ValueTracker(0.0)
+
+    def s(self, lag=0.0):
+        x = float(np.clip(self.u.get_value() - lag, 0.0, 1.0))
+        return 0.5 - 0.5 * np.cos(np.pi * x)
+
+    def run(self, back=False):
+        """The animation; its run_time is (1 + LAG) times the time of the turn itself."""
+        return self.u.animate(rate_func=linear).set_value(0.0 if back else 1 + self.LAG)
+
+
+class PathView(View):
+    """A camera on one path: phi, theta, ... follow keys {name: [(time, value), ...]} of a clock (a ValueTracker run with
+    rate_func=linear), smoothly and without overshoot, across any number of plays."""
+
+    def __init__(self, clock, keys, **fixed):
+        super().__init__(**fixed)
+        self.clock = clock
+        self.path = {k: PchipInterpolator(*np.array(v, float).T) for k, v in keys.items()}
+        self.ends = {k: (v[0][0], v[-1][0]) for k, v in keys.items()}
+
+    def at_time(self, name, t):
+        return float(self.path[name](np.clip(t, *self.ends[name])))
+
+    def get(self, name):
+        return self.at_time(name, self.clock.get_value()) if name in self.path else super().get(name)
 
 
 # ---------------------------------------------------------------- scenes
@@ -673,15 +891,15 @@ class LA3DDemo(SpaceMixin, HouseScene):
         sp = self.space(origin=P, unit=1.0, box=2.0, phi=68, theta=-52, persp=0.04, sx=-2.6, sy=-0.2)
         box = sp.frame()
         p1 = sp.plane(r1, BLUE)
-        p2 = sp.plane(lambda: r2 + c.get_value() * r1, ORANGE, grid=5)
-        h = sp.hinge(p1, p2)
+        p2 = sp.plane(lambda: r2 + c.get_value() * r1, ORANGE, along=(2, 3, -1))
+        h = sp.hinge(p1, p2, start=P)
         dot = sp.dot(P, INK, 0.09, glow=1.0, top=True)
         axes, names = sp.axes(1.3)
         eq1 = LiveRow(r1, (1.6, 1.2, 0), color=BLUE)
         eq2 = LiveRow(lambda: r2 + c.get_value() * r1, (1.6, 0.4, 0), color=ORANGE)
         self.play(box.show(), *[a.show() for a in axes], *[n.show() for n in names], run_time=0.8)
         self.play(p1.show(), p2.show(), FadeIn(eq1), FadeIn(eq2), run_time=1.0)
-        self.play(h.grow(), dot.show(), run_time=1.0)
+        self.play(h.grow(), dot.show(), p2.light(1), run_time=1.0)
         self.play(c.animate.set_value(-2.0), run_time=3.0)
         self.play(*sp.cam(theta=10, anim={"rate_func": linear}), run_time=3.0)
         self.wait(0.5)
@@ -747,6 +965,22 @@ def _self_check():
                     ts.append(t)
             assert all(a > b - 1e-6 for a, b in zip(ts, ts[1:])), ts
             hits += len(ts) > 1
+    # lines without planes between them: at every crossing on the screen the nearer line is painted later
+    crossings = 0
+    for _ in range(150):
+        segs = [_Seg(*rng.uniform(-2, 2, (2, 3)), BLUE, 1) for _ in range(6)]
+        order = _order_cell(segs, [], view.eye(), view.depth)
+        for i in range(len(order)):
+            for j in range(i + 1, len(order)):
+                hit = _cross_seen(order[i], order[j], view.eye())
+                if hit:
+                    x, y = [g.p + t * (g.q - g.p) for g, t in ((order[i], hit[0]), (order[j], hit[1]))]
+                    assert view.depth(x)[0] < view.depth(y)[0] + 1e-6
+                    crossings += 1
+    dot = _Sprite([0, 0, 0], None)
+    through, front = _Seg([-1, 0, 0], [1, 0, 0], BLUE, 1), _Seg([-1, -1, 0], [1, -1, 0], BLUE, 1)
+    level = View(phi=90, theta=-90, persp=0)
+    assert _order_cell([front, through], [dot], level.eye(), level.depth) == [through, dot, front]
     # the camera: from above and from the front
     v = View(phi=0, theta=-90, persp=0)
     assert np.allclose(v.screen([[1, 2, 3]])[0], [1, 2, 0])
@@ -757,7 +991,8 @@ def _self_check():
     assert np.allclose(np.cross(u, [2, 3, -1]), 0) and np.allclose(np.cross(np.array([3, -1, 2]) - p, u), 0)
     assert meet([0, 3, -3, 0], [0, 3, -3, 1]) is None
     assert number_text(-0.25) == "0,2" and number_text(3.0) == "3"
-    print(f"ok: {ok} clipped planes, {hits} rays through more than one plane in the right order, camera, hinge")
+    print(f"ok: {ok} clipped planes, {hits} rays through more than one plane in the right order, "
+          f"{crossings} crossings of lines, camera, hinge")
 
 
 if __name__ == "__main__":
