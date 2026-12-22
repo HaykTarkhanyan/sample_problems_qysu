@@ -31,7 +31,7 @@ from skew_lines_stage import (  # noqa: E402
     smooth, tex, unit,
 )
 
-# ---------------------------------------------------------------- the words on the screen (PLAN.md, W1 to W25)
+# ---------------------------------------------------------------- the words on the screen (PLAN.md, W1 to W26)
 TITLE = ("Խաչվող", "ուղիղների հեռավորությունը")                      # W3
 W = {
     "front": "Դիմացից՝ կարծես հատվում են",                           # W1
@@ -50,6 +50,8 @@ W = {
     "square": "2. ստվերն ուղղահայաց է",                              # W16
     "projection": ("ուղղահայաց պրոյեկցիա", "(առանց հեռանկարի)"),     # W17
     "credit": ("Վարժություն E.2.13 (մաս 2)՝ Վ. Միքայելյանի", "գծային հանրահաշվի դասախոսություններից, էջ 37"),      # W18
+    # W26, the end card: it names the main example, so that the closing question is not taken for his
+    "credit_end": ("Տեսանյութի հիմնական օրինակը՝ Վ. Միքայելյանի", "գծային հանրահաշվի դասախոսություններից (վարժություն E.2.13)"),
     "your_turn": "Ձեր հերթն է",                                      # W19
     "find_view": ("1. գտեք դիտման", "մի ուղղություն"),               # W20
     "compute": ("2. հաշվեք", "հեռավորությունը"),                     # W21
@@ -1402,7 +1404,7 @@ class SkewLinesNarrated(Film):
         self.until_phrase("դիտման մի ուղղություն")
         self.play(FadeIn(p2), run_time=0.7)
         self.finish_beat()
-        self.play(FadeIn(put(label(" ".join(W["credit"]), 22, MUTED), -6.75, -3.4, 13)), run_time=0.8)
+        self.play(FadeIn(put(words(W["credit_end"], 20, MUTED, buff=0.1), -6.75, -3.45, 13)), run_time=0.8)
         self.wait(2.0)
 
 

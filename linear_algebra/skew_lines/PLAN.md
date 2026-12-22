@@ -81,7 +81,7 @@ Phrases in « » are anchors, copied from the Armenian text of the beat. W1, W2,
 | `task_ask` | Now it is your turn. Here are two more skew lines. First find one direction of view in which they seem parallel, then compute their distance. Pause and think. | 1. «ձեր հերթը» W19.<br>2. «ևս երկու խաչվող ուղիղ» `(9, -2, 0) + t(4, -3, 1)` in blue, `(0, -7, 2) + r(-2, 9, 2)` in orange; the picture turns slowly, phi 70, theta from 200 to 160, far from every direction that shows the distance.<br>3. «դիտման մի ուղղություն» task line 1, W20.<br>4. «հաշվեք դրանց հեռավորությունը» task line 2, W21.<br>5. «Դադար տվեք» the pause sign. The clip ends, then the thinking ring, 6 s, with the lines and both task lines in view. | the two lines |
 | `task_view` | Let us try to find a horizontal direction. The third coordinates of the direction vectors are one and two, so take the second away from twice the first: we get ten, minus fifteen, zero. We look along this direction, and the lines seem parallel. | 1. «հորիզոնական ուղղություն» `u = (4, -3, 1)`, `v = (-2, 9, 2)`.<br>2. «մեկ և երկու են» the third coordinates light up.<br>3. «հանենք երկրորդը» `2u - v = (10, -15, 0)`.<br>4. «Նայում ենք այս ուղղությամբ» the camera swings from (70, 160) to (90, 123.7), without perspective: parallel lines and an empty gap. | the direction |
 | `task_answer` | Now let us compute the distance. The vector product is five times the vector minus three, minus two, six. We only need the direction, so take this short vector: its length is seven. Its scalar product with the vector that joins the given points is forty-nine. Divide forty-nine by seven: the distance is seven. | 1. «Վեկտորական արտադրյալը» `u × v = (-15, -10, 30)`, then at «հնգապատիկն է» `= 5 · (-3, -2, 6)`.<br>2. «կարճ վեկտորը» `m = (-3, -2, 6)`, the arrow m in the gap.<br>3. «երկարությունը յոթ է» `\|m\| = 7`.<br>4. «քառասունինն է» `(-9, -5, 2) · m = 27 + 10 + 12 = 49`.<br>5. «բաժանում ենք յոթի» `49/7 = 7`.<br>6. «հեռավորությունը յոթ է» the shortest segment grows in the gap with its right angles. | 7 |
-| `question` | And a question to think about at home; write the answer in the comments. Find the distance of these two lines and one direction of view in which this distance is seen. | The end card. Nothing that gives the answer: no gap, no number; the picture stands still at phi 60, theta 120.<br>1. «Եվ մի հարց» W22 and the two lines `(-3, 6, 3) + t(4, -3, 2)`, `(4, -1, -7) + r(8, -3, 3)`, which stay to the end.<br>2. «պատասխանը գրեք մեկնաբանություններում» W23.<br>3. «այս երկու ուղղի հեռավորությունը» prompt 1, W21.<br>4. «դիտման մի ուղղություն» prompt 2, W24. After the voice the credit W18. | the two lines |
+| `question` | And a question to think about at home; write the answer in the comments. Find the distance of these two lines and one direction of view in which this distance is seen. | The end card. Nothing that gives the answer: no gap, no number; the picture stands still at phi 60, theta 120.<br>1. «Եվ մի հարց» W22 and the two lines `(-3, 6, 3) + t(4, -3, 2)`, `(4, -1, -7) + r(8, -3, 3)`, which stay to the end.<br>2. «պատասխանը գրեք մեկնաբանություններում» W23.<br>3. «այս երկու ուղղի հեռավորությունը» prompt 1, W21.<br>4. «դիտման մի ուղղություն» prompt 2, W24. After the voice the credit W26, small at the bottom. | the two lines |
 <!-- /beats -->
 
 ## The question card (`ask`)
@@ -128,7 +128,7 @@ Phrases in « » are anchors, copied from the Armenian text of the beat. W1, W2,
 | W15 | 1. հորիզոնական է | 1. it is horizontal |
 | W16 | 2. ստվերն ուղղահայաց է | 2. its shadow is perpendicular |
 | W17 | ուղղահայաց պրոյեկցիա (առանց հեռանկարի) | orthogonal projection (without perspective) |
-| W18 | Վարժություն E.2.13 (մաս 2)՝ Վ. Միքայելյանի գծային հանրահաշվի դասախոսություններից, էջ 37 | the credit of the main example: exercise E.2.13 (part 2), from V. Mikaelian's lectures on linear algebra, page 37 (two lines in `data`, one in `question`) |
+| W18 | Վարժություն E.2.13 (մաս 2)՝ Վ. Միքայելյանի գծային հանրահաշվի դասախոսություններից, էջ 37 | the credit of the main example: exercise E.2.13 (part 2), from V. Mikaelian's lectures on linear algebra, page 37 (two lines in `data`) |
 | W19 | Ձեր հերթն է | your turn (as in the series) |
 | W20 | 1. գտեք դիտման մի ուղղություն | 1. find one direction of view |
 | W21 | հաշվեք հեռավորությունը | compute the distance (task line 2, prompt 1) |
@@ -136,6 +136,7 @@ Phrases in « » are anchors, copied from the Armenian text of the beat. W1, W2,
 | W23 | Պատասխանը գրեք մեկնաբանություններում | write the answer in the comments (A102) |
 | W24 | գտեք ուղղություն, որով այն երևում է | find a direction in which it is seen |
 | W25 | «Ցանկացած երկու խաչվող ուղիղ», «Մեր օրինակը» | any two skew lines; our example: which lines are on the screen, from `general` to `any` |
+| W26 | Տեսանյութի հիմնական օրինակը՝ Վ. Միքայելյանի գծային հանրահաշվի դասախոսություններից (վարժություն E.2.13) | the credit on the end card: the main example of the video is from V. Mikaelian's lectures on linear algebra (exercise E.2.13); so the closing question is not taken for his |
 
 ## Where this differs from the brief
 
