@@ -266,7 +266,7 @@ class SkewLinesHero(SpaceMixin, HouseScene):
         }
         ax = track((go, 0.0), (side, -0.3), (rise, -0.3), (top, -2.65))
         ay = track((go, 1.0), (side, 2.0), (rise, 2.0), (top, 0.35))
-        low = track((go + 0.8, -2.95), (go + 3.0, -4.0), (top - 3.0, -4.0), (top - 0.8, -2.95))   # room for the captions
+        low = track((go + 0.8, -2.95), (go + 3.0, -3.88), (top - 3.0, -3.88), (top - 0.8, -2.95))   # room for the captions
         view = sp.view
 
         def look(name):
