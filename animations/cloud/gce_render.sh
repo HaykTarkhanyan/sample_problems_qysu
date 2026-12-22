@@ -8,6 +8,7 @@
 #   scenes  "file.py:Class,file.py:Class,..."  jobs   renders at the same time (one core each)
 #   split   optional: chunks per scene for tools/split_render.py (keep jobs x split <= vCPUs); 0 or unset = one
 #           render_check process per scene, as before
+#   quality optional: f = 1080p30 (default), h = 1080p60 (linear algebra videos), l / m for quick tests
 # Fonts: gs://$B/fonts/*.ttf (Arial from Windows; Armenian captions use font="Arial", Pango silently substitutes
 # another font if it is missing, so the script stops if fontconfig does not list Arial).
 
@@ -17,6 +18,8 @@ META=http://metadata.google.internal/computeMetadata/v1/instance/attributes
 meta() { curl -s -H "Metadata-Flavor: Google" $META/$1; }
 B=$(meta bucket); OUT=$(meta out); SCENES=$(meta scenes); JOBS=$(meta jobs)
 SPLIT=$(curl -sf -H "Metadata-Flavor: Google" $META/split || echo 0)   # -f: a missing key is a 404, not its HTML
+QUALITY=$(curl -sf -H "Metadata-Flavor: Google" $META/quality || echo f)
+case $QUALITY in l) QDIR=480p15;; m) QDIR=720p30;; h) QDIR=1080p60;; f) QDIR=1080p30;; *) echo "bad quality $QUALITY"; shutdown -h now; exit 1;; esac
 W=/root/w/animations
 
 upload() {
@@ -31,7 +34,7 @@ finish() {
 trap finish EXIT
 set -e
 
-echo "==== start $(date -u +%H:%M:%S) UTC, bucket $B, out $OUT, jobs $JOBS ===="
+echo "==== start $(date -u +%H:%M:%S) UTC, bucket $B, out $OUT, jobs $JOBS, quality $QUALITY ===="
 nproc; free -g | head -2
 apt-get update -qq
 DEBIAN_FRONTEND=noninteractive apt-get install -y -qq curl git build-essential pkg-config fontconfig \
@@ -83,14 +86,14 @@ render_one() {                                # $1 = file.py:Class
   cd $d/animations
   local t0=$(date +%s)
   if [ "${SPLIT:-0}" -gt 1 ]; then            # one scene in SPLIT parallel chunks, then the usual checks
-    $PY tools/split_render.py scenes/$f $c --jobs $SPLIT --quality f > /root/results/$c.render.txt 2>&1 \
-      && $PY tools/render_check.py scenes/$f $c --quality f --holds --skip-render >> /root/results/$c.render.txt 2>&1
+    $PY tools/split_render.py scenes/$f $c --jobs $SPLIT --quality $QUALITY > /root/results/$c.render.txt 2>&1 \
+      && $PY tools/render_check.py scenes/$f $c --quality $QUALITY --holds --skip-render >> /root/results/$c.render.txt 2>&1
   else
-    $PY tools/render_check.py scenes/$f $c --quality f --holds > /root/results/$c.render.txt 2>&1
+    $PY tools/render_check.py scenes/$f $c --quality $QUALITY --holds > /root/results/$c.render.txt 2>&1
   fi
   local st=$?
   mkdir -p /root/results/$c
-  cp media/videos/${f%.py}/1080p30/$c.mp4 media/videos/${f%.py}/1080p30/$c.srt /root/results/$c/ 2>/dev/null
+  cp media/videos/${f%.py}/$QDIR/$c.mp4 media/videos/${f%.py}/$QDIR/$c.srt /root/results/$c/ 2>/dev/null
   cp media/checks/$c/* /root/results/$c/ 2>/dev/null
   cp /root/results/$c.render.txt /root/results/$c/render.txt
   echo "==== $c: exit $st in $(( $(date +%s) - t0 )) s ===="
@@ -98,7 +101,7 @@ render_one() {                                # $1 = file.py:Class
   gcloud storage cp /var/log/job.log "gs://$B/$OUT/job.log"
 }
 export -f render_one
-export B OUT PY W SPLIT
+export B OUT PY W SPLIT QUALITY QDIR
 ( while sleep 120; do echo "progress: $(ls /root/results/*.render.txt 2>/dev/null | wc -l) started, $(grep -l 'OK  total\|FAIL' /root/results/*.render.txt 2>/dev/null | wc -l) finished, $(date -u +%H:%M:%S) UTC"; done ) &
 PROGRESS=$!
 echo "$SCENES" | tr ',' '\n' | xargs -P "$JOBS" -I{} bash -c 'render_one {}'
