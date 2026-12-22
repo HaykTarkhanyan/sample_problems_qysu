@@ -13,13 +13,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from manim import (  # noqa: E402
     DEGREES, DOWN, LEFT, RIGHT, UP, Arc, Circle, Create, DashedVMobject, FadeOut, Line, MathTex, RoundedRectangle,
-    ValueTracker, VGroup, VMobject, Wait, linear, logger, smooth, squish_rate_func, there_and_back,
+    ValueTracker, VGroup, VMobject, Wait, config, linear, logger, smooth, squish_rate_func, there_and_back,
 )
 
 from _la3d import (  # noqa: E402
     BG, BLUE, INK, MUTED, ORANGE, RED, Glyphs, LA3DNarrated, LiveRow, Operation, PathView, Pool, Turn, View, _CIRCLE,
     _corners, _Raw, _Seg, _Sprite, clip_line, label, number_text, tex, whole_frames,
 )
+from elimination_cues import Cues  # noqa: E402
 
 # ---------------------------------------------------------------- places on the screen (from the test shot)
 LEFT_X, UP_Y = -3.42, 0.36                          # the middle of the picture
@@ -411,14 +412,14 @@ class Stage:
 
     def focus(self, k, op=True):
         """Everything as it has to be for turn k: the hinge lit, its two planes bright, the third a ghost, the card behind
-        the row that changes. op=False: without the operation line."""
+        the row that changes with its operation. op=False: without the card and the operation; start(k) brings them."""
         moving, fixed, ghost = self.TURNS[k]
         out = {}
         for i in range(3):
             out[self.p[i].op] = 0.25 if i == ghost else 1.0
             out[self.p[i].act] = 1.0 if i == moving else 0.0
             out[self.rows[i].op] = out[self.name[i].op] = 0.35 if i == ghost else 1.0
-            out[self.cards[i].op] = 1.0 if i == moving else 0.0
+            out[self.cards[i].op] = 1.0 if i == moving and op else 0.0
         for j, o in self.ops.items():
             out[o.op] = 1.0 if j == k and op else 0.0
         for j, h in self.hinges.items():
@@ -433,6 +434,10 @@ class Stage:
         for pair, line in self.pairs.items():
             out[line.op] = 0.0 if ghost not in pair else 0.12
         return out
+
+    def start(self, k):
+        """The card of the row that changes and its operation, together: a card never stands half empty."""
+        return on(self.ops[k], self.cards[self.TURNS[k][0]])
 
     def rest(self, k=None):
         """After turn k: no active plane, no operation, the trail gone; the hinge goes too unless k is None."""
@@ -460,7 +465,7 @@ class ElimBase(LA3DNarrated):
         super().setup()
         self.clock = ValueTracker(0.0)
         self.flights = {}                                          # space: (start, end) of its camera path
-        self.spaces = []
+        self.spaces, self.anchors = [], []
 
     # ---- making things
     def space(self, **kw):
@@ -525,12 +530,23 @@ class ElimBase(LA3DNarrated):
         self.flights = {s: f for s, f in self.flights.items() if f[1] > now}
         self.flights[sp] = (now, end)
 
+    def beat(self, key):
+        seconds = super().beat(key)
+        self.cue = Cues(self._beats[key]["text"], Path(self.NARRATION_DIR) / self._beats[key]["file"])
+        return seconds
+
     def until_phrase(self, phrase, lead=0.3):
+        """As in scenes/narration.py, but the word's time comes from the pauses of the clip (elimination_cues.py), not from
+        its share of the text. Every anchor is noted in self.anchors for linear_algebra/elimination/cue_check.py."""
         i = self._beats[self._key]["text"].find(phrase)
-        late = self.renderer.time - (self._t0 + i / len(self._beats[self._key]["text"]) * self._dur - lead)
-        if i >= 0 and late > 0.35:
-            logger.warning(f"LATE by {late:.1f} s in {self._key} at '{phrase}'")
-        super().until_phrase(phrase, lead)
+        if i < 0:
+            raise ValueError(f"phrase {phrase!r} not in beat {self._key!r}")
+        due, now = self._t0 + self.cue.at(i) - lead, self.renderer.time
+        self.anchors.append((self._key, phrase, self._t0, due, now))
+        if now - due > 0.35:
+            logger.warning(f"LATE by {now - due:.1f} s in {self._key} at '{phrase}'")
+        if due - now > 1 / config.frame_rate:
+            self.wait(due - now)
 
     def finish_beat(self):
         over = self.renderer.time - self._beat_end
