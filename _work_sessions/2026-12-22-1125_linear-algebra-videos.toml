@@ -1,0 +1,41 @@
+title = "Two linear algebra videos for V. Mikaelian: from picking the topics to voiced 1080p60 versions"
+date = "2026-12-22"
+time = "11:25"
+session_id = "7c9a21d7-024e-4ac1-ac0e-ba94205bcb46"
+areas = [
+  "linear_algebra/ (new: README, briefs, scripts, number and cue checks, Codex reviews)",
+  "animations/scenes/_la3d.py (new shared 3D base), elimination_*.py, skew_lines_*.py",
+  "animations/narration/elimination.hy.json, skew_lines.hy.json",
+  "animations/cloud/gce_render.sh (quality=h), animations/tools/non_essential/with_lock.py",
+  "DECISIONS.md #50, _learnings/2026-12-22-2000 and -2001",
+]
+done = [
+  "Read Mikaelian's Linear Algebra (460 pages, exercises of every chapter); picked E.2.13 (distance of two skew lines) and the geometry of row operations (sections 5.1-5.2), both from the first weeks (owner: new students need them more)",
+  "Codex (gpt-6.2-sol, xhigh) reviewed the plans (18 findings) and both scripts (17 and 19); numbers recomputed before applying; about 5% of its 5-hour window per run",
+  "Shared 3D base: exact order of see-through planes, own camera with perspective as a number, live equations; 98.7 to 18.1 ms per frame",
+  "Two Claude agents, one per video, each in its own worktree: test shot, script, full silent draft (three rounds), voice, final; owner on the test shots: 'beutiful'",
+  "Voices: 47 clips by batch, one beat (front) voiced again because the take said 'three, two and a half' for (3, 2, 5); $0.147 voice, $0.058 transcription checks",
+  "Finals at 1080p60 with sound: two lines 9:43 (142 MB), elimination 10:38 (50 MB), both -17.1 LUFS; 0 pictures more than 0.4 s off their words",
+]
+pending = [
+  "Owner: notes on both voiced videos (pronunciation of the letters, 'three over root two', the pace of `any` at 7:18-7:49)",
+  "Q3: author and title of the second problem book (file 'AEGH'), a marked gap on the end card of the two lines",
+  "Q11: a label 'any two skew lines' / 'our example' from 6:10 on in the two lines",
+  "Q1, Q2, Q4, Q5 (elimination): title, 'hinges', 'disappears' against the site's word, the Armenian name of Mikaelian's book and the spelling of the name; Q8-Q10 (two lines): title, reading of 3/root 2, 'without perspective'. Titles are not spoken; Q2, Q4, Q9 and Q10 would need clips again",
+]
+next = [
+  "Apply the owner's notes in one round, re-voice only the changed beats, one more cloud render per video",
+  "Then remove the two agent worktrees (.claude/worktrees/agent-a2c00436291339972, agent-acfc5a37afed53e0d) after checking that nothing in their media/ is still needed",
+  "Inbox: the analytic geometry note (87-92) can go to done/ once Q3 is answered; the Lean/Riemann plan still waits for approval",
+]
+files = [
+  "animations/media/la_final/ (gitignored: two_lines_1080p60.mp4, elimination_1080p60.mp4 and their .srt)",
+  "linear_algebra/README.md",
+  "DECISIONS.md #50",
+]
+commits = ["1155067 to the session-end commit on main (22 Dec), including the merges 874f908, e4387a3, d97617b, c6a7914"]
+notes = [
+  "Google Cloud: about 215 minutes of c2d-highcpu-8 in 13 VMs, roughly $1.50 of trial credit (scaled from the README's figure, not checked against billing); all deleted, bucket folders la_elim_* and la_skew_* kept",
+  "Claude account 2 went from 70% to 81% of the weekly limit during the session",
+  "Page 79 of the book gives rank 5 and 6 where 4 and 5 are right (5 equations over Z2); kept out of the videos",
+]

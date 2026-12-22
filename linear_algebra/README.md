@@ -9,6 +9,10 @@ even where his book does it differently (owner, 2026-12-22).
 | `skew_lines/` | two lines that never meet: the distance between them | exercise E.2.13 part 2, page 37; problems 91 and 92 of a second problem book |
 | `elimination/` | what elimination does to the picture | Examples 5.4, 5.11, 5.12, 5.13 (pages 51-55); our own order of steps |
 
+**Status (22 Dec 2026):** both are voiced and rendered at 1080p60, waiting for the owner's notes: two lines 9:43, elimination
+10:38. The files are on this PC only, in the gitignored `animations/media/la_final/` (MP4 and SRT). Still open: the title of
+the second problem book on the end card of the two lines, and the wordings listed in the session log of that day.
+
 **Source:** V. Mikaelian, *Linear Algebra, Theory and Algorithms*, edition of 18 February 2025, 460 pages, PDF page =
 printed page. The PDF is not in this repo. Its text layer loses minus signs and roots, so check formulas on the page
 image (`pdftoppm -f P -l P -r 100 -png`).
