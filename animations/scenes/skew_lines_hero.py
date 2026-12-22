@@ -165,17 +165,20 @@ class Stage(Space):
         """Lines have faded out at this border: left, right, bottom, top."""
         return -7.05, 7.05, self.low(), 3.78
 
-    def sheet(self, p, q, p2, q2, color, alpha, stops=8):
+    def sheet(self, p, q, p2, q2, color, alpha, stops=16):
         """The quadrilateral p q q2 p2, coloured from the side pq (alpha[0]) to the side p2 q2 (alpha[1])."""
         xy = np.array([self.at(v)[:2] for v in (p, q, q2, p2)])
-        u = np.linspace(0, 1, stops)[:, None]
         a, b = xy[:2].mean(axis=0), xy[2:].mean(axis=0)
+        seen = self.clip(np.array([a, b]))
+        if seen is None:
+            return []
+        u = np.linspace(*seen, stops)[:, None]
         fall = (alpha[0] + (alpha[1] - alpha[0]) * u[:, 0]) * self.fade(a + u * (b - a))
         cut = clip_polygon(xy, 7.08, 3.98)
         if len(cut) < 3 or fall.max() < 0.012:
             return []
         rgba = np.column_stack([np.tile(ManimColor(color).to_rgb(), (stops, 1)), fall])
-        return [shape(np.column_stack([cut, np.zeros(len(cut))]), rgba, (np.array([*a, 0.0]), np.array([*b, 0.0])))]
+        return [shape(np.column_stack([cut, np.zeros(len(cut))]), rgba, (np.array([*(a + u[0] * (b - a)), 0.0]), np.array([*(a + u[-1] * (b - a)), 0.0])))]
 
     def fade(self, xy):
         x0, x1, y0, y1 = self.box
