@@ -264,16 +264,17 @@ class SkewLinesHero(SpaceMixin, HouseScene):
         self.clock = ValueTracker(0.0)
         t = self.clock.get_value
         go, side, rise, top = self.GO, self.SIDE, self.RISE, self.TOP
+        early = side - 2.0                                           # the floor opens before the turn is over: depth
         sp = Stage(self, origin=(2.2, 2.6, 1.0), unit=1.0)
         mid = (P1 + P2) / 2                                          # the camera follows this point of space
         path = {
             "theta": track((go, -90), (side, -196, -1.0), (rise, -198.8, -1.0), (top, -225)),
-            "phi": track((go + 0.6, 90), (side, 61, -0.6), (rise, 59.3, -0.6), (top, 0)),
-            "zoom": track((go, 0.80), (side, 0.60), (rise, 0.61, 0.004), (top, 1.12)),
+            "phi": track((go + 0.2, 90), (early, 62, -0.6), (rise, 59.1, -0.6), (top, 0)),
+            "zoom": track((go, 0.80), (early, 0.60), (rise, 0.61, 0.004), (top, 1.12)),
             "persp": track((go, 0.0), (side, 0.022), (rise, 0.022), (top - 0.3, 0.0)),
         }
-        ax = track((go, 0.0), (side, -0.3), (rise, -0.3), (top, -2.65))
-        ay = track((go, 1.0), (side, 2.0), (rise, 2.0), (top, 0.35))
+        ax = track((go, 0.0), (early, -0.3), (rise, -0.3), (top, -2.65))
+        ay = track((go, 1.0), (early, 2.0), (rise, 2.0), (top, 0.35))
         low = track((go + 0.8, -2.95), (go + 3.0, -3.78), (top - 3.0, -3.78), (top - 0.8, -2.95))   # room for the captions
         view = sp.view
 
@@ -287,7 +288,7 @@ class SkewLinesHero(SpaceMixin, HouseScene):
         sp.low = lambda: low(t())
 
         floor = lambda p: np.array([p[0], p[1], FLOOR])
-        open_ = lambda: smooth((90 - look("phi")) / 16)              # 0 while the floor is seen edge-on
+        open_ = lambda: smooth((90 - look("phi")) / 14)              # 0 while the floor is seen edge-on
         far = lambda X: 1 - smooth(((X[..., 0] + X[..., 1]) / np.sqrt(2) - 7.5) / 5.0)      # shadows end softly
         sp.cue = lambda: aside()
         aside = lambda: open_() * smooth(look("phi") / 26)           # and 0 again from above
