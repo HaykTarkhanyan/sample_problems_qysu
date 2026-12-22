@@ -23,12 +23,14 @@ from scipy.interpolate import PchipInterpolator
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from manim import (  # noqa: E402
-    DOWN, DR, LEFT, RIGHT, UP, Circle, FadeIn, FadeOut, MathTex, RoundedRectangle, ValueTracker, VGroup, linear, logger,
+    DOWN, DR, LEFT, RIGHT, UP, Circle, Dot, FadeIn, FadeOut, MathTex, RoundedRectangle, ValueTracker, VGroup, VMobject,
+    linear, logger,
 )
 from manim.utils.rate_functions import ease_in_out_sine, ease_out_cubic, ease_out_sine, smooth, squish_rate_func  # noqa: E402
 
+import _la3d  # noqa: E402
 from _la3d import (  # noqa: E402
-    BG, BLUE, INK, MUTED, ORANGE, RED, Glyphs, HouseScene, LiveRow, Pool, SpaceMixin, View, _Poly, _Seg, clip_line,
+    BLUE, INK, MUTED, ORANGE, RED, Glyphs, HouseScene, LiveRow, Pool, SpaceMixin, View, _Poly, _Seg, _Sprite, clip_line,
     clip_plane, fit, label, meet, number_text, tex,
 )
 
@@ -70,6 +72,53 @@ def row2(s2, s3):
 
 def row1(s4):
     return R1 - c4(s4) * Y1
+
+
+# ---------------------------------------------------------------- finer drawing than _la3d (for this file only)
+
+_cut_along_planes = _la3d.paint_order
+
+
+def paint_order(polys, segs, sprites, eye, depth):
+    """_la3d.paint_order without its last step: there every line of a cell is cut into 24 overlapping pieces, and on
+    see-through lines the overlaps show as a row of beads. Here a line of a cell stays whole."""
+    if polys:
+        return _cut_along_planes(polys, segs, sprites, eye, depth)      # calls this function again for each cell
+    items = [*segs, *sprites]
+    if not items:
+        return []
+    z = depth(np.array([(i.p + i.q) / 2 if isinstance(i, _Seg) else i.p for i in items]))
+    z[len(segs):] += 1e-3                                              # a dot on a line is drawn over it
+    return [items[i] for i in np.argsort(z, kind="stable")]
+
+
+_la3d.paint_order = paint_order
+GLOW = [(1 - i / 10, 0.035) for i in range(10)]                         # (share of the full width, opacity): no steps
+
+
+class FineSpace(_la3d.Space):
+    """Space with a soft glow round lines and dots instead of two or three visible steps."""
+
+    def _stroke(self, s):
+        if s.glow <= 0:
+            return super()._stroke(s)
+        ends = self.view.screen(np.array([s.p, s.q]))
+        if np.linalg.norm(ends[1] - ends[0]) < 1e-6:
+            return []
+        layers = [(s.width * (1 + 6 * k), s.opacity * s.glow * o) for k, o in GLOW] + [(s.width, s.opacity)]
+        return [VMobject(stroke_color=s.color, stroke_width=w, stroke_opacity=o).set_points_as_corners(ends)
+                for w, o in layers]
+
+    def glowing_dot(self, p, color=INK, radius=0.10):
+        q = self.w(p)
+
+        def draw_at(a):
+            def draw(view):
+                c = view.screen(q)[0]
+                return [Dot(c, radius=radius * (1 + 2.4 * k), color=color, fill_opacity=1.6 * o * a) for k, o in GLOW] + [
+                    Dot(c, radius=radius, color=color, fill_opacity=a)]
+            return draw
+        return self._add(lambda a, _: [_Sprite(q, draw_at(a), True)])
 
 
 # ---------------------------------------------------------------- helpers
@@ -237,8 +286,8 @@ def lit_line(sp, plane_a, plane_b, width=6):
 CAPTIONS = ("Երեք հարթություն, մեկ ընդհանուր կետ",
             "Հարթությունը պտտվում է լուսավոր ուղղի շուրջը",
             "Նույն կետը, ավելի պարզ հավասարումներ")
-CAMERA = {"phi": [(0, 62), (5.5, 69), (10, 77), (14, 79), (18.5, 78), (22, 53), (25.5, 53), (31, 64)],
-          "theta": [(0, 118), (5.5, 131), (10, 128), (14.5, 124), (20, 124), (25, 125), (31, 114)]}
+CAMERA = {"phi": [(0, 62), (5.5, 69), (10, 77), (14, 79), (18.5, 78), (22, 53), (25.2, 53), (28.7, 63), (30, 63)],
+          "theta": [(0, 118), (5.5, 131), (10, 128), (14.5, 124), (20, 124), (24.6, 126), (28.7, 119), (30, 119)]}
 LEFT_X, UP_Y = -3.42, 0.36                          # the middle of the picture on the screen
 
 
@@ -268,7 +317,8 @@ class EliminationHero(SpaceMixin, HouseScene):
     def construct(self):
         self.clock = ValueTracker(0.0)
         t1, t2, t3, t4 = (Turn() for _ in range(4))
-        sp = self.space(origin=P, unit=1.02, box=2.0, pool=2600)
+        sp = FineSpace(self, origin=P, unit=1.02, box=2.0, pool=2600)
+        self.add(sp.mob)
         sp.view = self.view = PathView(self.clock, CAMERA, persp=0.04, sx=LEFT_X, sy=UP_Y)
 
         box = sp.frame()
@@ -286,15 +336,15 @@ class EliminationHero(SpaceMixin, HouseScene):
         f3 = trail(sp, lambda s: row2(1.0, s), t3, ORANGE)
         f4 = trail(sp, row1, t4, BLUE)
         h13, h23, h12 = lit_line(sp, p1, p3), lit_line(sp, p2, p3), lit_line(sp, p1, p2)
-        dot = sp.dot(P, INK, 0.10, glow=1.0, top=True)
+        dot = sp.glowing_dot(P)
 
         # the equations: one fixed place per row, a card behind the one that changes
         ys = [self.TOP - i * self.GAP for i in range(3)]
         x0 = 0.85
         halved = [False]                                           # row 2 after its division by -2
-        card = RoundedRectangle(corner_radius=0.14, width=6.1, height=1.42, stroke_width=1.6, stroke_color=RED)
-        card.set_fill(RED, opacity=0.11).move_to((3.7, ys[2] - 0.13, 0)).set_opacity(0)
-        self.add(card)
+        cards = [RoundedRectangle(corner_radius=0.14, width=6.1, height=1.42, stroke_width=1.6, stroke_color=c)
+                 .set_fill(c, opacity=0.11).set_stroke(opacity=0.8).move_to((3.7, y - 0.13, 0)).set_z_index(-1)
+                 for c, y in zip((BLUE, ORANGE, RED), ys)]
         eq = [FadingRow(get, (x0 + 0.5, y, 0), size=42, color=c, step=1.12) for get, y, c in (
             (p1.row, ys[0], BLUE), (lambda: p2.row() * (-0.5 if halved[0] else 1), ys[1], ORANGE), (p3.row, ys[2], RED))]
         name = [MathTex(f"R_{i + 1}", font_size=40, color=c).move_to((x0 + 0.2, ys[i] + 0.13, 0))
@@ -314,8 +364,10 @@ class EliminationHero(SpaceMixin, HouseScene):
         def dim(i, a):
             return [eq[i].op.animate.set_value(a), name[i].animate.set_opacity(a)]
 
-        def card_to(i, color):
-            return card.animate.move_to((3.7, ys[i] - 0.13, 0)).set_stroke(color, opacity=0.8).set_fill(color, opacity=0.11)
+        def card_to(i, old=None):
+            """The card fades out at one row and in at the other (sliding, its frame cuts through the equations)."""
+            out = [] if old is None else [FadeOut(cards[old], rate_func=squish_rate_func(smooth, 0, 0.5))]
+            return [*out, FadeIn(cards[i], rate_func=squish_rate_func(smooth, 0.35, 1))]
 
         caps = [fit(label(t, 30)).to_edge(DOWN, buff=0.32) for t in CAPTIONS]
 
@@ -339,14 +391,14 @@ class EliminationHero(SpaceMixin, HouseScene):
 
         # turn 1: R3 + R1, hinge of 3 and 1
         self.go(p2.to(0.25), *dim(1, 0.35), *[h.grow() for h in h13], p3.act.animate.set_value(1), o1.show(),
-                cross[0].to(0.12), cross[1].to(0), cross[2].to(0.12), card_to(2, RED), *swap(caps[0], caps[1]),
+                cross[0].to(0.12), cross[1].to(0), cross[2].to(0.12), *card_to(2), *swap(caps[0], caps[1]),
                 t=1.2)
         self.play_turn("turn 1", t1, p3, p1, f1, 2.8)
         self.go(f1.hide(), o1.hide(), p3.act.animate.set_value(0), *[h.hide() for h in h13], cross[1].to(0.5), t=0.6)
 
         # turn 2: R2 - 2 R3, hinge of 2 and 3
         self.go(p1.to(0.25), *dim(0, 0.35), p2.to(1.0), *dim(1, 1.0), *[h.grow() for h in h23],
-                p2.act.animate.set_value(1), o2.show(), cross[1].to(0.12), cross[2].to(0), card_to(1, ORANGE), t=1.2)
+                p2.act.animate.set_value(1), o2.show(), cross[1].to(0.12), cross[2].to(0), *card_to(1, old=2), t=1.2)
         self.play_turn("turn 2", t2, p2, p3, f2, 2.8)
         self.go(f2.hide(), o2.hide(), p2.act.animate.set_value(0), *[h.hide() for h in h23], cross[2].to(0.5), t=0.6)
         self.second = True
@@ -363,10 +415,10 @@ class EliminationHero(SpaceMixin, HouseScene):
         self.go(eq[1].op.animate.set_value(1), t=0.45)
 
         # turn 4: R1 - R2, the same hinge
-        self.go(p2.act.animate.set_value(0), FadeOut(half), p1.act.animate.set_value(1), o4.show(), card_to(0, BLUE), t=1.2)
+        self.go(p2.act.animate.set_value(0), FadeOut(half), p1.act.animate.set_value(1), o4.show(), *card_to(0, old=1), t=1.2)
         self.play_turn("turn 4", t4, p1, p2, f4, 2.5)
         self.go(f4.hide(), o4.hide(), p1.act.animate.set_value(0), *[h.hide() for h in h12], cross[0].to(0.5),
-                FadeOut(caps[1], rate_func=squish_rate_func(smooth, 0, 0.6)), card.animate.set_opacity(0), t=0.7)
+                FadeOut(caps[1], rate_func=squish_rate_func(smooth, 0, 0.6)), FadeOut(cards[0]), t=0.7)
 
         # three walls and the same point
         walls = [sp.tag(tex(t, 36, c), q, direction=d, buff=0.14) for t, c, q, d in (
