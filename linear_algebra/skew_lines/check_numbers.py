@@ -205,8 +205,8 @@ check("task_ask", "the camera path (phi 70, theta 200 to 160) stays far from eve
 check("task_view", "twice the first minus the second is horizontal", 2 * u - v == V(10, -15, 0) == 5 * V(2, -3, 0),
       "u = (4, -3, 1)", "v = (-2, 9, 2)", "2u - v = (10, -15, 0)")
 check("task_view", "along it the lines are parallel with the gap 7", gap_seen(p, u, q, v, V(2, -3, 0)) == 7)
-check("task_answer", "the vector product is 5 m, m is 7 long", u.cross(v) == 5 * m and m.norm() == 7,
-      "u × v = 5 · (-3, -2, 6)", "m = (-3, -2, 6)", "|m| = 7")
+check("task_answer", "the vector product is 5 m, m is 7 long", u.cross(v) == V(-15, -10, 30) == 5 * m and m.norm() == 7,
+      "u × v = (-15, -10, 30)", "= 5 · (-3, -2, 6)", "m = (-3, -2, 6)", "|m| = 7")
 check("task_answer", "the given points and the quotient", q - p == V(-9, -5, 2)
       and [(q - p)[i] * m[i] for i in range(3)] == [27, 10, 12] and R(49, 7) == 7,
       "(-9, -5, 2) · m = 27 + 10 + 12 = 49", "49/7 = 7")

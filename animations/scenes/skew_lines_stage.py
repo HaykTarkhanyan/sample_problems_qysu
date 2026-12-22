@@ -158,11 +158,12 @@ class Track:
                 return a * s0 + b * (1 - s0) + (t1 - t0) * (va * v0 + vb * v1)
         return self.start
 
-    def go(self, b, seconds, delay=0.0, speed=0.0, coast=0.0):
-        """Move to b in `seconds`, starting with the present speed and arriving with `speed`; then coast to rest."""
+    def go(self, b, seconds, delay=0.0, speed=0.0, coast=0.0, start=None):
+        """Move to b in `seconds`, starting with the present speed (or with `start`) and arriving with `speed`; then coast
+        to rest."""
         t0 = self.scene.renderer.time + delay
         t1, a = t0 + seconds, self(t0)
-        self.moves.append((t0, t1, a, float(b), (a - self(t0 - 1e-4)) / 1e-4, speed))
+        self.moves.append((t0, t1, a, float(b), (a - self(t0 - 1e-4)) / 1e-4 if start is None else start, speed))
         if coast:
             self.moves.append((t1, t1 + coast, float(b), b + speed * coast / 2, speed, 0.0))
         self.scene.moving(t0, t1 + coast)
@@ -358,7 +359,16 @@ class Stage(Space):
         n = np.array([-d[1], d[0]])
         grad = (np.array([*s[0], 0.0]), np.array([*s[-1], 0.0]))
         out = []
-        for m, g in [*((m, glow * g) for m, g in LINE_GLOW if glow > 0.01), (1.0, 1.0)]:
+        layers = [(m, glow * g) for m, g in LINE_GLOW if glow > 0.01]
+        if not vignette and layers:                                  # the glow of a segment is round at its ends, not cut off
+            far, f = np.linalg.norm(s[-1] - s[0]), np.linspace(0, 1, 15)
+            col = rgb[0] + f[:, None] * (rgb[-1] - rgb[0])
+            for m, g in layers:
+                c0, c1 = w * m / 2
+                b = (a[0] + f * (a[-1] - a[0])) * g * smooth(np.minimum(f, 1 - f) * far / (0.35 * m * w.mean() + 1e-6) + 0.12)
+                out.append(Raw([s[0] + n * c0, s[-1] + n * c1, s[-1] - n * c1, s[0] - n * c0], np.column_stack([col, b]), grad, soft))
+            layers = []
+        for m, g in [*layers, (1.0, 1.0)]:
             seen = np.nonzero(a * g > 0.0015)[0]                     # wide glow layers would reach over the border
             if not len(seen):
                 continue
@@ -670,7 +680,8 @@ class Stage(Space):
                 same = name == "y" and (x @ v) / max(np.linalg.norm(x) * long, 1e-9) > 0.97      # x and y in one line
                 m.move_to([*(at + v * size * 0.6 + [0, 0.24] if same else at + v * size + e * 0.2 if long > 0.2
                              else at + [-0.26, -0.26]), 0])
-                other = 1.0 if name == "z" else smooth((abs(m.get_center()[0] - at[0]) - 0.1) / 0.14)      # not on the z axis
+                other = 1.0 if name == "z" else smooth((abs(m.get_center()[0] - at[0]) - 0.1) / 0.14)      # not on the z axis,
+                other = max(other, 1 - smooth((np.linalg.norm(self.view.rot()[:2, 2]) - 0.1) / 0.25))      # if it is seen
                 point = 1 - smooth((long - 0.03) / 0.12)
                 m.set_opacity(a * max(away * other, point))
                 m.set_color(INK if point > 0.5 and self.swell.get_value() > 0.05 else MUTED)

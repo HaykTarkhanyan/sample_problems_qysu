@@ -81,7 +81,7 @@ Phrases in « » are anchors, copied from the Armenian text of the beat. W1, W2,
 | `takeaway` | To sum up. If from one side two lines seem to meet, that does not yet prove that they meet. The shortest segment that joins skew lines is perpendicular to both. And when we look without perspective and skew lines seem parallel, we see their true distance. | The takeaway card, three rows, each with a small live picture (FRONT, MC with its right angles, ABOVE).<br>1. «Եթե մեկ կողմից» row 1.<br>2. «ամենակարճ հատվածն» row 2.<br>3. «առանց հեռանկարի» the heading of row 3, W17, stays to the end.<br>4. «զուգահեռ են երևում» row 3, and on a line of its own `d = \|AC · n\| / \|n\|`, `n = d1 × d2`. | the formula |
 | `task_ask` | Now it is your turn. Here are two more skew lines. First find one direction of view in which they seem parallel, then compute their distance. Pause and think. | 1. «ձեր հերթը» W19.<br>2. «ևս երկու խաչվող ուղիղ» `(9, -2, 0) + t(4, -3, 1)` in blue, `(0, -7, 2) + r(-2, 9, 2)` in orange; the picture turns slowly, phi 70, theta from 200 to 160, far from every direction that shows the distance.<br>3. «դիտման մի ուղղություն» task line 1, W20.<br>4. «հաշվեք դրանց հեռավորությունը» task line 2, W21.<br>5. «Դադար տվեք» the pause sign. The clip ends, then the thinking ring, 6 s, with the lines and both task lines in view. | the two lines |
 | `task_view` | Let us try to find a horizontal direction. The third coordinates of the direction vectors are one and two, so take the second away from twice the first: we get ten, minus fifteen, zero. We look along this direction, and the lines seem parallel. | 1. «հորիզոնական ուղղություն» `u = (4, -3, 1)`, `v = (-2, 9, 2)`.<br>2. «մեկ և երկու են» the third coordinates light up.<br>3. «հանենք երկրորդը» `2u - v = (10, -15, 0)`.<br>4. «Նայում ենք այս ուղղությամբ» the camera swings from (70, 160) to (90, 123.7), without perspective: parallel lines and an empty gap. | the direction |
-| `task_answer` | Now let us compute the distance. The vector product is five times the vector minus three, minus two, six. We only need the direction, so take this short vector: its length is seven. Its scalar product with the vector that joins the given points is forty-nine. Divide forty-nine by seven: the distance is seven. | 1. «Վեկտորական արտադրյալը» `u × v = 5 · (-3, -2, 6)`.<br>2. «կարճ վեկտորը» `m = (-3, -2, 6)`, the arrow m in the gap.<br>3. «երկարությունը յոթ է» `\|m\| = 7`.<br>4. «քառասունինն է» `(-9, -5, 2) · m = 27 + 10 + 12 = 49`.<br>5. «բաժանում ենք յոթի» `49/7 = 7`.<br>6. «հեռավորությունը յոթ է» the shortest segment grows in the gap with its right angles. | 7 |
+| `task_answer` | Now let us compute the distance. The vector product is five times the vector minus three, minus two, six. We only need the direction, so take this short vector: its length is seven. Its scalar product with the vector that joins the given points is forty-nine. Divide forty-nine by seven: the distance is seven. | 1. «Վեկտորական արտադրյալը» `u × v = (-15, -10, 30)`, then at «հնգապատիկն է» `= 5 · (-3, -2, 6)`.<br>2. «կարճ վեկտորը» `m = (-3, -2, 6)`, the arrow m in the gap.<br>3. «երկարությունը յոթ է» `\|m\| = 7`.<br>4. «քառասունինն է» `(-9, -5, 2) · m = 27 + 10 + 12 = 49`.<br>5. «բաժանում ենք յոթի» `49/7 = 7`.<br>6. «հեռավորությունը յոթ է» the shortest segment grows in the gap with its right angles. | 7 |
 | `question` | And a question to think about at home; write the answer in the comments. Find the distance of these two lines and one direction of view in which this distance is seen. | The end card. Nothing that gives the answer: no gap, no number; the picture stands still at phi 60, theta 120.<br>1. «Եվ մի հարց» W22 and the two lines `(-3, 6, 3) + t(4, -3, 2)`, `(4, -1, -7) + r(8, -3, 3)`, which stay to the end.<br>2. «պատասխանը գրեք մեկնաբանություններում» W23.<br>3. «այս երկու ուղղի հեռավորությունը» prompt 1, W21.<br>4. «դիտման մի ուղղություն» prompt 2, W24. After the voice the credits W18 and W25. | the two lines |
 <!-- /beats -->
 
@@ -152,12 +152,17 @@ Phrases in « » are anchors, copied from the Armenian text of the beat. W1, W2,
 
 - **`slide`** is already seen face-on, from (-1, -1, 1), and not from SIDE: the length that runs on the screen is then the
   length one sees, and the right angle at M is a right angle in the picture. `triangle` starts in the same view.
+- **`skew`:** the axes x and y are drawn on the floor and the shadows are marked where they meet the y axis (2 and -1), so
+  that `y = x + 2` and `y = x - 1` can be read off the picture.
+- **`answer`:** a check stays beside segment 3 while the lengths come.
 - **`ask`:** the pause line stands at the bottom of the card and the thinking ring beside it.
 - **`shadow`:** W14 stands in three lines, `task_ask`: W21 in two (the panel is 4,4 units wide).
-- **`system`:** XY as a column; the two right angles appear only when X and Y have reached M and C, because before that they
-  would be false.
-- **`general`:** the lines go through two other positions without touching (smallest distance 0,31); the arrows d1, d2, n
-  stand in front of the lines, in the plane of the blue one; the plane is the one of the blue line.
+- **`system`:** XY as a column; X and Y start at M and C, leave them and come back; the two right angles are there only when
+  they stand at M and C, because elsewhere they would be false.
+- **`general`:** the lines go through two other positions without touching (at least 1,4 apart); the arrows d1, d2, n
+  stand in front of the lines, in the plane of the blue one; the part of w in that plane is first one dashed segment, so
+  that w, c n and it are a right triangle, and then the blue and the orange arrow.
+- **`takeaway`:** the small pictures move: the crossing comes apart, the last one turns from phi 55 to ABOVE.
 - **`any`:** the turn is phi 58 to 0 and not 70 to 0, and points on the two lines run towards MC, so that one sees that it is
   the space that turns.
 
