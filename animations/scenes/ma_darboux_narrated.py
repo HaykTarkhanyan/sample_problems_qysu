@@ -51,7 +51,6 @@ W = {
     "yours": "Ձեր տրոհումը",
     "bounded_on": ("-ը սահմանափակ է", "հատվածում"),
     "every": "ցանկացած տրոհման համար",
-    "longest": "ամենաերկար մասի երկարությունը",
     "iff": ("Ինտեգրալը գոյություն ունի", "այն և միայն այն դեպքում, երբ"),
     "t22": "Թեորեմ 2.2",
     "riemann": "Ռիմանի գումար",
@@ -592,17 +591,15 @@ class MaDarbouxNarrated(DarbouxBase):
         yours = self.new(at_left(label(W["yours"], 22, MUTED), PANEL, 3.50), at_left(tex(r"\lambda=\frac1{101},\quad S-s=\frac1{101}<\frac1{100}", 30), PANEL, 2.85))
         t1, t2 = W["bounded_on"]
         head = self.new(at_left(row(tex("f", 34), label(t1, 26), tex("[a,\\,b]", 32), label(t2, 26), buff=0.12), a, 3.35, 6.0))
-        every = self.new(at_left(label(W["every"], 26), a, 2.70, 6.0))
-        division = uneven_division(1.15, a + 0.1, z, (0.28, 0.62), (0.84, 0.43, 0.15, 0.74, 0.53))
-        longest = self.new(at_left(row(tex(r"\lambda", 32), label(W["longest"], 22, MUTED), buff=0.16), a, 0.55, 6.0))
-        formula, words = at_left(tex(r"S-s\to 0,\qquad \lambda\to 0", 44), a + 0.55, -2.05), at_left(lines(W["iff"], 26), a + 0.25, -1.05, 6.0)
-        iff = self.new(words, around(VGroup(words, formula), 0.24, color=INK, width=2.4))
+        every = self.new(at_left(label(W["every"], 26), a, 2.60, 6.0))
+        division = uneven_division(1.00, a + 0.1, z, (0.28, 0.62), (0.84, 0.43, 0.15, 0.74, 0.53))
+        formula, words = at_left(tex(r"S-s\to 0,\qquad \lambda\to 0", 44), a + 0.55, -1.95), at_left(lines(W["iff"], 26), a + 0.25, -0.95, 6.0)
+        iff = self.new(words, around(VGroup(words, formula), 0.24, color=INK, width=2.4), at_left(label(W["t22"], 22, MUTED), a, -2.85))
         rule = self.new(formula)
-        t22 = self.new(at_left(label(W["t22"], 22, MUTED), a, -2.95))
-        chain, bounds = self.panel((parts(("s", BLUE), (r"\le L\le U\le", INK), ("S", ORANGE), size=42), 1.75), (tex(r"L=\sup s,\quad U=\inf S", 34), 1.05))
-        riemann = self.new(at_left(parts(("s", BLUE), (r"\le\sigma\le", INK), ("S", ORANGE), size=38), PANEL, 0.10),
-                           at_left(row(tex(r"\sigma", 32), label(W["riemann"], 22, MUTED), buff=0.16), PANEL, -0.45))
-        other = self.new(at_left(lines(W["otherwise"], 25), PANEL, -1.75))
+        chain = self.new(at_left(parts(("s", BLUE), (r"\le L\le U\le", INK), ("S", ORANGE), size=44), PANEL, 1.55),
+                         at_left(tex(r"L=\sup s,\quad U=\inf S", 30, MUTED), PANEL, 0.92))
+        riemann = self.new(at_left(row(tex(r"\sigma", 36), label(W["riemann"], 24), buff=0.18), PANEL, 0.05))
+        other = self.new(at_left(lines(W["otherwise"], 25), PANEL, -1.45))
         self.beat("criterion")
         self.go(self.leave(self.scale), {yours.op: win(1.0, 0.4, 1.0)}, self.quiet(), t=0.6)
         self.until_phrase("սահմանափակ ֆունկցիա")
@@ -610,21 +607,20 @@ class MaDarbouxNarrated(DarbouxBase):
         self.until_phrase("Ինչպես էլ տրոհենք")
         self.go(on(division, every), t=0.6)
         self.until_phrase("ամենաերկար մասի")
-        self.go({division.k.lit: 1.0}, on(longest), t=0.5)
+        self.go({division.k.lit: 1.0}, t=0.5)
         self.go({division.k.m: 5.0}, t=self.time_to("գումարների տարբերությունն էլ", 2.5, 4.5), rate=linear)
         self.until_phrase("գումարների տարբերությունն էլ")
-        self.go(on(rule, t22), t=0.7)
-        c.L.set_value(0.305), c.U.set_value(0.362)
+        self.go(on(rule), t=0.7)
         self.until_phrase("բոլոր ստորին և վերին գումարների միջև")
-        self.go(self.sc(many=win(1.0, 0.0, 0.6), La=win(1.0, 0.5, 1.0), Ua=win(1.0, 0.5, 1.0)), on(chain, bounds), t=1.2)
+        self.go(self.sc(many=1.0), on(chain), t=0.9)
         self.until_phrase("ճիշտ մեկ թիվ")
-        self.go(self.sc(L=THIRD, U=THIRD), t=0.8)
-        self.go(self.sc(La=0.0, Ua=0.0, onea=1.0), on(iff), t=0.7)
+        self.go(self.sc(onea=1.0), t=0.7)
+        self.until_phrase("որոշյալ ինտեգրալը")
+        self.go(on(iff), t=0.7)
         self.until_phrase("Ռիմանի գումարները")
-        c.sig.set_value(0.24)
-        self.go(self.sc(siga=win(1.0, 0.0, 0.3), sig=0.42), on(riemann), t=1.0)
-        self.go(self.sc(sig=0.30), t=0.9, rate=ease_in_out_sine)
-        self.go(self.sc(sig=THIRD), t=0.8, rate=ease_in_out_sine)
+        c.sig.set_value(0.42)
+        self.go(self.sc(siga=win(1.0, 0.0, 0.5)), on(riemann), t=0.6)
+        self.go(self.sc(sig=THIRD), t=1.8, rate=ease_in_out_sine)
         self.until_phrase("Հակառակ դեպքում")
         self.go(on(other), t=0.6)
         self.finish_beat()
@@ -981,7 +977,7 @@ class MaDarbouxNarrated(DarbouxBase):
         credit = self.new(at_left(label(W["credit"], 22, MUTED), -6.70, -3.68, 8.4))
         about = np.array([-4.97, 2.95, 0.0])
         self.beat("closing")
-        self.go(*[m.animate.shift([-1.75, 0.0, 0.0]).scale(0.72, about_point=about + np.array([-1.75, 0.0, 0.0])) for m in self.card], t=1.1)
+        self.go(*[m.animate.shift([-1.75, 0.0, 0.0]).scale(0.80, about_point=about + np.array([-1.75, 0.0, 0.0])) for m in self.card], t=1.1)
         self.go(on(head), t=0.6)
         self.until_phrase("Ֆունկցիան իռացիոնալ")
         self.go(on(pic, numbers), t=0.6)

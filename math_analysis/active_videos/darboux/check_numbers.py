@@ -199,7 +199,7 @@ def parts_and_rule():
         show("criterion", item)
     p4 = equal(4)
     points = [[u + (v - u) * F(k, 7) for u, v in zip(p4, p4[1:])] for k in range(8)]
-    show("criterion", "s ≤ σ ≤ S", all(lower(square, p4) <= sum(square(x) / 4 for x in q) <= upper(square, p4) for q in points))
+    check("criterion", "a Riemann sum with any points lies between s and S", all(lower(square, p4) <= sum(square(x) / 4 for x in q) <= upper(square, p4) for q in points))
 
 
 def break_it():
