@@ -11,8 +11,9 @@ What is checked:
 - the claims behind them: the limits along lines, the ridge of the second surface, the two bounds, delta = eps, the wrong
   answers named in the plan, the closing question (its answer must not stand in the narration or in the plan);
 - PLAN.md and the narration: the same beats, every anchor "English" [Armenian] in both texts in the order of the plan;
-- the stops: at least four, none more than 2:30 after the one before, the times in the plan's table; the length;
-- enough words over the big moves.
+- the stops: at least four, none more than 2:30 after the one before, the times in the plan's table; the length with every
+  pause and every **hold n s** of the plan;
+- enough words over the big moves, up to the word at which a move has to be finished; the speed of the turning line.
 """
 import json
 import logging
@@ -97,6 +98,12 @@ def sheet_fits(delta, eps):
     return max(abs(up.subs(c, z)) for z in spots) <= eps         # the rim itself is not in the disc, so <= is enough
 
 
+def strict(name):
+    """abs(fn) <= r everywhere and < eps on the open disc 0 < r < delta = eps, tried for several eps, points on the rim left out."""
+    return all(F_[name](a, b)**2 <= a * a + b * b for a, b in GRID) and all(
+        abs(F_[name](a, b)) < e for e in (F(1), F(1, 2), F(1, 5)) for a, b in GRID if a * a + b * b < e * e)
+
+
 # every entry of the last column of the table, with its computation ------------------------------------------------------
 
 def numbers():
@@ -106,7 +113,9 @@ def numbers():
         "definition": {
             "u = 1/2 + 3x/10 + y²/5": sheet.subs({x: 0, y: 0}) == half,
             "ε = 1/5": True, "δ = 1 fails": not sheet_fits(1, R(1, 5)), "δ = 1/2 fits": sheet_fits(half, R(1, 5)),
-            "ε = 1/10": True, "δ = 1/4 fits": sheet_fits(R(1, 4), R(1, 10)),
+            "ε = 1/10": True, "δ = 1/2 fails": not sheet_fits(half, R(1, 10)), "δ = 1/4 fits": sheet_fits(R(1, 4), R(1, 10)),
+            "(0,4; 0): 0,12 above A": sheet.subs({x: R(2, 5), y: 0}) - half == R(12, 100) and R(12, 100) > R(1, 10)
+            and R(2, 5) < half,
         },
         "axes": {"f = xy/(x² + y²)": True, "y = 0: 0": on(f, 0) == 0, "x = 0: 0": f.subs(x, 0) == 0},
         "choose_ask": {"y = 2x": True},
@@ -114,51 +123,50 @@ def numbers():
             "x² + 4x² = 5x²": same(x**2 + (2 * x)**2, 5 * x**2),
             "2x²/(5x²) = 2/5": on(f, 2 * x) == R(2, 5) and same(x * 2 * x, 2 * x**2),
             "y = kx: k/(1 + k²)": same(on(f, kx), k / (1 + k**2)),
-            "k = 1: 1/2": on(f, x) == half, "k = 3: 3/10": on(f, 3 * x) == R(3, 10),
-            "k = -1: -1/2": on(f, -x) == -half, "k = 1/2: 2/5": on(f, x / 2) == R(2, 5),
-        },
-        "turn": {
-            "sin(2t)/2": same(polar(f), sp.sin(2 * t) / 2),
-            **{f"t = {d}°: {v}": sp.sin(2 * sp.pi * d / 180) / 2 == R(v)
-               for d, v in ((0, "0"), (45, "1/2"), (90, "0"), (135, "-1/2"))},
+            "k ≠ 0: k/(1 + k²) ≠ 0": sp.solve(k / (1 + k**2), k) == [0],
         },
         "no_limit": {
-            "ε = 1/4": True, "2ε = 1/2": 2 * F(1, 4) == F(1, 2), "1/2 - (-1/2) = 1": F(1, 2) - F(-1, 2) == 1,
-            "1 > 1/2": 1 > F(1, 2), "y = x: 1/2": on(f, x) == half, "y = -x: -1/2": on(f, -x) == -half,
+            "ε = 1/10": True, "2ε = 1/5": 2 * F(1, 10) == F(1, 5), "2/5 - 0 = 2/5": on(f, 2 * x) - on(f, 0) == R(2, 5),
+            "2/5 > 1/5": F(2, 5) > F(1, 5), "y = 0: 0": on(f, 0) == 0, "y = 2x: 2/5": on(f, 2 * x) == R(2, 5),
+            "ε = abs(c)/4": F(2, 5) / 4 == F(1, 10) and all(2 * abs(c) / 4 < abs(c) for c in (F(3, 10), F(-1, 2), F(1, 100))),
         },
+        "turn": {f"t = {d}°: {v}": same(polar(f), sp.sin(2 * t) / 2) and sp.sin(2 * sp.pi * d / 180) / 2 == R(v)
+                 for d, v in ((0, "0"), (45, "1/2"), (90, "0"), (135, "-1/2"), (180, "0"))},
         "lines": {
             "g = x²y/(x⁴ + y²)": True, "y = 0: 0": on(g, 0) == 0, "x = 0: 0": g.subs(x, 0) == 0,
             "y = kx: kx/(x² + k²) → 0": same(on(g, kx), k * x / (x**2 + k**2))
             and all(sp.limit(on(g, n * x), x, 0) == 0 for n in (1, half, -1, 7, R(1, 100))),
-            "x = 0,1: 0,099": dec(at(g, "1/10", "1/10"), 3) == "0,099",
-            "x = 0,01: 0,010": dec(at(g, "1/100", "1/100"), 3) == "0,010",
+            "x² + k² → k² > 0": sp.limit(x**2 + k**2, x, 0) == k**2,
         },
         "slip_answer": {"y = x²": True, "y² = x⁴": same((x**2)**2, x**4)},
         "parabola": {"x⁴/(2x⁴) = 1/2": on(g, x**2) == half and same(x**4 + (x**2)**2, 2 * x**4),
                      "y = x²: 1/2": on(g, x**2) == half},
         "crest": {
             "x = k: k²/(2k²) = 1/2": same(on(g, kx).subs(x, k), half),
-            "k = 0,8: distance 1,02": dec(sp.sqrt(R(8, 10)**2 + R(8, 10)**4), 2) == "1,02",
-            "k = 0,1: distance 0,10": dec(sp.sqrt(R(1, 10)**2 + R(1, 10)**4), 2) == "0,10",
+            "(k, k²) → (0, 0)": sp.limit(k, k, 0, "+") == 0 and sp.limit(k**2, k, 0, "+") == 0,
+            "k = 0,8": F(8, 10)**2 + F(8, 10)**4 < F(5, 4)**2, "k = 0,05": True,
         },
         "bound_ask": {"h = x²y/(x² + y²)": True, "y = 0: 0": on(h, 0) == 0, "x = 0: 0": h.subs(x, 0) == 0,
                       "h = y · x²/(x² + y²)": same(h, y * (x**2 / (x**2 + y**2)))},
         "bound_answer": {
-            "x²/(x² + y²) ≤ 1": same(1 - x**2 / (x**2 + y**2), y**2 / (x**2 + y**2)),       # the rest is not negative
+            "y = 0, x ≠ 0: x²/(x² + y²) = 1": on(x**2 / (x**2 + y**2), 0) == 1,
+            "0 ≤ x²/(x² + y²) ≤ 1": same(1 - x**2 / (x**2 + y**2), y**2 / (x**2 + y**2)),   # both shares are squares
             "abs(h) ≤ abs(y) ≤ r": all(abs(F_["h"](a, b)) <= abs(b) and b * b <= a * a + b * b for a, b in GRID),
         },
         "cones": {
             "-r ≤ h ≤ r": all(F_["h"](a, b)**2 <= a * a + b * b for a, b in GRID),
+            "0 < r < δ = ε ⇒ abs(h) ≤ r < ε": strict("h"),
             **{f"ε = {e}: δ = {e}": all(abs(F_["h"](a, b)) < F(e.replace(",", ".")) for a, b in GRID
                                         if a * a + b * b < F(e.replace(",", "."))**2) for e in ("0,5", "0,2")},
         },
         "task_ask": {"p = (x² - y²)/(x² + y²)": True, "q = x³/(x² + y²)": True},
         "task_answer": {
             "y = 0: 1": on(p, 0) == 1, "x = 0: -1": sp.simplify(p.subs(x, 0)) == -1,
-            "y = ±x: 0": on(p, x) == 0 and on(p, -x) == 0, "q = x · x²/(x² + y²)": same(q, x * (x**2 / (x**2 + y**2))),
+            "q = x · x²/(x² + y²)": same(q, x * (x**2 / (x**2 + y**2))),
+            "0 < r < δ = ε ⇒ abs(q) ≤ r < ε": strict("q"),
             "abs(q) ≤ abs(x) ≤ r": all(abs(F_["q"](a, b)) <= abs(a) and a * a <= a * a + b * b for a, b in GRID),
         },
-        "takeaway": {"abs(f - A) ≤ r": True},
+        "takeaway": {"near the point: abs(f - A) ≤ r": True},
         "closing": {"xy³/(x² + y⁶)": True, "x = 0: 0": last.subs(x, 0) == 0,
                     "y = kx: → 0": same(on(last, kx), k**3 * x**2 / (1 + k**6 * x**4))
                     and all(sp.limit(on(last, n * x), x, 0) == 0 for n in (1, -2, 9))},
@@ -174,29 +182,35 @@ def spoken():
         ("choose_answer", "երկու հինգերորդ", "two fifths", on(f, 2 * x) == sp.Rational(2, 5)),
         ("choose_answer", "երկու իքս քառակուսի", "two x squared", same(x * (2 * x), 2 * x**2)),
         ("choose_answer", "հինգ իքս քառակուսի", "five x squared", same(x**2 + (2 * x)**2, 5 * x**2)),
-        ("choose_answer", "իր հաստատուն բարձրությունը", "its own constant height", sp.diff(on(f, k * x), x) == 0),
+        ("choose_answer", "այն էլ զրո չէ", "it is not zero either", sp.solve(on(f, k * x), k) == [0]),
+        ("choose_answer", "երկայնքով բարձրությունը հաստատուն է", "Along each line the height is constant",
+         sp.diff(on(f, k * x), x) == 0 and f.subs(x, 0) == 0),
+        ("no_limit", "զրոյի և երկու հինգերորդի", "to zero and to two fifths", on(f, 0) == 0 and on(f, 2 * x) == sp.Rational(2, 5)),
+        ("no_limit", "էպսիլոնը մեկ տասներորդ. շերտի լայնությունը մեկ հինգերորդ", "one tenth: the layer is one fifth wide",
+         2 * F(1, 10) == F(1, 5)),
+        ("no_limit", "երկուսը միասին շերտի մեջ չեն տեղավորվում", "the two do not fit", F(2, 5) - 0 >= 2 * F(1, 10)),
+        ("turn", "որտեղ բարձրությունը զրո է", "where the height is zero", polar(f).subs(t, 0) == 0),
         ("turn", "միշտ հորիզոնական", "always horizontal", sp.diff(polar(f), pos) == 0),
-        ("turn", "ամենամեծն է՝ մեկ երկրորդ", "greatest, one half", rim == half and on(f, x) == half),
+        ("turn", "Ամենից բարձր է, երբ իգրեկը հավասար է իքսի՝ մեկ երկրորդ", "highest when y equals x: one half",
+         rim == half and on(f, x) == half),
         ("turn", "մինուս մեկ երկրորդ", "minus one half", on(f, -x) == -half),
-        ("turn", "Երկրորդ կես պտույտում նույնն է", "the same", same(polar(f).subs(t, t + sp.pi), polar(f))),
-        ("no_limit", "էպսիլոնը մեկ քառորդ. շերտի լայնությունը մեկ երկրորդ", "one quarter: the layer is one half wide",
-         2 * F(1, 4) == F(1, 2)),
-        ("no_limit", "երկուսը միասին շերտի մեջ չեն տեղավորվում", "the two do not fit", F(1, 2) - F(-1, 2) > 2 * F(1, 4)),
+        ("turn", "Ուղղի թողած հետքը", "The trace of the line", same(polar(f).subs(t, t + sp.pi), polar(f))),
         ("lines", "համարիչը ձգտում է զրոյի, հայտարարը՝ ոչ", "the denominator does not",
-         sp.limit(x**2 + k**2, x, 0) == k**2),
+         sp.limit(k * x, x, 0) == 0 and sp.limit(x**2 + k**2, x, 0) == k**2),
         ("slip_answer", "երկու գումարելին հավասար են", "terms of the denominator are equal", same(x**4, (x**2)**2)),
         ("parabola", "Մեկ երկրորդ", "One half", on(g, x**2) == half),
         ("parabola", "դրա կրկնապատիկը", "twice that", same(x**4 + (x**2)**2, 2 * x**4)),
         ("crest", "հատում է ևս մեկ կետում", "at one more point",
          sorted(sp.solve(sp.Eq(3 * x, x**2), x)) == [0, 3] and same((k * x - x**2), x * (k - x))),
         ("crest", "բարձրությունը մեկ երկրորդ է", "the height is one half", same(on(g, k * x).subs(x, k), half)),
-        ("crest", "Միայն դրանից հետո", "Only after that",
-         same(sp.diff(on(g, k * x), x), k * (k**2 - x**2) / (x**2 + k**2)**2)),       # grows up to x = k, falls from there to 0
+        ("crest", "Ամեն ուղիղ առանձին տանում է զրոյի", "Each line on its own leads to zero",
+         all(sp.limit(on(g, n * x), x, 0, d) == 0 for n in (1, 3, -2, sp.Rational(1, 20)) for d in "+-")),
+        ("crest", "ցանկացած շրջանի մեջ այդպիսի կետեր կան", "in any disc there are such points",
+         sp.limit(sp.sqrt(k**2 + k**4), k, 0, "+") == 0),
         ("bound_answer", "Մեկ", "One", on(x**2 / (x**2 + y**2), 0) == 1),
-        ("cones", "հավասար էպսիլոնի", "equal to epsilon", all(F_["h"](a, b)**2 <= a * a + b * b for a, b in GRID)),
+        ("cones", "Շրջանի ներսում հեռավորությունը փոքր է էպսիլոնից", "Inside the disc the distance is less than epsilon", strict("h")),
         ("task_answer", "տանում է մեկի", "leads to one", on(p, 0) == 1),
         ("task_answer", "մինուս մեկի", "to minus one", sp.simplify(p.subs(x, 0)) == -1),
-        ("task_answer", "տարել են զրոյի", "led to zero", on(p, x) == 0 and on(p, -x) == 0),
         ("task_answer", "Երկրորդի սահմանը զրո է", "The limit of the second is zero", same(polar(q), pos * sp.cos(t)**3)),
         ("closing", "Բոլոր ուղիղները տանում են զրոյի", "All lines lead to zero", sp.limit(on(last, 5 * x), x, 0) == 0),
     ]
@@ -208,11 +222,18 @@ def claims():
           sp.expand((x**2 - y)**2) == sp.expand(x**4 + y**2 - 2 * x**2 * y))
     check("crest", "the crossing (k, k²) comes closer to the origin when k gets smaller",
           all(F(a, 10)**2 + F(a, 10)**4 < F(a + 1, 10)**2 + F(a + 1, 10)**4 for a in range(1, 12)))
-    check("crest", "at k = 0,8 the high point is inside the floor disc of radius 1,25", F(8, 10)**2 + F(8, 10)**4 < F(5, 4)**2)
-    check("crest", "at k = 0,1 it is inside the last disc, radius 0,2", F(1, 10)**2 + F(1, 10)**4 < F(2, 10)**2)
+    check("crest", "at k = 0,8 it is on the floor disc of radius 1,25, at k = 0,05 inside a disc of radius 0,1",
+          F(8, 10)**2 + F(8, 10)**4 < F(5, 4)**2 and F(5, 100)**2 + F(5, 100)**4 < F(1, 10)**2)
+    check("crest", "one half of a slanted line comes to 0 from below: g < 0 at x < 0 on y = x, so no walker 'has to pass' the ridge",
+          at(g, "-1/10", "-1/10") < 0 < at(g, "1/10", "1/10"))
+    check("no_limit", "the two points at the distance δ/2 lie in the disc and have the heights 0 and 2/5 for every δ",
+          all(sp.simplify(f.subs({x: d / 2, y: 0})) == 0
+              and sp.simplify(f.subs({x: d / (2 * sp.sqrt(5)), y: 2 * d / (2 * sp.sqrt(5))})) == sp.Rational(2, 5)
+              and sp.simplify((d / (2 * sp.sqrt(5)))**2 * 5 - (d / 2)**2) == 0 for d in (1, sp.Rational(1, 5), pos)))
     check("cones", "h is a straight ray on every direction: r cos²t sin t", same(polar(h), pos * sp.cos(t)**2 * sp.sin(t)))
     check("takeaway", "the first function is not bounded by the distance: at (1/100, 1/100) it is 1/2",
           at(f, "1/100", "1/100") == F(1, 2))
+    check("stops", "wrong answer of stop 6: p is 0 on y = x and y = -x", on(p, x) == 0 and on(p, -x) == 0)
     check("stops", "wrong answer of stop 2: 2/3 comes from x² + 2x²", sp.simplify(2 * x**2 / (x**2 + 2 * x**2)) == sp.Rational(2, 3))
     check("stops", "wrong answer of stop 4: 1 comes from x⁴ in the denominator only once", sp.simplify(x**4 / x**4) == 1)
     check("closing", "the parabola y = x² gives 0 in the closing question", sp.limit(on(last, x**2), x, 0) == 0)
@@ -269,8 +290,11 @@ def clock(s):
     return f"{int(s) // 60}:{int(s) % 60:02d}"
 
 
-def stops_and_length(voice):
+def stops_and_length(beats, voice):
     now, since, rows = 0.0, 0.0, []
+    holds = {b: sum(float(v.replace(",", ".")) for v in re.findall(r"\*\*hold ([\d,]+) s\*\*", screen)) for b, _, screen, _ in beats}
+    check("length", "no other silence is named in the table", not re.search(r"\b[Hh]eld \d|for \d+(,\d)? s\b",
+                                                                             " ".join(b[2] for b in beats)))
     for key, text in voice.items():
         now += len(text) / RATE * 60
         if key in PAUSES:
@@ -280,6 +304,9 @@ def stops_and_length(voice):
                   now - since <= LONGEST_GAP and 5 <= PAUSES[key] <= 8)
             now += PAUSES[key]
             since = now
+            asked = next(b[2] for b in beats if b[0] == key)
+            check(key, "the plan starts the ring after the last word", f"after the last word the ring, **{PAUSES[key]} s**" in asked)
+        now += holds[key]
     check("stops", f"{len(rows)} stops, at least four", len(rows) >= 4)
     others = [key for key, text in voice.items() if "Դադար տվեք" in text and key not in PAUSES]
     check("stops", "no pause prompt outside the stops", not others)
@@ -288,33 +315,49 @@ def stops_and_length(voice):
     check("stops", "the table of the stops in PLAN.md has these times", table == rows)
     if table != rows:
         log.error(f"      computed: {rows}")
-    size = sum(map(len, voice.values()))
+    size, silent = sum(map(len, voice.values())), sum(holds.values())
     check("length", f"{size} characters, {clock(size / RATE * 60)} of voice at {RATE} a minute, {clock(now)} with "
-                    f"{sum(PAUSES.values())} s of pauses, between 7 and 9 minutes", SHORTEST <= now <= LONGEST)
-    check("length", "PLAN.md names this size and this length",
-          f"{size} Armenian characters" in PLAN.read_text(encoding="utf-8")
-          and f"{clock(size / RATE * 60)} of voice, **{clock(now)} with" in PLAN.read_text(encoding="utf-8"))
+                    f"{sum(PAUSES.values())} s of pauses and {silent:g} s of holds, between 7 and 9 minutes",
+          SHORTEST <= now <= LONGEST)
+    named = (f"{len(voice)} beats, {size} Armenian characters. At {RATE} characters a minute {clock(size / RATE * 60)} of voice, "
+             f"{sum(PAUSES.values())} s of pauses, {silent:g} s of holds: **{clock(now)}.**").replace("7.5", "7,5")
+    flat = re.sub(r"\s+", " ", PLAN.read_text(encoding="utf-8"))
+    check("length", "PLAN.md names this size and this length", named in flat)
+    if named not in flat:
+        log.error(f"      computed: {named}")
 
 
-# (beat, from the start of these words, to the end of these, least seconds the picture needs there)
+# (beat, the move starts at these words, it has to be finished at the start of these, or at the end of the beat, seconds needed)
 MOVES = [
-    ("definition", "համապատասխանեցնում է թիվ", "կստացվի մակերևույթ", 5.0),          # camera T to M, posts, sheet
-    ("definition", "ամբողջ մակերևույթը պետք է", "շերտի մեջ լինի", 2.5),             # the disc shrinks
-    ("turn", "Այն միշտ հորիզոնական է", "մինուս մեկ երկրորդ", 14.0),                   # 0 to 135 degrees with two short stands
-    ("turn", "Երկրորդ կես պտույտում", "մակերևույթն է", 6.0),                          # 135 to 360 degrees
-    ("no_limit", "Փորձենք սահման գտնել", "մեկ քառորդ", 2.5),                        # camera M to S
-    ("no_limit", "Ինչ Ա թիվ էլ", "գոյություն չունի", 5.0),                           # the layer slides
-    ("crest", "Ուղիղը մոտեցնենք", "մոտենում է սկզբնակետին", 4.0),                    # k from 0,8 to 0,1
-    ("cones", "Ամեն կետից", "դրանց միջև է", 6.0),                                    # camera M to S, two cones
+    ("definition", "Ֆունկցիայի արժեքը", "կստացվի մակերևույթ", 3.5),                  # camera T to M, posts
+    ("definition", "մակերևույթը պետք է", "միայն կենտրոնը", 2.5),                    # the disc shrinks for the first time
+    ("definition", "ցանկացած էպսիլոնի", "սահմանն է", 5.0),                           # layer thinner, old disc fails, new disc
+    ("choose_answer", "Ամեն ուղղի երկայնքով", None, 2.5),
+    ("no_limit", "երկու ճանապարհ տանում են", "զրոյի և", 2.5),                       # camera M to S
+    ("no_limit", "Ցանկացած շրջանի մեջ", "Ինչ Ա թիվ էլ", 4.0),                       # the disc shrinks with its two points
+    ("no_limit", "Ինչ Ա թիվ էլ", "չեն տեղավորվում", 3.5),                           # the layer slides up and back to the middle
+    ("turn", "պտտենք ուղիղը", "Սկսենք իքսերի", 2.5),                                # camera S to M, nothing turns
+    ("crest", "Ուղիղը մոտեցնենք", "Ամեն ուղիղ", 5.0),                               # k from 0,8 to 0,05
+    ("cones", "Ամեն կետից", "երկու կոն", 4.0),                                       # camera M to S, r up and down
+    ("cones", "երկու կոն", "Ցանկացած էպսիլոնի", 3.5),                                # half a turn sweeps out both
+    ("cones", "Սահմանը զրո է", None, 4.0),                                           # eps and delta shrink, three dots
 ]
+# the turning line: it is at this angle when the voice reaches these words
+TURN = [(0, "Ուղիղը միշտ"), (45, "իգրեկը հավասար է իքսի"), (90, "Իգրեկների առանցքի վրա"), (135, "մինուս մեկ երկրորդ"),
+        (180, "ամեն ինչ որոշում")]
 
 
 def moves(voice):
     for beat, first, end, need in MOVES:
         s = voice[beat]
+        i, j = s.find(first), len(s) if end is None else s.find(end)
+        have = (j - i) / RATE * 60 if 0 <= i <= j else -1
+        check(beat, f"about {have:.1f} s of voice for a move that needs {need} s", have >= need)
+    s = voice["turn"]
+    for (a, first), (b, end) in zip(TURN, TURN[1:]):
         i, j = s.find(first), s.find(end)
-        have = (j + len(end) - i) / RATE * 60 if 0 <= i <= j else -1
-        check(beat, f"about {have:.1f} s of voice over a move that needs {need} s", have >= need)
+        have = (j - i) / RATE * 60 if 0 <= i < j else 0.01
+        check("turn", f"{a}° to {b}° in about {have:.1f} s, {(b - a) / have:.0f}° a second", 5 <= (b - a) / have <= 25)
 
 
 def main():
@@ -326,8 +369,9 @@ def main():
     log.addHandler(out)
     voice = {b["key"]: b["text"] for b in json.loads(NARRATION.read_text(encoding="utf-8"))}
     claims()
-    plan_and_narration(beats_of_plan(), voice)
-    stops_and_length(voice)
+    beats = beats_of_plan()
+    plan_and_narration(beats, voice)
+    stops_and_length(beats, voice)
     moves(voice)
     log.info(f"{done[0]} checks, {len(fails)} failures, {time.time() - t0:.1f} s")
     return 1 if fails else 0
