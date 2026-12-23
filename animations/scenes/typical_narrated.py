@@ -55,9 +55,9 @@ W = {
     "zeros": "45 զրո",
     "rest": "մնացածը միասին՝",
     # the card
-    "question": "Մոտավորապես քանի՞ դրական կլինի վաղվա հաշվետվության մեջ",
-    "options": (("ա)", "0", "ամենահավանական հաշվետվությունն է"), ("բ)", "մոտ 100", "միջինում դրական է յուրաքանչյուր տասներորդը"),
-                ("գ)", "մոտ 500", "հնարավոր հաշվետվությունների մեծ մասն այդպիսին է")),
+    "question": "Մոտավորապես քանի՞ դրական կլինի",
+    "options": (("ա)", "0", "ամենահավանականն է"), ("բ)", "մոտ 100", "միջինում յուրաքանչյուր տասներորդը"),
+                ("գ)", "մոտ 500", "այդպիսիններն ամենաշատն են")),
     "pause": "Դադար տվեք և մտածեք",
     "three_places": "Մեկ առանցք, երեք տարբեր տեղ",
     # surprise, average
@@ -380,14 +380,14 @@ class TypicalNarrated(TypicalBase):
         half = WIDE / 10 * 0.8 / 2
         reports = [list(combinations(range(10), j)) for j in range(4)]
         # the panel on the right: one report, the products, all reports of a kind
-        strip = Cells(self, 1.15, 3.10, 0.46, size=30, gap=0.04)
+        strip = Cells(self, 0.35, 3.08, 0.56, size=34, gap=0.06)
         products = []
         for j, (count, power, total) in enumerate((("1", r"0{,}9^{10}", r"\approx 0{,}3487"), ("10", r"0{,}1\cdot 0{,}9^{9}", r"\approx 0{,}3874"),
                                                    ("45", r"0{,}1^2\cdot 0{,}9^{8}", r"\approx 0{,}1937"),
                                                    ("120", r"0{,}1^3\cdot 0{,}9^{7}", r"\approx 0{,}0574"))):
-            y = 2.42 - 0.52 * j
-            products.append([self.new(at_right(tex(count, 36, ORANGE), 1.75, y)), self.new(at_left(tex(r"\cdot\ " + power, 36, BLUE), 1.92, y)),
-                             self.new(at_left(tex(total, 36, RED if j == 0 else INK), 4.35, y))])
+            y = 2.28 - 0.60 * j
+            products.append([self.new(at_right(tex(count, 42, ORANGE), 1.00, y)), self.new(at_left(tex(r"\cdot\ " + power, 42, BLUE), 1.18, y)),
+                             self.new(at_left(tex(total, 42, RED if j == 0 else INK), 4.15, y))])
 
         def draw(s, v):
             """The four columns, made of blocks: one block is one report."""
@@ -438,8 +438,8 @@ class TypicalNarrated(TypicalBase):
                 s["minus"].put(discs(grid[~plus], yy[~plus], r * 0.55), fill=(MUTED, 0.45 * v.a))
                 s["plus"].put(discs(grid[plus], yy[plus], r), fill=(INK, v.a))
             return Drawn(draw, shapes=("minus", "plus"), front=0.0)
-        lists = {1: small(1, 1, 0.24, 0.205, 0.062, (2.35, -0.02)), 2: small(2, 3, 0.135, 0.13, 0.04, (1.15, -0.02)),
-                 3: small(3, 6, 0.068, 0.097, 0.022, (1.12, -0.02))}
+        lists = {1: small(1, 1, 0.26, 0.19, 0.064, (2.15, -0.30)), 2: small(2, 3, 0.165, 0.122, 0.042, (0.45, -0.30)),
+                 3: small(3, 6, 0.082, 0.092, 0.025, (0.40, -0.30))}
 
         self.beat("ladder")
         red_name = self.red_name()
@@ -490,13 +490,13 @@ class TypicalNarrated(TypicalBase):
     def b_ask(self):
         self.beat("ask")
         k = self.st.k
-        card = self.new(frame(-5.0, 6.3, -1.35, 3.45, MUTED, 2.0, 0.16))
-        data = self.new(at_left(tex(r"n=1000,\quad p=0{,}1", 36), -4.6, 2.98))
-        question = self.new(at_left(label(W["question"], 29), -4.6, 2.32))
+        card = self.new(frame(-4.9, 5.3, -1.35, 3.45, MUTED, 2.0, 0.16))
+        data = self.new(at_right(tex(r"n=1000,\quad p=0{,}1", 36, MUTED), 4.95, 2.92))
+        question = self.new(at_left(label(W["question"], 32), -4.5, 2.10))
         options, marks = [], []
         for i, (letter, value, reason) in enumerate(W["options"]):
-            y = 1.52 - 0.78 * i
-            options.append(self.new(at_left(label(letter, 28, MUTED), -4.6, y), at_left(label(value, 28), -3.95, y), at_left(label(reason, 26, MUTED), -2.05, y)))
+            y = 1.22 - 0.74 * i
+            options.append(self.new(at_left(label(letter, 30, MUTED), -4.5, y), at_left(label(value, 30), -3.80, y), at_left(label(reason, 27, MUTED), -1.70, y)))
             m = VMobject(stroke_color=INK, stroke_width=2.6, fill_color=BG, fill_opacity=1.0)
             m.points = discs(X0 + WIDE * (0, 0.1, 0.5)[i], BASE, 0.10)
             marks.append(self.new(m))
@@ -512,7 +512,7 @@ class TypicalNarrated(TypicalBase):
         self.go(on(options[2], marks[2]), t=0.6)
         self.until_phrase("Դադար տվեք")
         self.finish_beat()
-        self.pause_sign(-4.25, -0.88, THINK)
+        self.pause_sign(-4.15, -0.93, THINK)
         self.go(off(card, data, question, *options, *marks), t=0.6)
         k.scale.set_value(0.0)
 
@@ -538,7 +538,7 @@ class TypicalNarrated(TypicalBase):
         self.wait(0.7)
         self.go({k.cols: win(0.0, 0.0, 0.2), k.logn: win(3.0, 0.05, 1.0, ease_in_out_sine)}, n.run(100, 1000), t=2.8)
         self.until_phrase("կարմիր սյունն անհետանում է")
-        tiny = self.new(at_mid(tex(r"\approx 1{,}7\cdot 10^{-46}", 28, RED), X0 - 0.02, BASE + 0.62))
+        tiny = self.new(at_mid(tex(r"\approx 1{,}7\cdot 10^{-46}", 30, RED), X0 + 0.02, CAP_Y - 0.10))
         self.go({k.cols: 1.0, tiny.op: win(1.0, 0.4, 1.0)}, n.show(1000), t=0.8)
         self.until_phrase("Զրոյում")
         mini, marks = [], []
@@ -558,10 +558,10 @@ class TypicalNarrated(TypicalBase):
         c = self.new(ink_cross(marks[2]))
         self.go(on(never), {c.op: win(1.0, 0.5, 1.0)}, t=0.9)
         self.until_phrase("մեկ տասներորդի շուրջն է")
-        self.go({k.zink: 1.0, k.lit1: 1.0}, off(tiny), t=1.0)
+        self.go({k.zink: 1.0, k.lit1: 1.0}, t=1.0)
         self.until_phrase("Ճիշտ պատասխանը")
         b = self.new(ink_check(marks[1]))
-        cap = self.caption(W["three_places"])
+        cap = self.caption(W["three_places"], x=1.2)
         self.go(on(b, cap), t=0.6)
         self.finish_beat(hold=0.8)
         self.clear_all()
@@ -569,7 +569,7 @@ class TypicalNarrated(TypicalBase):
     # ================================================================ surprise in bits
 
     def b_surprise(self):
-        U = 1.2                                                       # one bit
+        U = self.U = 1.08                                             # one bit
         xs = X0 + 0.25
 
         def draw(s, v):
@@ -591,27 +591,28 @@ class TypicalNarrated(TypicalBase):
         ticks = self.ticks4 = self.new(*[at_right(tex(str(j), 30, MUTED), xs - 0.22, BASE + U * j) for j in range(5)],
                                        at_left(label(W["bit"], 24, MUTED), xs + 0.15, BASE + U * 4.25))
         self.beat("surprise")
-        self.until_phrase("բիթերով")
         self.go(on(scale, ticks), t=0.8)
+        self.until_phrase("բիթերով")
+        self.go(self.ripple([xs + 0.35, BASE + U * 4.25], MUTED, 0.6), t=0.8)
         self.until_phrase("Որքան փոքր է արդյունքի")
         self.go({scale.k.square: 1.0}, t=0.8)
         self.until_phrase("մեկ երկրորդը")
-        half = self.new(at_mid(tex(r"\tfrac12", 44), -2.25, 2.2))
-        eighth = self.new(at_mid(tex(r"\tfrac18", 44), -2.25, 2.2))
+        half = self.new(at_mid(tex(r"\tfrac12", 54), -0.15, 0.15))
+        eighth = self.new(at_mid(tex(r"\tfrac18", 54), -0.15, 0.15))
         self.go({scale.k.halves: 1.0, scale.k.level: 1.0}, on(half), t=0.9)
         self.until_phrase("մեկ ութերորդը")
         self.go({half.op: win(0.0, 0.0, 0.3), eighth.op: win(1.0, 0.6, 1.0)}, {scale.k.halves: 3.0, scale.k.level: 3.0}, t=1.8)
         self.until_phrase("լոգարիթմն է")
-        name = self.new(at_left(label(W["surprise"], 30, BLUE), 0.75, 2.95))
-        formula = self.new(at_left(tex(r"\log_2\tfrac1u=-\log_2 u", 42), 2.55, 2.95))
-        under = self.new(at_left(row(tex("u", 34, MUTED), label("- " + W["of_result"], 24, MUTED), buff=0.14), 2.55, 2.2))
+        name = self.new(at_left(label(W["surprise"], 34, BLUE), -3.75, 3.15))
+        formula = self.new(at_left(tex(r"=\ \log_2\tfrac1u=-\log_2 u", 44), -1.55, 3.12))
+        under = self.new(at_left(row(tex("u:", 36, MUTED), label(W["of_result"], 25, MUTED), buff=0.18), -1.00, 2.42))
         self.go(on(name, formula), t=0.7)
         self.go(on(under), t=0.5)
         self.until_phrase("Դրական արդյունքը")
         bars = {}
-        for s_, x, v in (("+", 2.6, -log(P) / log(2)), ("-", 4.7, S0)):
+        for s_, x, v in (("+", 1.6, -log(P) / log(2)), ("-", 4.1, S0)):
             cell = self.new(frame(x - 0.31, x + 0.31, BASE - 0.82, BASE - 0.20, MUTED, 1.8, 0.06), at_mid(tex(s_, 38, INK if s_ == "+" else MUTED), x, BASE - 0.51))
-            bar = Slab(x - 0.42, x + 0.42, BASE, BASE + 0.001, BLUE, fill=0.55)
+            bar = Slab(x - 0.50, x + 0.50, BASE, BASE + 0.001, BLUE, fill=0.55)
             value = self.new(at_mid(tex(r"\approx 3{,}32" if s_ == "+" else r"\approx 0{,}152", 34, BLUE), x, BASE + U * v + 0.32))
             bars[s_] = (cell, bar, value, BASE + U * v)
         self.go({scale.k.square: 0.0, scale.k.level: 0.0}, off(eighth), t=0.5)
@@ -626,30 +627,35 @@ class TypicalNarrated(TypicalBase):
     # ================================================================ the average and the entropy
 
     def b_average(self):
-        U, scale, ticks = 1.2, self.scale4, self.ticks4
+        U, scale, ticks = self.U, self.scale4, self.ticks4
         xs = [-3.95 + 0.98 * i for i in range(10)]
         bits = [-log(P) / log(2) if c == "+" else S0 for c in EXAMPLE]
         strip = Cells(self, xs[0], BASE - 0.52, 0.62, pitch=0.98)
-        bars = [Slab(x - 0.27, x + 0.27, BASE, BASE + 0.001, BLUE, fill=0.55) for x in xs]
+        ends = np.concatenate([[0], np.cumsum(bits)]) * U
+        long, step = np.array(bits) * U, ends[-1] / 10
+        x0, y0 = -4.15, 2.45
+
+        def draw_bars(s, v):
+            lie = np.array([getattr(v, f"a{i}") for i in range(10)])
+            tall = np.maximum(long * v.rise, 1e-3)
+            s["bars"].put(turned(mix(np.array(xs), x0 + ends[:-1] + long / 2, lie), mix(BASE + tall / 2, y0, lie), lie * np.pi / 2, tall / 2 - 0.012 * lie,
+                                 mix(0.27, 0.21, lie)), fill=(BLUE, 0.55 * v.a * v.first), stroke=(BLUE, 2.0, 0.9 * v.a * v.first))
+            up = np.array([getattr(v, f"b{i}") for i in range(10)])
+            s["even"].put(turned(mix(x0 + step * (np.arange(10) + 0.5), np.array(xs), up), mix(y0, BASE + step / 2, up), (1 - up) * np.pi / 2, step / 2,
+                                 mix(0.21, 0.27, up)), fill=(BLUE, 0.55 * v.a * v.second), stroke=(BLUE, 2.0, 0.9 * v.a * v.second))
+        bars = Drawn(draw_bars, shapes=("bars", "even"), rise=0.0, first=1.0, second=0.0, **{f"{c}{i}": 0.0 for c in "ab" for i in range(10)})
         self.beat("average")
         self.until_phrase("Պացիենտներն անկախ են")
-        self.go(on(*strip.plain, *bars), strip.write(EXAMPLE), {b.y1: BASE + U * v for b, v in zip(bars, bits)}, t=1.1)
+        self.go(on(*strip.plain, bars), strip.write(EXAMPLE), {bars.k.rise: 1.0}, t=1.1)
         self.until_phrase("զարմանքի բիթերը՝ գումարվում")
-        ends = np.concatenate([[0], np.cumsum(bits)]) * U
-        x0, y0 = -4.72, 2.62
-        self.go({t: win(v, 0.03 * i, 0.03 * i + 0.7) for i, b in enumerate(bars) for t, v in b.to(
-            x0 + ends[i] + 0.012, x0 + ends[i + 1] - 0.012, y0, y0 + 0.42).items()}, t=1.9)
+        self.go({getattr(bars.k, f"a{i}"): win(1.0, 0.04 * i, 0.04 * i + 0.6) for i in range(10)}, t=2.2)
         self.until_phrase("Պատահական հաշվետվության")
         random = self.new(at_left(label(W["random_report"], 26), xs[0] - 0.31, BASE - 1.12))
         self.go(on(random), t=0.5)
         self.until_phrase("պացիենտների թվի վրա")
-        step = ends[-1] / 10
-        even = [Slab(x0 + step * i, x0 + step * (i + 1), y0, y0 + 0.42, BLUE, fill=0.55) for i in range(10)]
-        self.go(off(*bars), on(*even), t=0.6)
-        tenth = self.new(at_left(tex(":10", 42), x0 + ends[-1] + 0.3, y0 + 0.21))
-        self.go(on(tenth), t=0.3)
-        self.go({t: win(v, 0.03 * i, 0.03 * i + 0.7) for i, b in enumerate(even) for t, v in b.to(
-            xs[i] - 0.27, xs[i] + 0.27, BASE, BASE + step).items()}, t=1.6)
+        tenth = self.new(at_left(tex(":10", 44), x0 + ends[-1] + 0.3, y0))
+        self.go({bars.k.first: 0.0, bars.k.second: 1.0}, on(tenth), t=0.6)
+        self.go({getattr(bars.k, f"b{i}"): win(1.0, 0.04 * i, 0.04 * i + 0.6) for i in range(10)}, t=1.9)
 
         # all reports instead of this one: the distribution of the average surprise, on its side
         V = 3.0                                                       # one bit in this picture
@@ -683,7 +689,7 @@ class TypicalNarrated(TypicalBase):
         name = self.new(at_left(label(W["all_reports"], 26), 0.9, BASE + V * 1.05))
         n = Patients(self, N_TOP)
         self.until_phrase("Երբ պացիենտները շատ են")
-        self.go(off(*strip.every(), *even, tenth, random, scale, ticks), {haze.op: win(1.0, 0.5, 1.0), marks.op: win(1.0, 0.5, 1.0)}, t=0.9)
+        self.go(off(*strip.every(), bars, tenth, random, scale, ticks), {haze.op: win(1.0, 0.5, 1.0), marks.op: win(1.0, 0.5, 1.0)}, t=0.9)
         self.go({haze.k.show: 1.0}, on(name), n.show(10), t=0.6)
         self.go({haze.k.cols: win(0.0, 0.0, 0.25), haze.k.hull: win(1.0, 0.03, 0.3), haze.k.logn: win(2.0, 0.1, 1.0, ease_in_out_sine)}, n.run(10, 100), t=1.5)
         self.go({haze.k.cols: 1.0}, n.show(100), t=0.4)
@@ -718,12 +724,12 @@ class TypicalNarrated(TypicalBase):
         get = self.new(at_left(label(W["get"], 26, INK), -3.55, BASE + PEAK1 - 0.25))
         n = Patients(self, N_TOP)
         self.beat("roof")
-        self.go({k.all: 1.0}, on(possible, get), n.show(1000), t=0.8)
+        self.go({k.all: 1.0}, on(possible, get), n.show(1000), t=0.6)
         self.until_phrase("քանի՞սն են հաշվետվությունները")
-        self.go({k.strip: 1.0, k.up: 1.0}, off(possible, get), n.hide(), t=1.8)
+        self.go({k.strip: 1.0, k.up: 1.0}, off(possible, get), n.hide(), t=1.6)
         self.get_low = self.new(at_left(label(W["get"], 26, INK), -3.55, BASE + 0.66))
         n = self.n = Patients(self, N_LOW)
-        self.go(on(self.get_low), n.show(1000), t=0.5)
+        self.go(on(self.get_low), n.show(1000), t=0.4)
 
         # one column alone: its part of all reports, the number, the logarithm of the number per patient
         self.until_phrase("Դա էլ չափենք բիթերով")
@@ -745,7 +751,7 @@ class TypicalNarrated(TypicalBase):
         self.go({k.cols: win(0.0, 0.0, 0.15), k.feet: win(1.0, 0.0, 0.45, ease_in_out_sine), k.open: win(1.0, 0.25, 1.0), f3.op: win(0.0, 0.0, 0.3),
                  general.op: win(1.0, 0.4, 0.7), self.many.op: win(1.0, 0.75, 1.0), spot.op: win(0.0, 0.7, 1.0)}, t=2.4)
         self.until_phrase("նարնջագույն կետ")
-        why = self.new(at_left(label(W["see_points"], 24, MUTED), 1.75, CAP_Y))
+        why = self.caption(W["see_points"], 28)
         self.go({k.logn: win(2.0, 0.1, 1.0, ease_in_out_sine), k.dots: win(1.0, 0.55, 1.0), k.hull: win(1.0, 0.0, 1.0)}, on(why), n.run(1000, 100), t=1.7)
         k.org.set_value(0.0)
         self.go({k.cols: 1.0}, n.show(100), t=0.4)
@@ -755,12 +761,12 @@ class TypicalNarrated(TypicalBase):
 
         # why: other patients, for whom exactly this share is the usual one
         self.until_phrase("Պատկերացնենք ուրիշ անկախ պացիենտների")
-        q0 = 0.3
+        q0 = 0.42
         dot = st.at(q0, float(log2_binom(100, q0)) / 100)
         guide = VMobject(stroke_color=ORANGE, stroke_width=2.2, stroke_opacity=0.85)
         ys = np.linspace(BASE, dot[1] - 0.1, 41)
         guide.points = upright(dot[0], ys[:-1:2], ys[1::2])
-        pick = self.new(guide, at_left(tex(r"q=\tfrac kn", 34, ORANGE), dot[0] + 0.15, -0.16))
+        pick = self.new(guide, at_left(tex(r"q=\tfrac kn", 36, ORANGE), dot[0] + 0.15, -0.22))
         figures = [person(-4.55 + 0.56 * i, 2.62, 0.62) for i in range(10)]
         signs = [tex("q", 26, ORANGE).move_to([-4.55 + 0.56 * i, 2.32, 0]) for i in range(10)]
         crowd_ = self.new(*figures, *signs)
@@ -768,16 +774,16 @@ class TypicalNarrated(TypicalBase):
         self.go(off(general, bits), on(pick), self.ripple(dot, ORANGE, 0.5), t=0.7)
         self.go(on(crowd_, title), t=0.8)
         self.until_phrase("հավասարահավանական են")
-        one = self.new(at_left(tex(r"q^k(1-q)^{n-k}=2^{-n\,h(q)}", 36), 1.05, 2.68))
+        one = self.new(at_left(tex(r"q^k(1-q)^{n-k}=2^{-n\,h(q)}", 38), 1.05, 2.70))
         self.go(on(one), t=0.7)
         self.until_phrase("մեկից մեծ չէ")
-        both = self.new(at_left(parts((r"\binom nk", ORANGE), (r"\cdot 2^{-n\,h(q)}\le 1", INK), size=36), 1.05, 1.98))
+        both = self.new(at_left(parts((r"\tbinom nk", ORANGE), (r"\cdot 2^{-n\,h(q)}\le 1", INK), size=40), 1.05, 2.04))
         self.go(on(both), t=0.7)
         self.until_phrase("վերին եզրը")
-        bound = self.new(at_left(parts((r"\tfrac1n\log_2\tbinom nk", ORANGE), (r"\le h(q)", INK), size=38), 1.05, 1.98))
+        bound = self.new(at_left(parts((r"\tfrac1n\log_2\tbinom nk", ORANGE), (r"\le h(q)", INK), size=40), 1.05, 2.04))
         self.swap(both, bound, 0.8, self.ripple(dot, ORANGE, 0.5))
         self.until_phrase("կորի բարձրությունն")
-        height = self.new(at_mid(VGroup(label(W["entropy"], 26, ORANGE), tex(r"h(q)=-q\log_2 q-(1-q)\log_2(1-q)", 34, ORANGE)).arrange(DOWN, buff=0.16), 0.95, 0.38))
+        height = self.new(at_mid(VGroup(label(W["entropy"], 26, ORANGE), tex(r"h(q)=-q\log_2 q-(1-q)\log_2(1-q)", 34, ORANGE)).arrange(DOWN, buff=0.16), 1.95, 0.52))
         self.go(on(height), {k.roofa: 1.0}, self.ripple(st.at(q0, h(q0)), ORANGE, 0.5), t=0.8)
         self.finish_beat()
         self.go(off(pick, crowd_, title, one, bound, height), on(bits), t=0.7)
@@ -803,30 +809,30 @@ class TypicalNarrated(TypicalBase):
         self.until_phrase("Նայենք մեկ հինգերորդին")
         q5 = 0.2
         guide = VMobject(stroke_color=INK, stroke_width=2.0, stroke_opacity=0.7)
-        ys = np.linspace(BASE, st.at(q5, float(surprise(q5)))[1], 61)
+        ys = np.linspace(UBASE, st.at(q5, float(surprise(q5)))[1], 41)
         guide.points = upright(st.qx(q5), ys[:-1:2], ys[1::2])
         five = self.new(guide)
         self.go({k.logn: win(3.0, 0.1, 1.0, ease_in_out_sine), k.cols: win(0.0, 0.0, 0.2), k.t2: 1.0}, on(five), n.run(100, 1000), t=1.5)
         self.go({k.cols: 1.0}, n.show(1000), t=0.4)
         self.until_phrase("Քանակը բազմապատկենք")
-        product = self.new(at_left(parts((r"2^{\,1000\cdot 0{,}717}", ORANGE), (r"\cdot\,2^{-1000\cdot 0{,}786}", BLUE), size=40), -1.85, 0.62))
+        product = self.new(at_left(parts((r"2^{\,1000\cdot 0{,}717}", ORANGE), (r"\cdot\,2^{-1000\cdot 0{,}786}", BLUE), size=42), -2.75, 0.66))
         self.go(on(product), t=0.7)
         self.until_phrase("ուղղի և կետի տարբերությունն է")
         st.lens_q, st.lens_at, st.lens_w0 = q5, (4.35, 2.52), 0.05
         st.set(lens=0, lflat=0, lwide=0, lgap=0, lto=0, ledge=0, ldelta=0)
         self.go({k.lensa: win(1.0, 0.0, 0.3), k.lens: 1.0}, t=1.3)
-        less = self.new(at_left(parts((r"0{,}786", BLUE), ("-", INK), (r"0{,}717", ORANGE), (r"\approx 0{,}069", INK), size=38), -1.85, -0.05))
-        d1 = self.new(at_left(tex(r"0{,}069", 30), 4.62, 2.42))
+        less = self.new(at_left(parts((r"0{,}786", BLUE), ("-", INK), (r"0{,}717", ORANGE), (r"\approx 0{,}069", INK), size=38), -3.05, -0.08))
+        d1 = self.new(at_right(tex(r"0{,}069", 32), 4.20, 2.98))
         self.go({k.lgap: 1.0}, on(less, d1), t=0.8)
         self.until_phrase("հազար պացիենտի դեպքում")
-        times = self.new(at_left(tex(r"1000\cdot 0{,}069\approx 69", 38), 2.35, -0.05))
+        times = self.new(at_left(tex(r"1000\cdot 0{,}069\approx 69", 38), 1.25, -0.08))
         self.go(on(times), t=0.6)
         self.until_phrase("երկուսի մինուս")
-        result = self.new(at_left(tex(r"\approx 2^{-69}", 40), 2.35, 0.62))
+        result = self.new(tex(r"\approx 2^{-69}", 42).next_to(product, RIGHT, buff=0.22).align_to(product, DOWN))
         self.go(on(result), t=0.6)
         self.until_phrase("ավելի փոքր տարբերությունը")
-        d2 = self.new(at_left(tex(r"0{,}064", 30), 4.62, 2.42))
-        bound = self.new(at_left(tex(r"\le 2^{-64}", 40), 4.15, 0.62))
+        d2 = self.new(at_right(tex(r"0{,}064", 32), 4.20, 2.98))
+        bound = self.new(tex(r"\le 2^{-64}", 42).next_to(result, RIGHT, buff=0.22).align_to(result, DOWN))
         self.go({k.lto: 1.0, d1.op: win(0.0, 0.0, 0.4), d2.op: win(1.0, 0.5, 1.0)}, {bound.op: win(1.0, 0.5, 1.0)}, t=1.2)
         self.finish_beat()
         self.go(off(product, less, times, result, bound, d2, five), {k.lensa: 0.0, k.t2: 0.0}, t=0.7)
@@ -852,8 +858,12 @@ class TypicalNarrated(TypicalBase):
         def draw(s, v):
             s["line"].put(corners([at[:2] - d * 1.25 * v.u, at[:2] + d * 1.25 * v.u]), INK, 5.0, v.a, glow=0.9)
         common = Drawn(draw, glows=("line",), u=0.05)
-        slopes = self.new(at_left(parts(("s'(q)", BLUE), (r"=\log_2 9", INK), (r"\qquad h'(q)", ORANGE), (r"=\log_2\tfrac{1-q}{q}", INK), size=36), -1.55, 0.05))
-        self.go(on(common, slopes), {common.k.u: 1.0}, t=0.9)
+        slopes = self.new(at_left(parts(("s'(q)", BLUE), (r"=\log_2 9", INK), size=38), -1.55, 0.05))
+        slope_h = self.new(at_left(parts(("h'(q)", ORANGE), (r"=\log_2\tfrac{1-q}{q}", INK), size=38), 1.25, 0.05))
+        slope_1 = self.new(at_left(parts((r"h'(0{,}1)", ORANGE), (r"=\log_2 9", INK), size=38), 1.25, 0.05))
+        self.go(on(common, slopes, slope_h), {common.k.u: 1.0}, t=0.9)
+        self.wait(0.8)
+        self.swap(slope_h, slope_1, 0.6)
         self.until_phrase("ճկվում է դեպի ներքև")
         self.go(off(common), {k.lensa: 0.0}, t=0.3)
         st.lens_q, st.lens_at, st.lens_w0, st.lens_bit = P, (4.35, 2.62), 0.05, 95.0
@@ -861,15 +871,16 @@ class TypicalNarrated(TypicalBase):
         self.go({k.lflat: 1.0}, t=0.8, rate=ease_in_out_sine)
         self.go({k.lwide: 1.0}, t=1.3, rate=ease_in_out_sine)
         self.until_phrase("կորից վերև է")
-        self.go({k.lensa: 0.0}, off(same, slopes, cap), t=0.6)
+        self.go({k.lensa: 0.0}, off(same, slopes, slope_1, cap), t=0.6)
         self.go({k.strings: 1.0}, t=1.6, rate=ease_in_out_sine)
-        self.until_phrase("այս կետի շուրջն է")
+        self.until_phrase("Այն, ինչ ստանում ենք")
         self.go({k.calm: 0.0}, on(self.get_low, self.rare, self.many, self.red_low, self.bits), {self.n.name.op: 1.0, self.n.now.op: 1.0}, t=0.6)
         cap = self.around = self.caption(W["around"])
         self.go({k.thread: 1.0}, on(cap), t=1.1, rate=ease_in_out_sine)
-        self.go({k.hit: 1.0}, self.ripple([st.qx(P), BASE + 0.5], INK, 0.9), t=0.5)
-        self.go({k.hit: 0.25}, t=1.0)
-        self.finish_beat(hold=0.8)
+        self.until_phrase("այս կետի շուրջն է")
+        self.go({k.hit: 1.0}, self.ripple([st.qx(P), BASE + 0.5], INK, 0.9), t=0.6)
+        self.go({k.hit: 0.25}, t=1.4)
+        self.finish_beat(hold=1.2)
 
     # ================================================================ the band
 
@@ -877,10 +888,12 @@ class TypicalNarrated(TypicalBase):
         st, k = self.st, self.st.k
         self.beat("band")
         # closer: the shares 0 to 0,25 fill the axis, the bits grow
-        self.go(off(self.around, self.many, self.rare), {k.thread: 2.0, k.name: 0.0, k.stra: 0.0}, t=0.5)
+        self.go(off(self.around, self.many, self.rare, self.get_low), self.n.hide(), {k.thread: 2.0, k.name: 0.0, k.stra: 0.0}, t=0.5)
         self.go({k.lq: float(np.log(0.25)), k.bit: 3.5, k.t2: win(1.0, 0.5, 1.0)}, t=2.2, rate=ease_in_out_sine)
         self.until_phrase("շատ փոքր է")
-        self.go({k.stra: 1.0, k.name: 1.0}, self.ripple(st.at(P, H), INK, 0.7), t=0.7)
+        self.get_low = self.new(at_left(label(W["get"], 26, INK), X0 + 0.25, BASE + 0.66))
+        self.n = Patients(self, (0.95, -1.00))
+        self.go({k.stra: 1.0, k.name: 1.0}, on(self.get_low), self.n.show(1000), self.ripple(st.at(P, H), INK, 0.7), t=0.7)
         self.until_phrase("բազմապատկում է այն")
         power = VGroup(tex("2", 46), row(tex(r"-n\,\cdot", 30), label(W["gap"], 22, BLUE), buff=0.08))
         power[1].next_to(power[0], RIGHT, buff=0.05).shift(UP * 0.24)
@@ -894,7 +907,7 @@ class TypicalNarrated(TypicalBase):
         edges = self.new(at_mid(tex(r"0{,}1\pm 0{,}0315", 30), st.qx(P), 3.02))
         self.go(on(edges), t=0.4)
         self.until_phrase("այս թվից փոքր չէ")
-        st.lens_q, st.lens_at, st.lens_w0, st.lens_bit = P, (3.75, 0.50), 0.06, 92.0
+        st.lens_q, st.lens_at, st.lens_w0, st.lens_bit, st.lens_source = P, (3.75, 0.50), 0.06, 92.0, False
         st.set(lens=0, lflat=0, lwide=0, lgap=0, ledge=0, ldelta=0)
         self.go({k.lensa: win(1.0, 0.0, 0.3), k.lens: 1.0, k.lflat: win(1.0, 0.45, 1.0), power.op: win(0.0, 0.0, 0.3)}, t=1.3)
         self.go({k.lwide: 1.0}, t=0.9)
@@ -907,28 +920,27 @@ class TypicalNarrated(TypicalBase):
         delta = self.new(at_mid(tex(r"\delta>0", 32), st.lens_at[0], st.lens_delta_y - 0.30))
         self.go(on(delta), t=0.4)
         self.until_phrase("էն գումարած մեկն են")
-        count = self.new(at_left(tex(r"(n+1)", 40), -5.0, 2.45))
+        count = self.new(at_left(tex(r"(n+1)", 42), -5.1, 2.50))
         self.go(on(count), t=0.5)
         self.until_phrase("ձգտում է զրոյի")
-        rest = self.new(tex(r"\cdot\,2^{-n\delta}\to 0", 40).next_to(count, RIGHT, buff=0.08).align_to(count, DOWN))
+        rest = self.new(at_left(tex(r"\cdot\,2^{-n\delta}\to 0", 42), -5.1, 1.82))
         self.go(on(rest), t=0.6)
 
         # the band stays, the bell narrows: big, from ten patients on
         self.until_phrase("Շերտը մնում է տեղում")
         self.go(off(g1, g2, delta, count, rest, edges, self.bits), self.n.hide(), {self.get_low.op: 0.0, k.lensa: 0.0, k.ua: 0.0, k.ink: 0.0}, t=0.5)
-        st.set(strip=0, logn=1, cols=1, hull=0, irise=0, scale=0, bandy=BASE + PEAK1 + 0.45)
+        st.lens_source = True
+        st.set(strip=0, logn=2, cols=1, hull=0, irise=0, scale=0, bandy=BASE + PEAK1 + 0.45)
         self.go({k.ink: 1.0, k.irise: 1.0, k.scale: 1.0}, t=0.8)
-        head = self.new(at_left(label(W["in_band"], 26), 4.55, 3.30))
+        head = self.new(at_left(label(W["in_band"], 28), 4.50, 3.20))
         table = []
-        for i, (m, share) in enumerate(((10, "39"), (100, "76"), (1000, r"99{,}9"))):
-            y = 2.70 - 0.62 * i
-            table.append(self.new(at_right(tex(f"n={m}", 36, INK), 4.25, y), at_left(tex(rf"\approx {share}\,\%", 36), 4.55, y)))
-        self.go(on(head, table[0]), t=0.4)
-        self.go({k.cols: win(0.0, 0.0, 0.25), k.hull: win(1.0, 0.03, 0.3), k.logn: win(2.0, 0.1, 1.0, ease_in_out_sine)}, t=1.5)
-        self.go({k.cols: 1.0}, on(table[1]), t=0.4)
-        self.wait(0.3)
-        self.go({k.cols: win(0.0, 0.0, 0.25), k.logn: win(3.0, 0.05, 1.0, ease_in_out_sine)}, t=1.6)
-        self.go({k.cols: 1.0}, on(table[2]), t=0.4)
+        for i, (m, share) in enumerate(((100, "76"), (1000, r"99{,}9"))):
+            y = 2.45 - 0.78 * i
+            table.append(self.new(at_right(tex(f"n={m}", 42, INK), 4.15, y), at_left(tex(rf"\approx {share}\,\%", 42), 4.50, y)))
+        self.go(on(head, table[0]), {k.hull: 1.0}, t=0.5)
+        self.wait(0.6)
+        self.go({k.cols: win(0.0, 0.0, 0.25), k.logn: win(3.0, 0.05, 1.0, ease_in_out_sine)}, t=2.6)
+        self.go({k.cols: 1.0}, on(table[1]), t=0.5)
         self.until_phrase("ճիշտ հարյուր դրականի")
         exact = self.new(at_left(row(label(W["exactly"], 26), tex(r"\approx 4{,}2\,\%", 36), buff=0.2), st.qx(P + EPS_Q) + 0.2, 1.0))
         lead = VMobject(stroke_color=INK, stroke_width=2.0, stroke_opacity=0.8)
@@ -953,11 +965,11 @@ class TypicalNarrated(TypicalBase):
         letters = [self.new(at_right(tex(t, 32), X0 - 0.16, ys[c])) for t, c in ((r"H+\varepsilon", "+"), ("H", "0"), (r"H-\varepsilon", "-"))]
         self.go(on(letters[1]), {k.eps: 1.0}, {letters[0].op: win(1.0, 0.6, 1.0), letters[2].op: win(1.0, 0.6, 1.0)}, t=1.3)
         self.until_phrase("ոչ ավելի, քան էպսիլոնով")
-        eps = self.new(at_left(tex(r"\varepsilon>0", 40), 2.6, 0.80))
+        eps = self.new(at_left(tex(r"\varepsilon>0", 40), 1.25, 0.48))
         self.go(on(eps), {k.bandw: EPS_Q * 1.12}, t=0.5)
         self.go({k.bandw: EPS_Q}, t=0.5)
         self.until_phrase("մեկ տասներորդ բիթ")
-        value = self.new(at_left(tex(r"\varepsilon=0{,}1", 40), 2.6, 0.80))
+        value = self.new(at_left(tex(r"\varepsilon=0{,}1", 40), 1.25, 0.48))
         numbers = [self.new(at_right(tex(t, 32), X0 - 0.16, ys[c])) for t, c in ((r"\approx 0{,}569", "+"), (r"\approx 0{,}369", "-"))]
         self.go({eps.op: win(0.0, 0.0, 0.45), value.op: win(1.0, 0.45, 1.0)}, {letters[0].op: win(0.0, 0.0, 0.45), letters[2].op: win(0.0, 0.0, 0.45),
                 numbers[0].op: win(1.0, 0.45, 1.0), numbers[1].op: win(1.0, 0.45, 1.0)}, t=0.8)
@@ -972,12 +984,12 @@ class TypicalNarrated(TypicalBase):
         self.until_phrase("հսկայական թվով անգամ")
         lo, hi = st.at(P - EPS_Q, H - 0.1), st.at(P + EPS_Q, H + 0.1)
         dots = [Drawn(lambda s, v, at=at: s["dot"].put(at[0], at[1], 0.075, INK, v.a, glow=0.8), dots=("dot",)) for at in (lo, hi)]
-        far = [self.new(at_right(tex(r"\approx 2^{-371}", 36), lo[0] - 0.15, lo[1] + 0.42)), self.new(at_left(tex(r"\approx 2^{-567}", 36), hi[0] + 0.35, hi[1] - 0.42))]
-        both = self.new(at_left(tex(r"2^{-n(H+\varepsilon)}\le P\le 2^{-n(H-\varepsilon)}", 36), 1.25, 0.02))
+        far = [self.new(at_right(tex(r"\approx 2^{-371}", 36), lo[0] - 0.15, lo[1] + 0.42)), self.new(at_left(tex(r"\approx 2^{-567}", 36), hi[0] + 0.35, hi[1] - 0.38))]
+        both = self.new(at_left(tex(r"2^{-n(H+\varepsilon)}\le P\le 2^{-n(H-\varepsilon)}", 38), 1.25, -0.14))
         self.go(on(*dots, *far), t=0.7)
         self.go(on(both), t=0.6)
         self.until_phrase("մեր օրինակում տիպական չէ")
-        example = self.new(at_left(row(label(W["in_example"], 26, MUTED), tex(r"p=0{,}1,\ \varepsilon=0{,}1", 34), buff=0.2), 1.25, 0.80))
+        example = self.new(at_left(row(label(W["in_example"], 26, MUTED), tex(r"p=0{,}1,\ \varepsilon=0{,}1", 36), buff=0.2), 1.25, 0.48))
         low = self.new(at_right(tex(r"\approx 0{,}152", 32, RED), X0 - 0.16, st.at(0, S0)[1]))
         self.go({value.op: 0.0, example.op: win(1.0, 0.4, 1.0)}, on(low), self.ripple(st.at(0, S0), RED, 0.8), t=0.9)
         self.go({k.redline: 1.0}, self.ripple(st.at(0, S0), RED, 0.8), t=0.9)
@@ -1046,10 +1058,29 @@ class TypicalNarrated(TypicalBase):
     def b_code(self):
         strip, bits = self.strip, self.thousand
         x0, wide = -5.0, 10.4
+        # the typical reports get numbers: a few rows of the long list
+        heights, count = [1.62, 1.02, 0.42, -0.98], 60
+        rng = np.random.default_rng(509)
+        plus = np.zeros((4, count), bool)
+        for r in plus:
+            r[rng.choice(count, 6, replace=False)] = True
+        px = -3.55 + 0.145 * np.arange(count)
+
+        def draw_list(s, v):
+            seen = [clip01(v.rows - i) for i in range(4)]
+            for i, y in enumerate(heights):
+                s[f"m{i}"].put(discs(px[~plus[i]], y, 0.022), fill=(MUTED, 0.6 * v.a * seen[i]))
+                s[f"p{i}"].put(discs(px[plus[i]], y, 0.050), fill=(INK, v.a * seen[i]))
+        rows = Drawn(draw_list, shapes=[f"{c}{i}" for c in "mp" for i in range(4)], rows=0.0)
+        numbers = [self.new(at_right(tex(t, 38, ORANGE), -3.95, y)) for t, y in zip(("1", "2", "3", "M"), heights)]
+        dots = self.new(at_mid(tex(r"\vdots", 38, ORANGE), -4.10, -0.26), at_mid(tex(r"\vdots", 38, MUTED), 0.7, -0.26))
         self.beat("code")
+        self.until_phrase("Համարակալենք")
+        self.go(on(rows, dots), {rows.k.rows: win(4.0, 0.0, 1.0, linear), dots.op: win(1.0, 0.6, 0.9)},
+                {m.op: win(1.0, 0.25 * i, 0.25 * i + 0.25) for i, m in enumerate(numbers)}, t=1.7)
         self.until_phrase("Ուղղակի հաշվելով")
-        total = self.new(at_left(tex(r"M=\sum_{k=69}^{131}\binom{1000}{k}", 38, ORANGE), -5.0, 1.35))
-        between = self.new(at_left(parts((r"2^{555}<", INK), ("M", ORANGE), (r"<2^{556}", INK), size=40), -0.9, 1.35))
+        total = self.new(at_left(tex(r"M=\sum_{k=69}^{131}\binom{1000}{k}", 40, ORANGE), -4.35, -2.15))
+        between = self.new(at_left(parts((r"2^{555}<", INK), ("M", ORANGE), (r"<2^{556}", INK), size=44), 0.4, -2.15))
         self.go(on(total), t=0.7)
         self.go(on(between), t=0.6)
         self.until_phrase("հինգ հարյուր հիսունվեց")
@@ -1062,7 +1093,7 @@ class TypicalNarrated(TypicalBase):
         self.until_phrase("ևս մեկ բիթ")
         one = flag("1", 2.75, INK)
         name1 = self.new(at_left(label(W["typical"], 26), x0 + wide * 0.556 + 0.35, 2.75))
-        self.go(on(one, name1), off(total, between), t=0.7)
+        self.go(on(one, name1), off(total, between, rows, dots, *numbers), t=0.7)
         self.until_phrase("Եթե տիպական չէ")
         zero = flag("0", 1.55, MUTED)
         long = self.cells_1000(1.55)
@@ -1100,7 +1131,8 @@ class TypicalNarrated(TypicalBase):
         states = [(0.1, 100), (0.1, 1000), (0.1, 10000), (0.01, 10000), (0.01, 100000)]
         rests = [not_typical_part(m, e) for e, m in states]
         bound = Drawn(draw, shapes=("full", "h", "e", "t", "r", "mean"), eps=0.1, two=2 / 100, rest=rests[0])
-        title = self.new(at_mid(parts(("H", ORANGE), (r"+\varepsilon", INK), (r"+\tfrac2n+(1-P)", MUTED), size=46), 0.2, 2.35))
+        title = self.new(at_mid(row(label(W["on_average"], 30), parts((r"\le\ ", INK), ("H", ORANGE), (r"+\varepsilon", INK), (r"+\tfrac2n+(1-P)", MUTED), size=46),
+                                    buff=0.25), 0.2, 2.45))
         hh = self.new(at_mid(tex("H", 40, ORANGE), x0 + wide * H, 1.62))
         unit = self.new(at_right(row(tex("1", 34, MUTED), label(W["bit"], 24, MUTED), buff=0.12), x0 + wide, y0 - 0.38))
         tags = [self.new(at_mid(tex(rf"\varepsilon={'0{,}1' if e > 0.05 else '0{,}01'},\quad n={m // 1000}\,000" if m >= 10000 else
@@ -1159,7 +1191,7 @@ class TypicalNarrated(TypicalBase):
 
         # in general: R bits per patient, less than H
         self.until_phrase("էնտրոպիայից քիչ են")
-        lx, ly, per = -4.9, 2.45, 9.0
+        lx, ly, per = -4.9, 2.95, 9.0
 
         def draw_r(s, v):
             s["line"].put(join(strokes([[lx, ly]], [[lx + 0.62 * per, ly]]), upright([lx, lx + 0.4 * per, lx + H * per], ly - 0.12, ly + 0.12)), stroke=(MUTED, 2.4, v.a))
@@ -1170,7 +1202,7 @@ class TypicalNarrated(TypicalBase):
         self.go(off(jar, many), on(rates, marks), t=0.6)
         self.go({rates.k.u: 1.0}, on(choose), t=0.6)
         self.until_phrase("ոչ տիպականները միասին")
-        lead = self.new(at_left(row(label(W["covered"], 28), tex(r"\le", 38), buff=0.18), -4.9, 1.38))
+        lead = self.new(at_left(row(label(W["covered"], 28), tex(r"\le", 38), buff=0.18), -4.9, 1.88))
         first = self.new(tex(r"(1-P)", 40).next_to(lead, RIGHT, buff=0.18))
         plus = self.new(tex("+", 40).next_to(first, RIGHT, buff=0.18))
         second = self.new(tex(r"2^{-n(H-\varepsilon-R)}", 40).next_to(plus, RIGHT, buff=0.18).align_to(first, DOWN))
@@ -1192,7 +1224,7 @@ class TypicalNarrated(TypicalBase):
         self.beat("takeaway")
         head = self.new(at_left(label(W["sum_up"], 30, MUTED), -6.2, 3.35))
         ys = [2.45, 1.22, -0.05, -1.32, -2.65]
-        ix, tx = -5.35, -3.75
+        ix, tx = -5.55, -4.15
 
         def bars(s, v):
             y = ys[0] - 0.38
@@ -1226,9 +1258,9 @@ class TypicalNarrated(TypicalBase):
                 s["h"].put(upright(ix - 0.85 + 1.7 * H, y - 0.32, y + 0.32), stroke=(ORANGE, 2.8, v.a))
             return Drawn(draw, shapes=("full", "part", "h"), u=0.05)
         icon4, icon5 = strip(3, H + 0.02, INK), strip(4, 0.34, ORANGE)
-        line1 = self.new(at_left(row(label(W["take_get"], 28), tex("=", 34), label(W["many"], 28, ORANGE), tex(r"\times", 34), label(W["rare"], 28, BLUE), buff=0.2), tx, ys[0]))
+        line1 = self.new(at_left(row(label(W["take_get"], 28), tex("=", 34), label(W["many"], 28, ORANGE), tex(r"\times", 34), label(W["rare"], 28, BLUE), buff=0.18), tx, ys[0]))
         line2 = self.new(at_left(lines(W["take_touch"], 28), tx, ys[1]))
-        line3 = self.new(at_left(lines(W["take_example"], 28), tx, ys[2]), at_left(tex(r"(p=0{,}1,\ \varepsilon=0{,}1)", 32, MUTED), 3.05, ys[2]))
+        line3 = self.new(at_left(lines(W["take_example"], 28), tx, ys[2]), at_left(tex(r"p=0{,}1,\ \varepsilon=0{,}1", 34, MUTED), 2.75, ys[2]))
         line4 = self.new(at_left(row(label(W["take_average"][0], 28), tex("H", 38, ORANGE), label(W["take_average"][1], 28), buff=0.16), tx, ys[3]))
         line5 = self.new(at_left(lines(W["take_fixed"], 28), tx, ys[4]))
         self.go(on(head), t=0.6)
@@ -1259,27 +1291,27 @@ class TypicalNarrated(TypicalBase):
         data = self.new(at_right(tex(r"p=\tfrac12,\quad n=1000", 40), 6.2, 3.32))
         self.go(on(data), t=0.6)
         self.until_phrase("Որտե՞ղ է հիմա ուղիղը")
-        q1 = self.new(at_left(label(W["task_1"], 27), -4.75, 2.70))
+        q1 = self.new(at_left(label(W["task_1"], 26), -4.75, 2.78))
         self.go(on(q1), t=0.6)
         self.until_phrase("տարբեր հաշվետվությունների")
-        q2 = self.new(at_left(lines(W["task_2"], 27, buff=0.09), -4.75, 1.98))
+        q2 = self.new(at_left(lines(W["task_2"], 26, buff=0.07), -4.75, 2.17))
         self.go(on(q2), t=0.6)
         self.until_phrase("Դադար տվեք")
         self.finish_beat()
         self.pause_sign(-1.55, 0.35, THINK_TASK)
-        self.go(off(q1, q2, head), t=0.5)
+        self.asked = [q1, q2, head]
 
     def b_task_answer(self):
         st, k = self.st, self.st.k
         self.beat("task_answer")
         U, y0 = 0.95, -0.30
         cells, bars = [], []
-        for s_, x in (("+", -0.75), ("-", 0.75)):
+        for s_, x in (("+", -1.25), ("-", 1.05)):
             cells.append(self.new(at_mid(tex(s_, 38, INK), x, y0 - 0.0 - 0.14 + 0.0)))
             bars.append(Slab(x - 0.3, x + 0.3, y0 + 0.08, y0 + 0.09, BLUE, fill=0.55))
-        one = [self.new(at_left(row(tex("1", 34, BLUE), label(W["bit"], 24, BLUE), buff=0.1), x + 0.42, y0 + 0.55)) for x in (-0.75, 0.75)]
+        one = [self.new(at_left(row(tex("1", 34, BLUE), label(W["bit"], 24, BLUE), buff=0.1), x + 0.42, y0 + 0.55)) for x in (-1.25, 1.05)]
         self.until_phrase("մեկական բիթ")
-        self.go(on(*cells, *bars, *one), {b.y1: y0 + 0.08 + U for b in bars}, t=0.9)
+        self.go(off(*self.asked), on(*cells, *bars, *one), {b.y1: y0 + 0.08 + U for b in bars}, t=0.9)
         self.until_phrase("ուղիղը հորիզոնական է")
         st.set(s0=1.0, sl=0.0, lift=0.75, linea=1)
         st.touch_q = 0.5
@@ -1287,7 +1319,7 @@ class TypicalNarrated(TypicalBase):
         self.until_phrase("գագաթում")
         self.go({k.touch: 1.0, k.lit5: 1.0}, self.ripple(st.at(0.5, 1.0), INK, 0.9), t=1.1)
         self.until_phrase("Էնտրոպիան էլ է մեկ բիթ")
-        same = self.new(at_mid(parts(("s(q)", BLUE), ("=1=", INK), ("H", ORANGE), size=44), 0.2, 2.45))
+        same = self.new(at_mid(parts(("s(q)", BLUE), ("=1=", INK), ("H", ORANGE), size=48), 0.2, 2.85))
         self.go(on(same), off(*cells, *bars, *one), t=0.7)
         self.until_phrase("բոլոր հաշվետվությունները տիպական են")
         mid = X0 + WIDE / 2
@@ -1338,7 +1370,7 @@ class TypicalNarrated(TypicalBase):
             pitch = 8.8 / max(m, 12)
             x = -4.4 + pitch * (np.arange(m) + 0.5)
             w = pitch * 0.28
-            s["row"].put(strokes(np.stack([x - w, 0 * x + 0.35], 1), np.stack([x + w, 0 * x + 0.35], 1)), stroke=(RED, 3.4, v.a * v.pale))
+            s["row"].put(strokes(np.stack([x - w, 0 * x + 0.35], 1), np.stack([x + w, 0 * x + 0.35], 1)), stroke=(RED, 5.0, v.a * v.pale))
         many = Drawn(draw, shapes=("row",), count=12.0, pale=1.0)
         self.go(on(many), t=0.5)
         self.go({many.k.count: 110.0, many.k.pale: 0.35}, t=2.6, rate=ease_in_out_sine)

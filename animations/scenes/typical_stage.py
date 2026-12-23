@@ -130,6 +130,17 @@ def strokes(a, b):
     return np.stack([a, a + (b - a) / 3, a + 2 * (b - a) / 3, b], axis=1).reshape(-1, 3)
 
 
+def turned(cx, cy, angle, half_long, half_wide):
+    """Rectangles standing on end (angle 0) or lying down (angle pi / 2), as separate closed subpaths."""
+    cx, cy, angle, hl, hw = np.broadcast_arrays(*(np.atleast_1d(np.asarray(v, float)) for v in (cx, cy, angle, half_long, half_wide)))
+    d, e = np.stack([np.sin(angle), np.cos(angle)], 1), np.stack([np.cos(angle), -np.sin(angle)], 1)
+    c = np.stack([cx, cy], 1)
+    q = np.stack([c + s1 * d * hl[:, None] + s2 * e * hw[:, None] for s1, s2 in ((-1, -1), (-1, 1), (1, 1), (1, -1), (-1, -1))], axis=1)
+    q = np.concatenate([q, np.zeros((*q.shape[:2], 1))], axis=2)
+    a, b = q[:, :-1], q[:, 1:]
+    return np.stack([a, a + (b - a) / 3, a + 2 * (b - a) / 3, b], axis=2).reshape(-1, 3)
+
+
 def upright(x, y0, y1):
     """Vertical segments."""
     x, y0, y1 = np.broadcast_arrays(*(np.atleast_1d(np.asarray(v, float)) for v in (x, y0, y1)))
@@ -353,6 +364,7 @@ class Stage:
         self.s, self.order = {}, []
         self.touch_q = P
         self.lens_q, self.lens_at, self.lens_w0, self.lens_bit = P, (4.35, 2.62), 0.05, 95.0
+        self.lens_source = True                               # the small frame round the place the lens comes from
         self.small = Glyphs.of(28)
 
         def shapes(*names, kind=Shape):
@@ -458,7 +470,7 @@ class Stage:
         shown = []
         for q, (plain, lit) in self.marks.items():
             place = float(x(q))
-            on_axis = clip01((X0 + WIDE + 0.12 - place) / 0.25)
+            on_axis = clip01((X0 + WIDE + 0.30 - place) / 0.25)
             extra = {0.2: v.t2, 0.3: v.t3}.get(q, 1.0)
             glow = {0.0: v.lit0, 0.1: v.lit1, 0.5: v.lit5}.get(q, 0.0)
             o = float(a * on_axis * extra)
@@ -471,7 +483,11 @@ class Stage:
         next_mark = 0.5 if self.Q > 0.6 else 0.2
         after = 1.0 if self.Q > 0.6 else min(0.3, self.Q)
         name_x = (x(next_mark) + x(after)) / 2 if self.Q > 0.6 else (x(0.1) + min(x(0.2), right)) / 2
-        self.axis_name.move_to([float(name_x), BASE - 0.36, 0]).set_opacity(a * v.name * mix(1.0, quiet, 0.6))
+        if self.Q > 0.21:
+            low = 0.0 if self.Q > 0.6 else 0.45
+        else:
+            low = 0.0
+        self.axis_name.move_to([float(name_x), BASE - 0.36 - low, 0]).set_opacity(a * v.name * mix(1.0, quiet, 0.6))
 
         # the scale of the bells stretches with them, its marks move along
         a = A * v.scale * quiet
@@ -488,7 +504,7 @@ class Stage:
                 tenth = value * 10 % 1 < 1e-9
                 if v.strip < 0.5:                             # tall picture: whole steps, finer ones when there is room
                     room = unit * (0.1 if tenth else 0.05 if value == 0.05 else 0.01)
-                    o = clip01((room - 0.70) / 0.30) * (1 - 2 * v.strip)
+                    o = clip01((room - 0.70 * v.tall) / 0.30) * (1 - 2 * v.strip)
                 else:                                         # low strip: one mark near the peak
                     o = clip01((y / PEAK2 - 0.58) / 0.15) * (2 * v.strip - 1) * (value in (0.4, 0.1, 0.04))
                 o *= clip01((top + 0.05 - y) / 0.25)
@@ -571,7 +587,7 @@ class Stage:
         else:
             s["dots"].clear()
         # zones on the axis: where most of the possible reports are, where what we get is
-        for name, a, q0, q1, color, top in (("zorg", v.zorg, 0.401, 0.599, ORANGE, 0.72 * PEAK1), ("zink", v.zink, P - EPS_Q, P + EPS_Q, INK, PEAK1 + 0.25)):
+        for name, a, q0, q1, color, top in (("zorg", v.zorg, 0.401, 0.599, ORANGE, 0.655 * PEAK1), ("zink", v.zink, P - EPS_Q, P + EPS_Q, INK, PEAK1 + 0.25)):
             s[name].put(boxes(x(q0), x(q1), BASE, BASE + top * mix(0.2, 1.0, a)), fill=(color, 0.13 * a * A))
         self.s["red_axis"].put(X0, BASE, 0.075, RED, v.reddot * A, glow=0.0)
         # the numbers of one fixed length, given out from the left: everything up to `cover` positives has one
@@ -722,7 +738,7 @@ class Stage:
         half = mix(small, np.array([LENS_W, LENS_H]), g)
         square = np.array([[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]])
         s["lens_box"].put(corners(square * half + c), fill=(BG, 0.97 * float(soft((g - 0.55) / 0.45)) * a), stroke=(INK, 1.8, 0.8 * a))
-        s["lens_ray"].put(corners(square * small + c0), stroke=(INK, 1.4, 0.55 * a))
+        s["lens_ray"].put(corners(square * small + c0), stroke=(INK, 1.4, 0.55 * a * self.lens_source))
         vs = np.exp(mix(np.log(v.bit * half[0] / small[0]), np.log(self.lens_bit), v.lwide))       # one bit in the lens
         level = mix(0.0, 0.5, v.lflat) * half[1]
         qs = np.linspace(qc - w0, qc + w0, 161)
