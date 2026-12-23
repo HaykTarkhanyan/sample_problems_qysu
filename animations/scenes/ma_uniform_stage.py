@@ -19,14 +19,18 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from manim import (  # noqa: E402
-    RIGHT, CapStyleType, Circle, ManimColor, MathTex, RoundedRectangle, ValueTracker, VGroup, VMobject, config, linear, logger, smooth,
+    RIGHT, TAU, Arc, CapStyleType, Circle, Create, FadeOut, ManimColor, MathTex, RoundedRectangle, ValueTracker, VGroup, VMobject, config, linear, logger, smooth,
     squish_rate_func,
 )
 from manim.utils.rate_functions import ease_in_out_sine, ease_out_sine  # noqa: E402,F401
 
+from _discrete import pause_icon  # noqa: E402
 from _la3d import Glyphs, Pool, whole_frames  # noqa: E402
-from _template import BG, BLUE, INK, MUTED, ORANGE, RED, HouseScene, label  # noqa: E402,F401
+from _template import BG, BLUE, INK, MUTED, ORANGE, RED, HouseScene, fit, label  # noqa: E402,F401
 from narration import NarratedScene  # noqa: E402
+
+
+RING_X, RING_Y, RING_SIGN = 2.45, -2.1, 3.7                # the pause sign: left end, height, width; the ring follows it
 
 
 def mix(a, b, u):
@@ -734,26 +738,18 @@ class UniformBase(NarratedScene, HouseScene):
         if hold:
             self.wait(hold)
 
-    def think(self, words, seconds, at=(-6.25, -3.42)):
-        """The pause: sign, words and a ring that fills in `seconds`, always at the same place."""
-        x, y = at
-        bars = VMobject(stroke_width=0, fill_color=INK, fill_opacity=0.9)
-        bars.points = boxes([x - 0.11, x + 0.04], [x - 0.04, x + 0.11], y - 0.13, y + 0.13)
-        text = label(words, 26, INK)
-        text.move_to([x + 0.55 + text.width / 2, y, 0])
-        sign = self.new(bars, text)
-
-        def draw(s, v):
-            t = np.linspace(np.pi / 2, np.pi / 2 - 2 * np.pi, 121)
-            full = np.stack([x + 0.31 * np.cos(t), y + 0.31 * np.sin(t)], 1)
-            s["back"].put(corners(full), stroke=(MUTED, 3, 0.45 * v.a))
-            k = max(2, int(round(1 + 120 * v.u)))
-            s["ring"].put(corners(full[:k]) if v.u > 0.002 else NOTHING, INK, 4.5, v.a, glow=0.4)
-        ring = Drawn(draw, shapes=("back",), glows=("ring",), u=0.0)
-        self.go(on(sign, ring), t=0.5)
+    def think(self, words, seconds):
+        """The pause: sign, words and a ring that fills, as in `task_ask` of scenes/skew_lines_narrated.py; the same look and the same
+        spot in all five videos of the series (right half, y = -2.1)."""
+        sign = self.new(VGroup(pause_icon(INK), label(words, 26, INK)).arrange(RIGHT, buff=0.25))
+        fit(sign, RING_SIGN)
+        sign.move_to([RING_X + sign.width / 2, RING_Y, 0])
+        self.go(on(sign), t=0.5)
         self.finish_beat()
-        self.go({ring.k.u: 1.0}, t=seconds, rate=linear)
-        return sign, ring
+        ring = Arc(radius=0.28, start_angle=TAU / 4, angle=-TAU, color=INK, stroke_width=7).move_to([RING_X + RING_SIGN + 0.45, RING_Y, 0])
+        self.play(Create(ring, rate_func=linear), run_time=whole_frames(seconds))
+        self.play(FadeOut(ring), run_time=whole_frames(0.3))
+        return (sign,)
 
 
 __all__ = [n for n in dir() if not n.startswith("__")]
