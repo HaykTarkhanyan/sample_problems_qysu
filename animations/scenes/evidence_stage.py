@@ -569,13 +569,13 @@ class Picture:
             for q, v, hit in ((A, k["a"], k["bump_a"]), (B, k["b"], k["bump_b"])):
                 out += spark(dot(q), BLUE, v, r=0.095 * (1 + 0.4 * hit), glow=1.0 + 0.6 * hit)
         now = self.scene.renderer.time
-        for t0, where, color, size in self.rings:
+        for t0, where, color, wide in self.rings:                    # not `size`: that is the weight of the lines
             x = now - t0
             if 0 < x < 1.6:
                 for delay in (0.0, 0.22):
                     y = (x - delay) / 1.3
                     if 0 < y < 1:
-                        out.append(circle(where(), 0.12 + size * (1 - (1 - y) ** 3), 3 * (1 - y), color, 0.7 * (1 - y) ** 1.5))
+                        out.append(circle(where(), 0.12 + wide * (1 - (1 - y) ** 3), 3 * (1 - y), color, 0.7 * (1 - y) ** 1.5))
         if k["old"] > 0.004:
             hit = k["bump_old"]
             out += spark(dot(X0), INK, k["old"], r=0.1 * (1 + 0.35 * hit), glow=min(1.0, 0.75 + 0.6 * hit))
@@ -697,8 +697,8 @@ class Panel(Pool):
         redo(self)
         scene.add(self)
 
-    def show(self, *rows, v=1.0):
-        return [self.rows[i].animate.set_value(v) for i in rows]
+    def show(self, *rows, v=1.0, **kw):
+        return [self.rows[i].animate(**kw).set_value(v) for i in rows]
 
     def hide(self):
         return [r.animate.set_value(0.0) for r in self.rows]
