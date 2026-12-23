@@ -143,6 +143,25 @@ all-negative report in `average` (RED level on screen); "sixty-nine bits" in `ga
 If it must be shorter still: the sentence about exactly a hundred positives in `band` (on screen anyway), then "and nothing is
 lost" in `code`.
 
+## What the build does differently
+
+`animations/scenes/typical_narrated.py` (one method per beat, all Armenian words in the table `W` at its top) with the big picture
+in `typical_stage.py`. The voice is as above; these things on screen are not as in the table:
+
+- `hook`: the number is written out in full, all 45 zeros, not with dots.
+- `ladder`: the probability of one report stands as a product, `10 · 0,1 · 0,9^9 ≈ 0,3874`, not as a rounded decimal (120 times
+  0,0005 is not 0,0574 for somebody who checks). Beside the columns all 10, 45 and 120 reports are listed as rows of dots.
+- `ask`: shorter words on the card.
+- `part`: the outline is a smooth curve between the stops, no columns at all, so no comb and no column at an impossible share.
+- `roof`: 100 patients come back with a reason on screen, "100 patients, so that the points can be seen".
+- `band` to `typical`: the picture comes closer, the shares 0 to 0,25 fill the axis. The bell narrows from n = 100 to n = 1000 at full
+  height, both percentages stay beside it as a small table.
+- `few`: the thousand bits are shown as one bit for each result, + is 1 and − is 0.
+- `code`: a few rows of the numbered list; the bound for the average per patient is a bar whose parts shrink.
+- `not_fewer`: the `2^400` numbers are ORANGE, because they are a "how many"; the jar empties at the true rate, so almost all of them
+  go to the last few numbers of positives before 81.
+- `takeaway`: a card of five lines with small pictures; the big picture is not on the screen.
+
 ## Notes for the build
 
 - **n = 30 is left out.** The brief names 10, 30, 100, 1000. The scene refines one grid of shares, 10, 20, 100, 200, 1000: old
