@@ -24,9 +24,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from manim import DOWN, LEFT, RIGHT, MathTex, ValueTracker, VGroup, config, linear  # noqa: E402
 
-from _la3d import Glyphs, HouseScene, Pool, SpaceMixin, View, label, number_text  # noqa: E402
+from _la3d import Glyphs, HouseScene, Pool, SpaceMixin, View, label  # noqa: E402
 from evidence_stage import (  # noqa: E402
-    BIT, BLUE, INK, MUTED, ORANGE, RED, ROUND, SIDE, Dome, InkPool, circle, disc, entropy, glowing, ground, lift, normals, polygon,
+    BIT, BLUE, INK, MUTED, ORANGE, RED, SIDE, Dome, InkPool, circle, disc, entropy, glowing, ground, lift, normals, polygon,
     ramp, section, smooth, spark, stroke, track,
 )
 
