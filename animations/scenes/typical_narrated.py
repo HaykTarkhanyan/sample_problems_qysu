@@ -873,7 +873,7 @@ class TypicalNarrated(TypicalBase):
         cap = self.caption(W["touches"])
         self.go({k.touch: 1.0, k.lit1: 1.0}, on(cap), self.ripple(at, INK, 0.95), t=1.3)
         self.until_phrase("նույն բարձրությունը")
-        same = self.new(at_left(parts((r"s(0{,}1)", BLUE), ("=", INK), (r"h(0{,}1)", ORANGE), (r"=H\approx 0{,}469", INK), size=38), -1.55, 0.78))
+        same = self.new(at_left(parts((r"s(0{,}1)", BLUE), ("=", INK), (r"h(0{,}1)", ORANGE), (r"=H\approx 0{,}469", INK), size=38), -2.30, 0.78))
         self.go(on(same), t=0.7)
         self.until_phrase("նույն թեքությունը")
         d = np.array([WIDE, BIT * SLOPE])
@@ -882,8 +882,8 @@ class TypicalNarrated(TypicalBase):
         def draw(s, v):
             s["line"].put(corners([at[:2] - d * 1.25 * v.u, at[:2] + d * 1.25 * v.u]), INK, 5.0, v.a, glow=0.9)
         common = Drawn(draw, glows=("line",), u=0.05)
-        slopes = self.new(at_left(parts(("s'(q)", BLUE), (r"=\log_2 9", INK), size=38), -1.55, 0.05))
-        slope_h = self.new(at_left(parts((r"h'(0{,}1)", ORANGE), (r"=\log_2\tfrac{0{,}9}{0{,}1}=\log_2 9", INK), size=36), 0.95, 0.05))
+        slopes = self.new(at_left(parts(("s'(q)", BLUE), (r"=\log_2 9", INK), size=38), -2.30, 0.05))
+        slope_h = self.new(at_left(parts((r"h'(0{,}1)", ORANGE), (r"=\log_2\tfrac{0{,}9}{0{,}1}=\log_2 9", INK), size=38), 0.20, 0.05))
         self.go(on(common, slopes, slope_h), {common.k.u: 1.0}, t=0.9)
         self.until_phrase("Իսկ կորն ամենուր")
         st.lens_q, st.lens_at, st.lens_w0, st.lens_bit = P, (4.35, 2.72), 0.05, 95.0
@@ -922,7 +922,7 @@ class TypicalNarrated(TypicalBase):
         self.until_phrase("ցանկացած լայնության շերտ")
         st.set(bandw=0.015, bandy=2.75, banda=1)
         self.go({k.band: 1.0}, t=0.9)
-        self.go({k.bandw: 0.042}, t=0.8)
+        self.go({k.bandw: 0.037}, t=0.8)
         self.go({k.bandw: EPS_Q}, t=0.7)
         edges = self.new(at_mid(tex(r"0{,}1\pm 0{,}0315", 30), st.qx(P), 3.02))
         self.go(on(edges), t=0.4)
