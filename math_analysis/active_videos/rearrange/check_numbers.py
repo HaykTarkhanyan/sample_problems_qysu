@@ -141,6 +141,8 @@ def steering():
             last = abs(walk[i][0])
         ok &= last is None or abs(walk[i][1] - F(3, 2)) <= last
     check("overshoot", "from step 3 on the distance to 1,5 is at most the last step that crossed it (400 steps, exact)", ok and crossed[0] == 2)
+    inside = [F(7, 5) < v < F(8, 5) for _, v in walk]
+    check("run", "from step 23 on every position lies between 1,4 and 1,6, at step 22 not yet", all(inside[22:]) and not inside[21])
     check("overshoot", "step 9: 1/15 > A'_9 - 3/2 > 0; step 10 is 1/4 long", F(1, 15) > s[8] - F(3, 2) > 0 and WALK[9][0] == F(-1, 4))
 
     zero = steer(F(0), odd, even, 400)
@@ -241,7 +243,7 @@ DECIMALS = {
     "dirichlet": "1,23 0,41 0,82",
 }
 # marks on the axis, not results; 1,5 is the wanted number
-PLACES = {"run": {"1,4", "1,5", "1,6"}, "overshoot": {"1,5"}, "task_answer": {"1,5"}}
+PLACES = {"run": {"1,4", "1,5", "1,6"}, "overshoot": {"1,5"}, "task_ask": {"1,5"}, "task_answer": {"1,5"}}
 
 
 def values():
@@ -297,7 +299,7 @@ MOVES = [
     ("run", "Եվս չորս քայլ աջ", "նորից անցանք", 1.6),                # four even steps
     ("run", "Հինգ քայլ աջ", "Նայեք՝ կետը", 2.1),                    # six even steps
     ("run", "Նայեք՝ կետը", None, 10),                               # closer, then 44 steps, quicker and quicker
-    ("overshoot", "Հետո հետ է դառնում", "քայլերը ձգտում են զրոյի", 3),
+    ("overshoot", "Հետո շրջվում է","քայլերը ձգտում են զրոյի", 3),
     ("riemann", "զրոյի դեպքում", None, 8),                          # three rounds of one plus, four minus
     ("slip_ask", "Երեք քայլ", "Որքա՞ն է մնացել", 1.5),
     ("slip_answer", "մեկից այլևս չի անցնի", "հաջորդ բացասականի հերթը", 1.5),
