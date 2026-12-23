@@ -30,8 +30,10 @@ from evidence_stage import (  # noqa: E402
     ramp, section, smooth, spark, stroke, track,
 )
 
-# soft glows on a dark ground show blocks and a pulse at every key frame with manim's default (x264, crf 23)
-config.video_encoder_options = {**config.video_encoder_options, "crf": "13", "aq-mode": "3"}
+# soft glows on a dark ground show blocks with manim's default (x264, crf 23), and every play starts with a key frame: with
+# crf 13 still words change there by up to 38 of 255 levels, with the same quality for all frame types by 4 (measured)
+config.video_encoder_options = {**config.video_encoder_options, "crf": "10", "aq-mode": "3",
+                                "x264-params": "ipratio=1.0:pbratio=1.0"}
 
 # ---------------------------------------------------------------- the data
 P0 = 1 / 6                                                           # the old probability of guilt
