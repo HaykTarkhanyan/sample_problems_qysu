@@ -236,7 +236,7 @@ check("why", "-t log2 t is strictly concave: second derivative -1/(t ln 2) < 0, 
       "-t · log2 t", "H(X) = -p1 · log2 p1 - ... - pn · log2 pn")
 check("why", "p = Σ w q and H(X) ≥ Σ w H(q) = H(X|Y), for six and for three suspects",
       all(sum(wy[y] * (jj[x, y] / wy[y]) for y in wy) == pp[x] for jj, pp, wy in (six, three) for x in pp) and HX_Y < HX and H3_Y < H3,
-      "w_y = P(y) > 0", "p = Σ w_y · q_y", "H(X) ≥ Σ w_y · H(q_y) = H(X|Y)")
+      "w_y = P(y) > 0", "p", "q_A", "q_B", "p = Σ w_y · q_y", "H(X) ≥ Σ w_y · H(q_y) = H(X|Y)")
 check("takeaway", "the formulas of `gap` and `why`, and the closed gap", HX_Y <= HX and H3_Y <= H3, "H(X|Y) ≤ H(X)",
       "I(X;Y) = H(X) - H(X|Y)", "I(X;Y) = 0")
 

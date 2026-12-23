@@ -686,8 +686,8 @@ class EvidenceNarrated(Film):
         L, R, u = -3.55, 3.55, 2.55                                     # heights: probability 1 is u high
         q1, q2 = label(W["guilty?"], 30).move_to([L, 0.75, 0]), label(W["who?"], 30).move_to([R, 0.75, 0])
         lines = [Line([m - 2.45, -1.35, 0], [m + 2.45, -1.35, 0], color=MUTED, stroke_width=2.6) for m in (L, R)]
-        two_ = [box(L - 0.75, 0.62, 5 / 6 * u * 0.62, INK, 0.18), box(L + 0.75, 0.62, 1 / 6 * u * 0.62, INK, 0.18)]
-        names = [label(W["not"], 22, MUTED).move_to([L - 0.85, -1.65, 0]), label(W["is"], 22, MUTED).move_to([L + 0.85, -1.65, 0])]
+        two_ = [box(L - 1.0, 0.62, 5 / 6 * u * 0.62, INK, 0.18), box(L + 1.0, 0.62, 1 / 6 * u * 0.62, INK, 0.18)]
+        names = [label(W["not"], 22, MUTED).move_to([L - 1.0, -1.65, 0]), label(W["is"], 22, MUTED).move_to([L + 1.0, -1.65, 0])]
         self.play(FadeIn(q1), FadeIn(lines[0]), *[FadeIn(m) for m in (*two_, *names)], run_time=0.5)
         self.until_phrase("երեք հոգի դուրս մնացին")
         self.play(*[m.animate.look(0) for m in people[3:]], *two_[0].to(hi=2 / 3 * u * 0.62), *two_[1].to(hi=1 / 3 * u * 0.62), run_time=1.0)
@@ -841,7 +841,7 @@ class EvidenceNarrated(Film):
         self.beat("column")
         p = self.p
         p.set(gap=0)
-        t = self.t_work = Joint(-5.95, 1.95, 1.85, 1.2, 0.6, size=44)
+        t = self.t_work = Joint(-5.95, 1.95, 1.9, 1.2, 0.6, size=44, head=22)
         ch = self.ch = Chart(1.45, -1.95, 2.45)
         self.axis = ch.axis(self, 6.75)
         self.play(*self.clear(), *self.say_slot(None), *p.to(all=0), *self.panel.hide(), *self.furniture("0", "1", "one", "1/6", show=False), run_time=0.6)
@@ -1035,14 +1035,15 @@ class EvidenceNarrated(Film):
         self.play(*self.clear(), *[n.hide() for n in self.names], *self.say_slot(None), run_time=0.9)
         p.set(all=0, side=0, bits=0, drawn=0, old=0, stem=0, a=0, b=0, seg=0, mean=0, gap=0, level=0, disc=0, prop=0, beam=0, thin=0, warm=1, floor=1)
         p.view.jump(phi=0, theta=-90, zoom=0.66, persp=0, x=-2.95, y=-0.55)
-        self.until_phrase("նոր դեպք")
         mid, bx = 4.75, (3.3, 4.75, 6.2)
         case = words(W["new_case"], 30, left=False).move_to([mid, 3.15, 0])
         # the three stand where the corners of the triangle will be
         corners = [p.dot(ground(c)) for c in np.eye(3)]
         spots = (corners[0] + [0.55, -0.1, 0], corners[1] + [-0.55, -0.1, 0], corners[2] + [0.8, -0.1, 0])
-        figures = [Person(i + 1, h=1.1).move_to(s) for i, s in enumerate(spots)]
-        self.play(FadeIn(case, shift=UP * 0.1), LaggedStart(*[FadeIn(m, shift=UP * 0.1) for m in figures], lag_ratio=0.2), run_time=1.0)
+        figures = [Person(i + 1, h=1.1).move_to(s).look(0.12) for i, s in enumerate(spots)]
+        self.play(*[FadeIn(m) for m in figures], run_time=0.8)
+        self.until_phrase("նոր դեպք")
+        self.play(FadeIn(case, shift=UP * 0.1), LaggedStart(*[m.animate.look(1) for m in figures], lag_ratio=0.2), run_time=1.0)
         self.until_phrase("ո՞վ է մեղավորը")
         who = label(W["who?"], 30).move_to([mid, 2.3, 0])
         self.play(FadeIn(who, shift=UP * 0.08), run_time=0.6)
@@ -1078,7 +1079,7 @@ class EvidenceNarrated(Film):
         self.until_phrase("Գագաթում մեղավորը")
         c1 = tex("(1,0,0)", 36).move_to(corners[0] + [-0.35, -0.85, 0])
         whole = tex("d_1=d", 34).move_to(d[0])                            # at the corner the distance is the whole height
-        whole.add_updater(lambda m: m.move_to((p.dot(ground(dist())) + p.dot(ground(Picture.foot_of(dist(), 0)))) / 2 + [0.0, 0.32, 0]))
+        whole.add_updater(lambda m: m.move_to((p.dot(ground(dist())) + p.dot(ground(Picture.foot_of(dist(), 0)))) / 2 + [0.42, 0.34, 0]))
         self.play(*[k.animate.set_value(v) for k, v in zip(q, (1.0, 0.0, 0.0))], FadeOut(d[0]), FadeIn(whole), FadeIn(c1), run_time=0.9)
         self.until_phrase("մեջտեղում")
         whole.clear_updaters()
@@ -1118,7 +1119,7 @@ class EvidenceNarrated(Film):
         self.until_phrase("Ամենաբարձր կետը")
         top = Tag(self, tex(r"\log_2 3\approx 1{,}58", 42), lambda: p.dot(lift(TOP)) + np.array([2.6, 0.12, 0]))
         self.play(*p.to(tall=1), run_time=0.9)
-        p.flash(lambda: p.dot(lift(TOP)))
+        p.flash(lambda: p.dot(lift(TOP)), size=0.55)                      # the frame ends 0.9 above it
         self.play(top.show(), run_time=0.7)
         self.finish_beat()
         self.top = top
@@ -1223,7 +1224,10 @@ class EvidenceNarrated(Film):
         self.until_phrase("հին բաշխումը")
         mix = VGroup(tex(r"p=\textstyle\sum w_y\,q_y", 48), tex("w_y=P(y)>0", 34, MUTED)).arrange(RIGHT, buff=0.7).move_to([cx, 0.75, 0])
         self.play(*[FadeOut(m) for m in (axes, ticks, graph, name, chord, *dots, word)], run_time=0.4)
-        self.play(FadeIn(mix, shift=UP * 0.08), *p.to(bump_old=1, bump_a=1, bump_b=1), run_time=0.8)
+        # which point is which distribution: the letters of the formula stand on the dome
+        self.who = [Tag(self, tex(s, 38, c), (lambda k=k, d=d: p.spot(k) + np.array([*d, 0])))
+                    for s, c, k, d in (("p", INK, "old", (0.34, 0.08)), ("q_A", BLUE, "a", (0.0, 0.46)), ("q_B", BLUE, "b", (0.46, 0.06)))]
+        self.play(FadeIn(mix, shift=UP * 0.08), *[t.show() for t in self.who], *p.to(bump_old=1, bump_a=1, bump_b=1), run_time=0.8)
         self.until_phrase("չի կարող մեծացնել")
         end = at(tex(r"H(X)\ \geq\ \textstyle\sum w_y\,H(q_y)=H(X\,|\,Y)", 48), cx, -0.75, 7.4)
         self.play(FadeIn(end, shift=UP * 0.08), *p.to(bump_a=0, bump_b=0, bump_mean=1), run_time=0.9)
@@ -1237,7 +1241,7 @@ class EvidenceNarrated(Film):
         ys, x0, z = (2.25, 0.15, -2.0), -6.05, 0.29
         frame = panel_box(13.3, 6.75).move_to([0, 0.1, 0])
         self.allow_overlap(frame)
-        self.play(*self.clear(), *p.to(all=0), FadeIn(frame), run_time=0.4)
+        self.play(*self.clear(), *[t.hide() for t in self.who], *p.to(all=0), FadeIn(frame), run_time=0.4)
         minis = []
         for y in ys:
             m = Picture(self, pool=330, weight=0.62, zoom=z, x=x0 + SIDE * z / 2, y=y - 0.62)
@@ -1264,7 +1268,8 @@ class EvidenceNarrated(Film):
         self.until_phrase("ցույց է տալիս փոխադարձ ինֆորմացիան")
         self.play(*m3.to(all=1), rows[2].animate.set_opacity(1), f3.animate.set_opacity(1), run_time=0.7)
         self.until_phrase("անկախ են", lead=1.4)
-        nil = VGroup(tex("I(X;Y)=0", 40, RED), words(W["independent"], 27, left=False)).arrange(DOWN, buff=0.2).move_to([5.45, ys[2] - 0.05, 0])
+        nil = VGroup(tex("I(X;Y)=0", 40, RED), words(W["independent"], 27, left=False)).arrange(DOWN, buff=0.2)
+        at(nil, 5.36, ys[2] - 0.05, 2.0)
         self.play(*m3.go(a=1 / 6, b=1 / 6), run_time=1.2)
         self.play(*m3.to(seg=0, mean=0, a=0, b=0), FadeIn(nil, shift=UP * 0.08), run_time=0.6)
         self.finish_beat()
@@ -1329,17 +1334,17 @@ class EvidenceNarrated(Film):
         at(f3, RC, 0.72, 3.95)
         self.play(FadeIn(f3, shift=UP * 0.08), *p.to(bump_mean=1), run_time=0.8)
         self.until_phrase("Կարմիր հատվածի")
-        f4 = at(VGroup(tex(r"H(X)\approx 0{,}54", 40), tex(r"I(X;Y)\approx 0{,}29", 40, RED)).arrange(DOWN, buff=0.22), RC, -0.6)
+        f4 = at(VGroup(tex(r"H(X)\approx 0{,}54", 40), tex(r"I(X;Y)\approx 0{,}29", 40, RED)).arrange(DOWN, buff=0.2), RC, -0.5)
         self.play(*p.to(gap=1, bump_mean=0), run_time=1.0)
         self.play(FadeIn(f4, shift=UP * 0.08), run_time=0.6)
         self.finish_beat()
-        eight = VGroup(*[Person(k, h=0.72) for k in range(1, 9)]).arrange(RIGHT, buff=0.06).move_to([RC, -2.2, 0])
+        eight = VGroup(*[Person(k, h=0.72) for k in range(1, 9)]).arrange(RIGHT, buff=0.06).move_to([RC, -2.4, 0])
         fit(eight, 3.95)
-        over = VMobject(stroke_color=BLUE, stroke_width=4).set_points_as_corners(
-            [[eight[0].get_left()[0], -1.72, 0], [eight[0].get_left()[0], -1.62, 0], [eight[1].get_right()[0], -1.62, 0], [eight[1].get_right()[0], -1.72, 0]])
-        a = tex("A", 32, BLUE).move_to([eight[0].get_right()[0], -1.4, 0])
+        l, r, y = eight[0].get_left()[0], eight[1].get_right()[0], eight.get_top()[1] + 0.12
+        over = VMobject(stroke_color=BLUE, stroke_width=4).set_points_as_corners([[l, y, 0], [l, y + 0.1, 0], [r, y + 0.1, 0], [r, y, 0]])
+        a = tex("A", 32, BLUE).move_to([(l + r) / 2, y + 0.32, 0])
         word = VGroup(label(W["check"], 22), tex(r"\tfrac28=\tfrac14", 36)).arrange(RIGHT, buff=0.3)
-        at(word, RC, -2.95, 3.95)
+        at(word, RC, -3.15, 3.95)
         self.play(FadeIn(eight), FadeIn(word), run_time=0.6)
         self.play(Create(over), FadeIn(a), run_time=0.5)
         self.wait(1.9)
