@@ -26,7 +26,9 @@ PLAN = Path(__file__).with_name("PLAN.md")
 NARRATION = ROOT / "animations" / "narration" / "ma_taylor.hy.json"
 RATE = 710                                                                   # characters a minute, natural pauses included
 STOPS = {"hug_ask": 6, "sin_ask": 8, "degree_ask": 8, "slip_ask": 8, "task_ask": 8}      # seconds of thinking time
-HOLDS = {"sin_run": 4, "closing": 2}                                         # seconds without words
+HOLDS = {"sin_run": 4, "closing": 2, "factorial": 0.6, "sin_answer": 0.3, "lagrange": 0.4, "lagrange_sin": 1.6, "degree_answer": 0.3,
+         "shift": 0.5, "flat": 0.5, "task_answer": 0.3}                       # seconds without words, as in ma_taylor_narrated.py
+RING_GOES = 0.3                                                              # after every thinking time
 F, fac = sp.Rational, sp.factorial
 x = sp.symbols("x", real=True)
 log = logging.getLogger("check_numbers")
@@ -223,7 +225,7 @@ FORMULAS = {
     "factorial": "a_3=0 6=3·2·1 3! a_k=f^{(k)}(0)/k! P_n^{(k)}(0)=f^{(k)}(0) 0<=k<=n",
     "sin_ask": "P_3(x)=x+?·x^3 P_3(1)=?",
     "sin_answer": "P_3(1)=5/6 a_3=-1/3! P_3(x)=x-x^3/6 1-1=0 1-1/3=2/3",
-    "sin_run": "|r_1(x)|<0,1",
+    "sin_run": "|r_n(x)|<0,1",
     "lagrange": "r_n(x)=f^{(n+1)}(c)/(n+1)!x^{n+1} |f^{(n+1)}(t)|<=M |r_n(x)|<=M|x|^{n+1}/(n+1)!",
     "lagrange_sin": "M=1 P_3=P_4 r_3=r_4 |r_4(x)|<=|x|^5/5! 1/5!=1/120",
     "degree_ask": "|r_n(1)|<=1/(n+2)! 3!=6 5!=120 7!=5040 9!=362880 11!=39916800",
@@ -350,7 +352,7 @@ def stops_and_length(text):
         t += len(words) / RATE * 60
         if key in STOPS:
             check("stops", f"{key}: {t - last:.0f} s after the one before (at most 150)", t - last <= 150)
-            t += STOPS[key]
+            t += STOPS[key] + RING_GOES
             last = t
         t += HOLDS.get(key, 0)
     size = sum(map(len, text.values()))

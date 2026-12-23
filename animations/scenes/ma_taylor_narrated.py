@@ -39,7 +39,7 @@ W = {
     "peano": "Պեանո", "n_fixed": "$n$-ը ֆիքսված է",
     "peano_if": ("Թեորեմ 6.1՝ զրո կետում գոյություն ունեն", "մինչև $n$-րդ կարգի ածանցյալներ"),
     "remainder": "մնացորդային անդամ", "lagrange": "Լագրանժի տեսքը",
-    "lagrange_if": ("$0$-ի և $x$-ի շրջակայքում $f$-ն ունի", "մինչև $(n+1)$-րդ կարգի ածանցյալներ"),
+    "lagrange_if": ("$0$-ից $x$ հատվածը պարունակող", "շրջակայքում $f$-ն ունի մինչև", "$(n+1)$-րդ կարգի ածանցյալներ"),
     "there_is": "գոյություն ունի $c$",
     # the degree for a millionth
     "odd": "$n$-ը կենտ է", "factorials": "սինուսի ֆակտորիալները", "no_guarantee": "չի երաշխավորում",
@@ -305,7 +305,7 @@ class MaTaylorNarrated(TaylorBase):
         self.until_phrase("մյուսները՝ ոչ")
         gaps = f.gap(np.cos, a, 0.5), f.gap(np.cos, c, 0.5)
         self.go(on(numbers[0], numbers[2], *gaps), t=0.6)
-        self.finish_beat(hold=0.4)
+        self.finish_beat()
 
     def b_why(self):
         f = self.field
@@ -394,7 +394,7 @@ class MaTaylorNarrated(TaylorBase):
         whole = self.new(fit(tex(r"P_n(x)=f(0)+\frac{f'(0)}{1!}\,x+\dots+\frac{f^{(n)}(0)}{n!}\,x^n", 44, ORANGE), 12.0).move_to([0, 1.55, 0]))
         agree = self.new(tex(r"P_n^{(k)}(0)=f^{(k)}(0),\qquad 0\le k\le n", 42).move_to([0, 0.40, 0]))
         self.wipe(on(name, whole, agree), keep=(rule,), t=0.9)
-        self.finish_beat(hold=1.0)
+        self.finish_beat(hold=0.6)
 
     # ================================================================ what "hugs" means
 
@@ -436,7 +436,7 @@ class MaTaylorNarrated(TaylorBase):
         self.until_phrase("կոնկրետ իքսի")
         ask = self.new(col(tex(r"r_n(1)=\ ?", 50, RED), -2.05, dx=0.2))
         self.go(on(ask), t=0.6)
-        self.finish_beat(hold=0.3)
+        self.finish_beat()
 
     # ================================================================ the third degree of the sine
 
@@ -493,7 +493,7 @@ class MaTaylorNarrated(TaylorBase):
         self.go(on(wrong[1]), t=0.6)
         self.until_phrase("ոչ թե երեք ֆակտորիալի")
         self.open_lens(1.1)
-        self.finish_beat(hold=0.6)
+        self.finish_beat(hold=0.3)
 
     def open_lens(self, t):
         """The glass over 5/6: the gap to the sine can be seen, its size is not known yet."""
@@ -554,10 +554,10 @@ class MaTaylorNarrated(TaylorBase):
         self.go(on(self.dot_56, self.name_56), t=0.4)
         self.open_lens(1.0)
         self.until_phrase("մնացորդային անդամ")
-        rest = self.new(col(tex("r_n(x)=f(x)-P_n(x)", 42, RED), 2.20), col(label(W["remainder"], 25), 1.66))
+        rest = self.new(col(tex("r_n(x)=f(x)-P_n(x)", 42, RED), 2.25), col(label(W["remainder"], 25), 1.76))
         self.go(on(rest), t=0.6)
         self.until_phrase("Լագրանժի տեսքով")
-        cond = self.new(col(label(W["lagrange"], 25), 1.05), col(lines(W["lagrange_if"], 22, MUTED), 0.42))
+        cond = self.new(col(label(W["lagrange"], 25), 1.27), col(lines(W["lagrange_if"], 22, MUTED), 0.58))
         way = f.seg(lambda v: ((0, 0), (1, 0)), INK, 7.0, 0.4)
         self.go(on(cond), self.draw_in(way), t=0.8)
         self.until_phrase("հաջորդ անդամին")
@@ -581,7 +581,7 @@ class MaTaylorNarrated(TaylorBase):
         formula = col(tex(r"|r_n(x)|\le\frac{M\,|x|^{n+1}}{(n+1)!}", 42), -2.32, dx=0.2)
         bound = self.new(formula, around(formula, 0.14))
         self.go(on(bound), {way.k.lit: 0.2}, t=0.7)
-        self.finish_beat(hold=0.8)
+        self.finish_beat(hold=0.4)
 
     def b_lagrange_sin(self):
         f, row = self.field, self.row_sin
@@ -669,17 +669,17 @@ class MaTaylorNarrated(TaylorBase):
         self.go(on(bound), t=0.6)
         true = self.new(tex(r"\sin1\approx0{,}8414710", 32, BLUE).move_to([self.display[0], -2.93, 0]))
         self.go(on(true), t=0.6)
-        self.finish_beat(hold=0.6)
+        self.finish_beat(hold=0.3)
 
     # ================================================================ another start point
 
     def b_shift(self):
         f = self.field
         self.beat("shift")
+        self.until_phrase("սինուս երե՞քը")
         self.wipe(t=0.4)
         f.jump(SHIFT)
         self.start.k.x.set_value(0.0)
-        self.until_phrase("սինուս երե՞քը")
         three = f.dot(lambda v: (3, math.sin(3)), INK)
         self.go(on(*self.plot, self.ticks["shift"], self.wave, self.start), t=0.7)
         self.go(on(three), self.ripple(f.at(3, math.sin(3))), t=0.8)
@@ -705,7 +705,7 @@ class MaTaylorNarrated(TaylorBase):
         bound = self.new(col(tex(r"\frac{|3-\pi|^3}{3!}\approx0{,}0005", 42, RED), 1.55))
         near = self.new(col(tex(r"-(3-\pi)\approx0{,}1416", 38, ORANGE), -1.95), col(tex(r"\sin3\approx0{,}1411", 38, BLUE), -2.60))
         self.go({bound.op: win(1.0, 0.0, 0.5), near.op: win(1.0, 0.5, 1.0)}, t=1.1)
-        self.finish_beat(hold=0.8)
+        self.finish_beat(hold=0.5)
 
     # ================================================================ find the slip
 
@@ -790,7 +790,7 @@ class MaTaylorNarrated(TaylorBase):
         for i, (n, v) in enumerate(((5, r"1{,}75"), (10, r"-2{,}40"), (20, r"-96{,}83"))):
             rows.append(self.new(left_at(tex(f"n={n}:", 36, MUTED), COL, -1.62 - 0.52 * i), left_at(tex(v, 36, ORANGE), COL + 1.6, -1.62 - 0.52 * i)))
         self.go({m.op: win(1.0, 0.25 * i, 0.25 * i + 0.4) for i, m in enumerate(rows)}, t=1.2)
-        self.finish_beat(hold=0.4)
+        self.finish_beat()
 
     # ================================================================ all polynomials zero
 
@@ -824,7 +824,7 @@ class MaTaylorNarrated(TaylorBase):
         formula = col(tex(r"P_n(x)\to f(x)\iff r_n(x)\to0", 38), -2.12, dx=0.12)
         end = self.new(formula, around(formula, 0.14), col(words(W["x_fixed"], 22, MUTED), -2.76, dx=0.12))
         self.go(on(end), t=0.7)
-        self.finish_beat(hold=0.9)
+        self.finish_beat(hold=0.5)
 
     # ================================================================ the final task
 
@@ -895,7 +895,7 @@ class MaTaylorNarrated(TaylorBase):
         self.wait(0.8)
         true = self.new(left_at(tex(r"\cos\tfrac15\approx0{,}98007", 34, BLUE), x + 0.2, -2.62))
         self.go(on(true), t=0.6)
-        self.finish_beat(hold=0.5)
+        self.finish_beat(hold=0.3)
 
     # ================================================================ takeaway and the open question
 
