@@ -17,13 +17,13 @@ about 25 figures; the proofs of chapters 4 and 5 have almost none, chapters 7 an
 | A3 | Taylor's formula (4.6; 117-123) | polynomials of growing degree hug the graph | guesses the parabola, chooses the degree for a given error | **in work:** `taylor/` |
 | A4 | the integral, Darboux sums (5.2; 145-153) | columns from below and above close in | how many parts for 0,01; which functions never close | **in work:** `darboux/` |
 | A5 | limit in two variables (7.2-7.3; 194-208) | a ray turns, the surface rises and falls with it | chooses a path to the origin and computes the limit | **in work:** `two_vars/` |
-| A6 | derivative and differential (4.1, 4.2; 94-105) | zoom until the curve is straight | reads the slope from the zoom, finds where it fails | scripts without tasks exist |
+| A6 | derivative and differential (4.1, 4.2; 94-105) | zoom until the curve is straight | reads the slope from the zoom, finds where it fails | **next batch:** `zoom/` |
 | A7 | intermediate value theorem (3.2.1; 76-78) | halving closes in on the zero | makes four halvings by hand | script without tasks exists |
-| A8 | integral as a function of its upper end, Newton-Leibniz (5.5-5.6; 160-162) | the area sweeps and draws its own graph | sketches F from f before it appears | silent video exists |
-| A9 | rearranging a series (9.4.2; 290-292) | the sum is steered to any number | chooses the target and the first ten terms | silent video exists |
-| A10 | extremum in two variables (8.4.2; 251-254) | a cut turns round the point: up, up, down | finds the direction that goes down in x^2 + 3xy + y^2 | new |
+| A8 | integral as a function of its upper end, Newton-Leibniz (5.5-5.6; 160-162) | the area sweeps and draws its own graph | sketches F from f before it appears | **next batch:** `newton_leibniz/` |
+| A9 | rearranging a series (9.4.2; 290-292) | the sum is steered to any number | chooses the target and the first ten terms | **next batch:** `rearrange/` |
+| A10 | extremum in two variables (8.4.2; 251-254) | a cut turns round the point: up, up, down | finds the direction that goes down in x^2 + 3xy + y^2 | **next batch:** `saddle/` |
 | A11 | directional derivative, gradient (8.1.8; 234-235) | an arrow turns, the slope follows as a cosine | finds the direction of slope 0 | new |
-| A12 | length of a curve (6.3; 183-187) | a broken line against a staircase that stays at 2 | says which one is wrong and why | new |
+| A12 | length of a curve (6.3; 183-187) | a broken line against a staircase that stays at 2 | says which one is wrong and why | **next batch:** `length/` |
 | A13 | upper and lower limit (2.3.2; 51-52) | the sup of the tail comes down like a lid | reads both limits off three sequences | silent video exists |
 | A14 | Weierstrass theorems (3.2.3; 80-82) | the maximum escapes when a condition is dropped | builds a counterexample for each condition | script without tasks exists |
 
