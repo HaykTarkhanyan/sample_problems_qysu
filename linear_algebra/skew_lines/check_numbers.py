@@ -195,9 +195,9 @@ check("any", "from above is such a view", d2 - 2 * d1 == V(0, 0, 2), "d2 - 2 d1 
 check("takeaway", "the formula of the beats general and formula", same(abs((C - A).dot(n)) / n.norm(), gap),
       "d = |AC · n| / |n|", "n = d1 × d2")
 
-p, u, q, v, m = V(9, -2, 0), V(4, -3, 1), V(0, -7, 2), V(-2, 9, 2), V(-3, -2, 6)          # problem 91
+p, u, q, v, m = V(9, -2, 0), V(4, -3, 1), V(0, -7, 2), V(-2, 9, 2), V(-3, -2, 6)          # the task
 F1, F2 = p - 2 * u, q + v
-check("task_ask", "problem 91 as printed", (p, u, q, v) == (V(9, -2, 0), V(4, -3, 1), V(0, -7, 2), V(-2, 9, 2)),
+check("task_ask", "the task as printed", (p, u, q, v) == (V(9, -2, 0), V(4, -3, 1), V(0, -7, 2), V(-2, 9, 2)),
       "(9, -2, 0) + t(4, -3, 1)", "(0, -7, 2) + r(-2, 9, 2)")
 path = [eye(70, x) for x in range(200, 159, -5)]
 check("task_ask", "the camera path (phi 70, theta 200 to 160) stays far from every view that shows the distance",
@@ -212,7 +212,7 @@ check("task_answer", "the given points and the quotient", q - p == V(-9, -5, 2)
       "(-9, -5, 2) · m = 27 + 10 + 12 = 49", "49/7 = 7")
 check("task_answer", "the shortest segment goes from (1, 4, -2) to (-2, 2, 4)", F1 == V(1, 4, -2) and F2 == V(-2, 2, 4)
       and (F2 - F1).dot(u) == (F2 - F1).dot(v) == 0 and (F2 - F1).norm() == 7)
-p, u, q, v = V(-3, 6, 3), V(4, -3, 2), V(4, -1, -7), V(8, -3, 3)                          # problem 92
+p, u, q, v = V(-3, 6, 3), V(4, -3, 2), V(4, -1, -7), V(8, -3, 3)                          # the closing question
 m = u.cross(v)
 check("question", "production note, never shown or said: 13, one direction (0, -3, 1)",
       abs((q - p).dot(m)) / m.norm() == 13 and 2 * u - v == V(0, -3, 1) and gap_seen(p, u, q, v, V(0, -3, 1)) == 13,

@@ -16,8 +16,7 @@ anchor phrases and the length. Exact coordinates and sizes are decided in the bu
 5. find a direction of view that shows this distance.
 
 **Source:** V. Mikaelian, *Linear Algebra, Theory and Algorithms*, exercise E.2.13 part 2 (with the parametrizations of
-part 1), page 37; `system` is the way of the book's hint (solution on pages 435-436). Problems 87, 91 and 92 are from a second
-problem book, printed page 45. **Its author and title are still missing (owner).**
+part 1), page 37; `system` is the way of the book's hint (solution on pages 435-436).
 
 ## Colours and signs
 
@@ -60,7 +59,7 @@ Phrases in « » are anchors, copied from the Armenian text of the beat. W1, W2,
 | key | narration (English, complete) | on screen | numbers shown |
 |-----|-------------------------------|-----------|---------------|
 | `hook` | Look at these two lines. From the front they seem to meet. Now let us slowly go round them. These are two different points; from the front one was just behind the other. They are three apart. And from above the lines seem parallel. But they neither meet nor are they parallel: such lines are called skew. Which is the shortest segment that joins them, and from which side do you have to look to see it in its true length? | The test shot, stopped at 23.6 s, before the shortest segment appears.<br>1. «Նայեք այս երկու ուղղին» both lines are drawn upwards, their heads level.<br>2. «թվում է, թե դրանք հատվում են» the heads meet, the crossing lights up; W1.<br>3. «դանդաղ պտտվենք» the camera starts, FRONT to SIDE.<br>4. «երկու տարբեր կետ» the two lights, one in each colour, are apart.<br>5. «հեռավորությունը երեք է» `3` on the dashed segment.<br>6. «վերևից» the rise to ABOVE.<br>7. «զուգահեռ են թվում» W2.<br>8. «կոչվում են խաչվող» the title W3, the word for "skew" lit up.<br>9. «ամենակարճ հատվածը» a pale segment with a question mark slides between the lines.<br>10. «ո՞ր կողմից» the eye sign circles the lines once. | `3` |
-| `data` | Here are the lines in coordinates. The blue one goes through the points A and B, its direction vector is one, one, two. We add it t times to the point A. The orange one goes through C and D, its direction vector is two, two, six. We add it r times to the point C. | The picture on the left, formulas on the right, the credit W18 small at the bottom.<br>1. «Կապույտն անցնում է» `A = (1, 3, 1)`, `B = (2, 4, 3)` on the blue line and on the right.<br>2. «մեկ, մեկ, երկուսն է» the blue arrow from A to B, `d1 = (1, 1, 2)`.<br>3. «Ա կետին» a point runs from A along the blue line; `A + t d1 = (1 + t, 3 + t, 1 + 2t)`, the left side first.<br>4. «Նարնջագույնն անցնում է» `C = (0, -1, -4)`, `D = (2, 1, 2)`.<br>5. «երկու, երկու, վեցն է» the orange arrow, `d2 = (2, 2, 6)`.<br>6. «Ցե կետին» the same from C; `C + r d2 = (2r, -1 + 2r, -4 + 6r)`. | both lines |
+| `data` | Here are the lines in coordinates. The blue one goes through the points A and B, its direction vector is one, one, two. We add it t times to the point A. The orange one goes through C and D, its direction vector is two, two, six. We add it r times to the point C. | The picture on the left, formulas on the right, the credit W18 small at the top right.<br>1. «Կապույտն անցնում է» `A = (1, 3, 1)`, `B = (2, 4, 3)` on the blue line and on the right.<br>2. «մեկ, մեկ, երկուսն է» the blue arrow from A to B, `d1 = (1, 1, 2)`.<br>3. «Ա կետին» a point runs from A along the blue line; `A + t d1 = (1 + t, 3 + t, 1 + 2t)`, the left side first.<br>4. «Նարնջագույնն անցնում է» `C = (0, -1, -4)`, `D = (2, 1, 2)`.<br>5. «երկու, երկու, վեցն է» the orange arrow, `d2 = (2, 2, 6)`.<br>6. «Ցե կետին» the same from C; `C + r d2 = (2r, -1 + 2r, -4 + 6r)`. | both lines |
 | `front` | Why did the lines seem to meet from the front? Because from the front the y coordinate is not seen. When t is two, the point of the blue line is three, five, five. When r is one and a half, the point of the orange one is three, two, five. Only the y's differ, by three. | 1. «Ինչո՞ւ էր դիմացից» the camera goes to FRONT, the crossing lights up.<br>2. «իգրեկ կոորդինատը չի երևում» in the corner axes y is a point; it swells; W4.<br>3. «Երբ տեն երկու է» `t = 2: (3, 5, 5)` in blue.<br>4. «Երբ էռը մեկուկես է» `r = 3/2: (3, 2, 5)` in orange, right under it.<br>5. «Տարբերվում են միայն իգրեկները» the equal x and z dim, the middle numbers swell, `5 - 2 = 3`; the camera turns a little and the two points come apart. | the two points |
 | `skew` | And from above z is not seen: we see the shadows of the lines on the floor. On the blue shadow y is always greater than x by two, on the orange one it is always smaller by one. So the shadows have no common point, and neither do the lines. | 1. «վերևից չի երևում զետը» the rise to ABOVE; z shrinks to a point; W5.<br>2. «ստվերները հատակին» the lines fade to half, the shadows light up.<br>3. «մեծ է երկուսով» a point runs along the blue shadow, `y = x + 2` beside it.<br>4. «փոքր է մեկով» the same on the orange one, `y = x - 1`.<br>5. «ընդհանուր կետ չունեն» both formulas pulse; W6 with a check. | two formulas |
 | `parallel` | And are the lines parallel? For that one direction vector would have to be the other one multiplied by a number. The first coordinates are one and two, so the number can only be two. But then the third coordinate would be four, and it is six. Only the shadows are parallel. | 1. «ուղիղները զուգահեռ են» back to SIDE, both direction arrows from one point, the vectors on the right.<br>2. «մի թվով բազմապատկելով» `d2 = k d1`.<br>3. «Առաջին կոորդինատները» the first coordinates light up, `2 = k · 1`.<br>4. «միայն երկուսը» `k = 2`, the blue arrow grows to twice its length.<br>5. «երրորդ կոորդինատը կլիներ չորս» the third coordinates light up, `2 · 2 = 4 ≠ 6`; the two arrow tips are apart.<br>6. «միայն ստվերները» the two shadows pulse; W7 with a check. | k = 2; 4 and 6 |
@@ -82,7 +81,7 @@ Phrases in « » are anchors, copied from the Armenian text of the beat. W1, W2,
 | `task_ask` | Now it is your turn. Here are two more skew lines. First find one direction of view in which they seem parallel, then compute their distance. Pause and think. | 1. «ձեր հերթը» W19.<br>2. «ևս երկու խաչվող ուղիղ» `(9, -2, 0) + t(4, -3, 1)` in blue, `(0, -7, 2) + r(-2, 9, 2)` in orange; the picture turns slowly, phi 70, theta from 200 to 160, far from every direction that shows the distance.<br>3. «դիտման մի ուղղություն» task line 1, W20.<br>4. «հաշվեք դրանց հեռավորությունը» task line 2, W21.<br>5. «Դադար տվեք» the pause sign. The clip ends, then the thinking ring, 6 s, with the lines and both task lines in view. | the two lines |
 | `task_view` | Let us try to find a horizontal direction. The third coordinates of the direction vectors are one and two, so take the second away from twice the first: we get ten, minus fifteen, zero. We look along this direction, and the lines seem parallel. | 1. «հորիզոնական ուղղություն» `u = (4, -3, 1)`, `v = (-2, 9, 2)`.<br>2. «մեկ և երկու են» the third coordinates light up.<br>3. «հանենք երկրորդը» `2u - v = (10, -15, 0)`.<br>4. «Նայում ենք այս ուղղությամբ» the camera swings from (70, 160) to (90, 123.7), without perspective: parallel lines and an empty gap. | the direction |
 | `task_answer` | Now let us compute the distance. The vector product is five times the vector minus three, minus two, six. We only need the direction, so take this short vector: its length is seven. Its scalar product with the vector that joins the given points is forty-nine. Divide forty-nine by seven: the distance is seven. | 1. «Վեկտորական արտադրյալը» `u × v = (-15, -10, 30)`, then at «հնգապատիկն է» `= 5 · (-3, -2, 6)`.<br>2. «կարճ վեկտորը» `m = (-3, -2, 6)`, the arrow m in the gap.<br>3. «երկարությունը յոթ է» `\|m\| = 7`.<br>4. «քառասունինն է» `(-9, -5, 2) · m = 27 + 10 + 12 = 49`.<br>5. «բաժանում ենք յոթի» `49/7 = 7`.<br>6. «հեռավորությունը յոթ է» the shortest segment grows in the gap with its right angles. | 7 |
-| `question` | And a question to think about at home; write the answer in the comments. Find the distance of these two lines and one direction of view in which this distance is seen. | The end card. Nothing that gives the answer: no gap, no number; the picture stands still at phi 60, theta 120.<br>1. «Եվ մի հարց» W22 and the two lines `(-3, 6, 3) + t(4, -3, 2)`, `(4, -1, -7) + r(8, -3, 3)`, which stay to the end.<br>2. «պատասխանը գրեք մեկնաբանություններում» W23.<br>3. «այս երկու ուղղի հեռավորությունը» prompt 1, W21.<br>4. «դիտման մի ուղղություն» prompt 2, W24. After the voice the credits W18 and W25. | the two lines |
+| `question` | And a question to think about at home; write the answer in the comments. Find the distance of these two lines and one direction of view in which this distance is seen. | The end card. Nothing that gives the answer: no gap, no number; the picture stands still at phi 60, theta 120.<br>1. «Եվ մի հարց» W22 and the two lines `(-3, 6, 3) + t(4, -3, 2)`, `(4, -1, -7) + r(8, -3, 3)`, which stay to the end.<br>2. «պատասխանը գրեք մեկնաբանություններում» W23.<br>3. «այս երկու ուղղի հեռավորությունը» prompt 1, W21.<br>4. «դիտման մի ուղղություն» prompt 2, W24. After the voice the credit W26, small at the bottom. | the two lines |
 <!-- /beats -->
 
 ## The question card (`ask`)
@@ -103,10 +102,10 @@ Phrases in « » are anchors, copied from the Armenian text of the beat. W1, W2,
 
 ## The final task and the closing question
 
-- **Task (problem 91).** Many directions are right: every combination of the two direction vectors that is not along one of
+- **Task.** Many directions are right: every combination of the two direction vectors that is not along one of
   them. The video takes the horizontal one because it is the easiest to find. The vector product is five times
   (-3, -2, 6); the shorter vector gives the same distance, because only the direction of the normal matters.
-- **Closing question (problem 92).** Production note, never shown or said: the distance is 13; one of the directions is
+- **Closing question.** Production note, never shown or said: the distance is 13; one of the directions is
   `2(4, -3, 2) - (8, -3, 3) = (0, -3, 1)`.
 
 ## Words on the screen
@@ -129,14 +128,15 @@ Phrases in « » are anchors, copied from the Armenian text of the beat. W1, W2,
 | W15 | 1. հորիզոնական է | 1. it is horizontal |
 | W16 | 2. ստվերն ուղղահայաց է | 2. its shadow is perpendicular |
 | W17 | ուղղահայաց պրոյեկցիա (առանց հեռանկարի) | orthogonal projection (without perspective) |
-| W18 | Վ. Միքայելյան, վարժություն E.2.13, մաս 2, էջ 37 | the credit of the main example |
+| W18 | Վարժություն E.2.13 (մաս 2)՝ Վ. Միքայելյանի գծային հանրահաշվի դասախոսություններից, էջ 37 | the credit of the main example: exercise E.2.13 (part 2), from V. Mikaelian's lectures on linear algebra, page 37 (two lines in `data`) |
 | W19 | Ձեր հերթն է | your turn (as in the series) |
 | W20 | 1. գտեք դիտման մի ուղղություն | 1. find one direction of view |
 | W21 | հաշվեք հեռավորությունը | compute the distance (task line 2, prompt 1) |
 | W22 | Մի հարց տանը մտածելու համար | a question for home (A102) |
 | W23 | Պատասխանը գրեք մեկնաբանություններում | write the answer in the comments (A102) |
 | W24 | գտեք ուղղություն, որով այն երևում է | find a direction in which it is seen |
-| W25 | **[ԳԻՐՔ 2. ՀԵՂԻՆԱԿ ԵՎ ՎԵՐՆԱԳԻՐ՝ ՀԱՐՑՆԵԼ]**, խնդիրներ 87, 91 և 92, էջ 45 | **gap: the second book's author and title, to be filled in by the owner** |
+| W25 | «Ցանկացած երկու խաչվող ուղիղ», «Մեր օրինակը» | any two skew lines; our example: which lines are on the screen, from `general` to `any` |
+| W26 | Տեսանյութի հիմնական օրինակը՝ Վ. Միքայելյանի գծային հանրահաշվի դասախոսություններից (վարժություն E.2.13) | the credit on the end card: the main example of the video is from V. Mikaelian's lectures on linear algebra (exercise E.2.13); so the closing question is not taken for his |
 
 ## Where this differs from the brief
 
@@ -170,7 +170,12 @@ Phrases in « » are anchors, copied from the Armenian text of the beat. W1, W2,
   not the share of the characters (`skew_lines_voice.py`; `cue_check.py` lists every picture that is more than 0,4 s off).
   Three beats got more cues: `parallel` (the two vectors when they are named, 6 when it is said), `general` (the plane comes
   with «մյուսն ուղղորդ վեկտորների») and `task_view` (2u, then - v, then the result, then its zero).
-- **`any`** ends with a rest of about 4 s after the voice. The lines do not get darker under the floor there.
+- **`any`** ends with a rest of about 4 s after the voice. The lines do not get darker under the floor there, nor in `slide`
+  and `triangle`.
+- **`general` to `any`:** W25 at the top right says which lines are on the screen. It comes when the letters and the axes go
+  in `general`; after that it goes before the lines change and comes back with its new text when they have arrived; in
+  `zero` it goes when the two lines come together, because then they are not skew.
+- **Subtitles:** the render writes one entry per beat, `sentence_srt.py` makes a second file with one entry per sentence.
 - **`takeaway`:** the whole card is there from the start, pale; every row lights up with its sentence.
 - **A slow drift** (about 3 degrees in 9 s) follows the camera moves of `data`, `parallel`, `distance`, `system`, `general`
   and `formula`, because the depth of the picture is seen from it. Where lengths or right angles are read off (`ask`,
@@ -230,7 +235,7 @@ the high point), then `system`.
 | S21 | «առանց հեռանկարի» = without perspective; on the screen «ուղղահայաց պրոյեկցիա (առանց հեռանկարի)» | not in the glossary | **decide** |
 | S9 | letters in the voice: «տեն», «էռը», «էնը», «ա կետ», «ցե կետ», «էմ ցե հատվածը» | is «էմ ցե հատվածը» clear as "the segment MC"? | **decide** |
 | S22 | «դիտման մի ուղղություն» = one direction of view | «նայելու մի ուղղություն» | **decide** |
-| S23 | the spelling «Վ. Միքայելյան» in the credit | taken from the review, not from a printed source | **decide** |
+| S23 | the spelling «Վ. Միքայելյան» in the credit | his page at YSU | confirmed |
 | S1 | «խաչվող ուղիղներ» = skew lines | G. Ghazaryan, «Վերլուծական երկրաչափություն և գծային հանրահաշիվ», YSU 2015, problem 3.6 | fine unless he objects |
 | S2 | «ուղղորդ վեկտոր» = direction vector | the same book, page 50 | fine unless he objects |
 | S4 | «ստվեր» = the shadow of a line or a segment on the floor | the glossary term «պրոյեկցիա» is on the screen in W17 | fine unless he objects |
