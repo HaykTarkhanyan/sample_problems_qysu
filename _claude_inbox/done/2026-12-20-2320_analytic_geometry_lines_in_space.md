@@ -1,5 +1,9 @@
 # Analytic geometry: problems 87-92 (lines in space), to consider for a video
 
+**Handled on 2026-12-23:** became part of the video `linear_algebra/skew_lines/` (the distance between two skew lines): 91 is the
+task solved in the video, 92 the closing question, 87 the case of distance zero. 88 (the line through a point that meets two
+lines) and the equations of the common perpendicular (89, 90) are not in it.
+
 From Aik on 20 Dec 2026: "add meris geom problems screenshot to sample ploblems qysu inbox as analytic geom probs to
 consider for a video". The page reached Aik on 6 Dec with the comment that these were hard to understand too.
 

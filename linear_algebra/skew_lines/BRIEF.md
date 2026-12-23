@@ -1,7 +1,7 @@
 # Brief: two lines that never meet (the distance between skew lines)
 
 Source: V. Mikaelian, exercise E.2.13 part 2 (page 37), using the parametrizations of part 1. Final task and closing
-question: problems 91 and 92 of `_claude_inbox/2026-12-20-2320_analytic_geometry_lines_in_space.jpg`.
+question: problems 91 and 92 of `_claude_inbox/done/2026-12-20-2320_analytic_geometry_lines_in_space.jpg`.
 Checked by Codex on 2026-12-22 (`../reviews/2026-12-22_codex_plans.md`; F-numbers below refer to it).
 
 **The student can, after the video:** say why a picture from one side cannot show whether two lines in space meet; find

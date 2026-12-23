@@ -16,17 +16,16 @@ done = [
   "Two Claude agents, one per video, each in its own worktree: test shot, script, full silent draft (three rounds), voice, final; owner on the test shots: 'beutiful'",
   "Voices: 47 clips by batch, one beat (front) voiced again because the take said 'three, two and a half' for (3, 2, 5); $0.147 voice, $0.058 transcription checks",
   "Finals at 1080p60 with sound: two lines 9:43 (142 MB), elimination 10:38 (50 MB), both -17.1 LUFS; 0 pictures more than 0.4 s off their words",
+  "Last round (22-23 Dec): credits (Q3: second book not credited; Q5: name confirmed on his YSU page, no invented book title), case label in the two lines (Q11), hook timing in the elimination, subtitles per sentence; the two-lines render waited from 23:49 to 11:34 for free vCPUs, and the waiting script died with the session at about 02:39",
 ]
 pending = [
-  "Owner: notes on both voiced videos (pronunciation of the letters, 'three over root two', the pace of `any` at 7:18-7:49)",
-  "Q3: author and title of the second problem book (file 'AEGH'), a marked gap on the end card of the two lines",
-  "Q11: a label 'any two skew lines' / 'our example' from 6:10 on in the two lines",
-  "Q1, Q2, Q4, Q5 (elimination): title, 'hinges', 'disappears' against the site's word, the Armenian name of Mikaelian's book and the spelling of the name; Q8-Q10 (two lines): title, reading of 3/root 2, 'without perspective'. Titles are not spoken; Q2, Q4, Q9 and Q10 would need clips again",
+  "Owner: watch both finals once with sound (nobody has listened to them yet): pronunciation of the letters, 'three over root two', the pace of `any` in the two lines (7:24-7:49)",
+  "Wordings used as Claude picked them, the owner has not objected: Q1 and Q8 (titles, not spoken), Q2 'hinges', Q4 'disappears', Q9 reading of 3/root 2, Q10 'without perspective'. Q2, Q4, Q9 and Q10 would need clips again",
 ]
 next = [
-  "Apply the owner's notes in one round, re-voice only the changed beats, one more cloud render per video",
+  "If there are notes: one round, re-voice only the changed beats, one more cloud render per video",
   "Then remove the two agent worktrees (.claude/worktrees/agent-a2c00436291339972, agent-acfc5a37afed53e0d) after checking that nothing in their media/ is still needed",
-  "Inbox: the analytic geometry note (87-92) can go to done/ once Q3 is answered; the Lean/Riemann plan still waits for approval",
+  "Inbox: the Lean/Riemann plan still waits for approval",
 ]
 files = [
   "animations/media/la_final/ (gitignored: two_lines_1080p60.mp4, elimination_1080p60.mp4 and their .srt)",
