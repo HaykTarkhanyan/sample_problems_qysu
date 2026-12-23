@@ -153,7 +153,15 @@ in `typical_stage.py`. The voice is as above; these things on screen are not as 
   0,0005 is not 0,0574 for somebody who checks). Beside the columns all 10, 45 and 120 reports are listed as rows of dots.
 - `ask`: shorter words on the card.
 - `part`: the outline is a smooth curve between the stops, no columns at all, so no comb and no column at an impossible share.
-- `roof`: 100 patients come back with a reason on screen, "100 patients, so that the points can be seen".
+- `hook`, end: the two reports in question have their names under them, "all negative" with `≈ 1,7 · 10^-46`, and "what we get" under
+  the question mark.
+- `average`: one narrowing from n = 10 to n = 1000, without a stop at 100, because its sentence is short.
+- `roof`: 100 patients come back with a reason on screen, "100 patients, so that the points can be seen". The sum of at most 1 is
+  shown with equal squares in a box, one square for one report, as later in `few`. Both boxes are drawings of the argument: how full
+  they are is not to scale.
+- `gap`, `touch`: a small window shows the gap enlarged. The slope of the curve is worked out at 0,1 only:
+  `h'(0,1) = log2(0,9/0,1) = log2 9`.
+- `typical`: a light walks along the line from 69 to 131 positives.
 - `band` to `typical`: the picture comes closer, the shares 0 to 0,25 fill the axis. The bell narrows from n = 100 to n = 1000 at full
   height, both percentages stay beside it as a small table.
 - `few`: the thousand bits are shown as one bit for each result, + is 1 and − is 0.
