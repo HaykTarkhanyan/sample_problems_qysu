@@ -7,10 +7,10 @@ from 10 to 1000, the bells part, the red column sinks. Then the orange bell open
 the dots (how many, in bits per patient), their roof h(q), and the line of the surprise of one report. They touch at 0,1,
 right above what we get.
 
-Quick look (from animations/, 480p15; 30 s of video, about 2 min on the laptop):
+Quick look (from animations/, 480p15; 30 s of video, 2 to 6 min on the laptop):
     python tools/non_essential/with_lock.py <venv python> tools/render_check.py scenes/typical_hero.py TypicalHero
 A part only: TYP_FROM=11 TYP_TO=19 (seconds of the shot) before the command.
-Final: 1080p60 on Google Cloud (animations/cloud/README.md, quality=h).
+Final: 1080p60 on Google Cloud (animations/cloud/README.md, quality=h, c2d-highcpu-4, split=3): 90 s of rendering.
 
 How it is drawn: one clock; every shape is a function of the time, and one updater writes the new points into the same
 shapes (nothing is swapped while an animation runs). Between two whole n the factorials are continued by the Gamma
@@ -50,9 +50,9 @@ N_AT = ((3.95, 3.62), (0.55, -1.00))                      # upper left corner of
 LENS_AT, LENS_W, LENS_H, LENS_BIT = (4.35, 2.62), 2.15, 0.98, 95.0   # centre and half sides of the lens; height of one bit in it
 
 # ---------------------------------------------------------------- the time table (seconds)
-GROW = (-0.35, 1.5)                                       # the first columns are already rising in the first frame
-RUN1 = (2.6, 8.2)                                         # n: 10 -> 1000
-PLACES = 8.2                                              # the three places light up one after the other
+GROW = (-0.35, 1.4)                                       # the first columns are already rising in the first frame
+RUN1 = (3.0, 8.3)                                         # n: 10 -> 1000
+PLACES = 8.3                                              # the three places light up one after the other
 SPLIT = (10.4, 12.3)                                      # what we get sinks into the lower strip, how many rises
 OPEN = (11.9, 14.2)                                       # how many: from the plain scale to the logarithm
 BACK = (12.7, 14.5)                                       # n: 1000 -> 100
@@ -65,7 +65,7 @@ THREAD = (23.3, 24.3)                                     # a light falls from t
 BAND = (24.9, 25.7)
 RUN2 = (25.8, 28.8)                                       # n: 100 -> 1000
 END = 30.0
-CUTS = (1.5, 2.6, 8.2, 10.4, 12.3, 14.5, 15.5, 17.5, 19.0, 21.9, 23.4, 24.9, 25.8, 28.8, END)
+CUTS = (1.4, 3.0, 8.3, 10.4, 12.3, 14.5, 15.5, 17.5, 19.0, 21.9, 23.4, 24.9, 25.8, 28.8, END)
 
 
 def ramp(t, span, rate=smooth):
@@ -219,7 +219,7 @@ def number(v):
 CAPTIONS = ("Մեկ առանցք, երեք տարբեր տեղ",
             "Ուղիղը կորին շոշափում է մեկ կետում",
             "Ինչ ստանում ենք, հենց այդ կետի տակ է")
-CAP_TIMES = ((8.3, 10.7), (17.1, 23.2), (23.5, 99))
+CAP_TIMES = ((8.4, 10.7), (17.1, 23.2), (23.5, 99))
 
 
 class TypicalHero(HouseScene):
@@ -480,7 +480,7 @@ class TypicalHero(HouseScene):
 
     def draw_words(self, t, n, red_h, split, peak, orange_at):
         w, s = self.words, self.s
-        shown = ramp(t, (0.5, 1.3))
+        shown = ramp(t, (0.3, 1.1))
         # the number of patients: first at the top, then beside "what we get"
         below = split > 0.5
         o = ramp(t, (SPLIT[1] - 0.5, SPLIT[1] + 0.2)) if below else 1 - ramp(t, (SPLIT[0], SPLIT[0] + 0.6))
@@ -497,7 +497,7 @@ class TypicalHero(HouseScene):
         w["red1000"].set_opacity(ramp(t, (RUN1[1] - 0.5, RUN1[1] + 0.3)) * (1 - gone))
         # three places on one axis
         for i, (name, q, color) in enumerate((("red", 0.0, RED), ("ink", P, INK), ("orange", 0.5, ORANGE))):
-            t0 = PLACES + 0.55 * i
+            t0 = PLACES + 0.5 * i
             lit = ramp(t, (t0, t0 + 0.5))
             keep = 1.0 if name == "red" else 1 - ramp(t, (SPLIT[0], SPLIT[0] + 0.6))
             s[name + "_place"].put(discs([qx(q)], [BASE], [0.075 * lit]) if lit * keep > 0.004 else NOTHING, fill=(color, lit * keep))
