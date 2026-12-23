@@ -26,10 +26,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from typical_stage import *  # noqa: E402,F401,F403
 from typical_stage import (  # noqa: E402
     BASE, BG, BIT, BLUE, DOWN, EPS_Q, H, INK, LEFT, LENS_H, LENS_W, MUTED, ORANGE, P, PEAK1, PEAK2, RED, RIGHT, S0, SLOPE, TOP_Y, UBASE, UP,
-    WIDE, X0, CapStyleType, Drawn, Shown, Slab, Stage, TypicalBase, ValueTracker, VGroup, VMobject, around, boxes, clip01, corners, crowd, discs,
-    ease_in_out_sine, ease_out_cubic, entropy, frame, h, ink_check, ink_cross, join, label, linear, mass, mix, off, on, parts, row, smooth,
+    WIDE, X0, CapStyleType, Drawn, Shown, Slab, Stage, TypicalBase, ValueTracker, VGroup, VMobject, around, boxes, clip01, config, corners, crowd, discs,
+    ease_in_out_sine, ease_out_cubic, entropy, frame, h, log2_binom, ink_check, ink_cross, join, label, linear, mass, mix, off, on, parts, row, smooth,
     soft, strokes, surprise, tex, upright, win,
 )
+
+# the final version (1080p60): with manim's default encoder settings still text changes a little at every key frame and soft glows
+# show blocks; the same quality for all frame types and a lower crf take both away (measured for the evidence video)
+if config.pixel_height == 1080 and config.frame_rate == 60:
+    config.video_encoder_options = {**config.video_encoder_options, "crf": "10", "aq-mode": "3", "x264-params": "ipratio=1.0:pbratio=1.0"}
 
 # ---------------------------------------------------------------- every Armenian word on the screen
 W = {
@@ -751,7 +756,7 @@ class TypicalNarrated(TypicalBase):
         # why: other patients, for whom exactly this share is the usual one
         self.until_phrase("Պատկերացնենք ուրիշ անկախ պացիենտների")
         q0 = 0.3
-        dot = st.at(q0, float(np.log2(comb(100, 30)) / 100))
+        dot = st.at(q0, float(log2_binom(100, q0)) / 100)
         guide = VMobject(stroke_color=ORANGE, stroke_width=2.2, stroke_opacity=0.85)
         ys = np.linspace(BASE, dot[1] - 0.1, 41)
         guide.points = upright(dot[0], ys[:-1:2], ys[1::2])
