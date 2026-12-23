@@ -156,6 +156,10 @@ The table above says what is built. What changed on the way, and why:
 - **The slip gets the letter of its row** when the table comes (A with W9, B with W10), instead of repeating the whole sentence.
 - **`extremes`** shows its values in the live panel only, not a second time as formulas.
 - **`triangle`:** the figures stand at the corners before the triangle is drawn; p1 = d1/d as fractions, and at the corner d1 = d.
+- **More cues than in the script** (165 instead of 157). In the review of the drafts the picture stood still for 8 to 14 s in five places
+  although the voice said something one can show: what is certain at 0 and 1 (`measure`), 1 : 1/6 = 6 before its logarithm (`height`), the two
+  moves of the probability (`average`), the product as a length (`chain`), other testimonies (`takeaway`).
+- **The strip of the five places rests in `always` and `extremes`**: its H(X|Y) belongs to the table, the live panel there to another witness.
 
 ## Cut from version 1
 
@@ -207,7 +211,8 @@ New: `count`; `always` is two beats now, so are `column`, `pair` and `split`.
 
 At 700 characters a minute. The holds after the voice: `extremes` 3 s, `split` 2 s, `task_answer` 3 s, `question` 4 s. The skew lines
 clips came out 5% shorter than this estimate, which would give about 10:25; the recorded clips will settle it, and the longest moves
-(the turn, 6 s; the sweep, 3,3 s) are checked against them. If it has to be shorter: `who`, then the last sentence of `both`.
+(the turn, 4,8 s; the sweep, 3 s) are checked against them. The silent draft of 24 December, with clips at 12,5 characters a second, is
+10:23 long. If it has to be shorter: `who`, then the last sentence of `both`.
 
 ## Wordings for the owner
 
