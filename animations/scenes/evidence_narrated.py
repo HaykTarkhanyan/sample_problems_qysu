@@ -1294,7 +1294,7 @@ class EvidenceNarrated(Film):
         minis = []
         for y in ys:
             m = Picture(self, pool=330, weight=0.68, zoom=z, x=x0 + SIDE * z / 2, y=y - 0.78)
-            m.set(all=0.25, side=1, bits=1, drawn=1, old=1)
+            m.set(all=0, side=1, bits=1, drawn=1, old=1)
             minis.append(m)
         m1, m2, m3 = minis
         m1.set(a=1)
@@ -1308,7 +1308,7 @@ class EvidenceNarrated(Film):
         f3 = tex(r"I(X;Y)=H(X)-H(X\,|\,Y)", 40, RED).move_to([tx, ys[2] - 0.55, 0], aligned_edge=LEFT)
         for m in (*rows, f2, f3):
             m.set_opacity(0.25)
-        self.play(*[FadeIn(m) for m in (*rows, f2, f3)], run_time=0.4)
+        self.play(*[FadeIn(m) for m in (*rows, f2, f3)], *[a for m in minis for a in m.to(all=0.25)], run_time=0.4)
         self.until_phrase("Մեկ կոնկրետ վկայությունը")
         self.play(*m1.to(all=1), rows[0].animate.set_opacity(1), run_time=0.6)
         self.play(*m1.go(a=1 / 3), run_time=1.5)
