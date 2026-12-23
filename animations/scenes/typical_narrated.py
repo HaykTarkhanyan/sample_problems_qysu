@@ -1020,9 +1020,19 @@ class TypicalNarrated(TypicalBase):
         strip.k.count.set_value(1.0)
         self.until_phrase("տվյալների սեղմման")
         self.go(on(strip), {strip.k.count: win(1000.0, 0.0, 1.0, ease_in_out_sine)}, t=1.8)
+        # as it is: one bit for each result
+        self.until_phrase("Հազար արդյունքն ինչպես կա")
+        pattern = "----+-------+------"
+        xs = [-4.72 + 0.50 * i for i in range(len(pattern))]
+        signs = self.new(*[tex(c, 38, INK if c == "+" else MUTED).move_to([x, 0.95, 0]) for c, x in zip(pattern, xs)], tex(r"\cdots", 38, MUTED).move_to([4.85, 0.95, 0]))
+        digits = [self.new(tex("1" if c == "+" else "0", 38, INK if c == "+" else MUTED).move_to([x, 0.05, 0])) for c, x in zip(pattern, xs)]
+        rest = self.new(tex(r"\cdots", 38, MUTED).move_to([4.85, 0.05, 0]))
+        self.go(on(signs), t=0.6)
+        self.go({d.op: win(1.0, 0.045 * i, 0.045 * i + 0.15) for i, d in enumerate(digits)}, {rest.op: win(1.0, 0.85, 1.0)}, t=1.7)
         self.until_phrase("պետք է հազար բիթ")
         self.go(on(bits), t=0.6)
         self.until_phrase("ունի ստորին եզր")
+        self.go(off(signs, rest, *digits), t=0.4)
         x0, y0, side = -5.0, -2.55, 3.5
         cols, size = 7, 3.5 / 7
         kinds = [(i % cols, i // cols) for i in range(33)]
