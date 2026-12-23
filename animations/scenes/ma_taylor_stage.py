@@ -235,11 +235,11 @@ class Shown(VGroup):
         self.follow()
 
     def follow(self):
-        if self.place is not None:
+        a = self.op.get_value()
+        if self.place is not None and (a > 0.004 or self.last is None):      # what is invisible stays where it was last seen
             to = np.array([*self.place(), 0.0])
             self.shift(to - self.here)
             self.here = to
-        a = self.op.get_value()
         if a == self.last:
             return
         self.last = a
@@ -366,6 +366,11 @@ def around(mob, pad=0.15, **kw):
     return frame(mob.get_left()[0] - pad, mob.get_right()[0] + pad, mob.get_bottom()[1] - pad, mob.get_top()[1] + pad, **kw)
 
 
+def bracket(x, y0, y1, color=INK, width=3.0):
+    """The sign of a task: an open bracket on the left of its column. (A closed card would touch the ring of the pause.)"""
+    return path_mob(corners([[x + 0.24, y1], [x, y1], [x, y0], [x + 0.24, y0]]), color, width)
+
+
 def path_mob(points, color=INK, width=3.0, opacity=1.0):
     m = VMobject(stroke_color=color, stroke_width=width, stroke_opacity=opacity)
     m.points = points
@@ -425,9 +430,9 @@ class Row:
         whole = MathTex(rf"P_{{{max(map(str, heads), key=len)}}}", equals, *terms, font_size=size, color=color)
         whole.shift(np.array([x, y, 0]) - self.foot(whole[0]))
         self.head = {}
-        for n in heads:
+        for n in heads:                                               # they end at the same place, so no gap is left before "(x)"
             m = MathTex(rf"P_{{{n}}}", font_size=size, color=color)
-            self.head[n] = Shown(m.shift(np.array([x, y, 0]) - self.foot(m[0])))
+            self.head[n] = Shown(m.shift([whole[0].get_right()[0] - m.get_right()[0], y - self.foot(m[0])[1], 0]))
         self.equals = Shown(whole[1])
         self.t = [Shown(m) for m in whole[2:]]
         self.y = y
@@ -576,6 +581,14 @@ class Field:
         """A dashed vertical line from the axis to the point (x, y)."""
         return self.seg(lambda v: ((v.x, base), (v.x, float(y(v.x)) if callable(y) else y)), MUTED, 2.4, dashed=True, x=x)
 
+    def band(self, y, x0=0.0, color=BLUE, strength=0.13):
+        """The strip between -y and y from x0 to the right edge of the window."""
+        def draw(s, v):
+            r = self.now()[1]
+            a, lo, hi = float(self.X(x0)), float(self.Y(-y)), float(self.Y(y))
+            s["band"].put(corners([[a, lo], [r, lo], [r, hi], [a, hi], [a, lo]]), fill=(color, strength * v.a))
+        return Drawn(draw, shapes=("band",), watch=self.now)
+
     # ---------- the flag of the high point
 
     def flag(self, x, top=1.55):
@@ -590,10 +603,13 @@ class Field:
             s["cloth"].put(corners([[X, h], [X + 0.36 * k, h - 0.13 * k], [X, h - 0.26 * k], [X, h]]), fill=(INK, v.a * v.up))
             text = f"{v.x:.2f}".replace(".", ",")
             wide = Digits.text(text, 0, 0, 30)[1]
-            s["num"].put(Digits.text(text, X - wide / 2 + 0.12, h + 0.14, 30)[0], fill=(INK, v.num * v.a))
+            seen = v.num * v.a * max(0.0, 2 * v.up - 1)
+            s["back"].put(corners([[X - wide / 2 - 0.2, h + 0.06], [X + wide / 2 + 0.2, h + 0.06], [X + wide / 2 + 0.2, h + 0.4], [X - wide / 2 - 0.2, h + 0.4],
+                                   [X - wide / 2 - 0.2, h + 0.06]]), fill=(BG, 0.85 * seen))
+            s["num"].put(Digits.text(text, X - wide / 2 + 0.12, h + 0.14, 30)[0], fill=(INK, seen))
             s["sign"].put(corners([[X - wide / 2 - 0.13 + 0.17 * q, h + 0.25 + 0.022 * np.sin(TAU * q)] for q in np.linspace(0, 1, 13)]), stroke=(INK, 2.0, v.num * v.a))
             s["sign2"].put(corners([[X - wide / 2 - 0.13 + 0.17 * q, h + 0.18 + 0.022 * np.sin(TAU * q)] for q in np.linspace(0, 1, 13)]), stroke=(INK, 2.0, v.num * v.a))
-        return Drawn(draw, shapes=("strip", "pole", "cloth", "num", "sign", "sign2"), watch=self.now, x=x, up=0.0, big=0.0, num=1.0)
+        return Drawn(draw, shapes=("strip", "pole", "cloth", "back", "num", "sign", "sign2"), watch=self.now, x=x, up=0.0, big=0.0, num=1.0)
 
     def places(self, xs):
         """Where the flag has been: short INK ticks on the axis; the knob k is how many of them are there."""
@@ -730,8 +746,8 @@ def growing_bars(sizes, first, box, color=ORANGE):
 
 class TaylorBase(NarratedScene, HouseScene):
     """Timing by the narration, and one play from dictionaries {tracker: value}."""
-    STOP_AT = (2.35, -2.42)                                     # the pause sign of every stop: its left edge and its height
-    RING_AT = (6.42, -2.42)                                     # the ring of every stop
+    STOP_AT, STOP_WIDE = (2.45, -2.10), 3.7                     # the pause sign of every stop: left edge, height on the screen, width
+    RING_AT = (6.60, -2.10)                                     # the ring, as in `task_ask` of scenes/skew_lines_narrated.py (measured)
 
     def setup(self):
         super().setup()
@@ -862,11 +878,11 @@ class TaylorBase(NarratedScene, HouseScene):
 
     # ---------- the stops: look and order of the pause as in scenes/skew_lines_narrated.py
 
-    def stop_sign(self, text, size=25):
+    def stop_sign(self, text, size=26):
         """The pause sign with its words, always at the same place; it comes with the words 'Pause the video'."""
         x, y = self.STOP_AT
         sign = VGroup(pause_icon(INK), label(text, size)).arrange(RIGHT, buff=0.25)
-        return self.new(left_at(fit(sign, self.RING_AT[0] - 0.45 - x), x, y))
+        return self.new(left_at(fit(sign, self.STOP_WIDE), x, y))
 
     def think(self, seconds):
         """After the last syllable a ring fills for the whole thinking time, with everything still in view."""

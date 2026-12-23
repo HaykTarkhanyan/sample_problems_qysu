@@ -38,6 +38,11 @@ the frame, never squeezed; no flat ends** (`window_range` in `scenes/taylor_form
 
 **The stops, the same in all five videos:** the pause sign comes with the words "Pause the video"; the ring starts after the last
 syllable of the beat and runs for the full thinking time; the data of the task stand on the screen, nothing that gives the answer away.
+Sign and ring have the size, look and place of `task_ask` in `scenes/skew_lines_narrated.py` (ring at (6,60; -2,10)). An open bracket on
+the left marks the column of a task; a closed card would touch the ring.
+
+**One plot for the whole video:** its window glides, zooms and grows; the sine slides into the cosine and back. Between two degrees the
+running polynomial grows by blended points (`grow` in `scenes/ma_taylor_stage.py`), the old one stays as a ghost.
 
 ## Beats
 
@@ -133,13 +138,13 @@ minus infinity at -1); do not point at that wall in `slip_why`, it would lead st
 | `peano` | Պեանո / n-ը ֆիքսված է / թեորեմ 6.1՝ զրո կետում գոյություն ունեն մինչև n-րդ կարգի ածանցյալներ |
 | `sin_ask` | Դադար տվեք և հաշվեք |
 | `lagrange` | մնացորդային անդամ / Լագրանժի տեսքը / 0-ից x հատվածը պարունակող շրջակայքում f-ն ունի մինչև (n+1)-րդ կարգի ածանցյալներ / հաջորդ անդամը / գոյություն ունի c |
-| `degree_ask` | Ընտրեք աստիճանը / սինուսի ֆակտորիալները / n-ը կենտ է |
+| `degree_ask` | Դադար տվեք և ընտրեք / սինուսի ֆակտորիալները / n-ը կենտ է |
 | `degree_answer` | չի երաշխավորում |
-| `slip_ask` | Գտեք սխալը / Հայտարարներն աճում են / Անդամները փոքրանում են / Որքան շատ անդամ, այնքան լավ |
-| `flat` | n աստիճանը / Ապացույցը՝ Մուսոյան, 9.5.2 |
+| `slip_ask` | Դադար տվեք և մտածեք / Գտեք սխալը / Հայտարարներն աճում են / Անդամները փոքրանում են / Որքան շատ անդամ, այնքան լավ |
+| `flat` | Ապացույցը՝ Մուսոյան, 9.5.2 / x-ը ֆիքսված է, n → ∞ |
 | `task_ask` | Վերջին խնդիրը / կոսինուսի ածանցյալները զրո կետում / ամենափոքր աստիճանը |
 | takeaway card | Մինչև n-րդ կարգի ածանցյալները համընկնում են / Պեանո՝ կետի մոտ / Լագրանժ՝ վերին եզր, ընտրում ենք աստիճանը / Ֆիքսված x-ի համար |
-| closing card | Մի հարց տանը մտածելու համար / Պատասխանը գրեք մեկնաբանություններում |
+| closing card | Մի հարց տանը մտածելու համար / Ո՞ր x-երի համար է P_n(x) → f(x) / Գրաֆիկը զգուշացնո՞ւմ է / Պատասխանը գրեք մեկնաբանություններում |
 
 ## Length
 
