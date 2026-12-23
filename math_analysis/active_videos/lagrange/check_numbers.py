@@ -60,8 +60,8 @@ def comma(v, n=2):
 
 # --------------------------------------------------------------------------------------------- 1. the mathematics
 road = 140 * x - 30 * x**2 + R(10, 3) * x**3
-hill = 1 + x * (3 - x) * (6 - x) / 5
-pit = R(31, 10) - x * (3 - x) * (6 - x) / 5
+hill = 2 + x * (3 - x) * (6 - x) / 6
+pit = 2 - x * (3 - x) * (6 - x) / 6
 cube = x**3
 phi = cube - 9 * x
 
@@ -111,15 +111,15 @@ def sine_and_parabola():
 
 def rolle():
     top = 3 - t3
-    check("rolle_ask", "the hill: equal ends 1, one top inside at 3 - sqrt 3, slopes 3,6 and -1,8 at the ends",
-          hill.subs(x, 0) == hill.subs(x, 3) == 1 and inner(hill, 0, 3) == [top] and d(hill, 0) == R(18, 5)
-          and d(hill, 3) == R(-9, 5) and sp.N(hill.subs(x, top)) > 1)
+    check("rolle_ask", "the hill: equal ends 2, one top inside at 3 - sqrt 3, slopes 3 and -1,5 at the ends",
+          hill.subs(x, 0) == hill.subs(x, 3) == 2 and inner(hill, 0, 3) == [top] and d(hill, 0) == 3
+          and d(hill, 3) == R(-3, 2) and sp.N(hill.subs(x, top)) > 2)
     sec = lambda f, z: sp.N((f.subs(x, z) - f.subs(x, top)) / (z - top))
     pts = [R(i, 10) for i in range(31)]
     check("rolle_ask", "secants to the top: from the left >= 0, from the right <= 0 (31 points)",
           all(sec(hill, z) >= 0 if z < top else sec(hill, z) <= 0 for z in pts))
     check("rolle_answer", "the pit: equal ends, highest at both ends, slopes there not 0, lowest inside, signs exchanged",
-          pit.subs(x, 0) == pit.subs(x, 3) and inner(pit, 0, 3) == [top] and d(pit, 0) != 0 and d(pit, 3) != 0
+          pit.subs(x, 0) == pit.subs(x, 3) == hill.subs(x, 0) and inner(pit, 0, 3) == [top] and d(pit, 0) != 0 and d(pit, 3) != 0
           and all(pit.subs(x, z) <= pit.subs(x, 0) for z in pts)
           and all(sec(pit, z) <= 0 if z < top else sec(pit, z) >= 0 for z in pts))
 
