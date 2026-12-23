@@ -1,6 +1,7 @@
 # Codex review of the script "how many ways lead to a point", version 1, 2026-12-24
 
-`gpt-6.2-sol`, effort xhigh, read-only, on version 1 of `PLAN.md` and the narration (commit `4350f99`). The coordinating session decided what
+`gpt-6.2-sol`, effort xhigh, told not to edit files, on version 1 of `PLAN.md` and the narration (commit `4350f99`). The
+coordinating session decided what
 to apply; version 2 of the script holds the result. The Armenian wordings in the report are Codex's and were not copied; the
 ones in the narration are our own. The report below is as written, only local paths were made relative and citation tags dropped.
 
