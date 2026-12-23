@@ -198,6 +198,8 @@ def picture():
           and 1000 * (s(F(1, 5)) - h(F(1, 5))) >= 64)
     near("gap", "dot at q = 0,2 for n = 1000", log2(comb(1000, 200)) / 1000, "0,717", 3)
     near("gap", "line at q = 0,2", s(F(1, 5)), "0,786", 3)
+    near("gap", "curve at q = 0,2", h(F(1, 5)), "0,722", 3)
+    near("gap", "1000 times the gap between line and curve at q = 0,2", 1000 * (s(F(1, 5)) - h(F(1, 5))), "64", 0)
     near("gap", "dot to line at q = 0,2 for n = 1000", s(F(1, 5)) - log2(comb(1000, 200)) / 1000, "0,069", 3)
     check("gap", "the line leaves the picture (1,8 bits) at a share of about 0,52", abs((1.8 - s(0)) / log2(9) - 0.52) < 5e-3)
     half = 0.1 / log2(9)

@@ -161,6 +161,8 @@ in `typical_stage.py`. The voice is as above; these things on screen are not as 
   they are is not to scale.
 - `gap`, `touch`: a small window shows the gap enlarged. The slope of the curve is worked out at 0,1 only:
   `h'(0,1) = log2(0,9/0,1) = log2 9`.
+- `gap`, end: the smaller gap is worked out too, `0,786 - 0,722 ≈ 0,064` and `1000 · 0,064 ≈ 64`, so the bound `2^-64` has a source.
+- `band`: the bound has its subject, "outside the band", and stays on the screen while the bell narrows.
 - `typical`: a light walks along the line from 69 to 131 positives.
 - `band` to `typical`: the picture comes closer, the shares 0 to 0,25 fill the axis. The bell narrows from n = 100 to n = 1000 at full
   height, both percentages stay beside it as a small table.
@@ -169,6 +171,7 @@ in `typical_stage.py`. The voice is as above; these things on screen are not as 
 - `not_fewer`: the `2^400` numbers are ORANGE, because they are a "how many"; the jar empties at the true rate, so almost all of them
   go to the last few numbers of positives before 81.
 - `takeaway`: a card of five lines with small pictures; the big picture is not on the screen.
+- `closing`: where to write the answer is on the card from the start; the probability of the report is shown as `0,99^n → 0`.
 
 ## Notes for the build
 

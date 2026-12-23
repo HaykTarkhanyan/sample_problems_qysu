@@ -475,7 +475,7 @@ class Stage:
             glow = {0.0: v.lit0, 0.1: v.lit1, 0.5: v.lit5}.get(q, 0.0)
             o = float(a * on_axis * extra)
             for m, share in ((plain, 1 - glow), (lit, glow)):
-                m.move_to([min(place, right), BASE - 0.36, 0]).set_opacity(o * share * mix(1.0, quiet, 0.6))
+                m.move_to([min(place, right), BASE - 0.36 + float(m.get_center()[1] - m[0][0].get_center()[1]), 0]).set_opacity(o * share * mix(1.0, quiet, 0.6))
             if o > 0.4:
                 shown.append(place)
         left = X0 - 0.12 - (OFF - 0.12) * (1 - v.strip) * (v.scale > 0.5)
