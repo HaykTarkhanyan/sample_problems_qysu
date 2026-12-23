@@ -9,8 +9,8 @@ his lectures, and a good idea of our own stays even where his slides do it diffe
 | `typical/` | the most likely report is one you will never see (typical sequences, entropy, compression) | his example of 10 patients with p = 0,1: deck `L-11`, slide 20; the theory: slides 3-19 |
 | `evidence/` | can evidence make a judge less certain? (conditional entropy, mutual information) | his exercise, deck `L-5`, slide 15 ("Compute all possible entropies (how many?)"), and his example on slide 41 |
 
-**Status (23 Dec 2026):** briefs written, every number checked, Codex review applied (`reviews/2026-12-23_codex_plans.md`); next
-the test shots and the scripts. Length of each video: 9 to 11 minutes with all pauses and holds.
+**Status (23 Dec 2026):** briefs written, every number checked, Codex review applied (`reviews/2026-12-23_codex_plans.md`); both
+test shots approved by the owner, both scripts reviewed by Codex; the full silent drafts are being built. Length of each video: 9 to 11 minutes with all pauses and holds.
 
 **Source:** his slides, local only: `C:\Users\hayk_\OneDrive\Desktop\misc\YSU OpenCourseWare\info\slides\Lecture Slides\`
 (`InformationTheory-ASDS-2026-L-5-posted.pdf`, 82 pages; `...-L-11-posted.pdf`, 100 pages; `...-ChannelCapacity-L-13-end-posted.pdf`,
@@ -31,9 +31,12 @@ screen or in the voice) and `reviews/`.
   Review in motion (dense frames around every move), not only the settled frames.
 - **Gates, in this order:** test shot (20-30 s, 1080p60) approved by the owner; script, narration and silent draft approved
   by the owner; only then the paid voice.
-- **Both videos show the same entropy curve,** so it looks the same in both: ORANGE, line weight 4.2 with a soft glow, and in
-  the wide flat picture 11.3 units for the share 0 to 1 and 2.20 units per bit (values of the `typical/` test shot; where a
-  layout needs another size, keep the ratio of the two). In `typical/` a line touches it from above; in `evidence/` a segment hangs below it.
+- **Words decided by the owner (23 Dec 2026):** "surprise" in bits = «զարմանք» (both videos), the report = «հաշվետվություն»,
+  evidence = «վկայություն» (not «ապացույց»), the culprit = «մեղավոր». Still open: the label "what we get", the word for the
+  short binary strings, the title of `typical/`.
+- **Both videos show the same entropy curve:** ORANGE with a soft glow. The proportions follow each video's own layout, as in
+  the two approved test shots (`typical/`: wide and flat, with room for the line above; `evidence/`: tall, so that the gap
+  under it can be seen). In `typical/` a line touches it from above; in `evidence/` a segment hangs below it.
 - **Colours:** palette of `animations/AUTHORING.md`; one colour is one object for the whole video (see each brief). RED is an
   object in both, so wrong answers get an INK cross, never red.
 - **Format of the series:** `standalone_videos/README.md`, the owner's review rules in
