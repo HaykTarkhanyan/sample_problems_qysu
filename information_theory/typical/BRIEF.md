@@ -42,7 +42,7 @@ fractions; rounded values get ≈ on screen.
     downwards), and is above it everywhere else;
   - so all reports with share q together have probability at most 2^(-n·(s - h)). Gaps: q = 0: 0,152; 0,05: 0,024; 0,13:
     0,007; 0,2: 0,064; 0,3: 0,222; 0,5: 0,737. For n = 1000 and q = 0,2: at most 2^-64.
-- **A band of fixed width:** ε = 0,1 in surprise is q = 0,1 ± 0,0315. Probability outside it: 0,24 (n = 100), 0,067 (n = 300),
+- **A band of fixed width:** ε = 0,1 in surprise is q = 0,1 ± 0,0315. Probability outside it: 0,24 (n = 100), 0,066 (n = 300),
   0,0009 (n = 1000), 2·10^-8 (n = 3000).
 - **Typical for n = 1000, ε = 0,1** (surprise per patient between 0,369 and 0,569): 69 to 131 positives. Probability 0,99906.
   Their number is about 2^555,7: 556 bits for the number of the report, plus 1 bit for the flag = 557. They are a share 2^-444

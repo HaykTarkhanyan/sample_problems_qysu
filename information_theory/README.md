@@ -31,8 +31,9 @@ screen or in the voice) and `reviews/`.
   Review in motion (dense frames around every move), not only the settled frames.
 - **Gates, in this order:** test shot (20-30 s, 1080p60) approved by the owner; script, narration and silent draft approved
   by the owner; only then the paid voice.
-- **Both videos show the same entropy curve,** so it looks the same in both: same proportions of the axes, same line
-  weight, ORANGE. In `typical/` a line touches it from above; in `evidence/` a segment hangs below it.
+- **Both videos show the same entropy curve,** so it looks the same in both: ORANGE, line weight 4.2 with a soft glow, and in
+  the wide flat picture 11.3 units for the share 0 to 1 and 2.20 units per bit (values of the `typical/` test shot; where a
+  layout needs another size, keep the ratio of the two). In `typical/` a line touches it from above; in `evidence/` a segment hangs below it.
 - **Colours:** palette of `animations/AUTHORING.md`; one colour is one object for the whole video (see each brief). RED is an
   object in both, so wrong answers get an INK cross, never red.
 - **Format of the series:** `standalone_videos/README.md`, the owner's review rules in
