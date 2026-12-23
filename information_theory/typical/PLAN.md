@@ -131,6 +131,8 @@ Already moved from the voice to the screen: the 76 % and 99,9 % inside the band,
 - **The arch comes out of the bell.** The curve is not a new object: `(1/n) log2 C(n,k)` is the logarithm of the ORANGE column
   plus 1. The scene moves from one scale to the other with the same shape, so the viewer sees that dots and bell are the same
   numbers.
+- **The curve in both videos:** in the test shot the share 0 to 1 is 11,3 units wide and one bit is 2,20 units high (5,1 to 1),
+  ORANGE, line weight 4,2 with a soft glow. `evidence/` should use the same.
 - **Line and dots at 0,1.** For n = 100 the dot is at 0,440 and the curve at 0,469; at n = 1000 0,464. The touching point is
   drawn on the curve, never on the dot.
 - `average`: the haze is the bell of what we get, turned on its side: the share k/n has the average surprise `s(k/n)`, so its

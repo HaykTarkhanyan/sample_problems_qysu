@@ -172,6 +172,8 @@ def picture():
     near("gap", "line at q = 0,2", s(F(1, 5)), "0,786", 3)
     near("gap", "dot to line at q = 0,2 for n = 1000", s(F(1, 5)) - log2(comb(1000, 200)) / 1000, "0,069", 3)
     check("gap", "the line leaves the picture (1,8 bits) at a share of about 0,52", abs((1.8 - s(0)) / log2(9) - 0.52) < 5e-3)
+    for n, shown, digits in ((100, "0,7", 1), (1000, "7", 0)):
+        near("band", f"the gap at 0,13 times n = {n}, bits", n * (s(F(13, 100)) - h(F(13, 100))), shown, digits)
     near("band", "half of the band, 0,1 bits of surprise in shares", 0.1 / log2(9), "0,0315", 4)
     check("band", "outside the band the gap is at least 0,007 bits, so all kinds there together have at most (n+1) 2^(-0,007 n)",
           min(s(0.1 - 0.0315) - h(0.1 - 0.0315), s(0.1 + 0.0315) - h(0.1 + 0.0315)) > 0.007)
