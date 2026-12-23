@@ -9,13 +9,14 @@ his lectures, and a good idea of our own stays even where his slides do it diffe
 | `typical/` | the most likely report is one you will never see (typical sequences, entropy, compression) | his example of 10 patients with p = 0,1: deck `L-11`, slide 20; the theory: slides 3-19 |
 | `evidence/` | can evidence make a judge less certain? (conditional entropy, mutual information) | his exercise, deck `L-5`, slide 15 ("Compute all possible entropies (how many?)"), and his example on slide 41 |
 
-**Status (23 Dec 2026):** briefs written, every number checked; next the Codex review, then the test shots.
+**Status (23 Dec 2026):** briefs written, every number checked, Codex review applied (`reviews/2026-12-23_codex_plans.md`); next
+the test shots and the scripts. Length of each video: 9 to 11 minutes with all pauses and holds.
 
 **Source:** his slides, local only: `C:\Users\hayk_\OneDrive\Desktop\misc\YSU OpenCourseWare\info\slides\Lecture Slides\`
-(`InformationTheory-ASDS-2026-L-5-posted.pdf`, 82 pages; `...-L-11-posted.pdf`, 100 pages; page = slide number). Their text
-layer loses most formulas, so look at the page image (`pdftoppm -f P -l P -r 100 -png`). Which slides belong to which
-recorded lesson: `timestamp_generation_agentic/_knowledge/info_theory/slides_map.md`. `evidence/` belongs to Դաս 2-3,
-`typical/` to Դաս 5.
+(`InformationTheory-ASDS-2026-L-5-posted.pdf`, 82 pages; `...-L-11-posted.pdf`, 100 pages; `...-ChannelCapacity-L-13-end-posted.pdf`,
+78 pages, slides 11-14 for the number of sequences; page = slide number). Their text layer loses most formulas, so look at
+the page image (`pdftoppm -f P -l P -r 100 -png`). `evidence/` belongs to his recorded lessons Դաս 2-3, `typical/` to Դաս 5
+(the full map is in another repo of the owner: timestamp_generation_agentic, `_knowledge/info_theory/slides_map.md`).
 
 Each folder has a `BRIEF.md` (story, data and claims), later the script `PLAN.md`, `check_numbers.py` (every number on
 screen or in the voice) and `reviews/`.
