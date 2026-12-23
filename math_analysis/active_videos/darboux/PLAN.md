@@ -144,6 +144,15 @@ removable discontinuity at every rational point, not a jump, so voice and screen
 - The staircase of `jumps` is drawn down to the step 1/12, then an ellipsis and the filled origin; no wedge.
 - The small graph of `upper` (inset) and of `point_answer` (general case) is the same one.
 
+**Settled in the code** (`animations/scenes/ma_darboux_narrated.py`, pictures in `ma_darboux_stage.py`), where it differs from the table:
+
+- The pause sign and its ring are those of `scenes/skew_lines_narrated.py`: right panel, INK, the ring at the right of the words.
+- `parts_answer`: the line for a hundred parts reads n = 100, S - s = 1/100, instead of 1/100 = 1/100.
+- `dirichlet_ask`: two dotted levels with their names, no dots at single places. `dirichlet_answer`: the lens opens already at "however
+  much we refine", so that the cut falls on "when we halve the parts"; a full dot is a rational point, a hollow one an irrational point.
+- `jumps`: the frame for the column comes first, then only the lit rectangle moves; the inequality waits until the last one stands.
+- `slip_ask`: the heading 'Is the claim right?' and the claim stand above the two questions, the spike in the plot.
+
 ## Words on screen (Armenian)
 
 | where | text |
