@@ -1173,7 +1173,7 @@ class TypicalNarrated(TypicalBase):
             cut = np.linspace(-1.15, 1.35, 31)
             s["mean"].put(upright(xh, cut[:-1:2], cut[1::2]), stroke=(ORANGE, 2.6, 0.95 * v.a))
             s["full"].put(corners([[x0, y0], [x0 + wide, y0], [x0 + wide, y1], [x0, y1], [x0, y0]]), stroke=(MUTED, 1.8, 0.7 * v.a))
-        states = [(0.1, 100), (0.1, 1000), (0.1, 10000), (0.01, 10000), (0.01, 100000)]
+        states = [(0.1, 100), (0.1, 1000), (0.01, 100000)]              # the bound only comes down
         rests = [not_typical_part(m, e) for e, m in states]
         bound = Drawn(draw, shapes=("full", "h", "e", "t", "r", "mean"), eps=0.1, two=2 / 100, rest=rests[0])
         title = self.new(at_mid(row(label(W["on_average"], 30), parts((r"\le\ ", INK), ("H", ORANGE), (r"+\varepsilon", INK), (r"+\tfrac2n+(1-P)", MUTED), size=46),
@@ -1184,10 +1184,10 @@ class TypicalNarrated(TypicalBase):
                                     rf"\varepsilon={'0{,}1' if e > 0.05 else '0{,}01'},\quad n={m}", 40), 0.2, -1.95)) for e, m in states]
         self.go(on(bound, title, hh, unit, tags[0]), t=0.7)
         self.until_phrase("բավականաչափ երկար")
-        for i, t in ((1, 1.0), (2, 0.9), (3, 0.9), (4, 1.1)):
+        for i, t in ((1, 1.4), (2, 1.6)):
             e, m = states[i]
-            self.go({bound.k.eps: e, bound.k.two: 2 / m, bound.k.rest: rests[i]}, {tags[i - 1].op: win(0.0, 0.0, 0.3), tags[i].op: win(1.0, 0.6, 1.0)}, t=t)
-            self.wait(0.25)
+            self.go({bound.k.eps: e, bound.k.two: 2 / m, bound.k.rest: rests[i]}, {tags[i - 1].op: win(0.0, 0.0, 0.3), tags[i].op: win(1.0, 0.3, 0.6)}, t=t)
+            self.wait(0.6)
         self.finish_beat(hold=0.4)
         self.clear_all()
 
