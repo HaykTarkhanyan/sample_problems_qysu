@@ -131,7 +131,8 @@ def numbers():
             "ε = abs(c)/4": F(2, 5) / 4 == F(1, 10) and all(2 * abs(c) / 4 < abs(c) for c in (F(3, 10), F(-1, 2), F(1, 100))),
         },
         "turn": {f"t = {d}°: {v}": same(polar(f), sp.sin(2 * t) / 2) and sp.sin(2 * sp.pi * d / 180) / 2 == R(v)
-                 for d, v in ((0, "0"), (45, "1/2"), (90, "0"), (135, "-1/2"), (180, "0"))},
+                 for d, v in ((0, "0"), (45, "1/2"), (90, "0"), (135, "-1/2"), (180, "0"))}
+                | {"y = kx: f = k/(1 + k²)": same(on(f, kx), k / (1 + k**2))},
         "lines": {
             "g = x²y/(x⁴ + y²)": True, "y = 0: 0": on(g, 0) == 0, "x = 0: 0": g.subs(x, 0) == 0,
             "y = kx: kx/(x² + k²) → 0": same(on(g, kx), k * x / (x**2 + k**2))
@@ -142,7 +143,7 @@ def numbers():
         "parabola": {"x⁴/(2x⁴) = 1/2": on(g, x**2) == half and same(x**4 + (x**2)**2, 2 * x**4),
                      "y = x²: 1/2": on(g, x**2) == half},
         "crest": {
-            "x = k: k²/(2k²) = 1/2": same(on(g, kx).subs(x, k), half),
+            "g(k, k²) = k⁴/(2k⁴) = 1/2": same(g.subs({x: k, y: k**2}), half) and same(k**4 + (k**2)**2, 2 * k**4),
             "(k, k²) → (0, 0)": sp.limit(k, k, 0, "+") == 0 and sp.limit(k**2, k, 0, "+") == 0,
             "k = 0,8": F(8, 10)**2 + F(8, 10)**4 < F(5, 4)**2, "k = 0,05": True,
         },
@@ -337,13 +338,14 @@ MOVES = [
     ("no_limit", "Ցանկացած շրջանի մեջ", "Ինչ Ա թիվ էլ", 4.0),                       # the disc shrinks with its two points
     ("no_limit", "Ինչ Ա թիվ էլ", "չեն տեղավորվում", 3.5),                           # the layer slides up and back to the middle
     ("turn", "պտտենք ուղիղը", "Սկսենք իքսերի", 2.5),                                # camera S to M, nothing turns
-    ("crest", "Ուղիղը մոտեցնենք", "Ամեն ուղիղ", 5.0),                               # k from 0,8 to 0,05
+    ("crest", "Ուղիղը մոտեցնենք", "Ամեն ուղիղ", 5.0),                               # k from 0,8 to 0,15
+    ("crest", "ցանկացած շրջանի մեջ", None, 3.0),                                     # the disc and k down to 0,05
     ("cones", "Ամեն կետից", "երկու կոն", 4.0),                                       # camera M to S, r up and down
     ("cones", "երկու կոն", "Ցանկացած էպսիլոնի", 3.5),                                # half a turn sweeps out both
     ("cones", "Սահմանը զրո է", None, 4.0),                                           # eps and delta shrink, three dots
 ]
 # the turning line: it is at this angle when the voice reaches these words
-TURN = [(0, "Ուղիղը միշտ"), (45, "իգրեկը հավասար է իքսի"), (90, "Իգրեկների առանցքի վրա"), (135, "մինուս մեկ երկրորդ"),
+TURN = [(0, "Ուղիղը միշտ"), (45, "իգրեկը հավասար է իքսի"), (90, "նորից զրո է"), (135, "մինուս մեկ երկրորդ"),
         (180, "ամեն ինչ որոշում")]
 
 
