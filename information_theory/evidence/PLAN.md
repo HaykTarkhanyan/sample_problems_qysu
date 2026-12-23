@@ -115,7 +115,7 @@ Phrases in « » are anchors, copied from the Armenian text of the beat. W1, W2,
 | W25 | Պատասխանը գրեք մեկնաբանություններում | write the answer in the comments (A102) |
 | W26 | Հավանականությունը փոխվում է, անորոշությունը՝ ոչ. հնարավո՞ր է | the probability changes, the uncertainty does not: is it possible? |
 
-In the test shot only: «Մի ապացույցը կարող է մեծացնել անորոշությունը», «Բայց միջինում անորոշությունը չի աճում», «Երեք կասկածյալի
+In the test shot only: «Կոնկրետ ապացույցը կարող է մեծացնել անորոշությունը», «Բայց միջինում անորոշությունը չի աճում», «Երեք կասկածյալի
 դեպքում՝ նույնպես».
 
 ## Where this differs from the brief
@@ -182,8 +182,7 @@ of `both`. The row and the column calculation stay.
 | E11 | dome = «գմբեթ», its edge = «եզր», side of the triangle = «կողմ», corner = «գագաթ» | «գագաթ» only for the triangle, the top of the dome is «ամենաբարձր տեղը» | fine unless he objects |
 | E12 | «հավասարահավանական» for equally likely | glossary | fine unless he objects |
 | E13 | «կշռված միջին», «կշիռ» | the glossary has «կշռավորված միջին»; shorter by ear | fine unless he objects |
-| E14 | «Մեկ կոնկրետ ապացույցը» = one particular piece of evidence | | fine unless he objects |
+| E14 | «Մեկ կոնկրետ ապացույցը» = one particular piece of evidence; in the test shot «Կոնկրետ ապացույցը» | «Առանձին ապացույցը» | fine unless he objects |
 | E15 | «չորս արժեքով մեկ մեծություն են» = the pair is one quantity with four values | | fine unless he objects |
 | E16 | «հավանականությունը իգրեկի» with -ը before a spoken letter | the lint hints -ն; owner, 2026-12-04 | fine unless he objects |
 | E17 | «սյուն» for a column of the table | glossary («սյուն-վեկտոր»); «սյունակ» | fine unless he objects |
-| E18 | «Մի ապացույցը կարող է մեծացնել ...» in the test shot | «Մեկ ապացույցը ...» as in the takeaway | fine unless he objects |

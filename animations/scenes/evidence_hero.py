@@ -1,4 +1,4 @@
-"""Test shot of the video "can evidence make a judge less certain?" (information_theory/evidence/BRIEF.md): 28.8 s, silent.
+"""Test shot of the video "can evidence make a judge less certain?" (information_theory/evidence/BRIEF.md): 29.6 s, silent.
 
 The entropy curve with the old point at 1/6. A clue splits it: one new point climbs, one falls, and the average lies on
 the segment between them, straight under the old point; the RED gap is what the clue gives. The ends slide to the clue
@@ -10,9 +10,9 @@ split_render may cut the shot anywhere.
 
 Stills of chosen moments (from animations/, about 6 s plus 0.2 s each; writes media/evi/<name>.png):
     python tools/non_essential/with_lock.py <venv python> scenes/evidence_hero.py --name look 1 5.5 12 18 26
-Draft (480p15):
+Draft (480p15, about 2 min on the laptop):
     python tools/non_essential/with_lock.py <venv python> tools/render_check.py scenes/evidence_hero.py EvidenceHero
-Final: 1080p60 on Google Cloud, quality=h (cloud/README.md).
+Final: 1080p60 on Google Cloud, quality=h (cloud/README.md): 2 min of rendering on c2d-highcpu-4 with split=3.
 """
 import argparse
 import sys
@@ -47,11 +47,11 @@ class EvidenceHero(SpaceMixin, HouseScene):
     DRAW = (-1.3, 2.0)                                               # the curve is drawn
     SPLIT, SPLIT_END = 2.9, 5.0
     MEAN = 6.3                                                       # the average appears, then the gap opens
-    SWEEP, ALL, BACK, NOTHING = 8.3, 11.1, 11.5, 14.1                # the clue that tells everything, and nothing
-    TURN, TURNED = 14.8, 20.8
-    GLIDE, GLIDED = 17.6, 21.2                                       # the start point moves into the triangle
-    AGAIN, AGAIN_END = 21.9, 24.4
-    END = 28.8
+    SWEEP, ALL, BACK, NOTHING = 8.3, 11.6, 12.0, 15.0                # the clue that tells everything, and nothing
+    TURN, TURNED = 15.6, 21.6
+    GLIDE, GLIDED = 18.4, 22.0                                       # the start point moves into the triangle
+    AGAIN, AGAIN_END = 22.7, 25.2
+    END = 29.6
     REST = dict(phi=53, theta=-107, zoom=0.725, x=-1.5, y=-1.37)     # the view of the dome at the end
 
     def construct(self):
@@ -91,7 +91,7 @@ class EvidenceHero(SpaceMixin, HouseScene):
             "phi": track((go, 90), (there, rest["phi"] + 1.5, -0.3), (self.END + 1, rest["phi"])),
             "theta": track((go, -90), (there, rest["theta"] + 7, -1.3), (self.END + 1, rest["theta"])),
             "zoom": track((go, 1.0), (there - 1.6, rest["zoom"])),     # room for the dome before it opens
-            "persp": track((go + 0.4, 0.0), (there, 0.018)),
+            "persp": track((go + 0.4, 0.0), (there, 0.008)),          # slight: what is vertical must look vertical
         }
         at = track((go, (-1.1, -2.3)), (there - 0.6, (rest["x"], rest["y"])))
         focus = np.array([SIDE / 2, SIDE / (2 * np.sqrt(3)), 0.0])
@@ -309,7 +309,7 @@ class EvidenceHero(SpaceMixin, HouseScene):
         self.add(numbers)
 
         # the captions
-        for s, a, b in (("Մի ապացույցը կարող է մեծացնել անորոշությունը", self.SPLIT + 1.1, self.MEAN - 0.4),
+        for s, a, b in (("Կոնկրետ ապացույցը կարող է մեծացնել անորոշությունը",self.SPLIT + 1.1, self.MEAN - 0.4),
                         ("Բայց միջինում անորոշությունը չի աճում", self.MEAN + 0.6, self.TURN - 0.2),
                         ("Երեք կասկածյալի դեպքում՝ նույնպես", self.AGAIN_END - 0.4, 99)):
             lasting(label(s, 30).to_edge(DOWN, buff=0.42), lambda a=a, b=b: ramp(t(), a, a + 0.7) * (1 - ramp(t(), b, b + 0.6)))
