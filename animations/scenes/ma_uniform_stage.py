@@ -483,7 +483,7 @@ class Plot(VGroup):
             g = self.small
             for value, w in weight.items():
                 y = y0 + u * value
-                o = w * al * v.numbers * float(clip01((y0 + self.high + 0.1 - y) / 0.2))
+                o = w * al * v.numbers * float(clip01((y0 + self.high + 0.2 - y) / 0.2))
                 if o > 0.02 and len(out) < 34:
                     t = str(value)
                     out += g.text(t, x0 - 0.2 - g.width(t), y - 0.09, MUTED, o)[0]
@@ -579,13 +579,13 @@ class Plot(VGroup):
                           dashes([self.x(qe), self.y(fp + v.e)], [self.x(qe), mix(self.y(fp + v.e), y0, v.levelx)], 0.14) if v.levelx > 0.01 else NOTHING)
         s["guides"].put(guides, stroke=(INK, 2.0, 0.75 * a * max(v.dot, v.runa, v.level)))
         # the arrows of length delta (both sides) and eps
-        ya = y0 - 0.70
+        ya = y0 - 0.90
         arrows = NOTHING
         for side, name in ((-1, self.dname), (1, self.dname2)):
             there = (side < 0 and ql < v.p - 0.5 * v.d) or (side > 0 and qr > v.p + 0.5 * v.d)
             o = v.da * a * there
             size = self.wide * v.d
-            name.move_to([X + side * size / 2, ya - 0.24, 0]).set_opacity(o * float(clip01((size - 0.18) / 0.12)))
+            name.move_to([max(X + side * size / 2, self.x0), ya - 0.24, 0]).set_opacity(o * float(clip01((size - 0.18) / 0.12)))
             if o > 0.004:
                 arrows = join(arrows, two_way([X, ya], [X + side * size, ya]))
         s["darrow"].put(arrows, stroke=(BLUE, 3.0, v.da * a))
@@ -614,8 +614,9 @@ class Plot(VGroup):
         color = blend(BLUE, RED, red)
         square = np.array([[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]])
         s["lbox"].put(corners(square * half + c), fill=(BG, 0.96 * o), stroke=(INK, 2.0, 0.85 * o))
-        s["lray"].put(join(corners(square * half0 + c0), strokes([c0 + half0 * [1, 1], c0 + half0 * [1, -1]], [c + half * [-1, 1], c + half * [-1, -1]])),
-                      stroke=(INK, 1.4, 0.45 * o))
+        side = 1.0 if c0[0] < c[0] else -1.0                         # the two rays go to the side of the lens that faces the window
+        far = float(soft((abs(c0[0] - c[0]) - half[0] - 0.1) / 0.5)) if g > 0.99 else 1.0
+        s["lray"].put(strokes([c0 + half0 * [side, 1], c0 + half0 * [side, -1]], [c + half * [-side, 1], c + half * [-side, -1]]), stroke=(INK, 1.4, 0.45 * o * far))
         s["lband"].put(boxes(c[0] - half[0], c[0] + half[0], c[1] - uy, c[1] + uy), fill=(ORANGE, 0.14 * o))
         dl, dr = c[0] + (ql - v.p) / v.d * ux, c[0] + (qr - v.p) / v.d * ux
         s["lstrip"].put(boxes(dl, dr, c[1] - half[1], c[1] + half[1]), fill=(color, 0.13 * o))

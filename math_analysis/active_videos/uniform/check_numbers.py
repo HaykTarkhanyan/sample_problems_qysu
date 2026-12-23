@@ -81,8 +81,8 @@ def mathematics():
           and sp.limit(own_delta(x, e), x, 0) == 0)
     check("hook", "delta = 0,1: the frame is blue for x' from 0,90 to 0,50 and red from 0,49 to 0,35",
           all(suits(inv, R(k, 100), R(1, 10), R(0), R(1)) == (k >= 50) for k in range(35, 91)))
-    check("hook", "the narrower window 0,045 suits 0,35; in `game` 0,15 suits 0,7",
-          suits(inv, R(35, 100), R(45, 1000), R(0), R(1)) and suits(inv, R(7, 10), R(15, 100), R(0), R(1)))
+    check("hook", "the narrower window 0,04 suits 0,35; in `game` 0,15 suits 0,7",
+          suits(inv, R(35, 100), R(4, 100), R(0), R(1)) and suits(inv, R(7, 10), R(15, 100), R(0), R(1)))
     check("hook", "at 0,35 the left edge of the window reaches the height 4", 1 / (R(35, 100) - R(1, 10)) == 4)
     check("hook", "the window stays inside (0, 1]", R(9, 10) + R(1, 10) <= 1 and R(35, 100) - R(1, 10) > 0)
     first = next(k for k in range(1, 99) if R(1, k * (k + 1)) < R(1, 100))
