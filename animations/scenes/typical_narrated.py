@@ -402,13 +402,17 @@ class TypicalNarrated(TypicalBase):
                 x, full = X0 + WIDE * j / 10, int(np.floor(b + 1e-6))
                 color = RED if j == 0 else INK
                 body = boxes(x - half, x + half, BASE, BASE + one[j] * full) if full else x * np.zeros((0, 3))
-                part = b - full
+                part, shade = b - full, (0.42 if j == 0 else 0.30) * v.a
+                s[f"fill{j}"].put(body, fill=(color, shade))
+                top, edge = BASE + one[j] * full, float(full > 0)
                 if part > 1e-3:                                      # the next block comes down from above
-                    y0 = BASE + one[j] * full + 1.1 * (1 - part) ** 2
-                    body = join(body, boxes(x - half, x + half, y0, y0 + one[j]))
-                s[f"fill{j}"].put(body, fill=(color, (0.42 if j == 0 else 0.30) * v.a))
-                top = BASE + one[j] * full
-                s[f"cap{j}"].put(strokes([[x - half, top]], [[x + half, top]]) if full else body[:0], stroke=(color, 4.0, v.a))
+                    y0, seen = top + 1.1 * (1 - part) ** 2, clip01(part / 0.3)
+                    s[f"drop{j}"].put(boxes(x - half, x + half, y0, y0 + one[j]), fill=(color, shade * seen))
+                    if not full:
+                        top, edge = y0 + one[j], seen
+                else:
+                    s[f"drop{j}"].clear()
+                s[f"cap{j}"].put(strokes([[x - half, top]], [[x + half, top]]), stroke=(color, 4.0, v.a * edge))
                 if j in (1, 2) and full > 1:
                     ys = BASE + one[j] * np.arange(1, full)
                     s[f"cuts{j}"].put(strokes(np.stack([0 * ys + x - half, ys], 1), np.stack([0 * ys + x + half, ys], 1)),
@@ -418,11 +422,13 @@ class TypicalNarrated(TypicalBase):
             if v.copy > 0.002:                                       # a copy of the red column shrinks to a ninth and goes to 0,1
                 u, w = v.copy, clip01(v.copy * 1.8 - 0.8)
                 x, tall = X0 + WIDE / 10 * w, mix(one[0], one[1], soft(u * 1.6))
-                s["copy"].put(boxes(x - half, x + half, BASE, BASE + tall), fill=(INK, 0.30 * v.a), stroke=(INK, 2.4, 0.9 * v.a))
+                seen, last = clip01(u / 0.15) * v.a, clip01((u - 0.85) / 0.15)      # at the end it looks like the block it becomes
+                s["copy"].put(boxes(x - half, x + half, BASE, BASE + tall), fill=(INK, 0.30 * seen), stroke=(INK, 2.4, 0.9 * seen * (1 - last)))
+                s["copy_cap"].put(strokes([[x - half, BASE + tall]], [[x + half, BASE + tall]]), stroke=(INK, 4.0, seen * last))
             else:
-                s["copy"].clear()
-        names = [f"{a}{j}" for j in range(4) for a in ("fill", "cuts", "cap")]
-        stack = Drawn(draw, shapes=(*names, "copy"), b0=0.0, b1=0.0, b2=0.0, b3=0.0, copy=0.0)
+                s["copy"].clear(), s["copy_cap"].clear()
+        names = [f"{a}{j}" for j in range(4) for a in ("fill", "drop", "cuts", "cap")]
+        stack = Drawn(draw, shapes=(*names, "copy", "copy_cap"), b0=0.0, b1=0.0, b2=0.0, b3=0.0, copy=0.0)
 
         def small(j, columns, dx, dy, r, at):
             """All reports with j positives, each a row of ten dots; the front runs through the list."""
@@ -759,8 +765,7 @@ class TypicalNarrated(TypicalBase):
         self.until_phrase("նարնջագույն կետ")
         why = self.caption(W["see_points"], 28)
         self.go({k.logn: win(2.0, 0.1, 1.0, ease_in_out_sine), k.dots: win(1.0, 0.55, 1.0), k.hull: win(1.0, 0.0, 1.0)}, on(why), n.run(1000, 100), t=1.4)
-        k.org.set_value(0.0)
-        self.go({k.cols: 1.0}, n.show(100), t=0.3)
+        self.go({k.cols: 1.0, k.org: 0.0}, n.show(100), t=0.3)
         self.until_phrase("ոչ մի կետ այս կորից վերև չէ")
         self.go({k.roof: 1.0}, t=1.5, rate=ease_in_out_sine)
         self.go(off(why), t=0.4)
@@ -955,8 +960,8 @@ class TypicalNarrated(TypicalBase):
         self.until_phrase("Շերտը մնում է տեղում")
         self.go(off(g1, g2, delta, edges, self.bits), self.n.hide(), {self.get_low.op: 0.0, k.lensa: 0.0, k.ua: 0.0, k.ink: 0.0}, t=0.5)
         st.lens_source = True
-        st.set(strip=0, logn=2, cols=1, hull=0, irise=0, scale=0, bandy=BASE + PEAK1 + 0.45)
-        self.go({k.ink: 1.0, k.irise: 1.0, k.scale: 1.0}, t=0.8)
+        st.set(strip=0, logn=2, cols=1, hull=0, irise=0, scale=0)
+        self.go({k.ink: 1.0, k.irise: 1.0, k.scale: 1.0, k.bandy: BASE + PEAK1 + 0.45}, t=0.8)
         head = self.new(at_right(label(W["in_band"], 28), 6.25, 3.20))
         table = []
         for i, (m, share) in enumerate(((100, "76"), (1000, r"99{,}9"))):
@@ -1183,7 +1188,7 @@ class TypicalNarrated(TypicalBase):
         tags = [self.new(at_mid(tex(rf"\varepsilon={'0{,}1' if e > 0.05 else '0{,}01'},\quad n={m // 1000}\,000" if m >= 10000 else
                                     rf"\varepsilon={'0{,}1' if e > 0.05 else '0{,}01'},\quad n={m}", 40), 0.2, -1.95)) for e, m in states]
         self.go(on(bound, title, hh, unit, tags[0]), t=0.7)
-        self.until_phrase("բավականաչափ երկար")
+        self.until_phrase("հաշվետվության դեպքում")
         for i, t in ((1, 1.4), (2, 1.6)):
             e, m = states[i]
             self.go({bound.k.eps: e, bound.k.two: 2 / m, bound.k.rest: rests[i]}, {tags[i - 1].op: win(0.0, 0.0, 0.3), tags[i].op: win(1.0, 0.3, 0.6)}, t=t)
@@ -1417,10 +1422,10 @@ class TypicalNarrated(TypicalBase):
         self.until_phrase("Պացիենտների թիվն աճելիս")
 
         def draw(s, v):
-            m = int(round(v.count))
-            pitch = 8.8 / max(m, 12)
-            x = -4.4 + pitch * (np.arange(m) + 0.5)
+            pitch = 8.8 / max(v.count, 12)
             w = pitch * 0.28
+            x = -4.4 + pitch * (np.arange(int(np.ceil(v.count)) + 1) + 0.5)
+            x = x[x + w < 4.4]
             s["row"].put(strokes(np.stack([x - w, 0 * x + 0.16], 1), np.stack([x + w, 0 * x + 0.16], 1)), stroke=(RED, 5.0, v.a * v.pale))
         many = Drawn(draw, shapes=("row",), count=12.0, pale=1.0)
         self.go(on(many), t=0.5)
