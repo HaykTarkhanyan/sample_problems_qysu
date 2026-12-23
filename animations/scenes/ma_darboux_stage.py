@@ -559,15 +559,15 @@ class Fine(VGroup):
     def n(self):
         return max(1, int(round(self.k.n.get_value())))
 
-    def points(self):
+    def division(self):
         return equal(self.n, self.b.fn.a, self.b.fn.b)
 
     def sums(self):
-        return self.b.fn.sums(self.points())
+        return self.b.fn.sums(self.division())
 
     def outlines(self):
         """The two staircases on the screen, (2n, 2) each."""
-        p = self.points()
+        p = self.division()
         lo, hi = self.b.fn.bounds(p)
         x = self.b.x(p)
         return staircase(x, self.b.y(lo)), staircase(x, self.b.y(hi))
@@ -633,7 +633,7 @@ class Scale(VGroup):
     def bar(self, v, half=0.17):
         return strokes([[SCALE_X - half, self.y(v)]], [[SCALE_X + half, self.y(v)]])
 
-    def name(self, key, x, y, opacity):
+    def tag(self, key, x, y, opacity):
         m = self.names[key]
         m.move_to([x + m.width / 2, y, 0]).set_opacity(float(opacity))
 
@@ -672,7 +672,7 @@ class Scale(VGroup):
         out = []
         for key, y, value, color, o in (("s", ys, v.s, BLUE, v.sa), ("S", yS, v.S, ORANGE, v.Sa)):
             o = o * v.val * a
-            self.name(key, x, y - 0.108 + self.names[key].height / 2, o)
+            self.tag(key, x, y - 0.108 + self.names[key].height / 2, o)
             if o > 0.004:
                 whole = abs(value - round(value)) < 1e-6
                 text = str(int(round(value))) if whole else f"{value:.{self.digits}f}".replace(".", ",")
@@ -680,17 +680,17 @@ class Scale(VGroup):
         self.pool.draw(out)
         s["old"].put(self.bar(v.g1, 0.13), stroke=(BLUE, 3.0, 0.55 * v.ga * a))
         s["oldS"].put(self.bar(v.g2, 0.13), stroke=(ORANGE, 3.0, 0.55 * v.ga * a))
-        self.name("s_1", SCALE_X - 0.62, self.y(v.g1), v.ga * a)
-        self.name("S_2", SCALE_X - 0.68, self.y(v.g2), v.ga * a)
+        self.tag("s_1", SCALE_X - 0.62, self.y(v.g1), v.ga * a)
+        self.tag("S_2", SCALE_X - 0.68, self.y(v.g2), v.ga * a)
         s["L"].put(self.bar(v.L, 0.24), BLUE, 5.5, v.La * a, glow=0.9)
         s["U"].put(self.bar(v.U, 0.24), ORANGE, 5.5, v.Ua * a, glow=0.9)
         apart = max(0.0, 0.40 - (v.U - v.L) * SIDE) / 2
-        self.name("L", SCALE_X + 0.40, self.y(v.L) - apart, v.La * a)
-        self.name("U", SCALE_X + 0.40, self.y(v.U) + apart, v.Ua * a)
+        self.tag("L", SCALE_X + 0.40, self.y(v.L) - apart, v.La * a)
+        self.tag("U", SCALE_X + 0.40, self.y(v.U) + apart, v.Ua * a)
         s["one"].put(self.bar(v.one, 0.26), INK, 6.0, v.onea * a, glow=1.1)
-        self.name("one", SCALE_X + 0.38, self.y(v.one), v.onea * a)
+        self.tag("one", SCALE_X + 0.38, self.y(v.one), v.onea * a)
         s["sig"].put(self.bar(v.sig, 0.20), INK, 4.5, v.siga * a, glow=0.7)
-        self.name("sig", SCALE_X - 0.52, self.y(v.sig), v.siga * a)
+        self.tag("sig", SCALE_X - 0.52, self.y(v.sig), v.siga * a)
 
 
 # ---------------------------------------------------------------- one closed part of any function (upper, point_answer)
