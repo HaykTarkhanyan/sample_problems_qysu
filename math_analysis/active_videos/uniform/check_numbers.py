@@ -25,6 +25,7 @@ ROOT = HERE.parents[2]
 PLAN = HERE / "PLAN.md"
 NARRATION = ROOT / "animations" / "narration" / "ma_uniform.hy.json"
 SPEED = 710                                                      # Armenian characters a minute
+CLOSING_HOLD = 3                                                 # seconds of silence after the last word
 R = sp.Rational
 EPS = R(1, 2)
 n = sp.Symbol("n", positive=True, integer=True)
@@ -46,9 +47,19 @@ def own_delta(p, eps=EPS):
 
 
 def edge(f, p, delta, lo, hi):
-    """The largest difference between f(p) and the values in the open window (p - delta, p + delta) within [lo, hi];
-    f is monotone, so it is reached at an edge."""
+    """The largest difference between f(p) and the values at the two sides of the window within [lo, hi]; f is monotone."""
     return max(abs(f(q) - f(p)) for q in (max(lo, p - delta), min(hi, p + delta)))
+
+
+def suits(f, p, delta, lo, hi, eps=EPS):
+    """Does delta suit the point p? The window is open: at its sides a difference of exactly eps is allowed, at an end of the
+    domain strictly inside the window it is not."""
+    good = True
+    for side, end in ((p - delta, lo), (p + delta, hi)):
+        inside = side < end if end == lo else side > end
+        g = abs(f(end if inside else side) - f(p))
+        good &= bool(g < eps) if inside else bool(g <= eps)
+    return good
 
 
 def inv(p):
@@ -58,23 +69,27 @@ def inv(p):
 def mathematics():
     check("own_delta", "F2 solves 1/(x' - delta) = 1/x' + eps", sp.simplify(sp.solve(sp.Eq(1 / (x - d), 1 / x + e), d)[0]
                                                                          - own_delta(x, e)) == 0)
+    check("own_delta", "both sides fit: delta/(x'(x' - delta)) is exactly eps for this delta",
+          sp.simplify(own_delta(x, e) / (x * (x - own_delta(x, e))) - e) == 0)
     points = (R(1), R(1, 2), R(1, 10), R(1, 100))
     check("own_delta", "the own deltas at 1, 1/2, 1/10, 1/100 are 1/3, 1/10, 1/210, 1/20100",
           [own_delta(p) for p in points] == [R(1, 3), R(1, 10), R(1, 210), R(1, 20100)])
     check("own_delta", "the left side is the worse one: to the right by the same delta the value changes by less than eps",
           all(1 / p - 1 / (p + own_delta(p)) < EPS for p in points))
-    check("one_answer", "F2 grows with x' and tends to 0 at 0, so no smallest value on (0, 1]",
+    check("one_answer", "F2 grows with x' and tends to 0 at 0, so no positive delta suits all points of (0, 1]",
           sp.simplify(sp.diff(own_delta(x, e), x) - e * x * (2 + e * x) / (1 + e * x) ** 2) == 0
           and sp.limit(own_delta(x, e), x, 0) == 0)
     check("hook", "delta = 0,1: the frame is blue for x' from 0,90 to 0,50 and red from 0,49 to 0,35",
-          all((edge(inv, R(k, 100), R(1, 10), R(0), R(1)) <= EPS) == (k >= 50) for k in range(35, 91)))
+          all(suits(inv, R(k, 100), R(1, 10), R(0), R(1)) == (k >= 50) for k in range(35, 91)))
+    check("hook", "the narrower window 0,045 suits 0,35; in `game` 0,15 suits 0,7",
+          suits(inv, R(35, 100), R(45, 1000), R(0), R(1)) and suits(inv, R(7, 10), R(15, 100), R(0), R(1)))
     check("hook", "at 0,35 the left edge of the window reaches the height 4", 1 / (R(35, 100) - R(1, 10)) == 4)
     check("hook", "the window stays inside (0, 1]", R(9, 10) + R(1, 10) <= 1 and R(35, 100) - R(1, 10) > 0)
     first = next(k for k in range(1, 99) if R(1, k * (k + 1)) < R(1, 100))
     check("pair_ask", "the first neighbours 1/n, 1/(n+1) closer than 1/100 have n = 10", first == 10)
-    check("pair_ask", "distance exactly 1/100 is not enough, the condition is strict", not R(1, 100) < R(1, 100))
-    check("pair_answer", "for delta = 0,01, 0,001, 0,0001 there are always such neighbours", all(
-        any(R(1, k * (k + 1)) < t for k in range(1, 200)) for t in (R(1, 100), R(1, 1000), R(1, 10000))))
+    check("pair_answer", "for delta = 0,005 and 0,001 the first such n are 14 and 32", [next(
+        k for k in range(1, 99) if R(1, k * (k + 1)) < t) for t in (R(5, 1000), R(1, 1000))] == [14, 32])
+    check("pair_answer", "the distance 1/(n(n + 1)) tends to 0", sp.limit(1 / (n * (n + 1)), n, sp.oo) == 0)
     check("order_answer", "f(x) = x: delta fixed, eps = delta/2, the pair at 3 delta/4 is close enough but too far in value",
           sp.simplify(d - R(3, 4) * d).is_positive and sp.simplify(R(3, 4) * d - d / 2).is_positive)
 
@@ -86,16 +101,20 @@ def mathematics():
     worst = gap.subs({x: R(1, 10), g: R(1, 210)})
     check("segment", f"1/210 suits all pairs of [1/10, 1]: the largest difference is {worst} < 1/2", worst == R(5, 11) and worst < EPS)
     check("segment", "note for the build: on the segment alone 1/190 would do", gap.subs({x: R(1, 10), g: R(1, 190)}) == EPS)
-    check("segment", "among the own deltas on [1/10, 1] the one of 1/10 is the smallest",
-          min(own_delta(R(k, 100)) for k in range(10, 101)) == own_delta(R(1, 10)))
+    check("segment", "the window of 1/210 stays blue on the way from 1 to 1/10",
+          all(suits(inv, R(k, 200), R(1, 210), R(1, 10), R(1)) for k in range(20, 201)))
+    check("segment", "F9: on [1/10, 1] the product x' x'' is at least 1/100, so the difference is at most 100 times the distance",
+          1 / (R(1, 10) * R(1, 10)) == 100)
 
     check("slip_answer", "F8: with x'' = u^2, x' = v^2, u >= v: (u^2 - v^2) - (u - v)^2 = 2v(u - v) >= 0",
           sp.expand((u**2 - v**2) - (u - v) ** 2 - 2 * v * (u - v)) == 0)
     root = [edge(sp.sqrt, R(k, 40), R(1, 4), R(0), R(1)) for k in range(41)]
     check("slip_answer", "delta = 1/4: the window stays blue on [0, 1]; the difference is 0,5 exactly at 0 and 1/4",
-          all(q <= EPS for q in root) and [k for k, q in enumerate(root) if q == EPS] == [0, 10])
-    check("slip_ask", "the wrong answer delta = 1/2: the root of 1/2 is above 1/2 (0,7)", sp.sqrt(R(1, 2)) > EPS
-          and round(float(sp.sqrt(R(1, 2))), 1) == 0.7)
+          all(suits(sp.sqrt, R(k, 40), R(1, 4), R(0), R(1)) for k in range(41)) and [k for k, q in enumerate(root) if q == EPS] == [0, 10])
+    check("slip_ask", "the pair 0, 1/3: closer than 1/2 (not closer than 1/4), values more than 1/2 apart, so it rules out 1/2 only",
+          R(1, 4) < R(1, 3) < R(1, 2) and sp.sqrt(R(1, 3)) > EPS and not suits(sp.sqrt, R(0), R(1, 2), R(0), R(1)))
+    check("slip_answer", "the example of the review: delta = 1 at 1/4 fails although the difference at the end 1 is exactly 1/2",
+          not suits(sp.sqrt, R(1, 4), R(1), R(0), R(1)))
 
     check("task_answer", "F9: on [0, 10] the sum of two points is at most 20, so delta = eps/20 suits", 10 + 10 == 20)
     check("task_answer", "x^2 on [0, 10], eps = 1/2, delta = 1/40: difference at most 1/2 everywhere",
@@ -165,8 +184,7 @@ SPOKEN = [
     ("pair_answer", "տասը և տասնմեկ", (10, 11), (inv(R(1, 10)), inv(R(1, 11)))),
     ("pair_answer", "մեկ հարյուր տասներորդ", R(1, 110), R(1, 10) - R(1, 11)),
     ("pair_answer", "կտարբերվեն մեկով", 1, sp.simplify(inv(1 / (n + 1)) - inv(1 / n))),
-    ("slip_answer", "մեկ քառորդը", R(1, 4), EPS**2),
-    ("slip_answer", "մեկ երկրորդի հասնում է միայն մեկ քառորդ կետում", R(1, 2), sp.sqrt(R(1, 4))),
+    ("slip_answer", "Իսկ մեկ քառորդը հարմար է բոլոր զույգերին", R(1, 4), EPS**2),
     ("task_answer", "երկուսից ավելի մեծ չափով", 2, sp.limit((n + 1 / n) ** 2 - n**2, n, sp.oo)),
 ]
 
@@ -174,10 +192,12 @@ SPOKEN = [
 MOVES = [
     ("hook", "Պատուհանը սահում է", "պատուհանը կարմրում է", 8.0),
     ("own_delta", "Իսկ մեկ տասներորդ կետում", "հինգ հազարերորդական", 5.0),
-    ("one_answer", "Բայց այստեղ կետերն", "գոյություն չունի", 4.5),
+    ("one_answer", "Բայց այստեղ կետերն", "ձգտում է զրոյի", 6.0),
+    ("pair_answer", "Որքան էլ փոքր", "տարբերվեն մեկով", 5.5),
     ("order_answer", "կտորը տեղափոխում ենք", "էպսիլոնից հետո", 3.0),
     ("segment", "Պատուհանը սահում է", "կանգ է առնում ծայրում", 3.5),
-    ("gather", "ընտրում ենք ենթահաջորդականություն", "մի ցե կետի", 4.0),
+    ("gather", "ընտրում ենք ենթահաջորդականություն", "մի ցե կետի", 3.0),
+    ("slip_answer", "Իսկ մեկ քառորդը", "բոլոր զույգերին", 3.2),
 ]
 
 
@@ -230,13 +250,14 @@ def stops(beats, spoken):
                   now - last <= 150 and 5 <= pause[key] <= 8 and table[key] == (clock(now), f"{now - last:.0f}", str(pause[key])))
             now += pause[key]
             last = now
+    now += CLOSING_HOLD
     size = sum(map(len, spoken.values()))
     log.info(f"narration: {len(spoken)} beats, {size} characters, {clock(size / SPEED * 60)} of voice at {SPEED} characters a "
-             f"minute, {clock(now)} with {sum(pause.values())} s of thinking time")
+             f"minute, {clock(now)} with {sum(pause.values())} s of thinking time and {CLOSING_HOLD} s of closing hold")
     check("length", "between 7 and 9 minutes with all pauses", 420 <= now <= 540)
     text = PLAN.read_text(encoding="utf-8")
     check("length", "PLAN.md names this length", f"{size} Armenian characters: {clock(size / SPEED * 60)} of voice" in text
-          and f"**{clock(now)} with the {sum(pause.values())} s of thinking time**" in text)
+          and f"**{clock(now)} with {sum(pause.values())} s of thinking time and {CLOSING_HOLD} s of closing hold**" in text)
 
 
 def main():
