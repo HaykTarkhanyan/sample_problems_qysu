@@ -174,7 +174,7 @@ of `both`. The row and the column calculation stay.
 | E3 | culprit = «մեղավոր» also as a noun («մեղավորն առաջին երեքից է»), guilty = «մեղավոր է» | «հանցագործ» for the noun | **decide** |
 | E4 | surprise = «զարմանք» («միջին զարմանքը») | «անակնկալություն», «անսպասելիություն»; should be the same word as in the typical reports video | **decide** |
 | E5 | decimals without «զրո ամբողջ»: «վաթսունհինգ հարյուրերորդ բիթ»; 1,46 is «մեկ ամբողջ քառասունվեց հարյուրերորդ» | as in the earlier videos («մոտ իննսունյոթ հարյուրերորդ») | **decide** |
-| E6 | title «Կարո՞ղ է ապացույցը մեծացնել անորոշությունը» | «Կարո՞ղ է ապացույցը շփոթեցնել դատավորին» | **decide** |
+| E6 | title «Կարո՞ղ է ապացույցը մեծացնել անորոշությունը» | it hints at the answer of the question card; one that does not: «Որքա՞ն է ասում ապացույցը» (how much does the evidence say?) | **decide** |
 | E7 | «գոգավոր է՝ կամարի պես» = concave, like an arch | glossary term with a picture; «դեպի վեր ուռուցիկ» in the school books | **decide** |
 | E8 | «իքսի պայմանական էնտրոպիան է, երբ հայտնի է իգրեկը» = H(X\|Y) | or «պայմանական էնտրոպիա իքս, իգրեկ պայմանով» | **decide** |
 | E9 | «լոգարիթմ վեց», «լոգարիթմ վեց հինգերորդ», «լոգարիթմ երեք», «լոգարիթմ տե»; base two is said once | like A99 | fine unless he objects |

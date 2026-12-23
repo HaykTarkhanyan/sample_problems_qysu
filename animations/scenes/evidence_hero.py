@@ -90,7 +90,7 @@ class EvidenceHero(SpaceMixin, HouseScene):
             # after the turn the camera goes on slowly to the end: the depth of the dome is seen from it
             "phi": track((go, 90), (there, rest["phi"] + 1.5, -0.3), (self.END + 1, rest["phi"])),
             "theta": track((go, -90), (there, rest["theta"] + 7, -1.3), (self.END + 1, rest["theta"])),
-            "zoom": track((go, 1.0), (there - 1.6, rest["zoom"])),     # room for the dome before it opens
+            "zoom": track((go, 1.0), (there - 2.0, rest["zoom"])),    # room for the dome before it opens
             "persp": track((go + 0.4, 0.0), (there, 0.008)),          # slight: what is vertical must look vertical
         }
         at = track((go, (-1.1, -2.3)), (there - 0.6, (rest["x"], rest["y"])))
@@ -112,7 +112,7 @@ class EvidenceHero(SpaceMixin, HouseScene):
         on = lambda X: view.screen(X)
         dot = lambda X: view.screen(X)[0]
 
-        opened = lambda: ramp(t(), go + 0.7, there - 0.8)           # how far the dome has opened
+        opened = lambda: ramp(t(), go + 0.8, there - 0.8)         # how far the dome has opened
         flat = lambda: 1 - ramp(t(), go, go + 1.6)                    # the furniture of the flat picture
 
         # ---- layers, back to front
