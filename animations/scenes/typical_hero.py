@@ -59,13 +59,13 @@ BACK = (12.7, 14.5)                                       # n: 1000 -> 100
 ROOF = (14.3, 15.5)
 LAND = (15.5, 17.5)                                       # the line comes down until it touches the curve
 STRINGS = (17.6, 18.8)
-LENS = (19.0, 21.6)                                       # it travels for 1,2 s, then the line in it is laid flat
-LENS_OUT = (22.6, 23.3)
-THREAD = (23.2, 24.2)                                     # a light falls from the touching point to what we get
+LENS = (19.0, 21.9)                                       # it travels for 1,2 s; the line is laid flat; the curve comes off it
+LENS_OUT = (22.8, 23.4)
+THREAD = (23.3, 24.3)                                     # a light falls from the touching point to what we get
 BAND = (24.9, 25.7)
 RUN2 = (25.8, 28.8)                                       # n: 100 -> 1000
 END = 30.0
-CUTS = (1.5, 2.6, 8.2, 10.4, 12.3, 14.5, 15.5, 17.5, 19.0, 21.6, 23.3, 24.9, 25.8, 28.8, END)
+CUTS = (1.5, 2.6, 8.2, 10.4, 12.3, 14.5, 15.5, 17.5, 19.0, 21.9, 23.4, 24.9, 25.8, 28.8, END)
 
 
 def ramp(t, span, rate=smooth):
@@ -219,7 +219,7 @@ def number(v):
 CAPTIONS = ("Մեկ առանցք, երեք տարբեր տեղ",
             "Ուղիղը կորին շոշափում է մեկ կետում",
             "Ինչ ստանում ենք, հենց այդ կետի տակ է")
-CAP_TIMES = ((8.3, 10.7), (17.1, 23.0), (23.4, 99))
+CAP_TIMES = ((8.3, 10.7), (17.1, 23.2), (23.5, 99))
 
 
 class TypicalHero(HouseScene):
@@ -306,7 +306,7 @@ class TypicalHero(HouseScene):
         self.draw_axes(t, unit, split)
         self.draw_main(t, ubase, n)
         side = mix(0.5, 0.905, ramp(t, (OPEN[0] + 0.5, OPEN[1] + 0.2)))
-        self.draw_words(t, n, red_h, split, (side, ubase + float(lin(np.linspace(side - 0.085, min(side + 0.085, 1), 25)).max()) + 0.36))
+        self.draw_words(t, n, red_h, split, peak, (side, ubase + float(lin(np.linspace(side - 0.085, min(side + 0.085, 1), 25)).max()) + 0.36))
 
     # ------------------------------------------------------------ axes and ticks
 
@@ -329,14 +329,15 @@ class TypicalHero(HouseScene):
             tenth = v * 10 % 1 < 1e-9
             if split < 0.5:                                   # tall picture: whole steps, finer ones when there is room
                 room = unit * (0.1 if tenth else 0.05 if v == 0.05 else 0.01)
-                a = np.clip((room - 0.55) / 0.35, 0, 1) * (1 - 2 * split)
+                a = np.clip((room - 0.70) / 0.30, 0, 1) * (1 - 2 * split)
             else:                                             # low strip: one tick near the peak
                 a = np.clip((y / PEAK2 - 0.58) / 0.15, 0, 1) * (2 * split - 1) * (v in (0.1, 0.04, 0.02))
             a *= np.clip((top + 0.05 - y) / 0.25, 0, 1) * ramp(t, (0.1, 0.9))
             if a > 0.01:
                 txt = number(v)
                 out += g.text(txt, xs - 0.17 - g.width(txt), BASE + y - 0.09, MUTED, a)[0]
-                s["scale"].points = np.vstack([s["scale"].points, strokes([[xs - 0.09, BASE + y]], [[xs, BASE + y]])])
+                if a > 0.4:
+                    s["scale"].points = np.vstack([s["scale"].points, strokes([[xs - 0.09, BASE + y]], [[xs, BASE + y]])])
         self.scale_numbers.draw(out)
         # the upper picture: zero line, ticks 0,5; 1; 1,5
         a = ramp(t, SPLIT)
@@ -344,7 +345,7 @@ class TypicalHero(HouseScene):
         ys = base + BIT * np.array([0.5, 1.0, 1.5])
         out = ramp(t, (OPEN[0], OPEN[0] + 0.9), ease_in_out_sine)
         rise = ramp(t, (OPEN[0] + 0.8, OPEN[1] + 0.1))
-        s["upper"].put(np.vstack([strokes([[mix(qx(0.4), X0 - 0.12, out), base]], [[mix(qx(0.6), X0 + WIDE + 0.25, out), base]]),
+        s["upper"].put(np.vstack([strokes([[mix(qx(0.43), X0 - 0.12, out), base]], [[mix(qx(0.57), X0 + WIDE + 0.25, out), base]]),
                                   strokes([[X0, base]], [[X0, base + (BIT * TOP + 0.12) * rise]]) if rise > 0 else NOTHING,
                                   strokes(np.stack([0 * ys + X0 - 0.09, ys], 1), np.stack([0 * ys + X0, ys], 1))
                                   if rise > 0.9 else NOTHING]) if a > 0 else NOTHING, stroke=(MUTED, 2, 0.9 * a))
@@ -436,7 +437,8 @@ class TypicalHero(HouseScene):
         g = ramp(t, (LENS[0], LENS[0] + 1.2))
         away = ramp(t, LENS_OUT)
         a = ramp(t, (LENS[0], LENS[0] + 0.35)) * (1 - away)
-        flat = ramp(t, (LENS[0] + 1.0, LENS[1]), ease_in_out_sine)
+        flat = ramp(t, (LENS[0] + 1.0, LENS[0] + 1.8), ease_in_out_sine)
+        wide = ramp(t, (LENS[0] + 1.6, LENS[1]), ease_in_out_sine)
         names = ("lens_box", "lens_ray", "lens_gap", "lens_curve", "lens_line", "lens_mark")
         if a <= 0.004:
             for k in names:
@@ -452,7 +454,7 @@ class TypicalHero(HouseScene):
         square = np.array([[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]])
         s["lens_box"].put(corners(square * half + c), fill=(BG, 0.97 * ramp(g, (0.55, 1.0)) * (1 - away)), stroke=(INK, 1.8, 0.8 * a))
         s["lens_ray"].put(corners(square * small + c0), stroke=(INK, 1.4, 0.55 * a))
-        vs = np.exp(mix(np.log(BIT * half[0] / small[0]), np.log(LENS_BIT), flat))
+        vs = np.exp(mix(np.log(BIT * half[0] / small[0]), np.log(LENS_BIT), wide))
         level = mix(0.0, 0.5, flat) * half[1]
         qs = np.linspace(P - w0, P + w0, 161)
         lean = (surprise(qs) - H) * (1 - flat)
@@ -462,7 +464,7 @@ class TypicalHero(HouseScene):
         inside = lambda y: np.abs(y) <= half[1]                                                    # noqa: E731
         both = np.clip(np.stack([yl, yc]), -half[1], half[1]) + c[1]
         s["lens_gap"].put(corners(np.vstack([np.stack([xs, both[0]], 1), np.stack([xs, both[1]], 1)[::-1], [[xs[0], both[0][0]]]])),
-                          fill=(BLUE, 0.22 * a * flat))
+                          fill=(BLUE, 0.22 * a * wide))
         for name, y, color in (("lens_curve", yc, ORANGE), ("lens_line", yl, BLUE)):
             see = inside(y)
             s[name].put(corners(np.stack([xs[see], c[1] + y[see]], 1)), color, 4.0, a, glow=0.6)
@@ -476,7 +478,7 @@ class TypicalHero(HouseScene):
 
     # ------------------------------------------------------------ words and numbers
 
-    def draw_words(self, t, n, red_h, split, orange_at):
+    def draw_words(self, t, n, red_h, split, peak, orange_at):
         w, s = self.words, self.s
         shown = ramp(t, (0.5, 1.3))
         # the number of patients: first at the top, then beside "what we get"
@@ -485,8 +487,8 @@ class TypicalHero(HouseScene):
         w["n"].move_to([*N_AT[int(below)], 0], aligned_edge=UL).set_opacity(o)
         x, y = w["n"][1][0][1].get_right()[0] + 0.16, w["n"][1][0][0].get_bottom()[1]
         self.n_number.draw(self.big.text(str(int(round(n))), x, y, INK, o)[0])
-        # names of the bells: they go where their bell goes
-        w["ink"].move_to([-3.55, mix(BASE + PEAK1 - 0.25, BASE + 0.66, split), 0], aligned_edge=LEFT).set_opacity(shown)
+        # names of the bells; that of "what we get" fades over too, or it would run into the other one halfway
+        w["ink"].move_to([-3.55, BASE + (0.66 if below else peak - 0.25), 0], aligned_edge=LEFT).set_opacity(shown * o)
         w["orange"].move_to([qx(orange_at[0]), orange_at[1], 0]).set_opacity(shown)
         # "all negative" has its name under its place on the axis; the number stands on its column
         w["red"].set_opacity(shown)
