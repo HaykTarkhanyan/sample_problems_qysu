@@ -164,7 +164,7 @@ def stroke(xy, color, width, alpha=1.0, cap=BUTT, soft=False, stops=18):
     if np.ndim(alpha) == 0:
         return Shape(_corners(_flat(xy)), stroke=rgba(color, alpha), width=width, cap=cap, soft=soft)
     a = np.asarray(alpha, float)
-    seen = np.flatnonzero(a > 1e-3)                                  # only the part that can be seen
+    seen = np.flatnonzero(a > 4e-3)                                  # only the part that can be seen (1 level of 255)
     if len(seen) == 0:
         return Shape(np.zeros((0, 3)))
     i, j = max(seen[0] - 1, 0), min(seen[-1] + 2, len(a))
@@ -274,7 +274,13 @@ class Dome:
         if alpha < 0.01 or grown <= 0:
             return []
         p = self.rim()
-        return glowing(self.view.screen(lift(p)), ORANGE, width, alpha * 0.62 * wave(p[:, 2], grown), glow, cap=BUTT, soft=True)
+        xy, a = self.view.screen(lift(p)), alpha * 0.62 * wave(p[:, 2], grown)
+        on = np.concatenate([[0], (a > 4e-3).astype(int), [0]])     # while the dome opens only its two feet are there
+        out = []
+        for i, j in zip(np.flatnonzero(np.diff(on) == 1), np.flatnonzero(np.diff(on) == -1)):
+            if j - i > 1:
+                out += glowing(xy[i:j], ORANGE, width, a[i:j], glow, cap=BUTT, soft=True)
+        return out
 
     def skin(self, front, alpha, grown=1.0, base=0.028, rim=0.20):
         """Glass: almost clear where one looks straight at it, denser where one looks along it."""
