@@ -104,7 +104,7 @@ A, B = joint["guilty", "A"] / py["A"], joint["guilty", "B"] / py["B"]
 check("hook", "one of six equally likely", px["guilty"] == F(1, 6), "1/6")
 check("measure", "the curve: 0 at 0 and 1, highest at 1/2 with one bit",
       h(F(0), F(1)) == 0 and h(F(1, 2), F(1, 2)) == 1 and all(h(F(k, 200), 1 - F(k, 200)) < 1 for k in range(201) if k != 100),
-      "0", "1", "1/2", "1/6")
+      "0", "1", "1/2", "1/6", "h(p)")
 check("height", "surprise log2(1/p), p > 0, of both answers", 1 / px["guilty"] == 6 and 1 / px["not"] == F(6, 5)
       and (r(log2(6)), r(log2(1.2))) == ("2,58", "0,26"), "log2 (1/p)", "p > 0", "log2 6 ≈ 2,58", "log2 (6/5) ≈ 0,26")
 check("height", "the average surprise is h(1/6); its weights", near(log2(6) / 6 + 5 * log2(1.2) / 6, HX) and r(HX) == "0,65"

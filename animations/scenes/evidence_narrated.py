@@ -371,7 +371,7 @@ class EvidenceNarrated(Film):
 
     def think(self, where, seconds=6.0):
         """The thinking time after a question: a ring fills, then it goes."""
-        r = Arc(radius=0.3, start_angle=np.pi / 2, angle=-2 * np.pi, color=INK, stroke_width=6).move_to(where)
+        r = Arc(radius=0.24, start_angle=np.pi / 2, angle=-2 * np.pi, color=INK, stroke_width=6).move_to(where)
         self.play(Create(r, rate_func=linear), run_time=seconds)
         self.play(FadeOut(r), run_time=0.3)
 
@@ -445,7 +445,7 @@ class EvidenceNarrated(Film):
         self.play(*p.to(drawn=1), run_time=2.0)
         self.play(*[FadeOut(m) for m in (*ends, top, coin, across)], *self.furniture("1/2", show=False), run_time=0.5)
         self.until_phrase("հարցի էնտրոպիան է")
-        name = label(W["entropy"], 28, ORANGE).move_to([1.75, 1.15, 0])
+        name = VGroup(label(W["entropy"], 28, ORANGE).move_to([1.75, 1.15, 0]), tex("h(p)", 40, ORANGE).move_to([1.95, 0.6, 0]))
         self.play(FadeIn(name, shift=UP * 0.08), run_time=0.7)
         self.until_phrase("մեկ վեցերորդում է")
         p.flash(lambda: p.spot("old"))
@@ -589,7 +589,7 @@ class EvidenceNarrated(Film):
         frame = panel_box(5.9, 5.5).move_to([3.45, -0.12, 0])
         q.move_to([3.45, 1.5, 0])
         rows.move_to([3.2, -0.6, 0])
-        stop.move_to([3.2, -2.25, 0])
+        stop.move_to([3.05, -2.25, 0])
         self.play(FadeIn(frame), FadeIn(q), run_time=0.7)
         self.until_phrase("Փոքրացա՞վ")
         self.play(FadeIn(rows[0], shift=UP * 0.08), run_time=0.5)
@@ -600,7 +600,7 @@ class EvidenceNarrated(Film):
         self.until_phrase("Դադար տվեք")
         self.play(FadeIn(stop), run_time=0.5)
         self.finish_beat()
-        self.think([stop.get_right()[0] + 0.5, stop.get_y(), 0])
+        self.think([stop.get_right()[0] + 0.48, stop.get_y(), 0])
         self.card, self.rows3 = VGroup(frame, q, stop), rows
         self.paper = paper
 
@@ -968,6 +968,7 @@ class EvidenceNarrated(Film):
         # the product as a length: of the whole the half of row A, of this half the third of the guilty; it stays the width below
         piece = lambda a, b, color, fill: Rectangle(width=full * (b - a), height=0.62, stroke_color=color, stroke_width=2.6).set_fill(color, opacity=fill).move_to([x0 + full * (a + b) / 2, ch.base + 0.31, 0])
         whole, row_a, third = piece(0, 1, MUTED, 0), piece(0, 1 / 2, BLUE, 0.18), piece(1 / 3, 1 / 2, BLUE, 0.6)
+        self.allow_overlap(whole, row_a, third)                          # one lies in the other
         half = tex(r"\tfrac12", 38, BLUE).move_to([x0 + full / 4, ch.base + 1.0, 0])
         share_ = tex(r"\tfrac13", 38).move_to(third)
         self.play(*self.say_slot(tex(r"P(x,y)=P(y)\cdot P(x\,|\,y)", 44)), FadeIn(whole), Create(mark[0]), run_time=0.9)
@@ -1038,7 +1039,7 @@ class EvidenceNarrated(Film):
         self.play(*self.say_slot(tex(r"I(X;Y)=H(X)-H(X\,|\,Y)=H(Y)-H(Y\,|\,X)", 44, RED)), run_time=0.8)
         self.until_phrase("ինֆորմացիան փոխադարձ")
         name = at(label(W["mutual"], 28, RED), 4.75, 2.4, 4.2)
-        self.play(FadeIn(name, shift=UP * 0.08), *pulse(*gap, s=1.2), run_time=0.9)
+        self.play(FadeIn(name, shift=UP * 0.08), *[r.animate(rate_func=there_and_back).set_fill(RED, opacity=1) for r in red], run_time=0.9)
         self.until_phrase("հինգ տեղն էլ")
         five = self.strip
         self.play(LaggedStart(*[g.animate(rate_func=there_and_back).set_stroke(INK, 5) for g in five.box], lag_ratio=0.25), run_time=1.6)
@@ -1137,7 +1138,8 @@ class EvidenceNarrated(Film):
         v.fly(4.8, y=DOME["y"])                                          # not earlier: the growing dome stays in the frame
         self.play(zero.hide(), run_time=0.4)
         self.until_phrase("ստացվում է գմբեթ", lead=1.1)                  # the dome grows during the turn, one movement
-        self.play(*p.to(opened=1), rate_func=lambda t: smooth(t) ** 1.35, run_time=self.cue("որի եզրն այդ կորն է", lead=0.0) + 0.2)
+        # what one sees grow is the part up to opened = 0.4, so most of the time goes there
+        self.play(*p.to(opened=1), rate_func=lambda t: 0.62 * t + 0.38 * t**4, run_time=self.cue("որի եզրն այդ կորն է", lead=0.0) + 0.2)
         self.until_phrase("որի եզրն այդ կորն է", lead=-0.2)
         self.play(*p.to(bump_curve=1), self.corner[2].show(), run_time=0.6)
         self.play(*p.to(bump_curve=0), run_time=0.5)
