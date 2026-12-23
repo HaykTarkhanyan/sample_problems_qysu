@@ -128,13 +128,14 @@ say("rises", h(A, 1 - A), "զրո ամբողջ իննսուներկու հարյ
 check("ask", "why no reasons on the card: 'fewer suspects' can go both ways (first five left: 1/5, it rises; only the first left: 1, it falls to 0)",
       h(F(1, 5), F(4, 5)) > HX and h(F(1), F(0)) == 0)
 check("who", "who is it: exactly one bit less after either testimony", F(6, 3) == 2, "log2 6 - log2 3 = 1")
+check("who", "and the question about number 1, beside it", (r(HX), r(h(A, 1 - A))) == ("0,65", "0,92"), "0,65 → 0,92")
 check("falls", "row B divided by its sum", joint["not", "B"] / py["B"] == 1 and B == 0 and h(B, 1 - B) == 0,
       "1/2 : 1/2 = 1", "0 : 1/2 = 0", "H(X|Y=B) = 0")
 check("average", "the balance", py["A"] == py["B"] == F(1, 2) and py["A"] * A + py["B"] * B == px["guilty"] == F(1, 6),
       "P(A) = P(B) = 1/2", "1/2 · 1/3 + 1/2 · 0 = 1/6")
 check("average", "the average uncertainty, also from the rounded number",
       r(HX_Y) == "0,46" and near(HX_Y, h(A, 1 - A) / 2) and r(0.92 / 2) == "0,46", "1/2 · 0,92 + 1/2 · 0 ≈ 0,46",
-      "H(X|Y) = P(A) · H(X|Y=A) + P(B) · H(X|Y=B)")
+      "H(X|Y) = P(A) · H(X|Y=A) + P(B) · H(X|Y=B)", "H(X|Y)")
 say("average", HX_Y, "զրո ամբողջ քառասունվեց հարյուրերորդական")
 check("gap", "the mutual information, also from the rounded numbers", r(I) == "0,19" and r(0.65 - 0.46) == "0,19",
       "I(X;Y) = H(X) - H(X|Y)", "0,65 - 0,46 ≈ 0,19")
@@ -151,6 +152,11 @@ def split(a, b, p=F(1, 6)):
 tries = [(F(a, 60), F(b, 60)) for a in range(11, 61) for b in range(10)]
 check("always", f"different ends and both weights positive: the average is strictly lower ({len(tries)} pairs of ends)",
       all(split(a, b) < HX - 1e-6 for a, b in tries), "0 < P(A) < 1", "pA ≠ pB", "1/6")
+scene = (here.parents[1] / "animations/scenes/evidence_narrated.py").read_text(encoding="utf-8")
+sweep = scene.split("def b_always")[1].split("def b_extremes")[0]
+rests = [(F(a), F(b)) for a, b in re.findall(r"p\.go\(a=([\d.]+), b=([\d.]+)\)", sweep)]      # where the sweep comes to rest
+check("always", f"the live panel fits together where the sweep rests: I(X;Y) is the difference of the two shown numbers ({len(rests)} places)",
+      len(rests) == 2 and all(r(HX - split(a, b)) == r(round(HX, 2) - round(split(a, b), 2)) for a, b in rests))
 check("extremes", "ends at 0 and 1: nothing is left, the gap is all of H(X)", split(F(1), F(0)) == 0, "H(X|Y) = 0", "I(X;Y) ≈ 0,65", "0", "1")
 check("extremes", "both ends at the old point, whatever the weight: P(x|y) = P(x), no gap",
       all(near(float(w) * h(F(1, 6), F(5, 6)) + float(1 - w) * h(F(1, 6), F(5, 6)), HX) for w in (F(1, 5), F(1, 2))),
@@ -160,8 +166,8 @@ c1, c2 = {y: joint["not", y] / px["not"] for y in py}, {y: joint["guilty", y] / 
 check("column", "H(Y) is one bit", HY == 1 and list(py.values()) == [F(1, 2)] * 2, "H(Y) = 1")
 check("column", "column 'not guilty' divided by its sum, then its entropy: almost one bit", px["not"] == F(5, 6)
       and (c1["A"], c1["B"]) == (F(2, 5), F(3, 5)) and r(h(*c1.values())) == "0,97",
-      "1/3 : 5/6 = 2/5", "1/2 : 5/6 = 3/5", "H(Y|X=1) = h(2/5) ≈ 0,97")
-check("columns", "column 'guilty'", (c2["A"], c2["B"]) == (1, 0) and h(*c2.values()) == 0, "1/6 : 1/6 = 1", "H(Y|X=2) = 0")
+      "1/3 : 5/6 = 2/5", "1/2 : 5/6 = 3/5", "H(Y|X=1) = h(2/5) ≈ 0,97", "X = 1")
+check("columns", "column 'guilty'", (c2["A"], c2["B"]) == (1, 0) and h(*c2.values()) == 0, "1/6 : 1/6 = 1", "H(Y|X=2) = 0", "X = 2")
 check("columns", "H(Y|X), also from the rounded number", r(HY_X) == "0,81" and r(5 / 6 * 0.97) == "0,81" and px["guilty"] == F(1, 6)
       and near(HY_X, 5 / 6 * h(F(2, 5), F(3, 5))), "5/6", "1/6", "H(Y|X) ≈ 5/6 · 0,97 + 1/6 · 0 ≈ 0,81")
 check("pair", "the pair as one quantity with four values", sorted(joint.values()) == [0, F(1, 6), F(1, 3), F(1, 2)] and r(HXY) == "1,46",
@@ -173,6 +179,8 @@ check("chain", "P(x,y) = P(y) P(x|y), and its logarithm in the three cells that 
       and all(joint[c] == py[c[1]] * (joint[c] / py[c[1]]) for c in joint)
       and all(near(log2(1 / joint[x, y]), log2(1 / py[y]) + log2(py[y] / joint[x, y])) for x, y in able),
       "P(x,y) = P(y) · P(x|y)", "log2 (1/P(x,y)) = log2 (1/P(y)) + log2 (1/P(x|y))", "P(x,y) > 0")
+check("chain", "the example, and the widths of the three columns", joint["guilty", "A"] == py["A"] * A == F(1, 6)
+      and sorted(joint[c] for c in able) == [F(1, 6), F(1, 3), F(1, 2)], "1/6 = 1/2 · 1/3", "1/6", "1/3", "1/2")
 first = sum(float(joint[x, y]) * log2(1 / py[y]) for x, y in able)
 second = sum(float(joint[x, y]) * log2(py[y] / joint[x, y]) for x, y in able)
 check("chain", "averaged over these cells the first term is H(Y), the second H(X|Y)", near(first, HY) and near(second, HX_Y)
@@ -181,8 +189,8 @@ check("chain", "averaged over these cells the first term is H(Y), the second H(X
 check("both", "the other way round", near(HX + HY_X, HXY) and r(0.65 + 0.81) == "1,46", "H(X,Y) = H(X) + H(Y|X)", "0,65 + 0,81 ≈ 1,46")
 check("both", "both differences are the same", near(HX - HX_Y, HY - HY_X) and r(1 - 0.81) == r(0.65 - 0.46) == r(I) == "0,19",
       "0,65 - 0,46 ≈ 0,19", "1 - 0,81 ≈ 0,19", "I(X;Y) = H(X) - H(X|Y) = H(Y) - H(Y|X)")
-check("both", "in the bars H(X|Y), H(Y) and H(X), H(Y|X) the red piece runs from H(X|Y) to H(X): the overlap of H(X) and H(Y)",
-      near(HX - HX_Y, HX + HY - HXY) and 0 < HX_Y < HX < HXY)
+check("both", "in the stacks H(Y), H(X|Y) and H(Y|X), H(X) the red piece runs from H(Y|X) to H(Y): the overlap of H(X) and H(Y)",
+      near(HY - HY_X, HX + HY - HXY) and 0 < HY_X < HY < HXY, "I(X;Y)")
 check("both", "five places, five different numbers", len({r(v) for v in (HX, HY, HXY, HX_Y, HY_X)}) == 5, *FIVE)
 
 # ---------------------------------------------------------------- three suspects (six cards)
@@ -205,7 +213,8 @@ grid = [(F(a, 24), F(b, 24), F(24 - a - b, 24)) for a in range(25) for b in rang
 check("triangle", "corner and middle", h(F(1), F(0), F(0)) == 0 and near(h(*[F(1, 3)] * 3), log2(3)), "p1 + p2 + p3 = 1", "(1, 0, 0)",
       "(1/3, 1/3, 1/3)")
 check("triangle", f"the guides: probability = distance from the opposite side : height of the triangle ({len(grid)} points)",
-      all(near(distance(p, i) / (sqrt(3) / 2), float(p[i])) for p in grid for i in range(3)), "p1 = d1 : d", "p2 = d2 : d", "p3 = d3 : d")
+      all(near(distance(p, i) / (sqrt(3) / 2), float(p[i])) for p in grid for i in range(3)), "p1 = d1/d", "p2 = d2/d", "p3 = d3/d")
+check("triangle", "at corner 1 the distance is the whole height", near(distance((1, 0, 0), 0), sqrt(3) / 2), "d1 = d")
 check("dome", "over the side p3 = 0 the dome is the curve", all(h(F(k, 60), 1 - F(k, 60), F(0)) == h(F(k, 60), 1 - F(k, 60)) for k in range(61)),
       "p3 = 0")
 check("dome", "the top is over the middle", max(grid, key=lambda p: h(*p)) == (F(1, 3),) * 3 and r(log2(3)) == "1,58", "log2 3 ≈ 1,58")
