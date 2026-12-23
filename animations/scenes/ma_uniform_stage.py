@@ -533,12 +533,13 @@ class Plot(VGroup):
         lines = [strokes([[bl, self.y(w)]], [[br, self.y(w)]]) for w in (fp - v.e, fp + v.e) if 0 <= w <= cap]
         s["bandlines"].put(join(*lines), stroke=(ORANGE, 2.2, 0.85 * v.band * a))
         # the window: what lies in the domain is filled, the part outside the domain only has its dashed edge
-        xl, xr = float(self.x(v.p - v.d)), float(self.x(v.p + v.d))
+        xl, xr = max(float(self.x(v.p - v.d)), self.x0), min(float(self.x(v.p + v.d)), br)
         dl, dr = float(self.x(ql)), float(self.x(qr))
         s["strip"].put(boxes(dl, dr, y0, y0 + high), fill=(color, 0.13 * v.win * a))
         out = [boxes(p, q, y0, y0 + high) for p, q in ((xl, dl), (dr, xr)) if q - p > 1e-3]
         s["stripout"].put(join(*out), fill=(MUTED, 0.07 * v.win * a))
-        s["winlines"].put(join(dashes([xl, y0], [xl, y0 + high]), dashes([xr, y0], [xr, y0 + high])), stroke=(color, 2.2, 0.8 * v.win * a))
+        sides = [dashes([w, y0], [w, y0 + high]) for w, cut in ((xl, xl <= self.x0 + 1e-6), (xr, xr >= br - 1e-6)) if not cut]
+        s["winlines"].put(join(*sides), stroke=(color, 2.2, 0.8 * v.win * a))
         if v.box > 0.004 and dr - dl > 1e-4:
             s["box"].put(corners([[dl, yb], [dr, yb], [dr, yt], [dl, yt], [dl, yb]]), color, 3.2, v.box * a, glow=0.55 + 0.6 * red)
         else:

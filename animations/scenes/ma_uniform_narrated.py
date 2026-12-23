@@ -63,8 +63,8 @@ W = {
     # Cantor
     "theorem": "Թեորեմ 2.6 (Կանտոր)՝ հատվածում անընդհատ ֆունկցիան հավասարաչափ անընդհատ է",
     "fixed": "ֆիքսված է",
-    "s1": "վատ զույգեր ցանկացած",
-    "s2": ("ենթահաջորդականությունը", "ձգտում է"),
+    "s1": ("վատ զույգեր՝", "ցանկացած", "համար"),
+    "s2": ("ենթահաջորդականությունը", "ձգտում է", "կետի"),
     "s3": "կետը բազմությունից է",
     "s4": ("կետում անընդհատ է՝", "հակասություն"),
     "contradiction": "հակասություն",
@@ -74,7 +74,7 @@ W = {
     "pair": "զույգը",
     # stop 6
     "last": "Վերջին խնդիրը",
-    "where": "Որտե՞ղ է հավասարաչափ անընդհատ",
+    "where": "Հավասարաչափ անընդհա՞տ է",
     # cards
     "sum_up": "Ամփոփում",
     "t1": "անընդհատ է բոլոր կետերում",
@@ -94,6 +94,7 @@ CLOSING_HOLD = 3.0
 
 PX, PY, WIDE, HIGH = -6.05, -2.30, 7.0, 5.15               # the big plot: the origin, one unit of x, the height
 PANEL = 2.20                                              # left edge of everything on the right
+STEP_X = 1.98                                              # the numbers of the four steps
 LENS_AT, LENS_HALF = (-1.75, 0.95), (2.35, 1.65)
 
 
@@ -181,7 +182,7 @@ class MaUniformNarrated(UniformBase):
         p = self.big_plot(p=0.9, d=0.1, graph=0.02)
         k = p.k
         self.readouts(p)
-        title = self.new(at_left(lines(W["title"], 36, INK, 0.16), PANEL, 2.85), at_left(label(W["subtitle"], 24, MUTED), PANEL, 1.95))
+        title = self.new(at_left(lines(W["title"], 30, INK, 0.16), PANEL, 2.85), at_left(label(W["subtitle"], 24, MUTED), PANEL, 2.00))
         rounds = []
         for i, (what, c) in enumerate(((r"\varepsilon\to N", MUTED), (r"\varepsilon\to\delta", MUTED), (r"\varepsilon\to\delta", INK))):
             y = 0.85 - 0.62 * i
@@ -403,17 +404,18 @@ class MaUniformNarrated(UniformBase):
         ours = self.new(at_mid(tex(r"\delta", 36, BLUE), PX + WIDE + 0.42, 0))
         ours.add_updater(lambda m: m.set_y(PY + high * c.c.get_value() + 0.06))
         self.beat("one_answer")
-        self.go(off(*self.paused), on(good), t=0.5)
+        self.go(off(*self.paused), on(good), t=0.35)
         self.until_phrase("Վերջավոր քանակով")
         self.go(on(ring), t=0.6)
         self.go(*self.pulse(self.rows[2], s=1.12), t=0.9)
         self.until_phrase("Բայց այստեղ կետերն")
         self.go(off(*self.card, good, ring), {x.op: win(1.0, 0.5, 1.0) for x in (*small, marks[2], curve, numbers)}, {c.known: win(1.0, 0.6, 1.0)}, t=1.0)
         self.go({c.grow: 1.0}, {name.op: win(1.0, 0.2, 0.6)}, t=1.6)
-        self.until_phrase("ամենամեծ հարմար դելտան ձգտում է")
+        self.until_phrase("և զրոյին մոտենալիս")
         self.go({c.line: 1.0}, on(ours), t=0.5)
         for value in (0.1, 0.035, 0.012):
-            self.go({c.c: value}, t=0.75)
+            self.go({c.c: value}, t=0.8)
+        self.until_phrase("ձգտում է զրոյի")
         self.go(on(limit, marks[0]), {c.run: 0.985}, t=1.1)
         self.until_phrase("Մեկ հարյուրերորդ կետում")
         self.go(on(self.rows[3]), t=0.6)
@@ -427,7 +429,7 @@ class MaUniformNarrated(UniformBase):
 
     def pair_picture(self, plot):
         """The pair 1/n, 1/(n + 1) on the graph and in a lens whose picture is scaled by its distance."""
-        cx, cy, hw, hh = -1.75, 0.95, 2.55, 1.75
+        cx, cy, hw, hh = -1.75, 0.70, 2.55, 1.70
         g = Glyphs.of(30)
 
         def draw(s, v):
@@ -634,7 +636,7 @@ class MaUniformNarrated(UniformBase):
         slots, name_q, q = self.leftover
         self.go(off(*self.paused, q), on(*B), *[c.to(y=self.ROW_B) for c in B], t=1.0)
         self.until_phrase("կտորը տեղափոխում ենք")
-        self.go({B[2].cy: win(self.ROW_B + 0.62, 0.0, 0.4)}, t=0.7)
+        self.go({B[2].cy: self.ROW_B + 0.62}, off(name_q), t=0.7)
         self.go({B[2].cx: s[1], B[1].cx: s[2]}, t=1.3)
         self.go({B[2].cy: self.ROW_B}, off(slots), t=0.6)
         self.until_phrase("Ցանկացած դրական էպսիլոնի")
@@ -644,7 +646,7 @@ class MaUniformNarrated(UniformBase):
         self.until_phrase("ցանկացած երկու կետի")
         self.go(*self.pulse(B[1], B[3], s=1.06), t=0.8)
         self.until_phrase("Սա հավասարաչափ")
-        self.go({name_q.op: win(0.0, 0.0, 0.45), name_b.op: win(1.0, 0.45, 1.0)}, t=0.7)
+        self.go(on(name_b), t=0.6)
         self.until_phrase("Եթե տանեինք ամենասկիզբ")
         self.go({B[2].cx: s[0], B[0].cx: s[1], B[2].cy: self.ROW_B, B[0].cy: self.ROW_B}, t=1.1)
         self.go(on(wrong, ex1), t=0.5)
@@ -672,7 +674,7 @@ class MaUniformNarrated(UniformBase):
         good = self.new(at_left(lines(W["yes_b"], 28), PANEL, -1.45), check((PANEL + 3.2, -1.45)))
         ask = self.new(at_left(tex("?", 64), PANEL + 3.75, -1.42))
         self.beat("segment")
-        self.go(on(p, self.fname, old), t=0.7)
+        self.go(on(p, self.fname, old), t=0.5)
         self.until_phrase("կտրենք զրոյի մոտ մասը")
         p.lo_in = False
         self.go({k.lo: 0.1, k.ghost: 1.0, k.hole: 0.0, p.tick(2): 1.0}, {old.op: win(0.0, 0.0, 0.45), new.op: win(1.0, 0.45, 1.0)}, t=1.5)
@@ -743,15 +745,15 @@ class MaUniformNarrated(UniformBase):
     def steps_card(self):
         """The four steps with their numbers; texts and numbers show separately."""
         self.step_y = (2.35, 1.15, 0.05, -1.05)
-        texts = (row(label(W["s1"], 22), tex(r"\delta", 32, BLUE), label("համար", 22), buff=0.12),
-                 VGroup(label(W["s2"][0], 22), row(label(W["s2"][1], 22), tex("c", 34), label("կետի", 22), buff=0.12)).arrange(DOWN, buff=0.10, aligned_edge=LEFT),
+        texts = (VGroup(label(W["s1"][0], 22), row(label(W["s1"][1], 22), tex(r"\delta", 32, BLUE), label(W["s1"][2], 22), buff=0.12)).arrange(DOWN, buff=0.10, aligned_edge=LEFT),
+                 VGroup(label(W["s2"][0], 22), row(label(W["s2"][1], 22), tex("c", 34), label(W["s2"][2], 22), buff=0.12)).arrange(DOWN, buff=0.10, aligned_edge=LEFT),
                  row(tex("c", 34), label(W["s3"], 22), buff=0.12),
                  VGroup(row(tex("c", 34), label(W["s4"][0], 22), buff=0.12), label(W["s4"][1], 22)).arrange(DOWN, buff=0.10, aligned_edge=LEFT))
         self.plates, self.steps = [], []
         for i, (t, y) in enumerate(zip(texts, self.step_y)):
-            disc = VMobject(stroke_color=INK, stroke_width=2.4, fill_color=BG, fill_opacity=1).set_points(discs(PANEL + 0.05, y, 0.27))
-            self.plates.append(self.new(disc, at_mid(tex(str(i + 1), 32), PANEL + 0.05, y)))
-            self.steps.append(self.new(at_left(t, PANEL + 0.55, y)))
+            disc = VMobject(stroke_color=INK, stroke_width=2.4, fill_color=BG, fill_opacity=1).set_points(discs(STEP_X, y, 0.27))
+            self.plates.append(self.new(disc, at_mid(tex(str(i + 1), 32), STEP_X, y)))
+            self.steps.append(self.new(at_left(t, STEP_X + 0.45, y)))
         return self.plates, self.steps
 
     def b_cantor(self):
@@ -813,7 +815,7 @@ class MaUniformNarrated(UniformBase):
         fc = self.new(at_left(tex("f(c)", 28), 0.78, 0.35))
         word = self.new(at_mid(label(W["contradiction"], 30, RED), 3.45, -2.70))
         clash = self.new(cross((1.05, -2.72), 0.2, 7))
-        done = [self.mark(True, 6.60, y) for y in self.step_y]
+        done = [self.mark(True, 6.72, y) for y in self.step_y]
         self.beat("gather")
         self.go(on(done[0], self.steps[1]), off(*P["m"]), t=0.6)
         self.until_phrase("առաջին կետերից")
@@ -873,7 +875,7 @@ class MaUniformNarrated(UniformBase):
         ends = self.new(at_mid(tex("0", 32, BLUE), a, 2.62), at_mid(tex("1", 32, BLUE), b, 2.62))
         name = self.new(at_mid(tex(r"f(x)=\frac1x,\quad (0,\,1]", 36, BLUE), -3.45, 3.35))
         pairs = self.new(at_left(tex(r"x'_n=\frac1n,\qquad x''_n=\frac1{n+1}", 36, RED), -6.3, -2.35))
-        ask = self.new(at_mid(tex("?", 60), 6.45, 0.65))
+        ask = self.new(at_mid(tex("?", 60), 6.55, -0.45))
         self.beat("break_ask")
         self.go(off(*self.leftover, *self.done), t=0.6)
         self.until_phrase("մեկ բաժանած իքսի համար")
@@ -890,9 +892,9 @@ class MaUniformNarrated(UniformBase):
         T = self.brk
         k = T["pic"].k
         a, b = self.SEG
-        marks = [self.mark(i < 2, 6.60, y) for i, y in enumerate(self.step_y[:3])]
+        marks = [self.mark(i < 2, 6.72, y) for i, y in enumerate(self.step_y[:3])]
         c = self.new(at_left(tex(r"c=0\notin(0,\,1]", 38, RED), -5.3, 0.30))
-        ring = self.new(frame(PANEL - 0.32, 6.95, self.step_y[1] - 0.52, self.step_y[1] + 0.52, INK, 2.2))
+        ring = self.new(frame(STEP_X - 0.38, 6.98, self.step_y[1] - 0.52, self.step_y[1] + 0.52, INK, 2.2))
         wild = self.new(at_left(tex(r"f(x'_n)=n\to\infty", 36, MUTED), PANEL + 0.55, -2.25))
         tame = self.new(at_left(tex(r"0<x''_n<x'_n\le 1", 36), PANEL + 0.55, -2.95))
         self.beat("break_answer")
@@ -965,7 +967,7 @@ class MaUniformNarrated(UniformBase):
         yes.move_to([x[0] + 0.99, -0.62, 0])
         inside = self.new(at_left(tex(r"\frac13<\frac12", 36), PANEL + 3.05, -1.62))
         proof = self.new(at_mid(tex(r"x''\ge x':\quad (\sqrt{x''}-\sqrt{x'})^2\le(\sqrt{x''}-\sqrt{x'})(\sqrt{x''}+\sqrt{x'})=x''-x'", 34), -1.4, -3.42))
-        root_ = self.new(at_left(tex(r"|\sqrt{x''}-\sqrt{x'}|\le\sqrt{|x''-x'|}<\sqrt{\delta}", 34), PANEL, -1.72))
+        root_ = self.new(at_left(tex(r"|\sqrt{x''}-\sqrt{x'}|\le\sqrt{|x''-x'|}<\sqrt{\delta}", 31), PANEL, -1.72))
         square = self.new(at_left(parts((r"\delta", BLUE), ("=", INK), (r"\varepsilon", ORANGE), ("^2", ORANGE), size=42), PANEL, -2.48))
         half = self.new(at_mid(tex(r"\frac12", 30, ORANGE), PX - 0.36, 0))
         half.move_to([PX - 0.36, float(r.y(0.5)), 0])
@@ -973,6 +975,7 @@ class MaUniformNarrated(UniformBase):
         strike = VMobject(stroke_color=RED, stroke_width=5)
         strike.points = strokes([[so.get_left()[0] - 0.06, so.get_center()[1]]], [[so.get_right()[0] + 0.06, so.get_center()[1]]])
         strike = self.new(strike)
+        self.allow_overlap(strike)
         self.beat("slip_answer")
         self.go(off(*self.paused), on(no), {m.tana: 0.0}, t=0.6)
         self.until_phrase("Կետերի հեռավորությունը")
@@ -1038,7 +1041,7 @@ class MaUniformNarrated(UniformBase):
         eps = self.new(at_left(tex(r"\varepsilon=2:\quad \tfrac1n<\delta,\ \ n>\tfrac1\delta", 36), PANEL + 0.2, -2.05))
         y2 = -2.95
         disc = VMobject(stroke_color=INK, stroke_width=2.4, fill_color=BG, fill_opacity=1).set_points(discs(PANEL + 0.05, y2, 0.27))
-        step2 = self.new(disc, at_mid(tex("2", 32), PANEL + 0.05, y2), at_left(VGroup(label(W["s2"][0], 22), row(label(W["s2"][1], 22), tex("c", 34), label("կետի", 22), buff=0.12))
+        step2 = self.new(disc, at_mid(tex("2", 32), PANEL + 0.05, y2), at_left(VGroup(label(W["s2"][0], 22), row(label(W["s2"][1], 22), tex("c", 34), label(W["s2"][2], 22), buff=0.12))
                                                                              .arrange(DOWN, buff=0.10, aligned_edge=LEFT), PANEL + 0.55, y2), cross((6.60, y2), 0.17))
         away = self.new(at_left(tex(r"n\to+\infty", 38), PANEL + 0.2, -2.05))
         ns = np.array([1, 2, 3])
