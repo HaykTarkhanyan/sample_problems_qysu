@@ -406,7 +406,7 @@ class MaDarbouxNarrated(DarbouxBase):
                             (tex(r"S=0{,}4375\quad S_2\approx 0{,}469", 32, ORANGE), 0.20))
         self.beat("any_two")
         self.scale.digits = 3
-        self.go(self.leave(self.scale, b, self.name), on(low3, up4, r3, r4), self.sc(s=s1, S=S2), t=0.9)
+        self.go(self.leave(self.scale, b, self.name), on(low3, up4, r3, r4), self.sc(s=s1, S=S2), t=0.7)
         self.until_phrase("ոչ մի ստորին գումար մեծ չէ")
         self.until_phrase("Միավորենք")
         self.scale.k.g1.set_value(s1), self.scale.k.g2.set_value(S2)
