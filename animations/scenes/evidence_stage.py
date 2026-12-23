@@ -15,6 +15,7 @@ back. Nothing has to be sorted. `check()` tests this and the normals (python sce
 Shapes are bare numbers (`Shape`) copied into a fixed pool of manim objects (`InkPool`), see
 _learnings/2026-12-22-2001_swapped-submobjects-leave-ghosts.md. A stroke may change its opacity along the way.
 """
+import os
 import sys
 from pathlib import Path
 
@@ -22,9 +23,12 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from manim import CapStyleType, LineJointType, VMobject  # noqa: E402
+from manim import CapStyleType, LineJointType, MathTex, ValueTracker, VMobject, Wait, config, logger  # noqa: E402
 
-from _la3d import BG, BLUE, INK, MUTED, ORANGE, RED, Pool, View, _corners, _rgb  # noqa: E402,F401
+from _la3d import (  # noqa: E402,F401
+    BG, BLUE, INK, MUTED, ORANGE, RED, Glyphs, LA3DNarrated, Pool, View, _corners, _rgb,
+)
+from skew_lines_voice import Voice  # noqa: E402
 
 SIDE = 8.8                                # length of the side of the triangle = width of the flat curve
 BIT = SIDE / 2                            # height of one bit
@@ -213,6 +217,9 @@ def spark(c, color, alpha=1.0, r=0.075, glow=1.0, core=None):
     return [*out, disc(c, r, core or color, alpha)]
 
 
+_spark = spark
+
+
 # ---------------------------------------------------------------- the dome
 
 def section(axis, c, n=61):
@@ -340,6 +347,427 @@ CENTRE = np.array([SIDE / 2, SIDE / (2 * ROOT3), 0.6 * BIT])
 def wave(back, grown, edge=0.35):
     """The dome opens from its front side p3 = 0 backwards: 1 where it has arrived."""
     return smooth((grown * (1 + edge) - np.asarray(back)) / edge)
+
+
+# ---------------------------------------------------------------- the film (evidence_narrated.py)
+
+angle = lambda p: 2 * float(np.arcsin(np.sqrt(p)))                   # p = sin^2(a / 2): even steps along the curve
+share = lambda a: np.sin(np.asarray(a) / 2) ** 2
+edge = lambda p: np.stack([p, 1 - np.asarray(p), 0 * np.asarray(p)], axis=-1)     # a point of the side p3 = 0
+FOOT = np.array([SIDE / 2, SIDE / (2 * ROOT3), 0.0])                 # the middle of the triangle: the camera keeps it in place
+
+
+class Track:
+    """A number as a function of the scene's time, made of scheduled moves that join with the same speed."""
+
+    def __init__(self, scene, value):
+        self.scene, self.start, self.moves = scene, float(value), []
+
+    def __call__(self, t=None):
+        t = self.scene.renderer.time if t is None else t
+        for t0, t1, a, b, va, vb in reversed(self.moves):            # the move scheduled last wins
+            if t >= t0 - 1e-9:
+                x = min(1.0, max(0.0, (t - t0) / (t1 - t0)))
+                s0 = 1 - 10 * x**3 + 15 * x**4 - 6 * x**5
+                v0 = x - 6 * x**3 + 8 * x**4 - 3 * x**5
+                v1 = -4 * x**3 + 7 * x**4 - 3 * x**5
+                return a * s0 + b * (1 - s0) + (t1 - t0) * (va * v0 + vb * v1)
+        return self.start
+
+    def go(self, b, seconds, delay=0.0, speed=0.0, coast=0.0):
+        """Move to b in `seconds`, starting with the present speed and arriving with `speed`; then coast to rest."""
+        t0 = self.scene.renderer.time + delay
+        t1, a = t0 + seconds, self(t0)
+        self.moves.append((t0, t1, a, float(b), (a - self(t0 - 1e-4)) / 1e-4, speed))
+        if coast:
+            self.moves.append((t1, t1 + coast, float(b), b + speed * coast / 2, speed, 0.0))
+        self.scene.moving(t0, t1 + coast)
+
+
+class Cam(View):
+    """The camera as a function of the scene's time; (x, y) is where the middle of the triangle's floor stands."""
+
+    def __init__(self, scene, **state):
+        super().__init__(persp=0)
+        self.scene, self.memo = scene, (None, None)
+        self.tracks = {k: Track(scene, v) for k, v in {**dict(phi=90, theta=-90, zoom=1, persp=0, x=0, y=0), **state}.items()}
+
+    def fly(self, seconds, delay=0.0, drift=None, coast=9.0, **to):
+        """Schedule a move. drift = {name: speed}: after it the camera goes on slowly this way and comes to rest."""
+        for name, b in to.items():
+            v = (drift or {}).get(name, 0.0)
+            self.tracks[name].go(b, seconds, delay, v, coast if v else 0.0)
+        self.memo = (None, None)
+
+    def jump(self, **to):
+        for name, b in to.items():
+            self.tracks[name] = Track(self.scene, b)
+        self.memo = (None, None)
+
+    def get(self, name):
+        t = self.scene.renderer.time
+        if self.memo[0] != t:
+            s = {k: f(t) for k, f in self.tracks.items()}
+            self.memo = (t, s)
+            raw = self.rot() @ FOOT
+            k = s["zoom"] / (1 - s["persp"] * raw[2])
+            s["sx"], s["sy"] = s["x"] - raw[0] * k, s["y"] - raw[1] * k
+        return self.memo[1][name]
+
+
+class Picture:
+    """The curve and the dome of the film in one world, drawn as in the test shot. Everything is a knob (a ValueTracker):
+    pic.to(old=1, stem=1) gives the animations, pic.set(...) sets at once. Where the points are:
+
+    - flat: `at["o"], at["a"], at["b"]` are places on the curve (angles, see `angle`), so a point glides along it;
+    - `pic.places = (old, a, b)` with functions returning distributions replaces them (the dome).
+    The weight of A always follows from the balance: the old distribution is the average of the new ones."""
+    KNOBS = dict(all=1, bits=0, side=0, drawn=0, curve=1, warm=1, thin=0, old=0, stem=0, a=0, b=0, seg=0, beam=0, disc=0, prop=0,
+                 mean=0, gap=0, red=1, level=0, area=0, floor=0, opened=0, point=0, g1=0, g2=0, g3=0, tall=0,
+                 bump_old=0, bump_a=0, bump_b=0, bump_mean=0, bump_curve=0, bump_side=0, up=0, down=0, rise=1)
+
+    def __init__(self, scene, pool=900, levels=Dome.LEVELS, weight=1.0, **cam):
+        self.scene, self.view, self.weight = scene, Cam(scene, **cam), weight      # weight < 1: thinner lines, smaller points
+        self.k = {n: ValueTracker(v) for n, v in self.KNOBS.items()}
+        self.at = {n: ValueTracker(angle(1 / 6)) for n in "oab"}
+        self.flat = tuple((lambda n=n: edge(float(share(self.at[n].get_value())))) for n in "oab")
+        self.places, self.point, self.level_to = self.flat, lambda: np.ones(3) / 3, 1.0
+        self.dome, self.whole, self.rings = Dome(self.view, levels), section(2, 0.0, 181), []
+        self.mob = InkPool(pool)
+        self.mob.add_updater(lambda m: m.draw(self._shapes()))
+        scene.add(self.mob)
+
+    # ---- knobs
+    def __getitem__(self, name):
+        return self.k[name].get_value()
+
+    def to(self, **kw):
+        return [self.k[n].animate.set_value(v) for n, v in kw.items()]
+
+    def set(self, **kw):
+        for n, v in kw.items():
+            self.k[n].set_value(v)
+
+    def go(self, **kw):
+        """Glide along the curve: go(a=1/3, b=0) with probabilities."""
+        return [self.at[n].animate.set_value(angle(p)) for n, p in kw.items()]
+
+    def put(self, **kw):
+        for n, p in kw.items():
+            self.at[n].set_value(angle(p))
+
+    def flash(self, where, color=INK, size=1.0):
+        """Two rings run out from a point, starting now."""
+        t0 = self.scene.renderer.time
+        self.rings.append((t0, where, color, size))
+        self.scene.moving(t0, t0 + 1.6)
+
+    # ---- numbers
+    def state(self):
+        old, a, b = (f() for f in self.places)
+        d = a[0] - b[0]
+        return old, a, b, (float((old[0] - b[0]) / d) if abs(d) > 1e-6 else 0.5)
+
+    def values(self):
+        """H(X), H(X|Y) for the present picture."""
+        old, a, b, w = self.state()
+        return float(entropy(old)), float(w * entropy(a) + (1 - w) * entropy(b))
+
+    # ---- places on the screen
+    def on(self, X):
+        return self.view.screen(X)
+
+    def dot(self, X):
+        return self.view.screen(X)[0]
+
+    def spot(self, name):
+        """The screen place of old, a, b, mean or of their feet (old_foot, a_foot, b_foot)."""
+        old, a, b, w = self.state()
+        if name == "mean":
+            return self.dot(lift(old, w * entropy(a) + (1 - w) * entropy(b)))
+        p = {"old": old, "a": a, "b": b}[name.split("_")[0]]
+        return self.dot(ground(p) if name.endswith("foot") else lift(p))
+
+    # ---- drawing, back to front
+    def _shapes(self):
+        k = {n: t.get_value() for n, t in self.k.items()}
+        if k["all"] < 0.004:
+            return []
+        on, dot, size = self.on, self.dot, self.weight
+
+        def spark(c, color, alpha=1.0, r=0.075, glow=1.0):           # the points of this picture
+            return _spark(c, color, alpha, r * size, glow)
+        old, a, b, w = self.state()
+        A, B, foot = lift(a), lift(b), ground(old)
+        X0 = lift(old, k["rise"] * entropy(old))
+        mean = lift(old, w * entropy(a) + (1 - w) * entropy(b))
+        out, g = [], k["opened"]
+        # the floor, the axes
+        if k["floor"] > 0.004:
+            corners = ground(np.eye(3))
+            out.append(polygon(on(corners), MUTED, 0.075 * k["floor"]))
+            for axis in (0, 1):
+                out.append(stroke(on(ground(section(axis, 0.0, 31))), MUTED, 2.2, 0.75 * k["floor"], soft=True))
+        if k["side"] > 0.004:
+            both = on(ground(edge(np.array([0.0, 1.0]))))
+            out.append(stroke(both, MUTED, 2.6, 0.9 * k["side"], soft=True))
+            if k["bump_side"] > 0.004:
+                out += glowing(both, INK, 4.5, k["bump_side"], 0.8, soft=True)
+        if k["bits"] > 0.004:
+            out.append(stroke(on(np.array([[0, 0, 0], [0, 0, 1.12 * BIT]])), MUTED, 2.6, 0.9 * k["bits"], soft=True))
+        if k["area"] > 0.004:
+            p = edge(np.linspace(b[0], a[0], 60))
+            out.append(polygon(on(np.vstack([lift(p), A, B])), ORANGE, 0.20 * k["area"]))
+        out += self.dome.skin(False, 1.0, g) + self.dome.net(False, 1.0, g)
+        out += self._guides(k)
+        # what stands under the curve or the dome
+        if k["tall"] > 0.004:                                        # from the middle of the triangle to the top of the dome
+            c = np.ones(3) / 3
+            out.append(stroke(on(np.array([ground(c), ground(c) + k["tall"] * (lift(c) - ground(c))])), INK, 2.4, 0.8, soft=True))
+        if k["stem"] > 0.004:
+            out.append(stroke(on(np.array([foot, X0])), INK, 1.8, 0.42 * k["stem"], soft=True))
+            out += spark(dot(foot), INK, 0.9 * k["stem"], r=0.05, glow=0)
+        if k["level"] > 0.004:
+            n, p, q = 23, X0, X0 + np.array([SIDE * (self.level_to - old[0]), 0, 0])
+            out += [stroke(on(np.array([p + (2 * i) / (2 * n - 1) * (q - p), p + (2 * i + 1) / (2 * n - 1) * (q - p)])), INK, 2.2,
+                           0.6 * k["level"], soft=True) for i in range(n)]
+        o = max(k["a"], k["b"])
+        if k["beam"] > 0.004:
+            out.append(stroke(on(np.array([ground(a), ground(b)])), BLUE, 3.0, 0.45 * k["beam"], soft=True))
+        for q, v in ((a, k["a"]), (b, k["b"])):
+            if v > 0.004:
+                out += spark(dot(ground(q)), BLUE, 0.8 * v, r=0.045, glow=0)
+        if k["disc"] > 0.004:                                        # the weights: discs on the axis, area = weight
+            for q, v in ((a, w), (b, 1 - w)):
+                r = 0.30 * np.sqrt(max(v, 1e-4))
+                c = dot(ground(q)) + np.array([0, -r, 0])
+                out += [disc(c, r, BLUE, 0.55 * k["disc"]), circle(c, r, 2.4, BLUE, k["disc"])]
+        if k["prop"] > 0.004:
+            c = dot(foot)
+            out.append(polygon([c + [0, -0.03, 0], c + [-0.15, -0.27, 0], c + [0.15, -0.27, 0]], INK, 0.95 * k["prop"]))
+        if k["seg"] > 0.004:
+            out += glowing(on(np.array([A, A + k["seg"] * (B - A)])), BLUE, 5.0, min(1.0, 8 * k["seg"]), 0.8)
+        if (X0[2] - mean[2]) * k["gap"] > 1e-3:
+            out += glowing(on(np.array([mean, mean + k["gap"] * (X0 - mean)])), RED, 7.0, k["red"], 1.0)
+        if k["mean"] > 0.004:
+            c, r = dot(mean), 0.115 * (1 + 0.35 * k["bump_mean"])
+            out += [*spark(c, BLUE, k["mean"], r=r, glow=0.75 + 0.6 * k["bump_mean"]), disc(c, 0.48 * r * size, INK, k["mean"])]
+        # the front of the dome, the curve, the points
+        calm = self._calm(on(np.array([A, B, X0, mean])), k["seg"]) if k["seg"] > 0.01 else None
+        out += self.dome.skin(True, 1.0, g) + self.dome.net(True, 1.0, g, calm=calm) + self.dome.outline(1.0, g)
+        if k["drawn"] > 1e-3 and k["curve"] > 0.004:
+            head = np.pi * k["drawn"]
+            p = self.whole if head >= np.pi - 1e-6 else edge(share(np.linspace(0, head, 181)))
+            t, hot = k["thin"], k["bump_curve"]
+            out += glowing(on(lift(p)), ORANGE, 6.5 - 2.3 * t + 1.6 * hot, k["curve"] * (1 - 0.25 * t), k["warm"] * (1 - 0.5 * t + 0.9 * hot))
+            if head < np.pi - 1e-3:
+                out += spark(dot(lift(p[-1])), INK, min(1.0, 12 * (1 - k["drawn"])), r=0.07, glow=0.9)
+        for q, side in ((A, "up"), (B, "down")):                     # thin arrows along the curve, from the old point outwards
+            if k[side] > 0.02:
+                out += self._along(old[0], (a if side == "up" else b)[0], k[side])
+        if o > 0.004:
+            for q, v, hit in ((A, k["a"], k["bump_a"]), (B, k["b"], k["bump_b"])):
+                out += spark(dot(q), BLUE, v, r=0.095 * (1 + 0.4 * hit), glow=1.0 + 0.6 * hit)
+        now = self.scene.renderer.time
+        for t0, where, color, size in self.rings:
+            x = now - t0
+            if 0 < x < 1.6:
+                for delay in (0.0, 0.22):
+                    y = (x - delay) / 1.3
+                    if 0 < y < 1:
+                        out.append(circle(where(), 0.12 + size * (1 - (1 - y) ** 3), 3 * (1 - y), color, 0.7 * (1 - y) ** 1.5))
+        if k["old"] > 0.004:
+            hit = k["bump_old"]
+            out += spark(dot(X0), INK, k["old"], r=0.1 * (1 + 0.35 * hit), glow=min(1.0, 0.75 + 0.6 * hit))
+        if k["all"] < 0.999 or size != 1:
+            for s in out:
+                s.fill_rgbas = s.fill_rgbas * [1, 1, 1, k["all"]]
+                s.stroke_rgbas = s.stroke_rgbas * [1, 1, 1, k["all"]]
+                s.stroke_width = s.stroke_width * size
+        return out
+
+    @staticmethod
+    def _calm(ends, o):
+        """The front of the net steps back where the segment and the gap are."""
+        def f(xy):
+            out = np.ones(len(xy))
+            for p, q in ((ends[0], ends[1]), (ends[2], ends[3])):
+                d = q - p
+                s = np.clip(((xy - p) @ d) / max(d @ d, 1e-9), 0, 1)
+                out *= 1 - 0.75 * o * np.exp(-(np.linalg.norm(xy - p - s[:, None] * d, axis=1) / 0.28) ** 2)
+            return out
+        return f
+
+    def _along(self, p0, p1, grown, off=0.24):
+        """A thin BLUE arrow beside the curve, from the point p0 to p1."""
+        a0, a1 = angle(p0), angle(p1)
+        a = np.linspace(a0 + 0.12 * (a1 - a0), a0 + (0.12 + 0.76 * grown) * (a1 - a0), 30)
+        xy = self.on(lift(edge(share(a))))[:, :2]
+        d = np.gradient(xy, axis=0)
+        n = np.column_stack([-d[:, 1], d[:, 0]]) / np.maximum(np.linalg.norm(d, axis=1), 1e-9)[:, None]
+        xy = xy + off * n * (1 if n[:, 1].mean() > 0 or p1 < p0 and n[:, 0].mean() < 0 else -1)
+        e = (xy[-1] - xy[-4]) / max(np.linalg.norm(xy[-1] - xy[-4]), 1e-9)
+        m = np.array([-e[1], e[0]])
+        tip = xy[-1] + 0.10 * e
+        return [stroke(xy, BLUE, 3.0, 0.9, soft=True), polygon([tip + 0.08 * e, tip - 0.12 * e + 0.09 * m, tip - 0.12 * e - 0.09 * m], BLUE, 0.9)]
+
+    def _guides(self, k):
+        """The point in the triangle and its distances to the three sides."""
+        if k["point"] < 0.004 and max(k["g1"], k["g2"], k["g3"]) < 0.004:
+            return []
+        p, out = np.asarray(self.point(), float), []
+        for i in range(3):
+            v = k[f"g{i + 1}"]
+            if v > 0.004:
+                out.append(stroke(self.on(np.array([ground(p), ground(self.foot_of(p, i))])), INK, 4.0 if i == 0 else 2.6, (1.0 if i == 0 else 0.6) * v, soft=True))
+        return out + spark(self.dot(ground(p)), INK, k["point"], r=0.09, glow=0.6)
+
+    @staticmethod
+    def foot_of(p, i):
+        """The foot of the perpendicular from p to the side opposite corner i, as a distribution."""
+        q = p + p[i] / 2
+        q[i] = 0.0
+        return q
+
+
+class Tag:
+    """Words that follow a place of the picture; the opacity is a tracker of their own: tag.show(), tag.hide()."""
+
+    def __init__(self, scene, mob, place):
+        self.mob, self.op = mob, ValueTracker(0.0)
+        base = [(m, m.get_fill_opacity(), m.get_stroke_opacity()) for m in mob.get_family() if len(m.points)]
+
+        def follow(m):
+            a = self.op.get_value()
+            if a > 0.003:
+                m.move_to(place())
+            for part, f, s in base:
+                part.set_fill(opacity=f * a)
+                part.set_stroke(opacity=s * a)
+        mob.add_updater(follow)
+        follow(mob)
+        scene.add(mob)
+
+    def show(self):
+        return self.op.animate.set_value(1.0)
+
+    def hide(self):
+        return self.op.animate.set_value(0.0)
+
+    def to(self, v):
+        return self.op.animate.set_value(v)
+
+
+def two(x):
+    return round(100 * x) / 100
+
+
+class Panel(Pool):
+    """The live rows H(X), I(X;Y), H(X|Y) in the order of the picture. The rows always fit together: I(X;Y) is shown as the
+    difference of the two rounded numbers, which is its own rounded value wherever the picture rests (check_numbers.py).
+    `rows[i]` is the opacity of a row."""
+    NAMES = ((r"H(X)", INK), (r"I(X;Y)", RED), (r"H(X\,|\,Y)", BLUE))
+
+    def __init__(self, scene, get, x=4.62, y=0.9, step=0.75, size=42):
+        super().__init__(90)
+        self.get, self.rows, self.all = get, [ValueTracker(0.0) for _ in range(3)], ValueTracker(1.0)
+        g = Glyphs.of(size)
+        fixed = []
+        for i, (s, col) in enumerate(self.NAMES):
+            m = MathTex(s, font_size=size, color=col)
+            m.move_to([x - m.width / 2, y - step * i, 0])
+            about, same = (MathTex(c, font_size=size, color=col).move_to([x + 0.27, y - step * i, 0]) for c in (r"\approx", "="))
+            fixed.append([[q.points.copy() for q in k.family_members_with_points()] for k in (m, about, same)])
+
+        def redo(m):
+            h, mean = self.get()
+            h, mean = two(h), two(mean)
+            out = []
+            for i, v in enumerate((h, h - mean, mean)):
+                a = self.rows[i].get_value() * self.all.get_value()
+                if a < 0.004:
+                    continue
+                col, zero = self.NAMES[i][1], abs(v) < 5e-3
+                paint = rgba(col, a)
+                out += [Shape(q, fill=paint) for q in fixed[i][0] + fixed[i][2 if zero else 1]]
+                for r in g.text("0" if zero else f"{v:.2f}".replace(".", ","), x + 0.52, y - step * i - 0.14, col, a)[0]:
+                    out.append(Shape(r.points, fill=paint))
+            m.draw(out)
+        self.add_updater(redo)
+        redo(self)
+        scene.add(self)
+
+    def show(self, *rows, v=1.0):
+        return [self.rows[i].animate.set_value(v) for i in rows]
+
+    def hide(self):
+        return [r.animate.set_value(0.0) for r in self.rows]
+
+
+class Film(LA3DNarrated):
+    """Base of the narrated scene. FROM / TO (environment variables) play only these beats: the beats before are run without
+    rendering, so every beat finds the picture it needs; such a part has no sound. A camera move or a ring is a function of
+    the scene's time: waits are rendered frame by frame while one is running (`moving`)."""
+    FROM, TO = "EVIDENCE_FROM", "EVIDENCE_TO"
+    BEATS = ()
+
+    def setup(self):
+        super().setup()
+        self.spans, self.partial, self.voices, self.late = [], False, {}, []
+
+    def moving(self, t0, t1):
+        self.spans.append((t0, t1))
+
+    def play(self, *args, **kwargs):
+        if len(args) == 1 and isinstance(args[0], Wait):
+            a = self.renderer.time
+            b = a + args[0].run_time
+            self.always_update_mobjects = any(s < b - 1e-6 and e > a + 1e-6 for s, e in self.spans)
+        super().play(*args, **kwargs)
+
+    def say(self, key):
+        if not self.partial:
+            return super().say(key)
+        seconds = self._beats[key]["seconds"]
+        self._beat_end = self.renderer.time + seconds + self.PAD
+        return seconds
+
+    def spoken(self, phrase):
+        """Seconds from the start of the beat to the phrase: by the pauses of the recording, in a silent draft by the letters."""
+        if self._key not in self.voices:
+            beat = self._beats[self._key]
+            self.voices[self._key] = Voice(beat["text"], Path(self.NARRATION_DIR) / beat["file"])
+        return self.voices[self._key].find(phrase)
+
+    def until_phrase(self, phrase, lead=0.3):
+        said = self.spoken(phrase)
+        rest = self._t0 + max(0.0, said - lead) - self.renderer.time
+        if rest > 1 / config.frame_rate:
+            self.wait(rest)
+        late = self.renderer.time - self._t0 - said
+        if late > 0.15:
+            self.late.append((self._key, phrase, round(late, 2)))
+            logger.warning(f"late by {late:.1f} s in {self._key}: {phrase}")
+
+    def cue(self, phrase, lead=0.3):
+        """Seconds until the voice reaches the phrase (for moves that must arrive with it)."""
+        return max(0.2, self._t0 + self.spoken(phrase) - lead - self.renderer.time)
+
+    def finish_beat(self):
+        over = self.renderer.time - self._beat_end
+        if over > 0.05:
+            self.late.append((self._key, "end", round(over, 2)))
+            logger.warning(f"beat {self._key} runs {over:.1f} s over its clip")
+        super().finish_beat()
+
+    def run_beats(self):
+        names = list(self.BEATS)
+        first, last = os.environ.get(self.FROM, names[0]), os.environ.get(self.TO, names[-1])
+        self.partial = (first, last) != (names[0], names[-1])
+        for name in names[:names.index(last) + 1]:
+            if self.partial and name in (names[0], first):
+                self.next_section(name, skip_animations=name != first)
+            getattr(self, f"b_{name}")()
 
 
 # ---------------------------------------------------------------- self-check
