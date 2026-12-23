@@ -598,8 +598,8 @@ class Picture:
             return out
         return f
 
-    def _along(self, p0, p1, grown, off=0.24):
-        """A thin BLUE arrow beside the curve, from the point p0 to p1."""
+    def _along(self, p0, p1, grown, off=-0.27):
+        """A thin BLUE arrow beside the curve, from the point p0 to p1; under the curve, where no names are (off < 0)."""
         a0, a1 = angle(p0), angle(p1)
         a = np.linspace(a0 + 0.12 * (a1 - a0), a0 + (0.12 + 0.76 * grown) * (a1 - a0), 30)
         xy = self.on(lift(edge(share(a))))[:, :2]
