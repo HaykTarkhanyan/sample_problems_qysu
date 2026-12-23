@@ -430,7 +430,9 @@ class EvidenceNarrated(Film):
                   *p.to(side=1, bits=1), *self.furniture("chance", "uncertainty"), run_time=1.1)
         self.until_phrase("զրո է կամ մեկ")
         ends = [self.glow_dot(p.dot(ground(edge(q)))) for q in (0.0, 1.0)]
-        sure = [label(W[k], 24).move_to(m.get_center() + np.array([0.12, 0.5, 0])) for k, m in zip(("not", "is"), ends)]       # what one knows there
+        sure = [label(W[k], 24) for k in ("not", "is")]                    # what one knows there; both inside, clear of the axis of the bits
+        for m, e, s in zip(sure, ends, (1, -1)):
+            m.move_to(e.get_center() + np.array([s * (m.width / 2 + 0.2), 0.45, 0]))
         self.play(*[FadeIn(m, scale=1.6) for m in ends], *self.furniture("0", "1"), *[FadeIn(m, shift=UP * 0.08) for m in sure], run_time=0.8)
         self.until_phrase("անորոշությունը զրո է")
         self.play(*pulse(*ends, s=1.9), run_time=1.0)
