@@ -47,8 +47,8 @@ W = {
     "why": "Ինչո՞ւ", "how": "Ինչպե՞ս գտնել",
     # the example
     "f_props": "$f$-ն անընդհատ է և աճում է", "root_is": "արմատ՝ կետ, որտեղ $f$-ը զրո է", "suppose": ("Ենթադրություն՝", "արմատը $0$-ի և $1$-ի միջև է"),
-    "no_root": "$f$-ն աճում է, այստեղ արմատ չկա", "halving_2": "2-րդ կիսում՝", "halving_3": "3-րդ կիսում՝", "left_right": "ձախ, թե՞ աջ",
-    "left": "ձախ", "right": "աջ", "error": "սխալանք", "length": "երկարություն", "approx": "արմատի մոտավոր արժեք",
+    "no_root": ("$f$-ն աճում է,", "այստեղ արմատ չկա"), "halving_2": "2-րդ կիսում՝", "halving_3": "3-րդ կիսում՝", "left_right": "ձախ, թե՞ աջ",
+    "left": "ձախ", "right": "աջ", "error": "սխալանք", "length": "երկարությունը $n$ կիսումից հետո՝", "approx": "արմատի մոտավոր արժեք",
     "how_many": "Առնվազն քանի՞ կիսում",
     # the proof
     "exists": ("Ենթադրություն՝", "արմատը գոյություն ունի"), "f_cont_ab": "$f$-ն անընդհատ է $[a,b]$-ում", "minus_f": "եթե $f(a)>0>f(b)$, վերցնում ենք $-f$",
@@ -362,11 +362,11 @@ class MaBisectNarrated(BisectBase):
         value = self.new(col(parts((r"f(\tfrac12)=\tfrac18+\tfrac12-1=", INK), (r"-\tfrac38", BLUE), size=42), 0.30))
         self.go(on(self.nodes[0.5], value), t=0.6)
         self.until_phrase("երկու մինուս է")
-        left = self.new(brace(x0 + 0.05, mid - 0.32, 2.98, (-1, -1)))
-        none = self.new(fit(words(W["no_root"], 21, MUTED), mid - x0 - 0.1).move_to([0.5 * (x0 + mid) - 0.1, 3.48, 0]))
+        left = self.new(brace(x0 + 0.32, mid - 0.30, 2.18, (-1, -1)))
+        none = self.new(left_at(lines(W["no_root"], 24, MUTED), x0, 3.10))
         self.go(on(left), {none.op: win(1.0, 0.5, 1.0)}, t=0.7)
         self.until_phrase("մինուս և պլյուս")
-        right = self.new(brace(mid + 0.32, x1 - 0.05, 2.98, (-1, 1)))
+        right = self.new(brace(mid + 0.30, x1 - 0.32, 2.18, (-1, 1)))
         self.go(on(right), t=0.5)
         self.until_phrase("աջը, և ձգում")
         self.go(on(self.veils[0]), {left.op: 0.25, none.op: 0.0}, t=0.5)
@@ -450,11 +450,11 @@ class MaBisectNarrated(BisectBase):
         a, b = SEG[4]
         self.beat("count_ask")
         self.until_phrase("Էն կիսումից հետո")
-        card = self.new(bracket(TASK[0], TASK[1], 2.60))
-        rule = self.new(col(parts((r"\ell_n=\frac{1}{2^n}", INK), size=42), 1.88))
+        card = self.new(bracket(TASK[0], TASK[1], 2.62))
+        rule = self.new(col(words(W["length"], 22, MUTED), 2.38), col(tex(r"\ell_n=\frac{1}{2^n}", 42), 1.68))
         self.go(off(*self.log), {m_.op: win(1.0, 0.4, 1.0) for m_ in (card, rule)}, t=0.8)
         self.until_phrase("երկուսի էներորդ աստիճան")
-        eight = self.new(col(tex(r"\ell_8=\frac{1}{256}", 38, MUTED), 1.88, dx=2.35))
+        eight = self.new(col(tex(r"\ell_8=\frac{1}{256}", 38, MUTED), 1.68, dx=2.35))
         self.go(on(eight), t=0.5)
         self.until_phrase("Արմատը ներսում է")
         x = a + 0.24 * (b - a)
@@ -468,11 +468,11 @@ class MaBisectNarrated(BisectBase):
         reach = self.new(path_mob(np.vstack([arrow([mid, up], [X + 0.02, up], 0.15), arrow([mid, up], [R - 0.02, up], 0.15)]), INK, 4.0),
                          label(W["error"], 26).move_to([mid + 0.3, up + 0.38, 0]))
         named = self.new(path_mob(strokes([[X, y0 + 0.16]], [[X, y0 + 1.12]]), MUTED, 2.2), left_at(label(W["approx"], 24), X - 0.25, y0 + 1.38))
-        small = self.new(col(row(label(W["error"], 26), tex(r"<\ \ell_n", 38)), 1.00))
+        small = self.new(col(row(label(W["error"], 26), tex(r"<\ \ell_n", 38)), 0.80))
         self.go(on(there, named), t=0.5)
         self.go(on(reach, small), t=0.6)
         self.until_phrase("Առնվազն քանի՞ կիսում")
-        ask = self.new(col(label(W["how_many"], 28), 0.02))
+        ask = self.new(col(label(W["how_many"], 28), -0.02))
         self.go(on(ask), t=0.5)
         self.until_phrase("մեկ հազարերորդից")
         need = self.new(col(tex(r"\ell_n<\frac{1}{1000}", 42), -0.88))
