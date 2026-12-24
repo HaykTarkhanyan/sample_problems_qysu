@@ -22,7 +22,7 @@ from manim import (  # noqa: E402
     DOWN, LEFT, ORIGIN, RIGHT, UP, CapStyleType, Circle, FadeOut, ManimColor, MathTex, RoundedRectangle, ValueTracker, VGroup, VMobject,
     Wait, config, linear, logger, smooth, squish_rate_func,
 )
-from manim.utils.rate_functions import ease_in_out_sine, ease_out_cubic, ease_out_sine  # noqa: E402
+from manim.utils.rate_functions import ease_in_out_sine, ease_out_cubic, ease_out_sine, there_and_back  # noqa: E402
 
 from _la3d import Glyphs, Pool, whole_frames  # noqa: E402
 from _template import BG, BLUE, INK, MUTED, ORANGE, RED, HouseScene, label  # noqa: E402
@@ -845,6 +845,66 @@ class TypicalBase(NarratedScene, HouseScene):
         self.add(r)
         self.temporary.append(r)
         return r.animate(rate_func=ease_out_sine).scale(size / 0.1).set_stroke(width=0.4, opacity=0)
+
+    # ---- the picture answers the voice: nothing new on the screen, what is named gets light for a moment
+    def moment(self, draw, a=0.0, b=1.0, shapes=(), glows=(), dots=()):
+        """Something that lives for one play only: draw(shapes, u, light) while u runs from 0 to 1 between the shares a, b."""
+        def inner(s, v):
+            light = float(soft(v.u / 0.2) * soft((1 - v.u) / 0.25))
+            if light < 0.01:
+                for m in s.values():
+                    m.clear()
+            else:
+                draw(s, v.u, light)
+        m = Drawn(inner, shapes=shapes, glows=glows, dots=dots, u=0.0)
+        m.op.set_value(1.0)
+        self.add(m)
+        self.temporary.append(m)
+        return {m.k.u: win(1.0, a, b, linear)}
+
+    def halo(self, *mobs, color=INK, a=0.0, b=1.0, pad=0.16, strength=0.20):
+        """A soft light behind each of the named things."""
+        layers = [[around(m, pad * w, radius=0.10).points for m in mobs] for w in (0.45, 0.65, 0.82, 1.0)]        # few layers: very faint ones change their tint
+        parts_ = (0.49, 0.17, 0.17, 0.17)
+
+        def draw(s, u, light):
+            for i, paths in enumerate(layers):
+                s[f"l{i}"].put(np.vstack(paths), fill=(color, strength * parts_[i] * light))
+        return self.moment(draw, a, b, shapes=[f"l{i}" for i in range(4)])
+
+    def walk(self, x0, x1, y, wide, tall, color=INK, a=0.0, b=1.0, steps=None):
+        """A light window goes along a row, from place to place (`steps`) or evenly."""
+        def draw(s, u, light):
+            w = clip01((u - 0.08) / 0.84)
+            if steps:
+                w = min(int(w * steps), steps - 1) / (steps - 1)
+            x = mix(x0, x1, w)
+            s["area"].put(boxes(x - wide / 2, x + wide / 2, y - tall / 2, y + tall / 2), fill=(color, 0.20 * light), stroke=(color, 2.6, 0.8 * light))
+        return self.moment(draw, a, b, shapes=("area",))
+
+    def comet(self, path, color=INK, a=0.0, b=1.0, length=0.25, width=7.0):
+        """A piece of light runs along a path that is on the screen already."""
+        path = np.asarray(path, float)[:, :2]
+        way = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))])
+        way /= way[-1]
+
+        def draw(s, u, light):
+            f = u * (1 + length)
+            t = np.linspace(max(0.0, f - length), min(1.0, f), 40)
+            s["tail"].put(corners(np.stack([np.interp(t, way, path[:, 0]), np.interp(t, way, path[:, 1])], 1)), color, width, 0.9 * light, glow=1.0)
+        return self.moment(draw, a, b, glows=("tail",))
+
+    def flight(self, sign, target, a, b):
+        """A copy of a sign goes to where the same sign appears."""
+        m = sign.copy()
+        m.layout_ok = True
+        self.add(m)
+        self.temporary.append(m)
+        return m.animate(rate_func=squish_rate_func(smooth, a, b)).match_height(target).move_to(target)
+
+    def nod(self, mob, by=1.10):
+        """It grows a little and goes back."""
+        return mob.animate(rate_func=there_and_back).scale(by)
 
     def shown(self):
         return [m for m in self.mobjects if isinstance(m, (Shown, Slab, Drawn)) and m.op.get_value() > 0]
