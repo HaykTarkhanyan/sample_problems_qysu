@@ -377,7 +377,7 @@ MOVES = [
     ("plane", "որքան խոշորացնում ենք", "հարթության վրա ցանկացած", 4.0),            # zoom 1 to 10
     ("plane", "նախ դեպի արևելք", "Վերելքները գումարվում են", 2.5),                 # the two legs
     ("compute_answer", "Բաժանենք", "առաջին երկու տարբերակը", 3.0),                  # (1, 1) shrinks to the circle
-    ("gradient", "միայն այն դեպքում", "կոչվում է գրադիենտ", 3.0),                  # v turns onto the gradient
+    ("gradient", "միայն այն դեպքում", "կոչվում է գրադիենտ", 5.0),                  # v swings over the gradient and back onto it
     ("level", "Մառախուղը ցրվում է", "վերևից՝ ինչպես", 2.0),                       # dissolve, the net grows
     ("level", "վերևից՝ ինչպես", "Նույն բարձրության կետերը", 2.3),                 # camera M to T
     ("level", "Այդ գծով գնալիս", "շոշափողի ուղղությամբ", 4.0),                    # the dot along the line and back
