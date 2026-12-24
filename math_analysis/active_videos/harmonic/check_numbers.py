@@ -118,6 +118,7 @@ def slip():
     second = [F(1, 2 ** (m + 1)) for m in range(8) for _ in range(2**m)]
     check("slip_answer", "its terms never grow and tend to 0; after m groups the sum is m/2", second == sorted(second, reverse=True)
           and all(running(second)[2 ** (m + 1) - 2] == F(m + 1, 2) for m in range(8)))
+    check("slip_answer", "the first terms as shown: 1/2, 1/4, 1/4, 1/8, 1/8, 1/8, 1/8", second[:7] == [F(1, 2), *[F(1, 4)] * 2, *[F(1, 8)] * 4])
     ours = [F(1, j) for j in range(2, len(second) + 2)]
     check("blocks", "every term after the 1 is at least the term of the second series in the same place", all(a >= b for a, b in zip(ours, second)))
 
@@ -176,6 +177,7 @@ def points():
     twenty = first(lambda j: h_far(j) > 20, 1000, 10**9)
     check("task_answer", f"H_n passes 20 at step {twenty}, then x_n > 2 > y_n; fewer than 273 million, but 272 million are not enough (x = {h_far(272 * 10**6) / 10:.5f})",
           twenty == 272400600 < 273 * 10**6 and y_far(twenty) < 2 and h_far(272 * 10**6) < 20)
+    check("task_answer", "at a thousand million steps the point is at 2,13, clearly right of the wall", shown(h_far(10**9) / 10, 2) == "2,13")
 
 
 def closing():
@@ -197,7 +199,7 @@ FORMULAS = {
     "tower": "(2·0-1/2)/3=-1/6 (3·0-1/2)/4=-1/8 L_4=1/8+1/6+1/4+1/2=25/24>1",
     "series": "((k-1)·0-1/2)/k=-1/(2k) H_n=1+1/2+1/3+...+1/n L_n=1/2·H_n",
     "slip_ask": "a_k>0 a_k→0",
-    "slip_answer": "a_k→0 1/2+1/4+...+1/2^n=1-1/2^n<1 2·1/4=1/2 4·1/8=1/2 8·1/16=1/2 m·1/2→+∞",
+    "slip_answer": "1/2,1/4,1/8,1/16,...→0 1/2,1/4,1/4,1/8,1/8,1/8,1/8,...→0 1/2+1/4+...+1/2^n=1-1/2^n<1 2·1/4=1/2 4·1/8=1/2 8·1/16=1/2 m·1/2→+∞",
     "blocks": "1/3>1/4 H_2=1+1/2 H_4>1+2·1/2 H_8>1+3·1/2 H_{16}>1+4·1/2 H_{2^m}>=1+m·1/2 1/(n+1)+...+1/(2n)>=n·1/(2n)=1/2",
     "infinite": "H_{2^m}>=1+m·1/2 H_{n+1}>H_n H_n→+∞ H_n>2A⇒L_n>A",
     "count_ask": "L_n=1/2·H_n =3/2 >2 +1/2 L_n>2",
