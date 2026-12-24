@@ -135,6 +135,20 @@ Cut from version 1: the other road in `touch` (its sentence was also not true fo
 reverse move in `tilt_why`, the moving chord on the sine in `use`, the lens and the three places in `tilt`, two of the three blue graphs in
 `task_answer`.
 
+## As built (silent draft of 2026-12-24)
+
+Scene `animations/scenes/ma_lagrange_narrated.py` (class `MaLagrangeNarrated`), drawing layer `ma_lagrange_stage.py`. What differs from the
+table above:
+
+- `chord`: the road does not turn into the axis, the picture changes by a cross-fade; no question mark over the graph, the question stands at
+  the right.
+- `touch`: the needle of the speedometer falls from 152 (the speed at the start of this graph) to 80.
+- `cube`: for the general parabola the numbers 1 and 5 on the axis give way to the letters a, c, b, which move with the segment.
+- `break_answer`: while the corner is rounded off, the name |x| and the marks under the plot are away, because they do not hold for that graph.
+- `task_answer`: the assumption stands as 'if s'(t) ≤ 70 all the time, then', so that 240 > 210 contradicts something.
+- `closing`: the hold at the end is 1,7 s plus up to a quarter of a turn, so that the video stops with an oblique arrow. A level or an upright
+  arrow on the last frame would be half the answer.
+
 ## Changed against the brief
 
 1. **Six stops instead of four.** Without the two new ones there would be about 3:30 between "compute c" and "break a condition",
