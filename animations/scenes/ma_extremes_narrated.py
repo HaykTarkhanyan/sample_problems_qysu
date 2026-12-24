@@ -715,7 +715,7 @@ class MaExtremesNarrated(ExtremesBase):
         ask = self.new(col(words(W["which_step"], 27), 2.10))
         forms = (r"x_{n_k}\to c", r"c\in[0;1]", r"f(x_{n_k})\to f(c)")
         self.marks = [Mark(COL + 0.21, q) for q in ys]
-        self.rows = [self.new(tex(f"{i + 1}.", 38, MUTED).move_to([COL + 0.72, q, 0]), left_at(tex(s, 42), COL + 1.05, q)) for i, (s, q) in enumerate(zip(forms, ys))]
+        self.rows = [self.new(left_at(parts((rf"{i + 1}.\ \ ", MUTED), (s, INK), size=42), COL + 0.60, q)) for i, (s, q) in enumerate(zip(forms, ys))]
         self.go(on(ask, *self.marks), {m.op: 0.55 for m in self.rows}, t=0.5)
         for phrase, m in (("Առաջինը", 0), ("Երկրորդը", 1), ("Երրորդը", 2)):
             self.until_time_of(phrase)
@@ -753,7 +753,7 @@ class MaExtremesNarrated(ExtremesBase):
         self.until_phrase("բաց միջակայքը")
         dom = self.new(col(parts((r"0<x<1:\quad", INK), (r"1\notin(0;1)", RED), size=40), 2.35))
         same = self.new(col(words(W["same_for"], 24, MUTED), -1.55))
-        second = [self.new(tex("2.", 38, MUTED).move_to([COL + 0.72, self.ys[1], 0]), left_at(tex(s, 42), COL + 1.05, self.ys[1])) for s in (r"c\in(0;1)", r"c\in\mathbb{R}")]
+        second = [self.new(left_at(parts((r"2.\ \ ", MUTED), (s, INK), size=42), COL + 0.60, self.ys[1])) for s in (r"c\in(0;1)", r"c\in\mathbb{R}")]
         open0 = pl.bead(lambda v: (0, 0), BLUE, 0.105, hollow=True)
         self.go(off(self.last, limit, c1, self.low), {self.hole.op: win(1.0, 0.4, 1.0), open0.op: win(1.0, 0.3, 0.8), dom.op: win(1.0, 0.4, 1.0)}, self.chip_states("ok", "bad", "ok"),
                 self.marks[1].to("bad"), self.marks[2].to("off"), {self.rows[1].op: win(0.0, 0.0, 0.4), second[0].op: win(1.0, 0.5, 1.0)}, t=0.9)
