@@ -47,7 +47,7 @@ W = {
     "chord": "լար",
     "inscribed": "Ներգծած բեկյալ", "inscribed_how": ("գագաթները կորի վրա են՝", "կորի կարգով, ծայրից ծայր"),
     # the definition
-    "p_is": "$p$՝ ներգծած բեկյալի երկարությունը", "has": "կորն ունի երկարություն", "rectifiable": "(ուղղելի կոր)",
+    "p_is": "$p$՝ ներգծած բեկյալի երկարությունը", "finite": "Եթե $\\sup p<+\\infty$, ապա", "has": "կորն ունի երկարություն՝", "rectifiable": "(ուղղելի կոր)",
     # stop 3
     "chord_q": "լարը $=\\ ?$", "stairs_q": "սանդուղքը $=\\ ?$",
     "slope": "լարի թեքությունը",
@@ -151,7 +151,9 @@ class MaLengthNarrated(LengthBase):
         old = self.red
         self.red = new = Stairs(old.plot, old.curve, level, old.to)
         self.under(new, old)
+        self.steps = lambda: (new if new.op.get_value() >= 0.5 else old).n      # the live n changes in the middle of the cross-fade
         self.go(on(new), off(old), *what, t=t)
+        self.steps = lambda: self.red.n
         old.stays = False
         if old in self.mobjects:
             self.remove(old)
@@ -174,11 +176,12 @@ class MaLengthNarrated(LengthBase):
         line.more()
         self.sync()
 
-    def count(self, at, color=RED, size=40, value=None):
+    def count(self, at, color=RED, size=40):
         """'n = ' with the live number of steps."""
+        self.steps = lambda: self.red.n
         head = left_at(tex("n=", size, color), *at)
         base = head[0][0].get_bottom()[1]
-        live = number(value or (lambda: self.red.n), head.get_right()[0] + 0.10, base, size, color, "{:.0f}")
+        live = number(lambda: self.steps(), head.get_right()[0] + 0.10, base, size, color, "{:.0f}")
         return self.new(head), live
 
     def triangle(self, x, y, a=1.25, b=0.95):
@@ -321,6 +324,7 @@ class MaLengthNarrated(LengthBase):
         self.until_phrase("Իհարկե՝ ոչ")
         mid = eq[0][1].get_center()
         no = self.new(cross_at(mid[0], mid[1], 0.30, 7, INK))
+        self.allow_overlap(no)                                               # crossed out on purpose
         self.go(on(no), t=0.4)
         self.until_phrase("իրոք ձգտում են")
         l1 = self.new(rows(W["tend_1"], x, 1.75, 27, width=4.5))
@@ -332,7 +336,7 @@ class MaLengthNarrated(LengthBase):
         self.go(on(big, dist), t=0.6)
         self.until_phrase("լռելյայն ենթադրեցինք")
         down = self.new(still(arrow([x + 0.35, -0.45], [x + 0.35, -1.20], 0.2), stroke=(INK, 4.5)))
-        l2 = self.new(rows(W["tend_2"], x, -1.62, 27, width=4.5))
+        l2 = self.new(rows(W["tend_2"], x, -1.62, 25, width=4.6))
         self.go(on(down, l2), t=0.7)
         self.until_phrase("Դա սխալ էր")
         n1, n2 = self.new(cross_at(x + 0.35, -0.80, 0.20, 6, INK)), self.new(cross_at(tick, -1.82, 0.19, 6, INK))
@@ -546,7 +550,7 @@ class MaLengthNarrated(LengthBase):
         self.until_phrase("ճշգրիտ վերին եզրը")
         x = SIDE + 0.15
         pis = self.put(words(W["p_is"], 24, MUTED), x, 3.40, 5.4)
-        sup = self.put(tex(r"\sup p<+\infty", 42), x, 2.83)
+        sup = self.put(words(W["finite"], 29), x, 2.83, 5.4)
         self.go(on(pis, sup, self.m_arc), t=0.6)
         self.until_phrase("կորն ունի երկարություն")
         has = self.put(words(W["has"], 28), x, 2.20, 5.4)
@@ -599,10 +603,8 @@ class MaLengthNarrated(LengthBase):
         pl = self.quarter()
         self.layers(self.axes_, self.curve)
         self.beat("piece_ask")
-        self.go(on(self.axes_, self.curve), t=0.6)
-        self.until_phrase("ինչպե՞ս հաշվել")
         ask = self.put(tex(r"l=\ ?", 46), PANEL, 2.85)
-        self.go(on(ask), t=0.5)
+        self.go(on(self.axes_, self.curve), {ask.op: win(1.0, 0.3, 1.0)}, t=0.7)      # «ինչպե՞ս հաշվել» are the first words
         # the piece: right 3, down 4, scaled by 0.4; the arc is a broad pale band, straight for the eye, as it really is at this size
         a, b, c = LENS + [-0.6, 0.8], LENS + [0.6, -0.8], LENS + [0.6, 0.8]
         d = (b - a) / 2.0
@@ -746,7 +748,9 @@ class MaLengthNarrated(LengthBase):
         l1 = self.put(tex(r"p(P)\le p(P_k)", 40), x, -0.35, 6.6)
         what = self.put(words(W["refine"], 24, MUTED), l1.get_right()[0] + 0.45, -0.35, 3.8)
         first.op.set_value(0.0)
-        self.go({first.op: 0.55, blue.k.lit: 0.8}, on(l1, what), t=0.6)
+        mid = (hump(ts[1]) + hump(ts[2])) / 2
+        names = self.new(tex("P", 34, BLUE).move_to([*(pl.at(*mid) + [0.05, -0.32]), 0]), tex("P_k", 34, BLUE).move_to([*(pl.at(*hump(2.35)) + [0.42, 0.22]), 0]))
+        self.go({first.op: 0.6, blue.k.lit: 0.8}, on(l1, what, names), t=0.6)
         self.go({blue.k.lit: 0.0}, t=0.4)
         self.until_phrase("ուրեմն ոչ մեկի")
         l2 = self.put(tex(r"p(P_k)\to I", 40), x, -1.05, 6.6)
@@ -833,13 +837,14 @@ class MaLengthNarrated(LengthBase):
                 s["bar"].put(corners([[cx - 0.36, base], [cx + 0.36, base], [cx + 0.36, base + h], [cx - 0.36, base + h], [cx - 0.36, base]]), fill=(color, 0.85 * v.a))
             return Drawn(draw, shapes=("bar",), up=0.0)
         share = lambda: 4.0 / 2.0 ** (self.red.level + self.red.k.h.get_value())  # noqa: E731
-        bars["area"] = bar(-0.05, MUTED, lambda: (top - base) * share())
-        bars["size"] = bar(1.55, RED, lambda: top - base)
-        floor = self.new(still(strokes([[-0.60, base]], [[2.15, base]]), stroke=(MUTED, 3)))
-        names = self.new(words(W["area"], 22).move_to([-0.05, base - 0.32, 0]), words(W["size"], 22).move_to([1.55, base - 0.32, 0]))
+        bars["area"] = bar(-0.30, MUTED, lambda: (top - base) * share())
+        bars["size"] = bar(1.50, RED, lambda: top - base)
+        floor = self.new(still(strokes([[-0.85, base]], [[2.10, base]]), stroke=(MUTED, 3)))
+        names = self.new(words(W["area"], 22).move_to([-0.30, base - 0.32, 0]), words(W["size"], 22).move_to([1.50, base - 0.32, 0]))
         r1 = left_at(tex(r"=\frac{1}{2n}", 40), e1[1].get_right()[0] + 0.14, e1.get_center()[1])
         r2 = left_at(tex(r"=2-\sqrt2\approx0{,}59", 40), e2[1].get_right()[0] + 0.14, e2.get_center()[1])
-        r1, r2 = self.new(r1), self.new(left_at(fit(r2, 6.82 - r2.get_left()[0]), r2.get_left()[0], e2.get_center()[1]))
+        left = r2.get_left()[0]
+        r1, r2 = self.new(r1), self.new(left_at(fit(r2, 6.82 - left), left, e2.get_center()[1]))
         nd = [self.new(e1[0].copy()), self.new(e2[0].copy())]
         self.go(off(*self.slip_things, *self.times), on(*nd), off(*self.lens_things), t=0.5)
         self.until_phrase("մակերեսի ընդհանուր")
@@ -852,6 +857,7 @@ class MaLengthNarrated(LengthBase):
         self.until_phrase("Կարևորը դրանց գումարն է")
         word = self.claim[2]
         strike = self.new(still(strokes([[word.get_left()[0] - 0.05, word.get_center()[1] - 0.16]], [[word.get_right()[0] + 0.02, word.get_center()[1] + 0.16]]), stroke=(INK, 6)))
+        self.allow_overlap(strike)                                           # struck out on purpose
         self.go(on(strike), {self.claim[3].op: 0.4}, t=0.5)
         self.finish_beat()
 
