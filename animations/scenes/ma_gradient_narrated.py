@@ -232,7 +232,7 @@ class MaGradientNarrated(Film):
         self.beat("hook")
         p = self.p
         self.names = [p.tag(tex("x", 34, MUTED), self.foot((1.86, 0)), (0, 0.02)), p.tag(tex("y", 34, MUTED), self.foot((0, 1.74)), (-0.2, 0.12))]
-        self.winds = [p.tag(label(W["east"], 24, MUTED), self.foot((1.6, 0)), (0.5, -0.38)), p.tag(label(W["north"], 24, MUTED), self.foot((0, 1.6)), (0.82, 0.12))]
+        self.winds = [p.tag(label(W["east"], 24, MUTED), self.foot((1.6, 0)), (0.5, -0.38)), p.tag(label(W["north"], 24, MUTED), self.foot((0, 1.6)), (1.0, 0.12))]
         self.lamp = Track(self, 1.2)
         self.me = p.dot((0, 0, 0), INK, 0.1, self.lamp, band=LAST)
         self.post = p.seg(self.foot(), (0, 0, 0), MUTED, 2.6, alpha=0.8)
@@ -466,7 +466,7 @@ class MaGradientNarrated(Film):
         self.until_phrase("Այնտեղ է նայում")
         m = Track(self, np.sqrt(2))
         w = p.arrow(self.foot(), lambda: p.low(ray(45, m()))[0], INK, 4.0, 0.2, band=LOW)
-        wn = p.tag(tex("w=(1,1)", 34), lambda: p.low(ray(45, m()))[0], (0.72, 0.02))
+        wn = p.tag(tex("w=(1,1)", 34), lambda: p.low(ray(45, m()))[0], (0.84, 0.03))
         self.play(w.grow(), wn.show(), self.ne.hide(), run_time=0.7)
         self.until_phrase("Գումարը վեց է")
         r2 = put(tex_parts(["w=(1,1):", r"\quad 2+4=6", r",\quad |w|=\sqrt2"], 38), PX, -1.45)
@@ -533,7 +533,8 @@ class MaGradientNarrated(Film):
         p = self.p
         self.until_phrase("Արմատ քսան")
         r1 = put(tex_parts([r"|g|=\sqrt{2^2+4^2}=", r"\sqrt{20}\approx 4{,}47"], 40), PX, 1.95)
-        self.play(*self.clear(self.g_row), self.one.animate.move_to([PX + self.one.width / 2, 2.85, 0]), FadeIn(r1), run_time=0.8)
+        self.play(*self.clear(self.g_row), run_time=0.35)
+        self.play(FadeIn(r1), self.one.animate.move_to([PX + self.one.width / 2, 2.85, 0]), run_time=0.7)
         self.until_phrase("Կոսինուսն ամենաշատը")
         r2 = put(tex_parts([r"\cos\varphi\le 1", r",\qquad \cos\varphi=1:\ \ \varphi=0^\circ"], 38), PX, 1.25)
         grad = self.grad = p.arrow(self.foot(), p.low(ray(BEST, TOP_SLOPE / 3))[0], ORANGE, 8.0, 0.27, glow=0.5, band=LOW)
@@ -820,8 +821,7 @@ class MaGradientNarrated(Film):
         self.until_phrase("Մասնակի ածանցյալները նայում")
         self.play(p.net.show(), dot.hide(), gap.hide(), half.hide(), step.hide(), run_time=0.9)
         self.until_phrase("երկու առանցքի ուղղությամբ")
-        for k in (1.2, 0.6):
-            p.flash((k, 0, 0), size=0.3), p.flash((0, k, 0), size=0.3)
+        self.play(*[i.op.animate(rate_func=there_and_back).set_value(0.2) for i in self.axes_], run_time=1.2)
         self.finish_beat()
         self.leave(*self.keep, no, v1, qu, li)
 
@@ -859,7 +859,12 @@ class MaGradientNarrated(Film):
         self.play(p.master.animate.set_value(1.0), *self.rows(r4[0]), run_time=0.5)
         self.until_phrase("բոլոր ուղղություններով")
         n4 = put(label(W["all_zero"], 23, MUTED), PX, -2.1)
-        self.play(*self.rows(r4[1], n4), run_time=0.6)
+        # a level arrow goes round once: no direction is better than another
+        turn = Track(self, 0.0)
+        stem = p.seg(lambda: p.low(ray(turn()))[0], lambda: np.array([*ray(turn()), 0.0]), MUTED, 2.0, alpha=0.75)
+        level = p.arrow((0, 0, 0), lambda: np.array([*ray(turn()), 0.0]), INK, 6.0, 0.25, glow=0.6)
+        turn.go(360.0, max(3.5, self._t0 + self._dur - self.renderer.time - 0.6), delay=0.3)
+        self.play(*self.rows(r4[1], n4), level.grow(), stem.show(), run_time=0.6)
         self.until_phrase("չի առանձնանում")
         self.play(*self.rows(put(words(W["saddle"], SMALL, MUTED, 0.08), PX, -2.78, PW - 0.2)), run_time=0.6)
         self.finish_beat()
