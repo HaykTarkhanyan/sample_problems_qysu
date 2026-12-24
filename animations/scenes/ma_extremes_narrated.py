@@ -54,7 +54,7 @@ W = {
     # the proof
     "for_now": "Առայժմ՝ արժեքները վերևից սահմանափակ են", "example": "օրինակ", "is_value": "$M$-ն արժե՞ք է",
     "for_n": ("Ցանկացած $n$-ի համար", "գոյություն ունի $x_n$՝"),
-    "lemma": "(Բոլցանո-Վայերշտրաս)", "pre_1": "1. հատվածը սահմանափակ է", "pre_2": "2. ծայրերը ներառված են", "pre_3": "3. $f$-ն անընդհատ է $c$ կետում",
+    "lemma": "Բոլցանո-Վայերշտրասի լեմմա", "pre_1": "1. հատվածը սահմանափակ է", "pre_2": "2. ծայրերը ներառված են", "pre_3": "3. $f$-ն անընդհատ է $c$ կետում",
     # the broken step
     "rule": "Կետերը և արժեքները՝", "which_step": "Ո՞ր քայլն այստեղ ճիշտ չէ", "same_for": "նույնը՝ $\\frac1x$, $(0;1]$, $0\\notin(0;1]$",
     # bounded
@@ -254,7 +254,7 @@ class MaExtremesNarrated(ExtremesBase):
         red = self.new(left_at(words(W["line_1"], 35, RED), -5.30, ys[0]))
         self.go(self.marks[0].to("bad"), on(red, number), off(self.rows[0], *self.asked), t=0.6)
         self.until_phrase("Մնացած քայլերը ճիշտ են")
-        right = 1.70
+        right = 1.88
         brace = self.new(stroke(corners([[right - 0.14, ys[1] + 0.36], [right, ys[1] + 0.36], [right, ys[3] - 0.36], [right - 0.14, ys[3] - 0.36]]), INK, 3))
         for i in (1, 2, 3):
             self.go(self.marks[i].to("ok"), t=0.32)
@@ -633,10 +633,10 @@ class MaExtremesNarrated(ExtremesBase):
         x = float(self.pl.X(1))
         y0 = float(self.pl.Y(0))
         self.c_name = self.new(stroke(strokes([[x, y0 - 0.12]], [[x, y0 + 0.12]]), INK, 3.4), tex("c", 40).move_to([x, y0 - 0.37, 0]))
-        lemma = self.new(left_at(fit(words(W["lemma"], 22, MUTED), 2.65), COL + 1.85, 1.53))
+        lemma = self.new(col(words(W["lemma"], 22, MUTED), 1.10, 0.40))
         self.go(on(self.c_name, s1[2], lemma), {self.seq.k.light: 4.5}, t=1.4, rate=linear)
         self.until_phrase("հատվածը ներառում է իր ծայրերը")
-        s2 = self.step(2, 0.75, ((r"a\le x_{n_k}\le b\ \Rightarrow\ a\le c\le b", 36),))
+        s2 = self.step(2, 0.60, ((r"a\le x_{n_k}\le b\ \Rightarrow\ a\le c\le b", 36),))
         self.chip_beat(1, "ok", on(s2[0]), t=0.8)
         self.until_phrase("ցե-ն հատվածում է")
         a, b = self.pl.at(A, 0), self.pl.at(B, 0)
