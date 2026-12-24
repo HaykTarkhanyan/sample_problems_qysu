@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from manim import ValueTracker
+from manim import ValueTracker, smooth, squish_rate_func
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -97,7 +97,7 @@ def reach(n):
 TO_RIGHT = soft_scale(lambda n: along(10, n, 0)[1] + 1.7, 10.6)               # the number line: the whole way always fits
 ROOM = [3.39, 3.39, 3.30, 3.15, 2.80, 2.40, 2.10, 2.40, 2.90, 3.30, 3.55]         # how far from 0 the power number t may lie on the screen, t = 0, 1, ..., 10
 TO_POWERS = soft_scale(lambda t: 2 ** (max(t, 1) / 2) / float(np.interp(t, range(11), ROOM)), 1.0, count=10)
-TO_TEN = soft_scale(lambda n: reach(min(n, 12)) + 0.1, WIDE * (S10.real + 0.1), count=14)
+TO_TEN = soft_scale(lambda n: max(1.0, reach(min(n, 12))) + 0.1, WIDE * (S10.real + 0.1), count=14)
 
 
 def col(mob, y, dx=0.0, width=4.45):
@@ -508,7 +508,7 @@ class MaEulerNarrated(EulerBase):
         self.until_phrase("Բոլոր քայլերը")
         size = self.new(col(label(W["sizes"], 25, MUTED), 0.98), left_at(tex(r"\frac{\varphi^k}{k!}", 50), x, 0.08))
         total = self.due("Գագաթները թափառում") - self.renderer.time
-        self.go(on(size), {phi: 2.3}, t=0.55 * total, rate=ease_in_out_sine)
+        self.go({size.op: win(1.0, 0.0, 0.2)}, {phi: 2.3}, t=0.55 * total, rate=ease_in_out_sine)
         self.go({phi: 0.7}, t=0.45 * total, rate=ease_in_out_sine)
         self.until_phrase("Գագաթները թափառում")
         k = self.trace.k
@@ -520,10 +520,10 @@ class MaEulerNarrated(EulerBase):
         self.go({now.op: win(0.0, 0.0, 0.4), value.op: win(0.0, 0.0, 0.4), there.op: win(1.0, 0.4, 1.0)}, {self.end_.k.big: 0.0}, t=0.6)
         self.until_phrase("ամենահեռու գագաթը")
         to = s.seg(lambda v: ((0, 0), (FAR_PI.real, FAR_PI.imag)), MUTED, 3.2, dashed=True)
-        far = self.new(col(label(W["far"], 25, MUTED), -0.95), left_at(tex(r"\approx5{,}04", 48), x, -1.52))
+        far = self.new(col(label(W["far"], 25, MUTED), -1.05), left_at(tex(r"\approx5{,}04", 48), x, -1.60))
         self.go(self.grow(to), on(far), t=0.8)
         self.until_phrase("վերջը մինուս մեկում է")
-        last = self.new(col(label(W["end"], 25, MUTED), -2.30), left_at(tex("-1", 48), x, -2.85))
+        last = self.new(col(label(W["end"], 25, MUTED), -2.35), left_at(tex("-1", 48), x, -2.90))
         self.go(on(last), {self.end_.k.big: 1.0}, self.ripple(s.at(-1, 0)), t=0.7)
         self.go({self.end_.k.big: 0.0}, t=0.6)
         self.finish_beat(hold=1.0)
@@ -583,14 +583,15 @@ class MaEulerNarrated(EulerBase):
         self.go(on(one), t=0.7)
         self.until_phrase("միշտ միավոր")
         size = self.new(left_at(tex(r"|e^{i\varphi}|=1", 48), x, -0.50))
-        self.go(on(size), {self.why.op: 0.0}, {phi: 2.35}, t=1.5, rate=ease_in_out_sine)
+        done = self.new(check_at(-4.62, 3.05, 50))
+        self.go({size.op: win(1.0, 0.0, 0.4), done.op: win(1.0, 0.6, 1.0)}, {phi: 2.35}, t=1.5, rate=ease_in_out_sine)
         self.until_phrase("ֆին այդ կետի անկյունն է")
         self.set(self.angle, a0=0.0, a1=0.0, scr=0.62)
         self.angle.op.set_value(1.0)
         arc = self.trace
         self.set(arc, a0=0.0, a1=0.0)
         unit = self.new(left_at(words(W["radians"], 27), x, -1.55), left_at(tex(r"\pi=180^\circ", 46, MUTED), x, -2.25))
-        self.go({arc.op: win(0.9, 0.0, 0.05), arc.k.a1: 2.35, self.angle.k.a1: 2.35}, on(unit), t=1.0, rate=ease_in_out_sine)
+        self.go({arc.op: win(0.9, 0.0, 0.05), arc.k.a1: 2.35, self.angle.k.a1: 2.35}, on(unit), off(self.why, done), t=1.0, rate=ease_in_out_sine)
         name = self.new(tex(r"\varphi", 44), place=lambda: tuple(s.at(0, 0) + 0.98 * np.array([np.cos(0.5 * phi.get_value()), np.sin(0.5 * phi.get_value())])))
         self.go(on(name), t=0.4)
         self.finish_beat(hold=1.0)
@@ -958,17 +959,17 @@ class MaEulerNarrated(EulerBase):
     def b_takeaway(self):
         s, path, x = self.sheet, self.path, -6.35
         self.beat("takeaway")
-        self.wipe(t=0.5)
+        card = self.new(frame(-6.75, 3.05, -3.55, 3.60))
+        self.wipe(on(card), t=0.6)
         s.jump(u=1.32, ox=4.92, oy=-0.55, box=(3.38, 6.48, -2.25, 2.50))
         self.set(path, phi=2.0, n=44.0, low=0.0, side=0.0, spots=0.0, tip=0.0, faint=1.0, keep=99.0)
-        card = self.new(frame(-6.75, 3.05, -3.55, 3.60))
         one = self.new(left_at(label(W["take_1"], 27), x, 3.15), left_at(tex(r"e^z=1+z+\frac{z^2}{2!}+\frac{z^3}{3!}+\dots,\ \ z\in\mathbb{C}", 42), x, 2.38))
         core = VGroup(left_at(words(W["take_2"], 27), x, 1.28), left_at(parts((r"e^{i\varphi}=", INK), (r"\cos\varphi", BLUE), ("+", INK), (r"i\sin\varphi,", ORANGE), (r"\ \ \varphi\in\mathbb{R}", INK), size=46), x, 0.58))
         two = self.new(core, left_at(label(W["in_radians"], 25, MUTED), 0.10, 0.55), frame(x - 0.20, 2.85, 0.14, 1.68))
         three = self.new(left_at(lines(W["take_3"], 27, step=0.45), x, -0.60), left_at(tex(r"(r\cdot e^{i\varphi})^n=r^n\cdot e^{in\varphi},\ \ r>0,\ n\in\mathbb{N}", 42), x, -1.38))
         four = self.new(left_at(label(W["take_4"], 27), x, -2.30), left_at(tex(r"e^{i\varphi}=e^{i\psi}\iff\varphi-\psi=2\pi k,\ \ k\in\mathbb{Z}", 42), x, -2.98))
-        self.until_phrase("շարքի գումար է", 1.0)
-        self.go(on(card, one), t=0.7)
+        self.until_phrase("Է-ի կոմպլեքս աստիճանը")
+        self.go(on(one), t=0.7)
         self.until_phrase("միավոր շրջանագծի կետն է", 1.2)
         self.go(on(two), on(self.axes_, self.ring, path, self.end_), t=0.8)
         self.go({self.end_.k.big: 1.0}, t=0.5)
@@ -995,9 +996,10 @@ class MaEulerNarrated(EulerBase):
         k, middle, to = 0.56, np.array([-1.85, 0.02, 0]), np.array([0.5 * (x0 + x1), 0.0, 0])
         for m in self.takeaway:
             m.clear_updaters()
-        self.play(*[m.animate.scale(k, about_point=middle).shift(to - middle).set_opacity(0) for m in self.takeaway], run_time=0.9)
+        self.add(small)
+        self.play(*[m.animate(rate_func=squish_rate_func(smooth, 0.0, 0.8)).scale(k, about_point=middle).shift(to - middle).set_opacity(0) for m in self.takeaway],
+                  small.op.animate(rate_func=squish_rate_func(smooth, 0.45, 1.0)).set_value(1.0), run_time=1.2)
         self.remove(*self.takeaway)
-        self.go(on(small), t=0.4)
         x = -0.55
         home = self.new(left_at(fit(label(W["home"], 33), 7.2), x, 3.05))
         self.go(on(home), t=0.6)
