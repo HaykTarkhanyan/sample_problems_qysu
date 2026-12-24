@@ -23,8 +23,8 @@ ROOT = Path(__file__).resolve().parents[3]
 PLAN = Path(__file__).with_name("PLAN.md")
 NARRATION = ROOT / "animations" / "narration" / "ma_limsup.hy.json"
 RATE = 710                                                  # characters a minute
-PAUSE = {"up_ask": 6, "ceiling_ask": 8, "rise_ask": 7, "slip_ask": 7, "count_ask": 8, "task_ask": 9}
-HOLD = {"curtain": 3, "largest": 1, "meet": 1.5, "task_answer": 1.5, "closing": 2}   # silence after the voice
+PAUSE = {"up_ask": 6, "ceiling_ask": 8, "rise_ask": 7, "slip_ask": 7, "count_ask": 8, "task_ask": 10}
+HOLD = {"curtain": 2, "largest": 1, "meet": 1.5, "task_answer": 1.5, "closing": 2}   # silence after the voice
 PAD = 0.35                                                  # NarratedScene.PAD, after every beat
 SHOWN = 24                                                  # terms on the plot
 FAR = 200                                                   # window for the checks of monotony
@@ -101,6 +101,7 @@ def general():
 
 
 def first_part():
+    show("hook", "lim x_n = ?")
     show("up_ask", "x_n = (-1)ⁿ(1 + 1/n)", all(abs(x(n)) == 1 + F(1, n) and (x(n) > 0) == (n % 2 == 0) for n in range(1, 99)))
     six = ["-2", "3/2", "-4/3", "5/4", "-6/5", "7/6"]
     for beat in ("up_ask", "ceiling_ask"):
@@ -113,6 +114,7 @@ def first_part():
     check("up_answer", "3/2 is reached only once", [n for n in range(1, FAR) if x(n) >= F(3, 2)] == [2])
     show("up_answer", "x_n - 1 = 1/n, n = 2, 4, 6, ...", all(x(n) - 1 == F(1, n) for n in range(2, FAR, 2)))
     show("up_answer", "1/n → 0")
+    show("partial", "n_1 < n_2 < n_3 < ...")
     show("partial", "x_{2k} → 1", A.groups[0][1] == 1)
     show("partial", "x_{2k-1} → -1", A.groups[1][1] == -1)
     show("partial", "lim sup x_n = 1", A.upper() == 1)
@@ -131,12 +133,12 @@ def first_part():
     for n in range(1, n_end + 1):
         tops += [A.sup(n)] if A.sup(n) not in tops else []
         bottoms += [A.inf(n)] if A.inf(n) not in bottoms else []
-    for n, item in enumerate(("3/2", "5/4", "7/6", "9/8", "11/10")):
-        show("curtain", item, tops[n] == F(item))
-    show("curtain", "19/18", tops[-1] == A.sup(n_end) == F(19, 18))
-    for n, item in enumerate(("-2", "-4/3", "-6/5", "-8/7", "-10/9")):
-        show("curtain", item, bottoms[n] == F(item))
-    show("curtain", "-18/17", bottoms[-1] == A.inf(n_end) == F(-18, 17))
+    for n, item in ((1, "3/2"), (3, "5/4")):
+        show("curtain", f"y_{n} = {item}", A.sup(n) == F(item))
+    for n, item in ((1, "-2"), (2, "-4/3")):
+        show("curtain", f"z_{n} = {item}", A.inf(n) == F(item))
+    check("curtain", "at the end of the run the room is still open: y_17 = 19/18, z_17 = -18/17",
+          (A.sup(n_end), A.inf(n_end)) == (F(19, 18), F(-18, 17)) == (tops[-1], bottoms[-1]))
     check("curtain", "covering an odd number raises only the floor, an even one lowers only the ceiling; 16 numbers, 8 and 8", all(
         (A.inf(n + 1) > A.inf(n), A.sup(n + 1) < A.sup(n)) == (n % 2 == 1, n % 2 == 0) for n in range(1, FAR))
         and len(tops) == len(bottoms) == 9)
@@ -150,10 +152,11 @@ def first_part():
     for n in (1, 2):
         show("rise_answer", f"y_{n} = 1", B.sup(n) == 1)
     show("rise_answer", "x_n = 1 - 1/n < 1", all(B.f(n) < 1 for n in range(1, FAR)))
-    show("rise_answer", "x_10 = 0,9", B.f(10) == F(9, 10))
+    show("rise_answer", "0,9", B.f(10) == F(9, 10))
     show("rise_answer", "x_11 = 10/11 > 0,9", B.f(11) == F(10, 11) > F(9, 10))
     show("rise_answer", "{x_{n+1}, x_{n+2}, ...} ⊂ {x_n, x_{n+1}, ...}")
     show("rise_answer", "y_{n+1} ≤ y_n", all(s.sup(n + 1) <= s.sup(n) for s in ALL for n in range(1, 99)))
+    show("rise_answer", "z_{n+1} ≥ z_n", all(s.inf(n + 1) >= s.inf(n) for s in ALL for n in range(1, 99)))
     check("rise_answer", "the trial ceiling at 0,9 fails exactly from number 11 on", [B.f(n) > F(9, 10) for n in range(1, 25)] == [False] * 10 + [True] * 14)
 
 
@@ -161,21 +164,28 @@ def second_part():
     show("limit", "m ≤ x_n ≤ M", all(A.inf(1) <= x(n) <= A.sup(1) for n in range(1, FAR)))
     show("limit", "y_{n+1} ≤ y_n")
     show("limit", "y_n ≥ z_n ≥ z_1", all(s.sup(n) >= s.inf(n) >= s.inf(1) for s in ALL for n in range(1, FAR)))
-    show("limit", "y_n → 1", all(0 < A.sup(n) - 1 <= F(1, n) for n in range(1, FAR)))
-    show("limit", "z_n → -1", all(0 < -1 - A.inf(n) <= F(1, n) for n in range(1, FAR)))
+    show("limit", "0 < y_n - 1 ≤ 1/n", all(0 < A.sup(n) - 1 <= F(1, n) for n in range(1, FAR)))
+    show("limit", "0 < -1 - z_n ≤ 1/n", all(0 < -1 - A.inf(n) <= F(1, n) for n in range(1, FAR)))
+    show("limit", "y_n → 1")
+    show("limit", "z_n → -1")
     show("limit", "y_n = +∞")
 
-    show("slip_ask", "x_n ≤ 1, n > N")
-    show("slip_ask", "x_n = (-1)ⁿ(1 + 1/n)")
+    above = lambda level: [n for n in range(1, FAR) if x(n) > level]
+    for item in ("x_n = (-1)ⁿ(1 + 1/n)", "1", "1,1"):
+        show("slip_ask", item)
+    check("slip_ask", "only the second student is right: above 1 there are terms after every number, above 1,1 none after number 8",
+          len(above(F(1))) == len(range(2, FAR, 2)) and max(above(F(11, 10))) == 8)
     show("slip_answer", "x_{2k} = 1 + 1/(2k) > 1", all(x(2 * k) == 1 + F(1, 2 * k) > 1 for k in range(1, 199)))
     show("slip_answer", "3/2", A.sup(1) == F(3, 2) == x(2))
-    show("slip_answer", "b ≥ 3/2", A.sup(1) == F(3, 2))
     show("slip_answer", "1", A.upper() == 1 < A.sup(1))
-    show("slip_answer", "∀ε > 0 ∃N: x_n < 1 + ε, n > N", all(
-        x(n) < 1 + F(1, q) for q in range(1, 40) for n in range(q + 1, q + 60)))       # N = 1/ε is enough
+    show("slip_answer", "∀ε > 0 ∃N(ε) ∀n > N(ε): x_n < 1 + ε", all(x(n) < 1 + F(1, q) for q in range(1, 40) for n in range(q + 1, q + 60)))
+    show("slip_answer", "n > N ≥ 1/ε", all(F(1, n) < F(1, q) for q in range(1, 40) for n in range(q + 1, q + 60)))
+    for q in (4, 7):
+        show("slip_answer", f"ε = 1/{q}, N = {q}", all(x(n) < 1 + F(1, q) for n in range(q + 1, FAR)))
+    check("slip_answer", "for ε = 1/7 the old N = 4 fails at exactly one term, number 6", [n for n in above(1 + F(1, 7)) if n > 4] == [6])
+    check("slip_answer", "for ε = 1/10 the number N = 10 is needed for the strict inequality with N ≥ 1/ε: x_10 is not less than 1,1", x(10) == F(11, 10))
 
-    above = lambda level: [n for n in range(1, FAR) if x(n) > level]
-    for item in ("x_n = (-1)ⁿ(1 + 1/n)", "ε = 1/10", "x_n > 1,1"):
+    for item in ("x_n = (-1)ⁿ(1 + 1/n)", "ε = 1/10"):
         show("count_ask", item)
     show("count_ask", "1 + ε = 1,1", 1 + F(1, 10) == F(11, 10))
     show("count_answer", "1/n > 1/10, n < 10", [n for n in range(1, FAR) if F(1, n) > F(1, 10)] == list(range(1, 10)))
@@ -187,26 +197,30 @@ def second_part():
           all(F(85, 100) < x(n) < F(155, 100) for n in range(2, 99, 2)) and all(x(n) < F(85, 100) for n in range(1, 99, 2)))
 
     show("largest", "y_n → c")
-    show("largest", "ε = 1/10: 4", len(above(1 + F(1, 10))) == 4)
-    show("largest", "ε = 1/20: 9", len(above(1 + F(1, 20))) == 9)
-    check("largest", "the nine terms are on the plot, number 20 lies on the level", max(above(1 + F(1, 20))) == 18 and x(20) == 1 + F(1, 20))
-    show("largest", "d > c, ε = (d - c)/2", all(1 + (d - 1) / 2 < d and len(above(1 + (d - 1) / 2)) < 60 for d in (F(3, 2), F(11, 10), F(21, 20))))
-    show("largest", "y_n ≥ c > c - ε", all(A.sup(n) >= 1 for n in range(1, FAR)))
-    show("largest", "lim sup x_n = lim y_n", all(0 <= s.sup(n) - s.upper() <= F(2, n) for s in ALL for n in range(1, FAR)))
+    eps_set = [F(1, q) for q in (2, 5, 10, 20)]
+    show("largest", "x_n ≤ y_n < c + ε, n > N(ε)", all(
+        s.f(n) <= s.sup(n) < s.upper() + e for s in ALL for e in eps_set for n in range(int(2 / e) + 1, FAR)))
+    show("largest", "y_n ≥ c > c - ε", all(s.sup(n) >= s.upper() for s in ALL for n in range(1, FAR)))
+    show("largest", "x_k > c - ε, k ≥ n", all(
+        any(s.f(k) > s.upper() - e for k in range(n, n + 60)) for s in ALL for e in eps_set for n in range(1, FAR)))
+    show("largest", "c - ε < x_n < c + ε", all(
+        any(s.upper() - e < s.f(k) < s.upper() + e for k in range(n, n + 60)) for s in ALL for e in eps_set for n in range(1, FAR)))
+    show("largest", "d > c")
+    show("largest", "(c + d)/2", all(
+        not [n for n in range(200, 400) if s.f(n) > s.upper() + F(1, q)] for s in ALL for q in (2, 5, 20)))
+    show("largest", "z_n(x) = -y_n(-x)", all(
+        min(s.f(k) for k in range(n, n + 60)) == -max(-s.f(k) for k in range(n, n + 60)) for s in ALL for n in range(1, 40)))
 
     show("meet", "x_n = (-1)ⁿ/n")
-    for n, item in ((1, "1/2"), (3, "1/4"), (5, "1/6")):
-        show("meet", item, C.sup(n) == C.sup(n + 1) == F(item))
-    for n, item in ((1, "-1"), (2, "-1/3"), (4, "-1/5")):
-        show("meet", item, C.inf(n) == F(item))
     show("meet", "z_n ≤ x_n ≤ y_n", all(C.inf(n) <= C.f(n) <= C.sup(n) for n in range(1, FAR)))
-    show("meet", "y_n → 0", C.upper() == 0 and all(0 < C.sup(n) <= F(1, n) for n in range(1, FAR)))
-    show("meet", "z_n → 0", C.lower() == 0 and all(0 < -C.inf(n) <= F(1, n) for n in range(1, FAR)))
+    check("meet", "ceiling and floor of (-1)ⁿ/n are within 1/n of 0",
+          all(0 < C.sup(n) <= F(1, n) and 0 < -C.inf(n) <= F(1, n) for n in range(1, FAR)))
+    show("meet", "y_n → a, z_n → a ⇒ x_n → a")
+    show("meet", "x_n → a ⇒ x_{n_k} → a")
     show("meet", "lim x_n = a ⇔ lim sup x_n = lim inf x_n = a", [s.upper() == s.lower() for s in ALL] == [False, True, True, False])
 
 
 def last_part():
-    show("task_ask", "x_n = sin(nπ/2)·(1 - 1/n) + 1/n")
     first = "1; 1/2; -1/3; 1/4; 1; 1/6; -5/7; 1/8"
     show("task_ask", first, [D.f(n) for n in range(1, 9)] == [F(v) for v in first.split("; ")])
     show("task_ask", "x_n = 1, n = 1, 5, 9, ...", all(D.f(n) == 1 for n in range(1, FAR, 4)))
@@ -214,9 +228,9 @@ def last_part():
     show("task_ask", "x_n = -1 + 2/n, n = 3, 7, 11, ...", all(D.f(n) == -1 + F(2, n) for n in range(3, FAR, 4)))
     show("task_answer", "lim sup x_n = 1", D.upper() == 1)
     show("task_answer", "lim inf x_n = -1", D.lower() == -1)
-    show("task_answer", "1/n → 0", 0 in [limit for _, limit in D.groups])
-    show("task_answer", "y_n = 1", all(D.sup(n) == 1 for n in range(1, FAR)))
-    show("task_answer", "z_n = -1", all(D.inf(n) == -1 for n in range(1, FAR)))
+    for item in ("1", "0", "-1"):
+        show("task_answer", item, F(item) in [limit for _, limit in D.groups])
+    check("task_answer", "ceiling 1 and floor -1 for every n", all((D.sup(n), D.inf(n)) == (1, -1) for n in range(1, FAR)))
     show("task_answer", "-1 + 2/n > -1", all(D.f(n) > -1 for n in range(1, FAR)))
     show("task_answer", "-1 + 2/n → -1")
     show("task_answer", "-5/7", min(D.f(n) for n in range(1, 9)) == F(-5, 7))
@@ -236,7 +250,6 @@ def last_part():
     show("closing", "v_n = -(-1)ⁿ")
     show("closing", "lim sup u_n = 1", max(u(5), u(6)) == 1)
     show("closing", "lim sup v_n = 1", max(v(5), v(6)) == 1)
-    show("closing", "lim sup (u_n + v_n) = ?")
     show("closing", "lim sup (a_n + b_n) ? lim sup a_n + lim sup b_n")
 
 
@@ -246,7 +259,7 @@ WORDS = {"երեք երկրորդ": F(3, 2), "չորս երրորդ": F(4, 3), "
          "մեկ ամբողջ մեկ տասնորդական": F(11, 10), "զրո ամբողջ ինը տասնորդական": F(9, 10), "զրո": F(0), "մեկ": F(1), "երկու": F(2),
          "երեք": F(3), "չորս": F(4), "առաջին": F(1), "երկրորդ": F(2), "երրորդ": F(3), "չորրորդ": F(4), "հինգերորդ": F(5), "վեցերորդ": F(6),
          "ութերորդ": F(8), "իններորդ": F(9), "տասներորդ": F(10)}
-ENDING = r"(?:սը|սն|սի|սից|ը|ն|ի|ին|ով|ից|յից|յի|յում)?"
+ENDING = r"(?:սը|սն|սի|սից|ը|ն|ի|ին|ով|ից|յից|յին|յի|յում)?"
 READ = re.compile(r"(?<!\w)(մինուս )?(" + "|".join(sorted(WORDS, key=len, reverse=True)) + r")" + ENDING + r"(?!\w)")
 NUMBERISH = re.compile(r"(?<!\w)(?:զրո|մեկ|երկու|երեք|երրորդ|չորս|չորրորդ|հինգ|վեց|յոթ|ութ|ինը|իննե|տաս|քսան|երեսուն|հարյուր|հազար|կես|"
                        r"քառորդ|կրկնակի|առաջին)\w*")
@@ -265,27 +278,27 @@ def spoken(text):
 def voice(text):
     four = [n for n in range(1, FAR) if x(n) > F(11, 10)]
     want = {
+        "hook": [],
         "up_ask": [1, 1, 1, x(1), x(2), x(3), x(4), 1, A.sup(1), 2, A.upper(), 3, 1],   # 1 + 1/n; first terms; options one to three
-        "up_answer": [1, x(2), 1, 1, 1, 1, 0],                                         # one; 3/2; once; > 1; from 1 by 1/n; to 0
+        "up_answer": [A.upper(), 1, 1, 1, 0, x(2), 1],                                 # 1; > 1; from 1 by 1/n; to 0; 3/2 once
         "partial": [A.upper(), A.lower()],
         "ceiling": [1, 4, A.sup(5)],                                                  # the first four terms; 7/6
         "ceiling_ask": [1, 2, 3, 4],
-        "ceiling_answer": [A.sup(1), A.sup(2), A.sup(3), A.sup(4), x(1)],
+        "ceiling_answer": [A.sup(1), A.sup(2), A.sup(3), A.sup(4)],
         "curtain": [],
         "rise_ask": [1, 1, B.f(1), B.f(2), B.f(3), B.f(4), 1],                          # 1 - 1/n; terms; the first term
         "rise_answer": [2, B.sup(1), B.f(1), B.f(2), 1, 1, 1],                          # both; at 1; 0, 1/2; the first; < 1; to 1
-        "limit": [A.upper(), A.lower()],
-        "slip_ask": [A.upper(), 1],
-        "slip_answer": [1, A.sup(1), A.sup(1), A.upper(), 1],
-        "count_ask": [F(1, 10), 1 + F(1, 10)],
-        "count_answer": [len(four), *four, 10, 1 - F(1, 10)],
-        "largest": [],
-        "meet": [-1, 0, 0, 0],                                                        # (-1)^n; down to 0, up to 0; the terms to 0
+        "limit": [1, A.upper(), A.lower()],                                           # the first example
+        "slip_ask": [2, 1, 1, 2, F(11, 10), 1, 2, 2, 1],                                # two; the first: 1; the second: 1,1; who, not one
+        "slip_answer": [2, 1, A.sup(1), A.upper(), 1],
+        "count_ask": [2, F(1, 10), F(11, 10)],
+        "count_answer": [len(four), *four, 10, F(9, 10)],
+        "largest": [2],                                                               # these two lines
+        "meet": [-1, 0],
         "task_ask": [3, 1, 5, 9, D.f(1), 1, -1, 2],                                     # three groups; numbers 1, 5, 9; 1; 1/n; -1 + 2/n
-        "task_answer": [D.upper(), D.lower(), 0, D.inf(1), -1, min(D.f(n) for n in range(1, 9))],
-        "takeaway": [],
-        "closing": [-1, 2, 1, 2],                                                     # (-1)^n; both; 1; any two
-        "hook": [],
+        "task_answer": [1, 0, -1, D.upper(), D.lower(), D.inf(1), 3],                   # partial limits; upper, lower; floor; third group
+        "takeaway": [2],
+        "closing": [-1, 2, 1, 2],                                                     # (-1)^n; both; 1; two sequences
     }
     for beat, t in text.items():
         try:
@@ -378,9 +391,9 @@ GIVEN_AWAY = [
     ("up_ask", ["ձգտում", "մասնակի", "վերին սահման"]),                       # tends to, partial, upper limit
     ("ceiling_ask", ["հինգ քառորդ և", "աստիճան"]),
     ("rise_ask", ["չի բարձրանում", "չի հպվում", "կարող է անդամ"]),
-    ("slip_ask", ["էպսիլոն", "վերին եզր չլինել"]),
+    ("slip_ask", ["էպսիլոն", "վերին եզր չլինել", "տասներորդը"]),
     ("count_ask", ["ութերորդ", "վերջավոր քանակ"]),
-    ("task_ask", ["մինուս մեկից մեծ", "երեք մասնակի"]),
+    ("task_ask", ["մինուս մեկից մեծ", "երեք մասնակի", "մասնակի սահմանները մեկ"]),
 ]
 
 
@@ -392,25 +405,28 @@ def nothing_given_away(text):
     tail = text["closing"]
     rest = " ".join(text[k] for k in keys[:-1])
     check("closing", "no other beat speaks of a sum of sequences, the closing beat gives no answer",
-          "գումարի " not in rest and spoken(tail) == [-1, 2, 1, 2] and tail.rstrip("։").split("։")[-1].count("՞") == 1)
+          "գումարի " not in rest and spoken(tail) == [-1, 2, 1, 2] and tail.count("՞") == 1 and tail.rstrip("։").split("։")[-1].count("՞") == 1)
 
 
 # (beat, the move starts at this phrase, it must be over at this one (None: the end of the beat with its hold), seconds it needs)
 MOVES = [
-    ("hook", "Այս հաջորդականությունը", "Նրա սահմանը", 6 * 0.9),               # six jumps
-    ("up_answer", "Մեկը։", "Եվ այո", 5.0),                                  # 18 more dots
+    ("hook", "Այս հաջորդականությունը", "Կարծես նրա", 6 * 0.9),               # six jumps
+    ("up_answer", "Մեկին։", "ձգտում է զրոյի", 5.0),                          # 18 more dots
     ("ceiling", "Առաստաղն իջեցնենք", "Այն կանգ", 2.0),
-    ("ceiling_answer", "Երեք երկրորդ, նորից", "Եթե սկսեցիք", 4 * 1.0),
+    ("ceiling_answer", "Երեք երկրորդ, նորից", "Առաստաղը բոլոր", 4 * 1.0),
     ("curtain", "Ներքևից էլ", "Եվ վարագույրը", 3.0),                          # the floor comes up
-    ("curtain", "Անցյալը ջնջվում", None, 4 * 0.8 + 10 * 0.4 + 1.0),           # fourteen terms and a look at the result
+    ("curtain", "Ծածկվում է կենտ", "Ծածկվում է զույգ", 2.4),                  # slowly: the term, then the floor
+    ("curtain", "Ծածկվում է զույգ", "Անցյալը ջնջվում", 2.4),
+    ("curtain", "Անցյալը ջնջվում", None, 5.0 + 1.5),                          # fourteen terms in one even run, then stillness
     ("rise_answer", "ավելի ցածր առաստաղից", "Այս առաստաղին", 3.0),             # down to 0,9 and back
-    ("rise_answer", "Իսկ վարագույրը", "Ուրեմն ցանկացած", 4.0),
-    ("slip_answer", "Որքան էլ հեռու", "Վերին սահմանը կարող", 5.0),
-    ("slip_answer", "Համեմատենք", "Ճիշտ է այսպես", 6.0),
+    ("rise_answer", "Վարագույրը շարժելիս", "Ուրեմն ցանկացած", 3.0),
+    ("slip_answer", "Որքան էլ հեռու", "Ուրեմն վերին սահմանը", 4.0),
+    ("slip_answer", "ցանկացած դրական էպսիլոն", None, 6.5),                    # ε = 1/4 with N = 4, then ε = 1/7: 4 fails, 7 works
     ("count_answer", "Չորս անդամ", "Տասներորդը ճիշտ", 4 * 0.8),
-    ("largest", "միայն վերջավոր", "Իսկ ցե հանած", 5.0),
-    ("meet", "Առաստաղն իջնում", "Չծածկված անդամները", 5.0),
-    ("task_answer", "Հատակը հենց սկզբից", "Ով ասաց", 5.0),
+    ("largest", "Ինչ-որ համարից հետո", "Իսկ ցե հանած", 5.0),
+    ("largest", "Ուրեմն անվերջ թվով", "Այսինքն՝ ցե-ն", 3.0),
+    ("meet", "Առաստաղն ու հատակը", "Եվ հակառակը", 5.0),
+    ("task_answer", "Հատակը հենց սկզբից", "Ուրեմն հատակը", 5.0),
 ]
 
 
