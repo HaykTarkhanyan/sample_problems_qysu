@@ -1,0 +1,46 @@
+title = "Two information theory videos and 21 'active' analysis videos: silent drafts in one night, on a shared render bench"
+date = "2026-12-23"
+time = "14:21"
+session_id = "5d8adc1b-c86f-4e2b-9762-b4cc5e5c915b"
+areas = [
+  "information_theory/ (new: README, two briefs, scripts, number checks, Codex reviews)",
+  "math_analysis/active_videos/ (new: README with the candidate list A1-A21, one folder per video)",
+  "animations/scenes/ (typical, evidence, ma_*_narrated.py and ma_*_stage.py), animations/narration/",
+  "animations/cloud/bench/ (new: one or two render machines that stay on, with a queue)",
+  "DECISIONS.md #51-#53, _learnings/2026-12-24-0310 and -0405",
+]
+done = [
+  "Information theory (Harutyunyan's course): lecture 'the most likely report is one you will never see' 10:50 and exercise 'can evidence make a judge less certain' 10:23, both test shots approved by the owner, both full silent drafts at 1080p60",
+  "Candidate list for analysis from Musoyan part 1 by one strict test (a motion carries the argument, the book is silent about it): 14 topics, then 7 more from a second pass; the owner asked for 5 and then for 'more and more' until the morning",
+  "19 analysis silent drafts at 1080p30, 8:22 to 8:58 each, at least four stops in each where the student acts: A1-A19 (list and files in math_analysis/active_videos/README.md); A20 and A21 have scripts",
+  "Every script reviewed by Codex (13-16 findings each, read by Claude, most accepted, some rejected with a reason); every number checked by a script per video (124 to 292 checks each, all 0 failures on main)",
+  "All 21 finished branches merged into main one by one after a scan for private data; nothing on the site changed",
+  "Watching copies with captions for all finished videos and pages with players, known weak spots and open wordings",
+  "Render bench: agents push code over ssh, jobs run in their own copy; two lanes, job numbers given out by the machine, one open connection per waiting job; a second machine when the other session gave its 8 vCPUs away (05:14)",
+]
+pending = [
+  "Owner: watch the drafts (pages in animations/media/review/), say which wordings to change; 261 alternatives were collected, only a few concern several videos",
+  "Owner: OK for the paid voice (last time about $0.10 per video), per video or for a batch",
+  "A20 area in polar coordinates and A21 Euler's formula: Codex review, build, silent draft",
+  "One pause sign for all videos: 'think' everywhere, or 'compute' and 'solve' at the computing stops",
+  "Lean/Riemann plan in the inbox still waits for approval (lean_riemann/PLAN.md)",
+]
+next = [
+  "After the owner's notes: one round per video in its worktree (branches worktree-agent-*), merge again",
+  "Voice: cues timed on the pauses of the recording; most videos are estimated at 8:40-8:58 at 710 characters a minute, so a slower voice needs the cuts listed in each PLAN.md",
+  "Move the stills, sheet and jump tools the agents wrote (untracked in animations/tools/ of their worktrees) into one shared tool before the next series",
+]
+files = [
+  "animations/media/silent_drafts/ (gitignored: captioned 720p copies MA<NN>_*, IT1, IT2; small/ for the pages)",
+  "animations/media/review/2026-12-24_*.html (gitignored, one page per batch)",
+  "math_analysis/active_videos/README.md, information_theory/README.md",
+  "animations/cloud/bench/README.md",
+]
+commits = ["merges of 24 Dec 07:12-07:24 (21 branches), bench 5a4d5d3 to a168016, briefs bd9e3ba to 5bc3e2f"]
+notes = [
+  "Codex was right most often about proofs that used their own conclusion, about pictures with a wrong number beside a moving figure, and about answers given away before a stop",
+  "A throwaway script of an agent reserved 19 GB of RAM (120 s of video as float64): _learnings/2026-12-24-0310",
+  "The laptop stood at 100%: first our renders (moved to the bench), later about 70 new ssh processes in 20 s from our waiting clients (found by the 'Next video ideas' session, fixed 04:56); the rest is Windows Defender and other sessions",
+  "The Recycle Bin was emptied with the owner's OK (11.01 GB) when C: had 0.08 GB free",
+  "Claude account 2: 10% of the week on 23 Dec 15:00, 57% on 24 Dec 07:24; Codex week 34% to about 52%",
+]

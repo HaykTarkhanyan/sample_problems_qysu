@@ -9,8 +9,9 @@ his lectures, and a good idea of our own stays even where his slides do it diffe
 | `typical/` | the most likely report is one you will never see (typical sequences, entropy, compression) | his example of 10 patients with p = 0,1: deck `L-11`, slide 20; the theory: slides 3-19 |
 | `evidence/` | can evidence make a judge less certain? (conditional entropy, mutual information) | his exercise, deck `L-5`, slide 15 ("Compute all possible entropies (how many?)"), and his example on slide 41 |
 
-**Status (23 Dec 2026):** briefs written, every number checked, Codex review applied (`reviews/2026-12-23_codex_plans.md`); both
-test shots approved by the owner, both scripts reviewed by Codex; the full silent drafts are being built. Length of each video: 9 to 11 minutes with all pauses and holds.
+**Status (24 Dec 2026):** both full silent drafts are finished (1080p60, 10:50 and 10:23) and merged; the owner has seen only the two test
+shots. Watching copies with captions (local, gitignored): `animations/media/silent_drafts/IT1_*` and `IT2_*`; page with the open wordings:
+`animations/media/review/2026-12-24_1_information_theory.html`. Next: the owner's notes, then the voice.
 
 **Source:** his slides, local only: `C:\Users\hayk_\OneDrive\Desktop\misc\YSU OpenCourseWare\info\slides\Lecture Slides\`
 (`InformationTheory-ASDS-2026-L-5-posted.pdf`, 82 pages; `...-L-11-posted.pdf`, 100 pages; `...-ChannelCapacity-L-13-end-posted.pdf`,
