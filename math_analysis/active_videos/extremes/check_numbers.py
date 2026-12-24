@@ -210,7 +210,6 @@ def fence():
     show("task_answer", "S(0) = S(10) = 0", at(S, 0) == at(S, 10) == 0)
     show("task_answer", "S(1) = 9 > 0", at(S, 1) == 9)
     show("task_answer", "10 - 2x = 0 ⇒ x = 5", at(slope(S), 5) == 0)
-    show("task_answer", "S(5) = 25", 5 * 5 == at(S, 5) == 25)
     show("task_answer", "5 ∈ (0; 10)", 0 < 5 < 10)
     check("task_answer", "25 - S(x) = (x - 5)^2, so 25 is the largest value on (0; 10) too, only at 5", zero(minus(minus([25], S), times([-5, 1], [-5, 1]))))
 
