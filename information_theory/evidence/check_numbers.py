@@ -124,7 +124,7 @@ check("rises", "row A divided by its sum", py["A"] == F(1, 2) and joint["not", "
       "1/3 : 1/2 = 2/3", "1/6 : 1/2 = 1/3")
 check("rises", "from 0,65 to 0,92, and 1/3 is nearer to 1/2 than 1/6",
       h(A, 1 - A) > HX and r(h(A, 1 - A)) == "0,92" and r(HX) == "0,65" and abs(A - F(1, 2)) < abs(px["guilty"] - F(1, 2)),
-      "H(X) ≈ 0,65", "H(X|Y=A) ≈ 0,92", "1/6", "1/3")
+      "H(X) ≈ 0,65", "H(X|Y=A) ≈ 0,92", "1/6", "1/3", "1/2")
 say("rises", h(A, 1 - A), "զրո ամբողջ իննսուներկու հարյուրերորդական")
 check("ask", "why no reasons on the card: 'fewer suspects' can go both ways (first five left: 1/5, it rises; only the first left: 1, it falls to 0)",
       h(F(1, 5), F(4, 5)) > HX and h(F(1), F(0)) == 0)
