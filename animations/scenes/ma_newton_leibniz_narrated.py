@@ -24,7 +24,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from ma_newton_leibniz_stage import (  # noqa: E402
-    ARCH, BG, BLUE, COSINE, FLOW, FOOT, INK, LOW1, LOW2, MID, MUTED, ORANGE, PANEL, PARABOLA, STEP, WAVE, WIDE, X0,
+    ARCH, BG, BLUE, COSINE, FLOW, FOOT, INK, LOW1, LOW2, MID, MUTED, ORANGE, PANEL, PARABOLA, STEP, TOP1, WAVE, WIDE, X0,
     AreaBase, Bars, Drawn, Duo, Lens, Live, Tank, VGroup, around, arrow, at_left, at_mid, boxes, calm, check, clip01, corners, cross, dashes,
     discs, ease_in_out_sine, fit, guides, hook_columns, join, label, lines, mix, off, on, parts, poles, row, side_strips, still, strike,
     strokes, tex, tex_groups, there_and_back, win,
@@ -67,7 +67,7 @@ W = {
     "friend": "Ընկերոջս լուծումը",
     "q5": "Ո՞ր քայլն է սխալ",
     "steps": ("ածանցումը", "հանումը", "բանաձևի կիրառումը"),
-    "unbounded": ("սահմանափակ", "չէ"), "no_int": "գոյություն չունի", "two_parts": "երկու առանձին կտոր",
+    "unbounded": "սահմանափակ չէ", "no_int": "գոյություն չունի", "two_parts": "երկու առանձին կտոր",
     "enough": ("Մեր բանաձևի համար բավական է", "անընդհատությունն ամբողջ", "հատվածում"),
     # stop 6
     "last": "Վերջին խնդիրը",
@@ -776,16 +776,20 @@ class MaNewtonLeibnizNarrated(AreaBase):
             short.append(self.new(mark, words))
         p = poles()
         up = self.new(at_mid(tex(r"\frac1{t^2}", 34), float(p.X(-0.62)), LOW1 + 1.55))
-        un = self.new(at_left(lines(W["unbounded"], 24, INK, 0.10), float(p.X(0.0)) + 0.14, LOW1 + 0.56))
+        tops = [float(p.X(q)) for q in (-0.335, 0.335)]
+        un = self.new(at_left(row(tex(r"\frac1{t^2}", 36), label(W["unbounded"], 26), buff=0.22), PANEL + 0.1, 1.55),
+                      still(join(*[arrow((x, TOP1 + 0.04), (x, TOP1 + 0.40), 0.14) for x in tops]), stroke=(INK, 3.4)))
         low = self.new(at_mid(tex(r"-\frac1t", 36), float(p.X(-0.80)), p.base2 + 1.05))
         integral = tex(r"\int_{-1}^{1}\frac{dt}{t^2}", 42)
-        at_left(integral, PANEL + 0.1, 1.15)
+        at_left(integral, PANEL + 0.1, 0.45)
         self.allow_overlap(integral)                                 # crossed out on purpose
-        no = self.new(integral, at_left(label(W["no_int"], 26), PANEL + 1.65, 1.15, 2.7),
+        no = self.new(integral, at_left(label(W["no_int"], 26), PANEL + 1.65, 0.45, 2.7),
                       still(strokes([[integral.get_left()[0] - 0.08, integral.get_bottom()[1] - 0.02]], [[integral.get_right()[0] + 0.08, integral.get_top()[1] + 0.02]]), stroke=(INK, 5)))
-        two = self.new(at_left(label(W["two_parts"], 26), PANEL + 0.1, -0.20))
+        two = self.new(at_left(row(tex(r"-\frac1t", 36), label(W["two_parts"], 26), buff=0.22), PANEL + 0.1, -0.72, 4.3),
+                       still(join(arrow((float(p.X(-0.252)), -0.36), (float(p.X(-0.252)), -0.04), 0.14),
+                                  arrow((float(p.X(0.252)), -3.24), (float(p.X(0.252)), -3.56), 0.14)), stroke=(INK, 3.4)))
         jump = self.new(at_mid(tex("-2", 36), float(p.X(1.0)) + 0.36, p.base2 + 0.28), cross((float(p.X(0.45)), p.base2 + p.unit2), 0.15))
-        cond = self.new(at_left(lines(W["enough"], 24, INK, 0.12), PANEL + 0.1, -1.55, 4.3), at_left(row(tex(r"0\in[-1,\,1]", 32), cross((0, 0), 0.13, 5), buff=0.25), PANEL + 0.1, -2.60))
+        cond = self.new(at_left(lines(W["enough"], 24, INK, 0.12), PANEL + 0.1, -2.00, 4.3), at_left(row(tex(r"0\in[-1,\,1]", 32), cross((0, 0), 0.13, 5), buff=0.25), PANEL + 0.1, -2.95))
         self.beat("slip_answer")
         self.go(off(*self.paused, ask), on(bad), t=0.6)
         self.until_phrase("ճիշտ են")
