@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from manim import (  # noqa: E402
     DOWN, LEFT, RIGHT, UP, CapStyleType, Circle, ManimColor, MathTex, RoundedRectangle, Text, ValueTracker, VGroup, VMobject, config, linear,
-    logger, smooth, squish_rate_func,
+    logger, smooth, squish_rate_func, there_and_back,
 )
 from manim.utils.rate_functions import ease_in_out_sine, ease_out_sine  # noqa: E402
 
@@ -198,6 +198,11 @@ def off(*mobs):
 def win(v, a, b, rate=smooth):
     """The target v, reached between the shares a and b of the play."""
     return (v, a, b, rate)
+
+
+def blink(v=1.0, a=0.0, b=1.0):
+    """The target v and back again, between the shares a and b of the play."""
+    return (v, a, b, there_and_back)
 
 
 # ---------------------------------------------------------------- words and formulas
@@ -489,13 +494,13 @@ def table_points(ex, ty, left=-6.75, bottom=FLOOR + 0.12):
     return np.vstack([rects(left, ex, ty - 0.20, ty), rects([left + 0.35, ex - 2.15], [left + 0.60, ex - 1.90], bottom, ty - 0.20)])
 
 
-def badge(s, name, x, y, number, a, r=0.215, size=34):
-    """An ORANGE disc that carries a number (dark); number None: the plain dot."""
+def badge(s, name, x, y, number, a, r=0.215, size=34, ink=1.0):
+    """An ORANGE disc that carries a number (dark, strength ink); number None: the plain dot."""
     s[name].put(x, y, r if number is not None else 0.13, ORANGE, a, glow=0.38)
     if number is None:
         s[name + "n"].clear()
     else:
-        s[name + "n"].put(digits_at(str(number), x, y, size), fill=(BG, a))
+        s[name + "n"].put(digits_at(str(number), x, y, size), fill=(BG, a * ink))
 
 
 def tower(ex, ty, B):
@@ -504,7 +509,7 @@ def tower(ex, ty, B):
     n: bricks with the newest one; come: the newest one slides in and lifts the others; join: its centre and the common centre of the
     others become one; push: all go right by 1/(2n). At the end of one round (come = join = push = 1) the picture is the start of the
     next (n + 1; 0, 0, 0). c1, c2: strength of the two discs; num: numbers on them; steps: the BLUE shifts; drop: they fall onto the
-    measuring line at y = ty - 0.47; lit: light on the top brick; tip: the only brick falls; dx: everything stands further right."""
+    measuring line at y = ty - 0.47; lit: light on the top brick; eq: light on all bricks; grow: larger discs; flash: light on the shifts; tip: the only brick falls; dx: everything stands further right."""
     h = FLAT * B
     FAR = 0.87
 
@@ -531,17 +536,17 @@ def tower(ex, ty, B):
             s["d1"].clear()
             s["steps"].clear()
             return
-        s["old"].put(rects(X[:m] - B, X[:m], Y[:m], Y[:m] + h) if m else NOTHING, fill=(INK, 0.13 * v.a), stroke=(INK, 3, v.a))
+        s["old"].put(rects(X[:m] - B, X[:m], Y[:m], Y[:m] + h) if m else NOTHING, fill=(INK, (0.13 + 0.42 * v.eq) * v.a), stroke=(INK, 3, v.a))
         s["top"].put(rects(X[0] - B, X[0], Y[0], Y[0] + h), fill=(INK, 0.45 * v.a * v.lit))
         fresh = v.a * (ramp(v.come, 0.05, 0.25) if n > 1 else 1.0)
-        s["new"].put(rects(X[m] - B, X[m], Y[m], Y[m] + h), fill=(INK, mix(0.26, 0.13, v.push if n > 1 else 1) * fresh), stroke=(INK, 3, fresh))
+        s["new"].put(rects(X[m] - B, X[m], Y[m], Y[m] + h), fill=(INK, mix(mix(0.26, 0.13, v.push if n > 1 else 1), 0.55, v.eq) * fresh), stroke=(INK, 3, fresh))
         # the shifts: from the end of the brick below (or the edge) to the end of the brick
         low = np.concatenate([right[1:m], [go] if m else [], [0.0]])
         k = np.arange(n) if v.push > 0.002 else np.arange(m)
         if len(k) and v.steps > 0:
             y = ty + h * np.concatenate([level[:m], [0.0]])
             y = mix(y, ty - 0.47, v.drop)
-            s["steps"].put(strokes(np.stack([ex + B * low[k], y[k]], 1), np.stack([X[k], y[k]], 1)), BLUE, 10, v.a * v.steps, glow=0.40, spread=3.0)
+            s["steps"].put(strokes(np.stack([ex + B * low[k], y[k]], 1), np.stack([X[k], y[k]], 1)), BLUE, 10 + 5 * v.flash, v.a * v.steps, glow=0.40 + 1.3 * v.flash, spread=3.0)
         else:
             s["steps"].clear()
         # the centres: x of the others is 0 (the edge), of the new brick -1/2; the common one is at -1/(2n)
@@ -552,15 +557,17 @@ def tower(ex, ty, B):
         X1, Y1 = ex + B * (mix(x1, xc, q) + go), mix(y1, yc, q)
         X2, Y2 = ex + B * (mix(x2, xc, q) + go), mix(y2, yc, q)
         s["link"].put(strokes([[X1, Y1]], [[X2, Y2]]) if m and 0 < min(v.c1, v.c2) else NOTHING, stroke=(ORANGE, 3, 0.8 * v.a * min(v.c1, v.c2) * (1 - q)))
-        if q > 0.995 or m == 0:
-            badge(s, "d2", X2, Y2, n if v.num > 0.5 else None, v.a * v.c2)
-            s["d1"].clear()
+        big = 0.215 * (1 + 0.42 * v.grow)
+        if q > 0.80 or m == 0:                                               # one disc more and more: its number comes when the others are gone
+            badge(s, "d2", X2, Y2, n if v.num > 0.5 else None, v.a * v.c2, r=big, ink=1.0 if m == 0 else ramp(q, 0.86, 1.0))
+            s["d1"].put(X1, Y1, 0.215, ORANGE, v.a * v.c1 if m and q < 0.995 else 0, glow=0)
             s["d1n"].clear()
         else:
-            badge(s, "d1", X1, Y1, m, v.a * v.c1)
-            badge(s, "d2", X2, Y2, 1, v.a * v.c2)
+            old = 1 - ramp(q, 0.56, 0.74)
+            badge(s, "d1", X1, Y1, m, v.a * v.c1, r=big, ink=old)
+            badge(s, "d2", X2, Y2, 1, v.a * v.c2, r=big, ink=old)
     t = Drawn(draw, shapes=("table", "edge", "old", "top", "new", "link"), glows=("steps",), dots=("d1", "d2"), n=1.0, come=1.0, join=1.0, push=0.0, c1=0.0, c2=0.0,
-              num=1.0, steps=0.0, drop=0.0, lit=0.0, edge=1.0, tip=0.0, dx=0.0)
+              num=1.0, steps=0.0, drop=0.0, lit=0.0, edge=1.0, tip=0.0, dx=0.0, eq=0.0, grow=0.0, flash=0.0)
     for name in ("d1n", "d2n"):
         t.shapes[name] = Shape()
         t.add(t.shapes[name])
@@ -589,20 +596,26 @@ def straight(ex, ty, B, count):
 
 
 def support(ex, ty, B):
-    """The rule: two bricks on a third; the surface where they touch; s moves the two with their centre."""
+    """The rule: two bricks on a third; the surface where they touch; s moves the two with their centre; rise lifts everything by one brick, under
+    lets a new one slide in below; keep: light on the three, which stay as they were."""
     h = FLAT * B
 
     def draw(s, v):
         low, mid, top = 0.0, 0.10 + v.s, 0.20 + v.s
         s["table"].put(table_points(ex, ty, ex - 4.95), fill=(MUTED, 0.30 * v.a), stroke=(MUTED, 2.4, v.a))
-        s["low"].put(rects(ex + B * low - B, ex + B * low, ty, ty + h), fill=(INK, 0.13 * v.a), stroke=(INK, 3, v.a))
+        u = v.a * ramp(v.under, 0.0, 0.25)
+        x = ex - 0.87 * B * (1 - ramp(v.under, 0.05, 1.0))
+        s["new"].put(rects(x - B, x, ty, ty + h), fill=(INK, 0.30 * u), stroke=(INK, 3, u))
+        base = ty
+        ty_ = base + h * v.rise
+        s["low"].put(rects(ex + B * low - B, ex + B * low, ty_, ty_ + h), fill=(INK, (0.13 + 0.35 * v.keep) * v.a), stroke=(INK, 3, v.a))
         X = ex + B * np.array([mid, top])
-        s["two"].put(rects(X - B, X, ty + h * np.array([1, 2]), ty + h * np.array([2, 3])), fill=(INK, mix(0.13, 0.30, v.pair) * v.a), stroke=(INK, 3, v.a))
-        s["touch"].put(strokes([[ex + B * (mid - 1), ty + h]], [[ex + B * low, ty + h]]), INK, 8, v.a * v.touch, glow=0.8, spread=3.0)
-        cx, cy = ex + B * (0.15 + v.s - 0.5), ty + 2 * h
-        s["down"].put(dashes([cx, cy], [cx, ty + h], 0.09, 0.07), stroke=(ORANGE, 4, v.a * v.c))
+        s["two"].put(rects(X - B, X, ty_ + h * np.array([1, 2]), ty_ + h * np.array([2, 3])), fill=(INK, (mix(0.13, 0.30, v.pair) + 0.25 * v.keep) * v.a), stroke=(INK, 3, v.a))
+        s["touch"].put(strokes([[ex + B * (mid - 1), ty_ + h]], [[ex + B * low, ty_ + h]]), INK, 8, v.a * v.touch, glow=0.8, spread=3.0)
+        cx, cy = ex + B * (0.15 + v.s - 0.5), ty_ + 2 * h
+        s["down"].put(dashes([cx, cy], [cx, ty_ + h], 0.09, 0.07), stroke=(ORANGE, 4, v.a * v.c))
         badge(s, "d2", cx, cy, 2, v.a * v.c)
-    t = Drawn(draw, shapes=("table", "low", "two", "down"), glows=("touch",), dots=("d2",), s=0.0, pair=0.0, touch=0.0, c=0.0)
+    t = Drawn(draw, shapes=("table", "new", "low", "two", "down"), glows=("touch",), dots=("d2",), s=0.0, pair=0.0, touch=0.0, c=0.0, rise=0.0, under=0.0, keep=0.0)
     t.shapes["d2n"] = Shape()
     t.add(t.shapes["d2n"])
     return t
@@ -664,6 +677,42 @@ def rising(boxes, color=BLUE, fill=0.42, width=2.4, rest=1.0):
         k = g > 0.01
         s["b"].put(rects(b[k, 0], b[k, 1], b[k, 2], b[k, 2] + g[k] * (b[k, 3] - b[k, 2])) if k.any() else NOTHING, fill=(color, fill * v.a), stroke=(color, width, v.a))
     return Drawn(draw, shapes=("b",), u=float(len(b)) * rest)
+
+
+def runlight(boxes, color=INK, strength=0.55, width=1.7):
+    """Light on boxes (x0, x1, y0, y1) that stand still: at the knob w it is brightest (outside 0 .. n - 1: none), the first `upto` boxes
+    stay lit. Nothing but light: it lies over the picture and goes again."""
+    b = np.asarray(boxes, float)
+    i, layers = np.arange(len(b)), 8
+
+    def draw(s, v):
+        f = np.maximum(np.clip(1 - np.abs(i - v.w) / width, 0, 1), 0.62 * np.clip(v.upto - i, 0, 1))
+        q = np.ceil(layers * f - 0.05).astype(int)
+        for j in range(1, layers + 1):
+            k = q == j
+            s[f"l{j}"].put(rects(b[k, 0], b[k, 1], b[k, 2], b[k, 3]) if k.any() else NOTHING, fill=(color, strength * j / layers * v.a))
+    return Drawn(draw, shapes=tuple(f"l{j}" for j in range(1, layers + 1)), w=-9.0, upto=0.0)
+
+
+def tower_boxes(count, ex, ty, B, bottom_first=True):
+    """The bricks of a standing tower as boxes, with the edge of the table at (ex, ty)."""
+    i = np.arange(count, 0, -1) if bottom_first else np.arange(1, count + 1)
+    X = ex + B * (HN[count] - HN[i - 1]) / 2
+    y = ty + B * FLAT * (count - i)
+    return np.stack([X - B, X, y, y + B * FLAT], 1)
+
+
+def walker(points, color=INK, r=0.10):
+    """A dot on a path given as a list of arcs (arrays of points); the knob p counts the arcs it has gone."""
+
+    def draw(s, v):
+        j = int(np.clip(v.p, 0, len(points) - 1e-6))
+        q = points[j]
+        t = (v.p - j) * (len(q) - 1)
+        a = min(int(t), len(q) - 2)
+        x, y = q[a] + (t - a) * (q[a + 1] - q[a])
+        s["dot"].put(x, y, r, color, v.a, glow=0.5)
+    return Drawn(draw, dots=("dot",), p=0.0)
 
 
 def moving_tiles(start, end, color=BLUE, fill=0.42, width=2.4, bow=0.0, span=1.6):
@@ -858,6 +907,15 @@ class HarmonicBase(NarratedScene, HouseScene):
         self.add(r)
         self.temporary.append(r)
         return r.animate(rate_func=ease_out_sine).scale(size / 0.1).set_stroke(width=0.4, opacity=0)
+
+    def swell(self, *mobs, s=1.14, left=False):
+        """A swell and back of things that stand still (whole Shown objects, never a part of one); `left`: the left edge stays."""
+        return [m.animate(rate_func=there_and_back).scale(s, **({"about_point": m.get_left()} if left else {})) for m in mobs]
+
+    def cascade(self, *mobs, s=1.22, width=0.4):
+        """One swell after the other, each over the share `width` of the play."""
+        step = (1 - width) / max(1, len(mobs) - 1)
+        return [m.animate(rate_func=squish_rate_func(there_and_back, i * step, i * step + width)).scale(s) for i, m in enumerate(mobs)]
 
     def pulse(self, knob, t=0.7, high=1.0, *more):
         """A knob goes up and comes back."""

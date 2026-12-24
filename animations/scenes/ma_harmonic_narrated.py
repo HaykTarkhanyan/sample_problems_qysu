@@ -22,9 +22,10 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from ma_harmonic_stage import (  # noqa: E402
-    BLUE, FLAT, HN, INK, MUTED, ORANGE, RED, RIGHT, Counter, HarmonicBase, Plot, Shown, ValueTracker, VMobject, area, around, arrow, bracket,
+    BLUE, FLAT, HN, INK, MUTED, ORANGE, RED, RIGHT, Counter, Drawn, HarmonicBase, Plot, Shown, ValueTracker, VGroup, VMobject, area, around, arrow, blink, bracket,
     check_at, columns, corners, cross_at, dashed_line, ease_in_out_sine, falling_pair, fit, frame, label, left_at, lines, measure, moving_tiles, off,
-    on, parts, pile, pointer, rising, runner, standing_bars, steps_place, straight, strokes, support, tex, tower, win, words, zoom_tower,
+    on, parts, pile, pointer, rects, rising, runlight, runner, standing_bars, steps_place, straight, strokes, support, tex, tower, tower_boxes, walker, win, words,
+    zoom_tower,
 )
 
 # ---------------------------------------------------------------- every Armenian word on the screen
@@ -207,8 +208,10 @@ class MaHarmonicNarrated(HarmonicBase):
         self.go(on(*card), t=0.6)
         self.until_phrase("ամեն հարկում")
         sp = support(EX, TY, B)
+        self.sp = sp
         self.go(on(sp), t=0.5)
-        self.go({sp.k.pair: 1.0}, t=0.5)
+        self.until_phrase("վերևի բոլոր աղյուսների")
+        self.go({sp.k.pair: 1.0, sp.k.keep: blink(0.0)}, t=0.6)
         self.until_phrase("ընդհանուր ծանրության կենտրոնը")
         over = self.new(col(lines(W["over"], 26), 1.35))
         self.go({sp.k.c: 1.0}, on(over), t=0.7)
@@ -222,27 +225,27 @@ class MaHarmonicNarrated(HarmonicBase):
         self.run_to("իրական աշտարակը", {sp.k.s: 0.35}, off(arm), rate=ease_in_out_sine, least=1.2)
         lim = self.new(col(words(W["limit"], 24, MUTED), 0.45))
         self.go(on(lim), self.ripple([EX, TY + 2 * HB], ORANGE), t=0.7)
+        self.until_phrase("մի քիչ պակաս հրել")
+        self.go({sp.k.s: blink(0.28)}, t=1.5)                                 # a real tower would stand a little further in
+        # from below: the three go up as they are, a new brick comes under them
         self.until_phrase("Կառուցենք ներքևից")
-        self.tw = tw = tower(EX, TY, B)
-        for knob, v in ((tw.k.push, 1.0), (tw.k.steps, 1.0)):
-            knob.set_value(v)
-        self.go(off(sp, over, lim), {tw.op: win(1.0, 0.3, 1.0)}, t=0.8)
-        self.until_phrase("դնում ենք տակը")
-        ghost = VMobject(stroke_color=INK, stroke_width=3)
-        x0, y0 = EX - B, TY
-        ghost.points = np.vstack([dashed_line(a, b, dash=0.13, gap=0.10).points for a, b in
-                                  (([x0, y0 + 0.05], [EX, y0 + 0.05]), ([EX, y0 + 0.05], [EX, y0 + HB]), ([EX, y0 + HB], [x0, y0 + HB]), ([x0, y0 + HB], [x0, y0 + 0.05]))])
-        slide = ValueTracker(0.0)
-        self.ghost = Shown(ghost, place=lambda: (EX - B / 2 - 1.9 * (1 - slide.get_value()), TY + HB / 2 + 0.025))
-        self.go({self.ghost.op: win(1.0, 0.0, 0.4), slide: 1.0}, t=0.9)
-        self.go(off(self.ghost), t=0.6)
+        self.go({sp.k.rise: 1.0}, off(over, lim), t=1.2, rate=ease_in_out_sine)
+        self.until_phrase("նոր աղյուսը դնում")
+        self.go({sp.k.under: 1.0}, t=1.7)
+        self.until_phrase("վերևում ոչինչ")
+        self.go({sp.k.keep: blink()}, self.ripple([EX, TY + 3 * HB], ORANGE), t=1.5)
         self.finish_beat()
 
     def b_two_ask(self):
-        tw, k = self.tw, self.tw.k
+        self.tw = tw = tower(EX, TY, B)
+        k = tw.k
+        k.steps.set_value(1.0)
         self.beat("two_ask")
+        self.go(off(self.sp), {tw.op: win(1.0, 0.3, 1.0)}, t=0.7)
+        self.until_phrase("դուրս է եկել")
+        self.go({k.push: 1.0}, t=1.1, rate=ease_in_out_sine)
         half = self.new(measure(EX, EX + B / 2, TY - 0.47), tex(r"\tfrac12", 40).move_to([EX + B / 4, TY - 0.98, 0]))
-        self.go(on(half), t=0.6)
+        self.go(on(half), t=0.5)
         self.until_phrase("Տակը դնենք")
         for knob, v in ((k.n, 2.0), (k.come, 0.0), (k.join, 0.0), (k.push, 0.0), (k.c1, 0.0), (k.c2, 0.0)):
             knob.set_value(v)
@@ -269,6 +272,12 @@ class MaHarmonicNarrated(HarmonicBase):
         self.beat("two_answer")
         quarter = self.new(tex(r"\tfrac14", 44, BLUE).move_to([EX + B / 2 + 0.75, TY + HB + 0.48, 0]))
         self.go({self.push_q.op: win(0.0, 0.0, 0.4), quarter.op: win(1.0, 0.4, 1.0)}, t=0.6)
+        self.until_phrase("Աղյուսները հավասար են")
+        self.go({k.eq: blink()}, t=1.4)                                       # equal bricks: both light up
+        self.until_phrase("ընդհանուր կենտրոնը երկու")
+        self.go(self.ripple([EX - B / 4, TY + HB], ORANGE, 0.95), t=0.9)
+        self.until_phrase("երկու կենտրոնի")
+        self.go({k.grow: blink()}, t=0.9)
         self.until_phrase("ճիշտ մեջտեղում")
         self.means = [self.new(col(tex(r"\frac{1\cdot 0-\frac12}{2}=-\frac14", 40), 1.50))]
         at = self.places()
@@ -326,10 +335,13 @@ class MaHarmonicNarrated(HarmonicBase):
         self.go({k.drop: 1.0, k.c2: 0.0}, t=1.1, rate=ease_in_out_sine)
         ends = np.cumsum([0, 1 / 8, 1 / 6, 1 / 4, 1 / 2])
         self.names = self.new(*[tex(rf"\tfrac{{1}}{{{d}}}", 38, BLUE).move_to([EX + B * (a + b) / 2, TY - 0.95, 0]) for d, a, b in zip((8, 6, 4, 2), ends, ends[1:])])
-        self.go(on(self.names), t=0.35)
-        self.l4 = self.new(col(tex(r"L_4=\tfrac18+\tfrac16+\tfrac14+\tfrac12", 40), -1.80), left_at(tex(r"=\tfrac{25}{24}>1", 44), COL + 0.50, -2.60))
+        self.go(on(self.names), {k.flash: blink()}, t=0.6)
+        self.l4 = self.new(col(tex(r"L_4=\tfrac18+\tfrac16+\tfrac14+\tfrac12", 40), -1.80))
+        self.l4b = self.new(left_at(tex(r"=\tfrac{25}{24}>1", 44), COL + 0.50, -2.60))
         self.until_phrase("քսանհինգ քսանչորսերորդ")
-        self.go(on(self.l4), t=0.6)
+        self.go(on(self.l4, self.l4b), t=0.6)
+        self.until_phrase("մեկից մեծ")
+        self.go(*self.swell(self.l4b, s=1.2, left=True), {k.flash: blink()}, t=1.0)
         self.until_phrase("ամբողջությամբ սեղանից")
         x = EX + B / 24
         self.wall = self.new(dashed_line([x, TY + 4 * HB + 0.25], [x, TY - 0.30], INK, 3.2, 0.09, 0.07))
@@ -357,7 +369,7 @@ class MaHarmonicNarrated(HarmonicBase):
         gen = self.new(col(tex(r"\frac{(k-1)\cdot 0-\frac12}{k}=-\frac{1}{2k}", 38), 1.52))
         first = self.new(*[tex(rf"\tfrac{{1}}{{{2 * d}}}", 36, BLUE).move_to([xs[d - 1], g - 0.42, 0]) for d in (1, 2, 3, 4)])
         self.go({self.tw.op: win(0.0, 0.0, 0.4), sb.k.u: 1.0, base.op: win(1.0, 0.5, 1.0), first.op: win(1.0, 0.75, 1.0)},
-                off(self.names, self.wall, self.l4, *self.means), {gen.op: win(1.0, 0.5, 1.0)}, t=1.9)
+                off(self.names, self.wall, self.l4, self.l4b, *self.means), {gen.op: win(1.0, 0.5, 1.0)}, t=1.9)
         self.until_phrase("դուրս բերենք մեկ", lead=0.0)
         names = self.new(*[(tex("1", 38, BLUE) if d == 1 else tex(rf"\tfrac{{1}}{{{d}}}", 36, BLUE)).move_to([xs[d - 1], g - 0.42, 0]) for d in (1, 2, 3, 4)])
         l_n = self.new(col(parts((r"L_n=", INK), (r"\tfrac12", INK), (r"\cdot H_n", INK), size=42), -0.72))
@@ -367,19 +379,30 @@ class MaHarmonicNarrated(HarmonicBase):
         self.until_phrase("հարմոնիկ շարքը")
         head = self.new(left_at(label(W["harmonic"], 32), xs[0] - 0.28, 2.55))
         self.go(on(head), t=0.5)
+        light = runlight([(xs[i] - w / 2, xs[i] + w / 2, g, g + unit / (i + 1)) for i in range(9)], width=0.95)
+        light.k.w.set_value(-1.0)
+        self.until_phrase("մեկ, գումարած")
+        self.go({light.op: win(1.0, 0.0, 0.1), light.k.w: 0.0}, t=0.5)
+        self.until_phrase("մեկ երկրորդ, գումարած")
+        self.go({light.k.w: 1.0}, t=0.5)
         self.until_phrase("գումարած մեկ երրորդ")
         more = rising([(xs[i] - w / 2, xs[i] + w / 2, g, g + unit / (i + 1)) for i in range(4, 9)])
         more.k.u.set_value(0.0)
         dots = self.new(tex(r"\dots", 40, BLUE).move_to([xs[-1] + 0.62, g + 0.18, 0]))
-        self.go(on(more), {more.k.u: 5.0, dots.op: win(1.0, 0.8, 1.0)}, t=1.6)
+        self.go(on(more), {more.k.u: 5.0, dots.op: win(1.0, 0.8, 1.0), light.k.w: 10.0}, t=1.8, rate=lambda u: u)
+        light.k.w.set_value(-9.0)
         self.until_phrase("Առաջին էն անդամի")
         n = 6
         br = self.new(bracket(xs[0] - w / 2, xs[n - 1] + w / 2, g - 0.92), tex("H_n", 36).move_to([(xs[0] + xs[n - 1]) / 2, g - 1.24, 0]), tex(r"\tfrac1n", 36, BLUE).move_to([xs[n - 1], g - 0.42, 0]))
         h_n = self.new(left_at(words(W["partial"], 22, MUTED), COL, 0.72), col(tex(r"H_n=1+\tfrac12+\tfrac13+\dots+\tfrac1n", 38), 0.20))
         self.go({front.op: win(0.0, 0.0, 0.4), br.op: 1.0, h_n.op: win(1.0, 0.4, 1.0)}, t=0.8)
+        self.run_to("մասնակի գումարն է", {light.k.upto: float(n)}, rate=lambda u: u, least=0.9)         # the first n columns, one after the other
+        self.go(*self.swell(h_n, s=1.07, left=True), t=1.0)
         self.until_phrase("ելուստը դրա կեսն է")
-        self.go(on(l_n), t=0.6)
+        half = rising([(xs[i] - w / 2, xs[i] + w / 2, g, g + unit / (i + 1) / 2) for i in range(n)], INK, 0.42, 2.0)
+        self.go({l_n.op: win(1.0, 0.0, 0.6), light.op: win(0.0, 0.0, 0.6), half.op: win(1.0, 0.2, 0.8)}, t=0.9)      # half of every column
         self.until_phrase("սահմանափա՞կ են")
+        self.go(off(half), t=0.3)
         q1 = self.new(col(label(W["bounded_q"], 28), -1.70))
         self.go(on(q1), t=0.5)
         self.until_phrase("կանցնեն ցանկացած թվից")
@@ -458,25 +481,33 @@ class MaHarmonicNarrated(HarmonicBase):
         ax = VMobject(stroke_color=MUTED, stroke_width=2.8)
         ax.points = np.vstack([strokes([[line(0), y], [line(0), y - 0.12], [line(1), y - 0.12]], [[line(1) + 0.55, y], [line(0), y + 0.12], [line(1), y + 0.12]])])
         axis = self.new(ax, tex("0", 32, MUTED).move_to([line(0), y - 0.42, 0]), tex("1", 32).move_to([line(1), y - 0.42, 0]))
-        zero = [self.new(col(tex(s, 38), yy)) for s, yy in ((r"\tfrac12,\ \tfrac14,\ \tfrac18,\ \tfrac1{16},\ \dots\to 0", 3.05),
-                                                             (r"\tfrac12,\ \tfrac14,\tfrac14,\ \tfrac18,\tfrac18,\tfrac18,\tfrac18,\ \dots\to 0", 0.30))]
+        row1 = [self.new(m) for m in col(parts(*[(s, INK) for s in (r"\tfrac12,\ ", r"\tfrac14,\ ", r"\tfrac18,\ ", r"\tfrac1{16},\ ", r"\dots", r"\to 0")], size=38), 3.05)]
+        row2 = [self.new(m) for m in col(parts(*[(s, INK) for s in (r"\tfrac12,\ ", r"\tfrac14,", r"\tfrac14,\ ", *[r"\tfrac18,"] * 3, r"\tfrac18,\ ", r"\dots", r"\to 0")], size=38), 0.30)]
+        zero = [*row1, *row2]
         gl = VMobject(stroke_color=MUTED, stroke_width=2.8)
         gl.points = strokes([[-5.45, GROUND]], [[1.55, GROUND]])
         self.ground = self.new(gl)
-        self.go(on(axis, self.ground), {zero[0].op: win(1.0, 0.1, 0.6), zero[1].op: win(1.0, 0.4, 1.0)}, t=1.0)
-        self.until_phrase("Առաջինում ամեն")
+        self.go(on(axis, self.ground), {m.op: win(1.0, 0.1, 0.6) for m in row1}, {m.op: win(1.0, 0.4, 1.0) for m in row2}, t=0.9)
+        self.go(*self.cascade(*row1[:5], s=1.3), *self.cascade(*row2[:8], s=1.3), t=1.0)          # smaller and smaller ...
+        self.go(*self.swell(row1[5], row2[8], s=1.35), t=0.6)                 # ... to 0
         ends = 1 - 0.5 ** np.arange(0, 5)
-        ups = [self.new(self.arc_step(line(a), line(b), y), tex(rf"\tfrac1{{{2 ** (i + 1)}}}", 34, INK).move_to([(line(a) + line(b)) / 2, y + 0.42 + 0.42 * (line(b) - line(a)) / 3.3 * 1.6, 0]))
+        arcs = [self.arc_points(line(a), line(b), y) for a, b in zip(ends[:3], ends[1:4])]
+        dot = walker(arcs)
+        self.until_phrase("Առաջինում ամեն")
+        self.go(on(dot), self.ripple([line(0), y]), t=0.7)
+        self.until_phrase("նախորդի կեսն է")
+        self.go(*self.cascade(*row1[:4], s=1.35), t=1.1)
+        ups = [self.below(self.arc_step(line(a), line(b), y), tex(rf"\tfrac1{{{2 ** (i + 1)}}}", 34, INK).move_to([(line(a) + line(b)) / 2, y + 0.42 + 0.42 * (line(b) - line(a)) / 3.3 * 1.6, 0]))
                for i, (a, b) in enumerate(zip(ends[:3], ends[1:4]))]
         for phrase, u in zip(("մեկ երկրորդ, մեկ քառորդ", "մեկ քառորդ, մեկ ութերորդ", "մեկ ութերորդ։"), ups):
             wait = self.due(phrase) - self.renderer.time
             if wait > 0.05:
                 self.wait(wait)
-            self.go(on(u), t=0.45)
+            self.go({u.op: win(1.0, 0.0, 0.6), dot.k.p: dot.k.p.get_value() + 1}, t=0.7)
         self.until_phrase("Գումարները միշտ")
-        near = self.new(tex(r"\cdots", 34).move_to([line(0.935), y + 0.30, 0]))
+        near = self.new(tex(r"\cdots", 34).move_to([line(0.955), y + 0.30, 0]))
         below1 = self.new(col(tex(r"\tfrac12+\tfrac14+\dots+\tfrac1{2^n}", 38), 2.35), left_at(tex(r"=1-\tfrac1{2^n}<1", 38), COL + 0.25, 1.62))
-        self.go(on(near, below1), t=0.6)
+        self.go(on(near, below1), self.ripple([line(1), y]), t=0.7)
         # the second series: groups of 1/2
         self.until_phrase("Երկրորդում՝ մեկ")
         self.grey = [rising(self.half_tiles(g, group_x(g) - 0.36, group_x(g) + 0.36), MUTED, 0.30, 2.0) for g in range(4)]
@@ -491,7 +522,12 @@ class MaHarmonicNarrated(HarmonicBase):
         self.until_phrase("Ամեն խումբ")
         top = GROUND + UNIT / 2
         self.level = self.new(dashed_line([-5.45, top], [1.55, top], INK, 3), left_at(tex(r"\tfrac12", 34), 1.66, top))
-        self.go(on(self.level), t=0.7)
+        self.go(on(self.level), t=0.5)
+        stacks = runlight([(group_x(g) - 0.36, group_x(g) + 0.36, GROUND, top) for g in range(4)], width=1.1)
+        stacks.k.w.set_value(-1.2)
+        self.until_phrase("ճիշտ մեկ երկրորդ")
+        self.go({stacks.op: win(1.0, 0.0, 0.05), stacks.k.w: 4.2}, t=1.7, rate=lambda u: u)      # each of them reaches the line
+        self.go(off(stacks), t=0.0)
         self.until_phrase("խմբերն անվերջ")
         dots = self.new(tex(r"\cdots", 44).move_to([group_x(3) + 0.92, GROUND + 0.62, 0]))
         self.go(on(dots), t=0.5)
@@ -501,15 +537,18 @@ class MaHarmonicNarrated(HarmonicBase):
         self.finish_beat()
         self.tail = dots
         self.name_parts = name_parts
-        self.upper = [axis, *ups, near, below1, *zero, inf, self.opts[2], ok]
+        self.upper = [axis, dot, *ups, near, below1, *zero, inf, self.opts[2], ok]
 
-    def arc_step(self, a, b, y):
+    def arc_points(self, a, b, y):
         """A step from a to b as an arc over the line."""
         t = np.linspace(np.pi, 0, 30)
         r = (b - a) / 2
         p = np.stack([(a + b) / 2 + r * np.cos(t), y + 0.42 * r * np.sin(t)], 1)
+        return p
+
+    def arc_step(self, a, b, y):
         m = VMobject(stroke_color=MUTED, stroke_width=5)
-        m.points = corners(p)
+        m.points = corners(self.arc_points(a, b, y))
         return m
 
     # ================================================================ groups of one half
@@ -553,6 +592,10 @@ class MaHarmonicNarrated(HarmonicBase):
         why = self.new(col(tex(r"\tfrac13>\tfrac14", 40), -0.35))
         self.go(on(why), t=0.5)
         self.go({tiles[2].k.u: 1.0}, t=1.0)
+        pair = runlight([row[2], (group_x(1) + 0.42, group_x(1) + 1.10, GROUND, GROUND + UNIT / 4)], width=0.9)
+        self.until_phrase("ուրեմն մեկ քառորդի")
+        self.go({pair.op: win(1.0, 0.0, 0.05), pair.k.upto: blink(2.0)}, t=1.3)      # the two that go together
+        self.go(off(pair), t=0.0)
         self.until_phrase("անցնում է մեկ երկրորդից")
         self.go({tiles[2].k.u: 2.0}, {rows[1].op: win(1.0, 0.6, 1.0), inside[1].op: win(1.0, 0.75, 1.0)}, t=1.4)
         self.until_phrase("Հաջորդ չորսից")
@@ -634,8 +677,9 @@ class MaHarmonicNarrated(HarmonicBase):
         self.marks = self.new(*[tex("?", 38, MUTED).move_to([xb, y, 0]) for y in self.row_y[2:]])
         self.go(on(self.marks), t=0.6)
         self.until_phrase("Քանի՞ աղյուսի դեպքում")
-        self.q = self.new(col(lines(W["count_q"], 28), 1.45), left_at(tex("L_n>2", 48), COL, 0.25))
-        self.go(on(self.q), t=0.6)
+        self.q = self.new(col(lines(W["count_q"], 28), 1.45))
+        self.want = self.new(left_at(tex("L_n>2", 48), COL, 0.25))
+        self.go(on(self.q, self.want), t=0.6)
         self.head = head
         self.until_phrase("Դադար տվեք")
         self.think(W["compute"], 8.0)
@@ -653,25 +697,33 @@ class MaHarmonicNarrated(HarmonicBase):
         box = self.new(frame(-6.05, -1.80, self.row_y[5] - 0.31, self.row_y[5] + 0.31, INK, 4))
         loops = []
         self.go(on(box), t=0.5)
+        self.until_phrase("Գումարը պետք է")
+        self.go(*self.swell(self.want, s=1.18, left=True), t=0.8)
         self.until_phrase("մեծ լինի չորսից")
         need = self.new(col(tex("H_n>4", 48), -0.65))
         lit = self.new(ring := around(self.rel[0][1], 0.10, color=INK, width=4))
         self.allow_overlap(ring)
         self.go(on(need, lit), t=0.5)
-        self.go(off(self.marks), t=0.3)
+        # a light goes down the rows with the voice
+        band = Drawn(lambda s, v: s["r"].put(rects(-6.05, -1.80, np.interp(v.r, np.arange(7), self.row_y) - 0.31, np.interp(v.r, np.arange(7), self.row_y) + 0.31),
+                                              fill=(BLUE, 0.36 * v.a)), shapes=("r",), r=1.0)
+        self.go(off(self.marks), {band.op: win(1.0, 0.3, 1.0)}, t=0.5)
         for i, (phrase, s) in enumerate((("Ութ աղյուսի", r">\tfrac52"), ("տասնվեցի", ">3"), ("երեսուներկուսի", r">\tfrac72"), ("վաթսունչորսի՝ չորսից", ">4"))):
             wait = self.due(phrase) - self.renderer.time
             if wait > 0.05:
                 self.wait(wait)
             self.sums[8 * 2**i] = self.new(tex(s, 40).move_to([xb, self.row_y[2 + i], 0]))
             loops.append(self.new(self.loop(1 + i)))
-            self.go(on(self.sums[8 * 2**i], loops[-1]), off(lit) if i == 0 else {}, t=0.45)
+            self.go({band.k.r: win(2.0 + i, 0.0, 0.7), loops[-1].op: win(1.0, 0.0, 0.5), self.sums[8 * 2**i].op: win(1.0, 0.45, 1.0)}, off(lit) if i == 0 else {}, t=0.8)
+            if i == 0:
+                self.until_phrase("երկուսուկեսից")
+                self.go(*self.swell(self.sums[8], s=1.3), t=0.8)
         self.go(off(self.counts[6]), t=0.3)
         self.until_phrase("Իսկ իրականում")
         big = zoom_tower(31, (EX, TY, B), (-3.35, -3.52, 0.86))
         two = [self.new(col(label(W["guarantee"], 26), 1.35), left_at(tex("64", 46), COL, 0.72)),
                self.new(col(label(W["really"], 25), -0.25), left_at(tex("31", 46), COL, -0.88), left_at(tex("L_{30}<2<L_{31}", 40), COL, -1.65))]
-        self.go(off(self.head, *self.counts[:6], *self.sums.values(), self.one_group, *loops, box, self.q, need), {big.op: win(1.0, 0.4, 1.0)}, on(two[0]), t=0.8)
+        self.go(off(self.head, *self.counts[:6], *self.sums.values(), self.one_group, *loops, box, band, self.q, self.want, need), {big.op: win(1.0, 0.4, 1.0)}, on(two[0]), t=0.8)
         self.run_to("Ահա այդ աշտարակը", {big.k.s: 1.0}, side=[("երեսունմեկը", on(two[1]), 0.6)], rate=ease_in_out_sine, least=2.0)
         ex, ty, b1 = -3.35, -3.52, 0.86
         top = ty + 31 * FLAT * b1
@@ -683,7 +735,11 @@ class MaHarmonicNarrated(HarmonicBase):
         fall = self.new(dashed_line([end, top - 0.24], [end, ty + 0.66], MUTED, 2.6))
         name = self.new(left_at(tex(r"L_{31}\approx 2{,}01", 42), end + 0.22, top - 0.95), left_at(label(W["thirty_one"], 26), end + 0.22, top - 0.35))
         self.go(on(scale, fall, name), t=0.7)
-        self.finish_beat(hold=2.0)
+        run = runlight(tower_boxes(31, ex, ty, b1), width=4.5)                # up the tower to its end
+        run.k.w.set_value(-5.0)
+        self.go({run.op: win(1.0, 0.0, 0.02), run.k.w: 36.0}, t=1.9, rate=ease_in_out_sine)
+        self.go(off(run), t=0.0)
+        self.finish_beat(hold=2.0 - max(0.0, self.renderer.time - self._beat_end))
 
     # ================================================================ columns over 1/x
 
@@ -735,20 +791,37 @@ class MaHarmonicNarrated(HarmonicBase):
         self.until_phrase("Բացի առաջինից")
         rest = self.new(tex(r"\tfrac12+\dots+\tfrac1n\le\ln n", 38).move_to([float(pl.X(5.0)), float(pl.Y(0.86)), 0]))
         self.go(off(self.y_name), on(rest), t=0.6)
+        light = self.under_graph([1 / k for k in range(1, n + 1)])
+        self.until_phrase("բոլորը գրաֆիկի տակ")
+        light.k.w.set_value(-1.0)
+        self.go({light.op: win(1.0, 0.0, 0.05), light.k.w: 9.0}, t=1.5, rate=lambda u: u)
+        light.k.w.set_value(-9.0)
         self.until_phrase("առաջինը մեկ է")
         one = self.new(tex("1", 44).move_to([float(pl.X(0.5)), float(pl.Y(0.5)), 0]))
         self.go({self.cols.k.first: 1.0}, on(one), t=0.5)
+        self.until_phrase("Ուրեմն մասնակի")
+        self.go({light.k.upto: 7.0}, *self.swell(rest, s=1.08), t=1.2)            # the sum: these ...
         self.until_phrase("ամենաշատը մեկով")
         both = self.new(b_ := col(tex(r"\ln n<H_n\le 1+\ln n", 42), 0.35), around(b_, 0.16, color=INK, width=2.8))
-        self.go({above.op: win(0.0, 0.0, 0.4), more.op: win(0.0, 0.0, 0.4), both.op: win(1.0, 0.4, 1.0)}, t=0.8)
+        self.go({above.op: win(0.0, 0.0, 0.4), more.op: win(0.0, 0.0, 0.4), both.op: win(1.0, 0.4, 1.0), light.op: win(0.0, 0.0, 0.5), self.cols.k.first: blink(-0.6)}, t=1.0)      # ... and the 1
         self.until_phrase("Հազար անդամի")
         head = self.new(left_at(words(W["thousand"], 30), COL, -0.70))
         vals = self.new(col(tex(r"\ln 1001<H_{1000}<1+\ln 1000", 34), -1.35))
         m = [vals[0].submobjects[0][a:b].get_center()[0] for a, b in ((0, 6), (7, 12), (13, 21))]
-        nums = self.new(*[tex(s, 32).move_to([x, -1.95, 0]) for s, x in zip((r"\approx 6{,}909", r"\approx 7{,}485", r"\approx 7{,}908"), (max(m[0], COL + 0.55), m[1] + 0.12, m[2]))])
+        nums = [self.new(tex(s, 32).move_to([x, -1.95, 0])) for s, x in zip((r"\approx 6{,}909", r"\approx 7{,}485", r"\approx 7{,}908"), (max(m[0], COL + 0.55), m[1] + 0.12, m[2]))]
         self.go(on(head, vals), t=0.6)
-        self.go(on(nums), t=0.5)
+        self.until_phrase("վեց ամբողջ ինը")
+        self.go(on(nums[0]), t=0.5)
+        self.until_phrase("և ութի")
+        self.go(on(nums[2]), t=0.4)
+        self.until_phrase("միջև է")
+        self.go(on(nums[1]), t=0.5)
         self.finish_beat()
+
+    def under_graph(self, values):
+        """A light for the columns 2 to n after the shift: they stand on [1, 2], [2, 3], ..."""
+        pl = self.pl
+        return runlight([(float(pl.X(k - 1)), float(pl.X(k)), float(pl.Y(0)), float(pl.Y(a))) for k, a in enumerate(values, 1) if k > 1], width=1.4)
 
     # ================================================================ the squares
 
@@ -813,13 +886,20 @@ class MaHarmonicNarrated(HarmonicBase):
         self.go({self.cols.k.first: 1.0}, on(one), t=0.5)
         self.until_phrase("մնացածը միասին")
         less = self.new(tex("<1", 44).move_to([float(pl.X(2.35)), float(pl.Y(0.45)), 0]), pointer([float(pl.X(2.15)), float(pl.Y(0.38))], [float(pl.X(1.65)), float(pl.Y(0.16))], INK, 3.4, 0.16))
-        self.go(on(less), t=0.5)
-        self.until_phrase("սահմանափակ են")
+        light = self.under_graph([1 / k**2 for k in range(1, 9)])
+        light.k.w.set_value(-1.0)
+        self.go({less.op: win(1.0, 0.0, 0.3), light.op: win(1.0, 0.0, 0.05), light.k.w: 8.5}, t=1.4, rate=lambda u: u)
+        light.k.w.set_value(-9.0)
+        self.until_phrase("մեկից փոքր")
+        self.go(*self.swell(less, s=1.25), *self.swell(integral, s=1.07, left=True), t=1.0)
+        self.until_phrase("Մասնակի գումարներն")                              # the first column, then one more and one more
+        self.go({self.cols.k.first: blink(0.0)}, t=0.6)
+        self.run_to("սահմանափակ են", {light.k.upto: 7.0}, rate=lambda u: u, least=1.0)
         full = self.new(col(tex(r"Q_n\le 1+\left(1-\tfrac1n\right)<2", 42), 0.10))
         self.go({self.ask.op: win(0.0, 0.0, 0.4), two.op: win(0.0, 0.0, 0.4), full.op: win(1.0, 0.4, 1.0)}, t=0.7)
         self.until_phrase("շարքը զուգամետ է")
         conv = self.new(c_ := col(label(W["converges"], 30), -0.95), around(c_, 0.16, color=INK, width=2.8))
-        self.go(on(conv), t=0.6)
+        self.go(on(conv), off(light), t=0.7)
         self.finish_beat()
 
     # ================================================================ the integral test
@@ -964,11 +1044,18 @@ class MaHarmonicNarrated(HarmonicBase):
         """The card, at the size s around (x, y): its frame, its head and its three parts."""
         rows = [
             (left_at(fit(words(W["take_1"], 26), 11.2), -5.6, 1.95),),
-            (left_at(words(W["take_2"], 27), -5.6, 0.95), left_at(tex(r"\tfrac1{n+1}+\dots+\tfrac1{2n}\ge\tfrac12\ \Rightarrow\ H_n\to+\infty", 36, BLUE), -5.2, 0.22),
+            (left_at(words(W["take_2"], 27), -5.6, 0.95), left_at(parts(*[(s, BLUE) for s in (r"\tfrac1{n+1}+\dots+\tfrac1{2n}", r"\ge\tfrac12", r"\ \Rightarrow\ ", r"H_n\to+\infty")], size=36), -5.2, 0.22),
              left_at(tex(r"\ln n<H_n\le 1+\ln n", 36, BLUE), -5.2, -0.42)),
             (left_at(words(W["take_3"], 27), -5.6, -1.30), left_at(tex(r"1+\tfrac14+\dots+\tfrac1{n^2}<2", 38), -5.2, -1.98)),
         ]
         return rows
+
+    def underline(self, mob, gap=0.10):
+        """A line under something on the card; it comes and goes with blink()."""
+        a, b, y = mob.get_left()[0], mob.get_right()[0], mob.get_bottom()[1] - gap
+        m = VMobject(stroke_color=INK, stroke_width=4)
+        m.points = strokes([[a, y]], [[b, y]])
+        return self.new(m)
 
     def b_takeaway(self):
         self.beat("takeaway")
@@ -980,14 +1067,30 @@ class MaHarmonicNarrated(HarmonicBase):
         mini.k.s.set_value(1.0)
         self.go(on(card, head), {mini.op: win(0.75, 0.3, 1.0)}, t=0.45)
         self.until_phrase("Եթե դրական")
-        one = self.new(*r[0])
-        self.go(on(one), t=0.6)
+        one = [self.new(m) for m in r[0][0]]                                  # if | a_k > 0 | and | a_k -> 0 | the sum ...
+        self.go(on(*one), t=0.5)
+        self.until_phrase("դրական անդամները")
+        self.go({self.underline(one[1]).op: blink()}, *self.swell(one[1], s=1.06), t=1.1)
+        self.until_phrase("ձգտում են զրոյի")
+        self.go({self.underline(one[3]).op: blink()}, *self.swell(one[3], s=1.06), t=1.1)
+        run = runlight(tower_boxes(31, 4.45, -2.30, 0.41), width=4.5)         # the sum may be infinite: up the tower
+        run.k.w.set_value(-5.0)
+        self.until_phrase("կարող է անվերջ լինել")
+        self.go({run.op: win(1.0, 0.0, 0.02), run.k.w: 36.0}, t=1.8, rate=ease_in_out_sine)
+        run.k.w.set_value(-9.0)
         self.until_phrase("ամեն խումբ")
-        two = self.new(*r[1][:2])
-        self.go(on(two), t=0.6)
+        name, f = r[1][:2]
+        two = [self.new(name, f[0], f[2]), self.new(f[1]), self.new(f[3])]
+        self.go(on(*two), t=0.6)
+        self.until_phrase("առնվազն մեկ երկրորդ")
+        self.go({self.underline(two[1]).op: blink()}, *self.swell(two[1], s=1.08), t=1.1)
+        self.until_phrase("գումարն անվերջ է")
+        self.go({self.underline(two[2]).op: blink()}, *self.swell(two[2], s=1.08), t=1.1)
         self.until_phrase("լոգարիթմի պես")
         slow = self.new(r[1][2])
-        self.go(on(slow), t=0.6)
+        run.k.w.set_value(-5.0)
+        self.go({slow.op: win(1.0, 0.0, 0.3), run.k.w: 36.0}, t=2.0, rate=lambda u: u)
+        self.go(off(run), t=0.0)
         self.until_phrase("Քառակուսիների հակադարձների")
         three = self.new(*r[2])
         self.go(on(three), t=0.6)
@@ -1010,10 +1113,13 @@ class MaHarmonicNarrated(HarmonicBase):
         card = self.new(frame(-6.75, -0.75, -2.45, 3.30, MUTED, 2.4, 0.18), *small)
         home = self.new(fit(left_at(label(W["home"], 28), -0.25, 2.95), 6.8))
         self.go(old, {card.op: win(1.0, 0.35, 0.9), home.op: win(1.0, 0.5, 1.0)}, t=1.1)
+        c = self.new(left_at(label(W["comments"], 24, MUTED), -0.25, -3.10))
+        self.until_phrase("պատասխանը գրեք")
+        self.go(on(c), t=0.6)
         self.until_phrase("Հարմոնիկ շարքից")
         # 1 + 1/2 + ... in three short rows
         rows = [[1, 2, 3, 4, 5, 6, 7], [8, 9, 10, 11, 12, 13], [None, 18, 19, 20, None, 91, None]]
-        terms, marked = [], []
+        terms, marked = [[], [], []], []
         for r, row in enumerate(rows):
             for c, k in enumerate(row):
                 x, y = 0.05 + 0.98 * c, 1.98 - 0.98 * r
@@ -1023,24 +1129,24 @@ class MaHarmonicNarrated(HarmonicBase):
                     m = tex("1", 38) if k == 1 else tex(rf"\tfrac{{1}}{{{k}}}", 38)
                 m.set_color(BLUE)
                 m.move_to([x, y, 0])
-                (marked if k is not None and "9" in str(k) else terms).append(m)
+                (marked if k is not None and "9" in str(k) else terms[r]).append(m)
                 if not (r == 2 and c == 6):
-                    terms.append(tex("+", 30, MUTED).move_to([x + 0.49, y, 0]))
-        plain = self.new(*terms)
-        nines = self.new(*marked)
-        self.go(on(plain, nines), t=0.9)
+                    terms[r].append(tex("+", 30, MUTED).move_to([x + 0.49, y, 0]))
+        plain = [self.new(*t) for t in terms]
+        nines = [self.new(m) for m in marked]
+        self.go({m.op: win(1.0, 0.28 * i, 0.28 * i + 0.4) for i, m in enumerate(plain)}, {m.op: win(1.0, a, a + 0.4) for m, a in zip(nines, (0.28, 0.56, 0.56))}, t=1.6)
+        self.until_phrase("որոնց հայտարարում")
+        self.go(*self.cascade(*nines, s=1.5), t=1.3)
         self.until_phrase("ինը թվանշանը")
         strikes = self.new(*[self.strike(m) for m in marked])
         self.allow_overlap(*strikes.get_family())
-        self.go({nines.op: 0.65}, on(strikes), t=0.8)
+        self.go({m.op: 0.65 for m in nines}, on(strikes), t=0.8)
         self.until_phrase("Մնացած անդամների")
         without = self.new(left_at(label(W["without"], 26), -0.25, -0.68))
         self.go(on(without), t=0.5)
         self.until_phrase("սահմանափա՞կ են")
         q = self.new(left_at(lines(W["home_q"], 28), -0.25, -1.80))
         self.go(on(q), t=0.6)
-        c = self.new(left_at(label(W["comments"], 24, MUTED), -0.25, -3.10))
-        self.go(on(c), t=0.6)
         self.finish_beat(hold=2.5)
 
     def strike(self, m):
