@@ -641,7 +641,7 @@ class MaZoomNarrated(ZoomBase):
         self.go(on(slope), t=0.5)
         self.until_phrase("Ասում է")
         card = self.new(bracket(CARD[0], 0.62, 2.45))
-        claims = [self.new(col(label(W[k], 28), y, dx=0.25)) for k, y in (("claim_1", 1.95), ("claim_2", 1.15))]
+        claims = [self.new(col(label(W[k], 27), y, dx=0.25)) for k, y in (("claim_1", 1.95), ("claim_2", 1.15))]
         self.go(on(card, claims[0]), t=0.6)
         self.until_phrase("ուրեմն մանրադիտակի")
         self.go(on(claims[1]), t=0.6)
@@ -682,7 +682,7 @@ class MaZoomNarrated(ZoomBase):
         self.run_to("իսկ մանրադիտակը", {a.z: 2.0}, {q.op: win(1.0, 0.45, 0.6) for q in (head[1], nums[1])}, {q.op: win(1.0, 0.88, 1.0) for q in (head[2], nums[2])},
                     rate=linear)
         self.until_phrase("դրանց հարաբերությունը")
-        yes, no = self.new(check_at(6.35, 1.95, 40)), self.new(cross_at(6.35, 1.15, 0.15))
+        yes, no = self.new(check_at(6.60, 1.95, 40)), self.new(cross_at(6.60, 1.15, 0.15))
         self.go(on(yes, no), t=0.6)
         self.until_phrase("Այստեղ այն ձգտում է")
         limit = self.new(col(tex(r"3-(2+s)=1-s\ \to\ 1", 42), -2.15))

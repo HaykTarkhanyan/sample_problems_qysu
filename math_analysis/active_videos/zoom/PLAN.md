@@ -164,6 +164,16 @@ curves; the small lens stays empty.
 - `predict_answer`: only one lens moves at a time.
 - `gap` and `line_answer` use the same place for the RED piece and the same column for its share, so that 1; 0,1; 0,01 and 0; 0,9; 0,99 can be compared.
 
+## What the scene settles differently (`animations/scenes/ma_zoom_narrated.py`)
+
+- `zoom`: beside the readout above the lens the zoom runs as one large number under the overview, because it is what the beat is about.
+- `predict_answer`: the slopes of the two arms of |x| also stand in words under the lens, for a viewer without sound.
+- `glue_answer`: a wrong line is not only crossed out, the list of the two conditions shows which one it breaks: y = x the corner, y = 2x the break.
+- `window`: at the end of the zoom the tangent becomes wider, so that it is seen as an edge under the graph, as in `zoom`.
+- `line_ask`: the friend's claim stands in quotation marks.
+- `gap`: the label 'vertical difference' stands left of the RED piece; on the right it would cross the edge of the lens.
+- `takeaway`: line 2 is "finite derivative ⟺ the formula with A", under it A = f'(x₀) and that the graph merges with the tangent.
+
 ## Words on screen (Armenian)
 
 | where | text |
@@ -172,17 +182,18 @@ curves; the small lens stays empty.
 | `hook` | մասշտաբը պահպանված չէ / Ե՞րբ է կորն ուղիղ դառնում / Ի՞նչ է ասում այդ ուղիղը |
 | `lens` | քայլ |
 | `predict_ask` | Խոշորացնելիս ո՞րն է մոտենում ուղղի, որն ուղղաձիգ չէ / ոչ մեկը / Հուշում՝ զրոյից մեկ քայլ հեռու բարձրությունը համեմատեք քայլի հետ / Դադար տվեք և ընտրեք |
+| `predict_answer` | թեքությունը՝ -1 և 1 |
 | `quotient` | h-ը դասընթացի Δx-ն է / մեկ քայլ աջ / մեկ քայլ ձախ |
 | `definition` | հատող / շոշափող / f-ը որոշված է x₀ կետի շրջակայքում, h ≠ 0 / գոյություն չունի |
 | `read_ask` | Մոտավորապես որքա՞ն է / Դադար տվեք և հաշվեք |
 | `gap` | ուղղաձիգ տարբերություն / քայլը / տարբերությունը |
-| `line_ask` | Գտեք սխալը / Տարբերությունը ձգտում է զրոյի / Ուրեմն կմիաձուլվեն / Մեկ քայլ աջ՝ քայլերով / պարաբոլը / ուղիղը / տարբերությունը / քայլ / Դադար տվեք և հաշվեք |
+| `line_ask` | Գտեք սխալը / «Տարբերությունը ձգտում է զրոյի, ուրեմն կմիաձուլվեն» / թեքությունը՝ 3 / Մեկ քայլ աջ՝ քայլերով / պարաբոլը / ուղիղը / տարբերությունը / քայլ / Դադար տվեք և հաշվեք |
 | `formula` | f-ը դիֆերենցելի է x₀ կետում, եթե / մնացորդ / դիֆերենցիալ / Եթե ածանցյալը վերջավոր է |
 | `window` | դիֆերենցելի / անընդհատ |
 | `glue_ask` | 1. առանց խզման / 2. առանց անկյան / Դադար տվեք և հաշվեք |
 | `glue_answer` | ձախից / աջից / շոշափող |
 | `task_ask` | Վերջին խնդիրը / ճշգրիտ արժեքից փոքր / ճշգրիտ արժեքից մեծ / Դադար տվեք և լուծեք |
-| takeaway card | f-ը որոշված է x₀ կետի շրջակայքում / Ածանցյալը՝ / Վերջավոր է այն և միայն այն դեպքում, երբ / գրաֆիկը միաձուլվում է շոշափողին / Երբ h-ը մոտ է զրոյի՝ / Դիֆերենցելի ⇒ անընդհատ, հակառակը ճիշտ չէ |
+| takeaway card | f-ը որոշված է x₀ կետի շրջակայքում / Ածանցյալը՝ / Վերջավոր ածանցյալ ⟺ / գրաֆիկը միաձուլվում է շոշափողին / Երբ h-ը մոտ է զրոյի՝ / Դիֆերենցելի ⇒ անընդհատ, հակառակը ճիշտ չէ |
 | closing card | Մի հարց տանը մտածելու համար / Գոյություն ունի՞ ածանցյալը զրո կետում / Ի՞նչ ցույց կտա մանրադիտակը / Պատասխանը գրեք մեկնաբանություններում / Ըստ Վ. Մուսոյանի «Մաթեմատիկական անալիզ» դասագրքի, մաս 1 |
 
 ## Wordings for the owner
