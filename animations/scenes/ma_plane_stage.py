@@ -525,6 +525,18 @@ class Lens:
         get = u if callable(u) else (lambda: (u, v))
         return self.seg(lambda: self.Z(*get()), lambda: self.S(*get()), color, width, glow, cap=BUTT)
 
+    def patch(self, r, color=INK, width=3.6, glow=0.6, fill=0.13):
+        """All places nearer to P0 than r (a number or a callable) in the horizontal plane; grow(): from the middle."""
+        get = _call(r)
+
+        def build(a, g):
+            q = float(get()) * g
+            if q < 0.02:
+                return []
+            xy = self.on(self._ring(q, 0.0))
+            return [polygon(xy, color, fill * a), *glowing(xy, color, width, a, glow)]
+        return self._add(build)
+
     def dot(self, p, color=INK, r=0.075, glow=0.8, band=TOP):
         gp = _call(p)
         return self._add(lambda a, _: spark(self.at(gp()), color, a, r, glow), band)
