@@ -59,7 +59,7 @@ W = {
     "last": "Վերջին խնդիրը", "inside_q": "ներսո՞ւմ, թե՞ դրսում",
     # takeaway and closing
     "take_1": "Ողորկությունը տալիս է միայն $P_n$-երը", "take_2": "Շարքը զուգամիտում է շրջանում", "take_ends": "ծայրերում ամեն ինչ հնարավոր է",
-    "take_3": "Անկրճատելի կոտորակ՝", "take_far": "$R$-ը հեռավորությունն է մինչև մոտակա եզակի կետը", "take_const": ("Եթե $q$-ն հաստատուն է,", "$R=\\infty$"),
+    "take_3": "Անկրճատելի կոտորակ՝", "irreducible": "անկրճատելի", "take_far": "$R$-ը հեռավորությունն է մինչև մոտակա եզակի կետը", "take_const": ("Եթե $q$-ն հաստատուն է,", "$R=\\infty$"),
     "home": "Մի հարց տանը մտածելու համար", "comments": "Պատասխանը գրեք մեկնաբանություններում",
 }
 
@@ -1003,7 +1003,7 @@ class MaRadiusNarrated(RadiusBase):
         rows = (left_at(parts((r"P_n(x)\to f(x)\iff", INK), (r"r_n(x)\to0", RED), size=30), x, 1.42),
                 left_at(tex("|x-x_0|<R", 30, BLUE), x, 0.62), left_at(label(W["converges"], 20), x + 1.86, 0.62),
                 left_at(tex("|x-x_0|>R", 30), x, 0.12), left_at(label(W["diverges"], 20), x + 1.86, 0.12), left_at(label(W["take_ends"], 20, MUTED), x, -0.36),
-                left_at(tex(r"f=\frac{p}{q},\ \ q(x_0)\ne0:", 30), x, -1.14), left_at(parts((r"R=\min\{|a-x_0|:\ ", INK), ("q(a)=0", RED), (r"\}", INK), size=30), x, -1.76))
+                left_at(tex(r"f=\frac{p}{q},\ \ q(x_0)\ne0,", 30), x, -1.14), left_at(label(W["irreducible"], 20), x + 2.75, -1.14), left_at(parts((r"R=\min\{|a-x_0|:\ ", INK), ("q(a)=0", RED), (r"\}", INK), size=30), x, -1.76))
         small = self.new(frame(x0, -1.05, -2.20, 1.86), *rows)
         gone = [m for m in self.shown() if m not in self.takeaway]
         self.go(off(*gone), t=0.4)
