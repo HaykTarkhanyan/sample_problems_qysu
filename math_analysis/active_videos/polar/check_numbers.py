@@ -101,7 +101,7 @@ def spiral():
 
     show("red_ask", "n = 8")
     pieces = [(F(i, 8), F(i + 1, 8)) for i in range(8)]
-    show("red_ask", "r = 5/8", pieces[4][1] == pieces[5][0] == F(5, 8))
+    show("red_ask", "5/8", pieces[4][1] == pieces[5][0] == F(5, 8))
     red = sum(sector(b, F(1, 8)) - sector(a, F(1, 8)) for a, b in pieces)
     show("fold", "1/8", red == F(1, 8))
     show("fold", "204/512 - 140/512 = 64/512", (S8, s8) == (F(204, 512), F(140, 512)) and red == F(64, 512))
@@ -132,6 +132,8 @@ def spiral():
     check("match", "both fans are the lower and the upper sum of x², 1 to 40 parts", all((inner(n), outer(n)) == column_sums(n) for n in range(1, 41)))
     check("match", "14/64 and 30/64 are the sums of ma_darboux", column_sums(4) == (F(14, 64), F(30, 64)))
 
+    show("third", "s = 140/512", column_sums(8)[0] == inner(8) == F(140, 512))
+    show("third", "S = 204/512", column_sums(8)[1] == outer(8) == F(204, 512))
     for n in (8, 64):
         show("third", f"n = {n}", inner(n) < third < outer(n))
     show("third", "s_n < P/π < S_n", all(inner(n) < third < outer(n) and outer(n) - inner(n) == F(1, n) for n in range(1, 65)))
@@ -178,8 +180,7 @@ def rule():
     show("formula", "s = ½ Σ m_i² Δθ_i", 0.8 * whole < lo < whole)
     show("formula", "S = ½ Σ M_i² Δθ_i", whole < up < 1.3 * whole)
     show("formula", "s ≤ P ≤ S", lo <= whole <= up)
-    show("formula", "s ≤ I ≤ S", all(isclose(min(f * f for f in g), min(g) ** 2) and isclose(max(f * f for f in g), max(g) ** 2) for g in grid))
-    show("formula", "I = ½ ∫_α^β r(θ)² dθ")
+    show("formula", "s ≤ ½ ∫_α^β r(θ)² dθ ≤ S", all(isclose(min(f * f for f in g), min(g) ** 2) and isclose(max(f * f for f in g), max(g) ** 2) for g in grid))
 
     def gap(m):
         parts_ = [[r(a + (b - a) * (i + k / 60) / m) for k in range(61)] for i in range(m)]

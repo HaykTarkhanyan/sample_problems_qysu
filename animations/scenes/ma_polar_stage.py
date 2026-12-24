@@ -33,7 +33,7 @@ from ma_darboux_stage import (  # noqa: E402,F401  (re-exported for the scene fi
 # ---------------------------------------------------------------- fixed places
 C = (-3.95, 0.10)                                         # the disc: centre and radius
 R = 2.65
-SCALE_X = 0.45                                            # the scale, as high as the disc
+SCALE_X = 0.62                                            # the scale, as high as the disc
 PX, PY, PSIDE = 2.75, -1.75, 3.75                         # the unit square of the plot of x^2
 TAU = 2 * np.pi
 
@@ -318,6 +318,17 @@ def joints(fan):
     return Drawn(draw, [("glows", "arcs")], z=3.8, g=0.0)
 
 
+def lengths(rfun=spiral, n=56, c=C, unit=R):
+    """The segments of n directions side by side: "the sum of the lengths". Knob g: how far the turn has come."""
+    t = (np.arange(n) + 1) * TAU / n
+    ends = np.stack([c[0] + unit * rfun(t) * np.cos(t), c[1] + unit * rfun(t) * np.sin(t)], axis=-1)
+
+    def draw(s, v):
+        k = int(round(n * v.g))
+        s["rays"].put(strokes([c] * k, ends[:k]) if k else NOTHING, stroke=(INK, 2.0, 0.55 * v.a))
+    return Drawn(draw, [("shapes", "rays")], z=2.6, g=0.0)
+
+
 def way_back(r=1.08, a=np.radians(337), b=np.radians(24)):
     """The arrow from the last part back to the first one, outside the circle. Knob g: how much of it is drawn."""
     def draw(s, v):
@@ -535,7 +546,7 @@ class RuleDisc(Drawn):
     def __init__(self, r=2.0):
         self.glyphs, self.pool = Glyphs.of(34), Pool(8)
         self.r_is = tex("r=", 34)
-        layers = [("shapes", "fill"), ("shapes", "rays"), ("shapes", "circle"), ("glows", "lit"), ("glows", "ray"), ("dots", "pt")]
+        layers = [("shapes", "fill"), ("shapes", "rays"), ("shapes", "circle"), ("glows", "lit"), ("shapes", "back"), ("glows", "ray"), ("dots", "pt")]
         super().__init__(self.picture, layers, z=2.0, extra=(self.r_is, self.pool), r=r, g=0.0, rays=1.0, rim=0.0)
 
     def picture(self, s, v):
@@ -549,17 +560,20 @@ class RuleDisc(Drawn):
         end = polar(C, u, v.g * TAU)
         s["ray"].put(strokes([C], [end]), INK, 4.6, a, glow=0.8)
         s["pt"].put(*end, 0.075, INK, a, glow=0.7)
-        x = C[0] + 0.30
-        self.r_is.move_to([x + self.r_is.width / 2, C[1] + 0.28, 0]).set_opacity(a)
         text = f"{v.r:.1f}".replace(".", ",")
-        self.pool.draw(self.glyphs.text(text[:-2] if text.endswith(",0") else text, x + self.r_is.width + 0.1, C[1] + 0.17, INK, a)[0])
+        text = text[:-2] if text.endswith(",0") else text
+        wide = self.r_is.width + 0.1 + self.glyphs.width(text)
+        x, y = C[0] + u / 2 - wide / 2, C[1] - 0.36                       # under the segment, on a quiet ground
+        s["back"].put(boxes(x - 0.10, x + wide + 0.06, y - 0.19, y + 0.19), fill=(BG, 0.82 * a))
+        self.r_is.move_to([x + self.r_is.width / 2, y, 0]).set_opacity(a)
+        self.pool.draw(self.glyphs.text(text, x + self.r_is.width + 0.1, y - 0.11, INK, a)[0])
 
 
 # ---------------------------------------------------------------- why the square
 
-def twice(col_x=-6.05, base=-2.0):
+def twice(col_x=-4.70, base=-2.35):
     """A column that gets a second one on top, and a sector enlarged twice about its tip. Knobs: col, two (the upper half), sec, big (1 to 2), old."""
-    w, h, tip, r0 = 0.95, 1.45, np.array([-3.75, base]), 1.85
+    w, h, tip, r0 = 1.35, 1.90, np.array([-0.55, base]), 2.35
     a, b = np.radians(32), np.radians(72)
 
     def draw(s, v):
@@ -567,9 +581,9 @@ def twice(col_x=-6.05, base=-2.0):
         s["col2"].put(boxes(col_x, col_x + w, base + h, base + h + h * v.two) if v.two > 0.01 else NOTHING, fill=(INK, 0.12 * v.a), stroke=(INK, 3.0, v.a))
         s["big"].put(piece(tip, 0.0, r0 * v.big, a, b) if v.big > 1.001 else NOTHING, fill=(INK, 0.12 * v.sec * v.a), stroke=(INK, 3.2, v.sec * v.a))
         s["sec"].put(piece(tip, 0.0, r0, a, b), fill=(INK, 0.24 * v.sec * v.a), stroke=(INK, 3.2, v.sec * v.a))
-        s["ang"].put(arc(tip, 0.55, a, b), stroke=(INK, 2.6, v.sec * v.a))
+        s["ang"].put(arc(tip, 0.70, a, b), stroke=(INK, 2.6, v.sec * v.a))
     out = Drawn(draw, [("shapes", k) for k in ("col", "col2", "big", "sec", "ang")], z=2.0, col=0.0, two=0.0, sec=0.0, big=1.0)
-    out.places = dict(col=(col_x + w / 2, base - 0.45), sec=(tip[0] + 1.35, base - 0.45), one=tuple(polar(tip, r0 * 0.62, (a + b) / 2)))
+    out.places = dict(col=(col_x + w / 2, base - 0.55), sec=(tip[0] + 1.75, base - 0.55))
     return out
 
 
@@ -600,7 +614,7 @@ def rays_ab(names):
         s["ang"].put(arc(G, 0.62, 0, max(v.th, 0.02)), stroke=(INK, 3.0, v.ang * v.a))
         for k in ("alpha", "beta"):
             names[k].set_opacity(v.a)
-        mid = polar(G, 0.92, v.th / 2)
+        mid = polar(G, 0.98, 0.25)                                   # between the axis and the ray alpha
         names["theta"].move_to([*mid, 0]).set_opacity(v.ang * v.a)
         r = float(general(v.th))
         n = np.array([np.sin(v.th), -np.cos(v.th)])
@@ -664,7 +678,7 @@ def angle_ticks(size=30):
     return Drawn(draw, [("shapes", "t")], z=2.0, extra=mobs)
 
 
-def cosine(x0=2.65, wide=3.95, y0=-1.05, high=0.85):
+def cosine(x0=2.65, wide=3.95, y0=-1.25, high=0.82):
     """The graph of cos 2 theta from -pi/4 to 7 pi/4: two whole humps above the axis, two below it. Knobs: g (how much is drawn), plus, minus, beat."""
     X = lambda t: x0 + wide * (np.asarray(t, float) + np.pi / 4) / TAU
     marks = [tex(m, 38, c).move_to([float(X(k * np.pi / 2)), y0 + (0.36 if k % 2 == 0 else -0.36) * high, 0]) for k, m, c in ((0, "+", INK), (1, "-", MUTED), (2, "+", INK), (3, "-", MUTED))]
