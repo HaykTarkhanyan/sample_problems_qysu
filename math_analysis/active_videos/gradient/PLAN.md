@@ -44,7 +44,7 @@ Same meaning as in `saddle/`: ORANGE goes up, RED goes down, INK is level.
 
 ## Fixed places on the screen
 
-- **Left:** the picture, the walker's place at about (-3,2; 0,4). Below is the map (the floor with the axes x to the east and y to the north and the two words),
+- **Left:** the picture, the walker at about (-3,4; 0,4). Below is the map (the floor with the axes x to the east and y to the north and the two words),
   above it the ground. **v and the gradient lie on the map, the slope arrow starts at the walker, above v;** posts join the tips. So the gradient is never drawn
   on the hill.
 - **Lengths:** on the piece of the slope the unit of the picture is the length of v: the circle on the map has the radius 1. A vector of any length is called w.
@@ -170,6 +170,9 @@ P₀, φ, θ, grad f) are formulas on the screen; the voice names none of them.
 - **The piece of the slope** (`hook` to `turn`, `theorem`) in units of v: the ground over p = (p₁, p₂) is 2p₁ + 4p₂ - c(p₁² + 2p₂²), where c is how much of the real map one unit shows.
   This is the quotient of `formula` with t = c, so the microscope and the limit are the same move. c runs from 0,8 to 0,08 (zoom 1 to 10). At c = 0,8 the ground bends away from the
   plane visibly, and the top, at the distance √2, lies just outside the piece.
+- **The fog** (`hook`, start of `level`) is one see-through picture made of soft clouds with a clear place around the walker; many soft discs on top of each other turn violet and
+  green, because 8-bit colours are rounded at every layer.
+- Old words go before new ones come to the same place (`swap` in the scene): two texts never lie on top of each other.
 - **The hill** (`level`, `map`, `task_*`): the part with f ≥ 2, so its foot is itself a level line, x² + 2y² = 8. In T the heights go to 0 with the camera.
 - **Gradients in `map`:** at (-1, 1) and (√3, 0) on the line 7, at (1, -√(5/2)) and (-√6, 0) on the line 4. Not at 1 : 4: the second coordinate of the gradient is -4y, so all
   tips would lie on the x axis.
@@ -182,6 +185,8 @@ P₀, φ, θ, grad f) are formulas on the screen; the voice names none of them.
 ## Length
 
 20 beats, 5578 Armenian characters. At 710 characters a minute 7:51 of voice, 43 s of pauses, 4,5 s of holds, 7 s between beats: **8:45.**
+
+The silent draft (clips of 750 characters a minute) is 8:32 long.
 
 **Cut against version 1:** the swing to the north and back in `gradient`; the second microscope in `slip_answer`; "where the lines are denser, the gradient is longer" with its
 two lengths, and the step along the first gradient, in `map`; the slope towards the top and the spoken decimal in `task_answer`; the scalar product read out in `theorem`.
