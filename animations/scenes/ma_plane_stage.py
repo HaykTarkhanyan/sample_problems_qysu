@@ -29,12 +29,12 @@ from _la3d import (  # noqa: E402,F401  (re-exported for the scene file)
 )
 from skew_lines_stage import Film as VoiceFilm, Track, smooth  # noqa: E402,F401
 
-UNIT = 1.5                                                           # screen units for one step, at every zoom
+UNIT = 0.56                                                          # screen units for one step, at every zoom
 WINDOW = (-6.7, -1.7, -2.75, 2.85)                                   # the lens: x0, x1, y0, y1
-HOME = dict(x=-4.2, y=-0.25)                                         # the place of the point P0 in it
-VIEWS = dict(M=dict(phi=56, theta=-68, persp=0.012), S=dict(phi=82, theta=-68, persp=0.012))
-NEAR, FAR = 1.0, 1.4                                                 # radius of the piece that is shown, in steps: the bowl, the other two
-R0 = 0.05                                                            # where the rays of the net begin
+HOME = dict(x=-4.2, y=-0.6)                                          # the place of the point P0 in it
+VIEWS = dict(B=dict(phi=67, theta=-57, persp=0.012), M=dict(phi=56, theta=-68, persp=0.012), S=dict(phi=82, theta=-68, persp=0.012))      # B: the bowl
+NEAR, FAR = 2.3, 3.8                                                 # radius of the piece that is shown, in steps: the bowl, the other two
+R0 = 0.1                                                             # where the rays of the net begin
 NONE = np.zeros((1, 4))
 ROUND, BUTT = CapStyleType.ROUND, CapStyleType.BUTT
 
@@ -298,7 +298,7 @@ class Lens:
         self.mob = InkPool(pool)
         self.mob.add_updater(lambda m: m.draw(self.shapes()))
         scene.add(self.mob)
-        self.names = [self.tag(tex(s, 30, MUTED), lambda e=e: np.array([*(1.13 * self.rim * np.array(e)), 0.0]), sh, follow=self.axes.op)
+        self.names = [self.tag(tex(s, 30, MUTED), lambda e=e: np.array([*(1.1 * self.rim * np.array(e)), 0.0]), sh, follow=self.axes.op)
                       for s, e, sh in (("x", (1.0, 0.0), (0.1, -0.2)), ("y", (0.0, 1.0), (0.22, 0.05)))]
 
     def set_surface(self, fn, rim, tall, cut=False):
@@ -356,9 +356,9 @@ class Lens:
     def circles(self, r1):
         """The circles of the net, (radius in steps, opacity): their true distances are 10^(k/4), so they run outwards under the zoom."""
         z, out = self.z(), []
-        for k in range(int(np.floor(4 * (np.log10(0.09) - z))), int(np.ceil(4 * (np.log10(r1) - z))) + 1):
+        for k in range(int(np.floor(4 * (np.log10(0.09 / UNIT) - z))), int(np.ceil(4 * (np.log10(r1) - z))) + 1):
             q = 10 ** (k / 4 + z)
-            a = float(smooth((q - 0.10) / 0.16) * (1 - smooth((q - 0.86 * self.rim) / (0.12 * self.rim))))
+            a = float(smooth((q * UNIT - 0.12) / 0.2) * (1 - smooth((q - 0.86 * self.rim) / (0.12 * self.rim))))
             if q < r1 and a > 0.01:
                 out.append((q, a))
         return [*out, (r1, 1.0)]
@@ -381,8 +381,9 @@ class Lens:
         self._skin(out, r1, o)
         rr = np.linspace(R0, r1, 18)
         turn = np.arange(0, 360, 15.0)
+        middle = 0.25 + 0.75 * smooth(rr / (0.45 * self.rim))        # 24 rays meet at the point: paler there
         X = self._grid(turn, rr)
-        xy, A = self.on(X.reshape(-1, 3)).reshape(X.shape), o * strength(X.reshape(-1, 3)).reshape(X.shape[:2]) * self._seen(turn)[:, None]
+        xy, A = self.on(X.reshape(-1, 3)).reshape(X.shape), o * middle * strength(X.reshape(-1, 3)).reshape(X.shape[:2]) * self._seen(turn)[:, None]
         P = path(xy)
         for i in range(len(X)):
             self._runs(out, xy[i], X[i, :, 2], A[i], 1.8, P[i])
@@ -697,7 +698,7 @@ def check():
         seen.append(np.concatenate([s.points.ravel() for s in below + above]))
     assert all(len(s) == len(seen[0]) and np.allclose(s, seen[0], atol=1e-9) for s in seen), "the second surface changed under the zoom"
     # the error in the lens: s ρ² for the bowl, f for the second, s p for the third; the plane lies under the bowl and the third surface
-    t, rr = np.meshgrid(np.radians(np.arange(0, 360, 5)), np.linspace(0.02, 1, 12))
+    t, rr = np.meshgrid(np.radians(np.arange(0, 360, 5)), np.linspace(0.02, 3, 12))
     u, v = rr * np.cos(t), rr * np.sin(t)
     for s in (1.0, 0.25, 0.1, 0.01):
         assert np.allclose(bowl(u, v, s) - 2 * u - 2 * v, s * (u * u + v * v))
@@ -705,7 +706,7 @@ def check():
         assert np.allclose((s * u) ** 2 * (s * v) / ((s * u) ** 2 + (s * v) ** 2) / s, second(u, v, s)) and (third(u, v, s) >= 0).all()
         assert np.allclose((s * u) ** 2 * (s * v) ** 2 / ((s * u) ** 2 + (s * v) ** 2) / s, third(u, v, s))
     # everything stays inside the window
-    for name, fn, rim, tall, slopes, cam in (("bowl", bowl, NEAR, 0.5, (2, 2), "M"), ("second", second, FAR, 1.0, (0, 0), "M"), ("second", second, FAR, 1.0, (0, 0), "S"),
+    for name, fn, rim, tall, slopes, cam in (("bowl", bowl, NEAR, 0.5, (2, 2), "B"), ("second", second, FAR, 1.0, (0, 0), "M"), ("second", second, FAR, 1.0, (0, 0), "S"),
                                              ("third", third, FAR, 1.0, (0, 0), "M")):
         lens.view.jump(**VIEWS[cam])
         lens.set_surface(fn, rim, tall, cut=fn is second)
