@@ -235,6 +235,12 @@ class MaBisectNarrated(BisectBase):
         curve.k.u.set_value(0.0)
         return {curve.op: win(a, 0.0, 0.08), curve.k.u: 1.0}
 
+    @staticmethod
+    def gone_already(mob):
+        """Switched off without a play: at this moment nothing of it is inside the window any more."""
+        mob.op.set_value(0.0)
+        mob.follow()
+
     def options(self, items, ys, size=27, x=None, r=0.23):
         """Numbered options; an option is a tuple of lines or a formula."""
         x = COL if x is None else x
@@ -366,6 +372,7 @@ class MaBisectNarrated(BisectBase):
         self.go(on(self.veils[0]), {left.op: 0.25, none.op: 0.0}, t=0.5)
         self.until_phrase("ձգում ամբողջ")
         self.go(off(left, right), {self.glass.z: 1.0}, {self.ruler.op: win(1.0, 0.0, 0.4), self.rule_names.op: win(1.0, 0.0, 0.4)}, t=1.7, rate=ease_in_out_sine)
+        self.gone_already(self.veils[0])
         self.finish_beat()
         self.old = (half, value)
 
@@ -407,9 +414,9 @@ class MaBisectNarrated(BisectBase):
         wrong = self.new(brace(mid + 0.32, x1 - 0.05, 2.98, (1, 1)), cross_at(0.5 * (mid + x1) + 0.12, 3.42, 0.17))
         self.go(on(wrong), t=0.5)
         self.until_phrase("Հիմա բացենք գրաֆիկը")
-        self.go(off(card, *heads, *said, rows[2], *coloured, wrong, self.tags[0.75], self.nodes[0.75], self.veils[0]), {m.z: win(0.0, 0.15, 1.0, ease_in_out_sine)}, t=1.5)
+        self.go(off(card, *heads, *said, rows[2], *coloured, wrong, self.tags[0.75], self.nodes[0.75]), {m.z: win(0.0, 0.15, 1.0, ease_in_out_sine)}, t=1.5)
         self.go({self.sheet.k.u: 1.0, self.graph.k.u: 1.0, self.graph.op: win(1.0, 0.0, 0.05), self.hidden.op: win(0.0, 0.0, 0.4)}, t=1.6, rate=ease_in_out_sine)
-        self.go(off(self.sheet), t=0.10)
+        self.gone_already(self.sheet)
         self.log = []
         self.until_phrase("Մեկ երկրորդում մինուս է")
         self.step(0, r"\tfrac12", 2.02)
@@ -433,7 +440,7 @@ class MaBisectNarrated(BisectBase):
         self.wait(0.25)
         self.go(on(self.veils[n], line[2]), t=0.45)
         self.go({m.z: n + 1.0}, t=1.55, rate=ease_in_out_sine)
-        self.go(off(self.veils[n]), t=0.10)
+        self.gone_already(self.veils[n])
         self.log += line
 
     # ================================================================ how many halvings
@@ -500,7 +507,7 @@ class MaBisectNarrated(BisectBase):
         for n in range(4, 10):
             self.go(on(self.nodes[MIDS[n]], self.veils[n]), t=0.22 * total / 6)
             self.go({m.z: n + 1.0}, t=0.74 * total / 6, rate=ease_in_out_sine)
-            self.go(off(self.veils[n]), t=0.07)
+            self.gone_already(self.veils[n])
         self.until_phrase("բռնված է")
         glow = m.dot(lambda v: (C, 0.0), INK, 0.115, glow=1.0)
         exact = self.new(col(parts((r"\tfrac{698}{1024}<x<\tfrac{699}{1024}", INK), size=46), -0.35))
@@ -575,17 +582,20 @@ class MaBisectNarrated(BisectBase):
         self.beat("limit_ask")
         self.until_phrase("Ձախ ծայրերում արժեքները")
         self.wipe({self.proof_axis.op: 1.0, self.ring_c.op: 1.0, **q.to(PROOF)}, t=1.0)
-        self.name_c = self.new(tex("c", 38), place=q.spot(C, 0.0, -0.24, -0.34))
+        self.c_aside = ValueTracker(0.0)                                      # on the sheet the name stands under its ring, later beside the graph
+        self.name_c = self.new(tex("c", 38), place=lambda: (float(q.X(C)) - 0.27 * self.c_aside.get_value(), float(q.Y(0)) - 0.36))
         x0, x1 = float(q.X(C - 0.029)), float(q.X(C + 0.029))
         self.strip = sheet((x0, x1, -1.95, 2.25))
         self.dark = self.new(tex("?", 60, MUTED).move_to([0.5 * (x0 + x1), 1.65, 0]))
         self.blue = q.points(self.LEFT_ENDS[:3], any_f, 0.11)
         self.blue.k.k.set_value(0.0)
         self.stems = self.new(*[path_mob(strokes([[float(q.X(a)), float(q.Y(0)) - 0.09]], [[float(q.X(a)), float(q.Y(0)) + 0.09]]), MUTED, 2.6) for a in self.LEFT_ENDS[:3]],
-                              *[tex(s, 32, BLUE).move_to([float(q.X(a)), float(q.Y(0)) + 0.38, 0]) for a, s in zip(self.LEFT_ENDS[:3], ("a_0", "a_1", "a_3"))])
+                              *[tex(s, 32, BLUE).move_to([float(q.X(a)) - 0.06, float(q.Y(0)) + 0.38, 0]) for a, s in zip(self.LEFT_ENDS[:3], ("a_0", "a_1", "a_3"))])
         card = self.new(bracket(TASK[0], TASK[1], 3.45))
         first = self.new(col(tex(r"f(a_n)<0", 40, BLUE), 3.02))
-        self.go(on(self.name_c, self.strip, self.dark, self.stems, card, first, self.blue), t=0.6)
+        self.add(self.strip)
+        self.bring_to_front(self.ring_c)
+        self.go(on(self.strip, self.dark, self.name_c, self.stems, card, first, self.blue), t=0.6)
         for k in (1, 2, 3):
             self.go({self.blue.k.k: float(k)}, t=0.25, rate=linear)
         self.until_phrase("Ֆունկցիան անընդհատ է")
@@ -597,7 +607,7 @@ class MaBisectNarrated(BisectBase):
         walker = q.dot(lambda v: (float(np.interp(v.u, np.linspace(0, 1, 4), path_x)), float(np.interp(v.u, np.linspace(0, 1, 4), path_y))), BLUE, 0.13, glow=0.6, u=0.0)
         self.until_phrase("ձգտում են ցե կետի")
         self.go(on(to, walker), t=0.3)
-        self.bring_to_front(self.strip, self.dark)
+        self.bring_to_front(self.strip, self.dark, self.ring_c, self.name_c)
         self.go({walker.k.u: 1.0}, t=1.5, rate=ease_in_out_sine)
         self.go(off(walker), t=0.1)
         self.until_phrase("Միայն ձախ ծայրերից")
@@ -626,7 +636,7 @@ class MaBisectNarrated(BisectBase):
         high = 0.55
         ghost = q.dot(lambda v: (C, high), ORANGE, 0.13, hollow=True)
         near = [q.dot(lambda v, a=a: (a, high - 0.07 * k), ORANGE, 0.085, hollow=True) for k, a in enumerate((0.671875, 0.65625))]
-        strip_off = {self.strip.op: win(0.0, 0.0, 0.6), self.dark.op: win(0.0, 0.0, 0.4)}
+        strip_off = {self.strip.op: win(0.0, 0.0, 0.6), self.dark.op: win(0.0, 0.0, 0.4), self.c_aside: 1.0}
         self.go(strip_off, {ghost.op: win(1.0, 0.4, 1.0)}, t=0.7)
         false = self.new(col(tex(r"f(c)>0\ \Rightarrow\ f(a_n)>0", 36, ORANGE), -2.00), cross_at(x, -1.12, 0.15))
         self.until_phrase("մոտակա ձախ ծայրերում")
@@ -657,7 +667,8 @@ class MaBisectNarrated(BisectBase):
         self.until_phrase("արժեքը զրո է")
         value = col(tex("f(c)=0", 54), -0.65, dx=0.25)
         end = self.new(value, around(value, 0.22))
-        self.go(on(end, self.dot_c), self.draw_in(self.proof_graph), t=1.2)
+        self.bring_to_front(self.dot_c)
+        self.go(on(end, self.dot_c), off(self.ring_c), self.draw_in(self.proof_graph), t=1.2)
         self.beat_of(self.dot_c.k.big, 0.9)
         self.finish_beat()
 
@@ -670,12 +681,12 @@ class MaBisectNarrated(BisectBase):
         p.jump(FREE)
         p.level.set_value(0.0)
         self.free_graph.k.u.set_value(1.0)
-        head = self.new(col(label(W["thm_1"], 32), 3.12), col(label(W["thm_1_name"], 23, MUTED), 2.62))
+        head = self.new(col(label(W["thm_1"], 32), 3.12), col(label(W["thm_1_name"], 23, MUTED), 2.62, width=4.28))
         self.wipe(on(head, self.free_axis, self.free_graph), t=0.9)
         letters = self.letters(p)
         self.go(on(letters), t=0.4)
         self.until_phrase("անընդհատ է ա, բե")
-        one = self.new(col(words(W["f_cont_ab"], 26), 1.95))
+        one = self.new(col(words(W["f_cont_ab"], 26), 1.95, width=4.28))
         self.go(on(one), t=0.4)
         self.beat_of(self.free_graph.k.lit, 1.0, 0.8)
         self.until_phrase("տարբեր նշանի")
@@ -683,7 +694,7 @@ class MaBisectNarrated(BisectBase):
         signs = self.new(badge(-1, float(p.X(0)) - 0.42, float(p.Y(g(0)))), badge(1, float(p.X(4)) + 0.42, float(p.Y(g(4)))))
         self.go(on(two, self.free_ends, signs), t=0.5)
         self.until_phrase("առնվազն մեկ ներքին")
-        there = self.new(col(words(W["one_c"], 26), 0.55))
+        there = self.new(col(words(W["one_c"], 26), 0.55, width=4.28))
         inner = self.new(col(tex("a<c<b", 40), -0.05))
         spots = [p.dot(lambda v, x=x: (x, 0.0), INK, 0.115, glow=1.0) for x in zeros(0.0)]
         self.go(on(there, inner, *spots), t=0.6)
@@ -900,18 +911,20 @@ class MaBisectNarrated(BisectBase):
         self.until_phrase("Սա երկրորդ թեորեմն է")
         head = self.new(col(label(W["thm_2"], 30), -0.98), col(label(W["thm_2_name"], 22, MUTED), -1.45))
         self.go(on(head), off(height, name, zero), {p.level: float(g(0)) + 0.03}, t=0.9, rate=ease_in_out_sine)
-        end = self._beat_end - 0.5
-        rest = 0.55
-        total = max(3.0, end - self.renderer.time - 2 * rest)
+        rest = 0.85
+        total = max(3.0, self._beat_end - 0.4 - self.renderer.time - 2 * rest)
         text = left_at(fit(lines(W["all_values"], 24), 4.35), COL + 0.05, -2.45)
         card = self.new(text, around(text, 0.17))
         touch = self.new(label(W["touch"], 24, INK), place=lambda: (float(p.X(TURN[1])) + 0.1, float(p.Y(LOW)) - 0.42))
         touch_2 = self.new(label(W["touch"], 24, INK), place=lambda: (float(p.X(TURN[0])) + 0.2, float(p.Y(HIGH)) + 0.42))
-        self.go({p.level: LOW}, t=0.12 * total, rate=ease_in_out_sine)
-        self.go(on(touch), {self.free_rings.k.big: win(0.7, 0.0, 0.5)}, t=rest)
-        self.go(off(touch), {self.free_rings.k.big: win(0.0, 0.0, 0.2), p.level: HIGH}, t=0.42 * total, rate=ease_in_out_sine)
-        self.go(on(touch_2, card), {self.free_rings.k.big: win(0.7, 0.0, 0.5)}, t=rest)
-        self.go(off(touch_2), {self.free_rings.k.big: win(0.0, 0.0, 0.2), p.level: float(g(4)) - 0.04}, t=0.46 * total, rate=ease_in_out_sine)
+        big = self.free_rings.k.big
+        self.go({p.level: LOW, touch.op: win(1.0, 0.3, 1.0)}, t=0.12 * total, rate=ease_in_out_sine)
+        self.go({big: 0.7}, t=rest / 2, rate=ease_in_out_sine)
+        self.go({big: 0.0}, t=rest / 2, rate=ease_in_out_sine)
+        self.go({p.level: HIGH, touch.op: win(0.0, 0.0, 0.2), touch_2.op: win(1.0, 0.75, 1.0)}, t=0.42 * total, rate=ease_in_out_sine)
+        self.go({big: 0.7}, t=rest / 2, rate=ease_in_out_sine)
+        self.go({big: 0.0}, t=rest / 2, rate=ease_in_out_sine)
+        self.go({p.level: float(g(4)) - 0.04, touch_2.op: win(0.0, 0.0, 0.2), card.op: win(1.0, 0.1, 0.35)}, t=0.46 * total, rate=ease_in_out_sine)
         self.finish_beat()
 
     # ================================================================ the hiker again
@@ -984,7 +997,7 @@ class MaBisectNarrated(BisectBase):
         self.clock.set_value(8.0)
         lines_ = [day_graph(q, DAY_1, self.clock), day_graph(q, DAY_2, self.clock, dashed=True)]
         gap = gap_arrow(q, DAY_1, DAY_2, self.clock)
-        days = self.new(label(W["day_1"], 23).move_to([float(q.X(11.0)), float(q.Y(0.20)), 0]), label(W["day_2"], 23).move_to([float(q.X(10.9)), float(q.Y(0.98)), 0]))
+        days = self.new(label(W["day_1"], 23).move_to([float(q.X(10.2)), float(q.Y(0.14)), 0]), label(W["day_2"], 23).move_to([float(q.X(10.9)), float(q.Y(0.98)), 0]))
         gone = (what, times, *rows, *[c for r in cells for c in r], both, *self.opts, yes, no, name, self.way)
         keep = {m.op: 1.0 for m in (d, cont, low, up, zero)}
         self.go({m.op: win(0.0, 0.0, 0.35) for m in gone}, keep, {k: win(v, 0.2, 0.9, ease_in_out_sine) for k, v in s.move(-2.05, 1.62, 5.35).items()},

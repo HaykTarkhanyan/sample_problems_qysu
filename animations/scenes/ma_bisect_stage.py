@@ -742,7 +742,13 @@ class Magnifier(Plot):
         drawn = Drawn(draw, shapes=("stem", "dot", "ring", "sign"), watch=self.key)
         if name is None:
             return None, drawn
-        return Tag(tex(name, size, INK), place=lambda: (float(self.X(x)), float(self.Y(0)) - sgn * 0.44), seen=seen), drawn
+
+        def place():                                              # at an edge of the window it stands outside, so its frame does not cross the number
+            l, r = self.now()[:2]
+            X = float(self.X(x))
+            t = (X - 0.5 * (l + r)) / (0.5 * (r - l))
+            return X + 0.29 * np.sign(t) * smooth(float(np.clip((abs(t) - 0.55) / 0.4, 0, 1))), float(self.Y(0)) - sgn * 0.44
+        return Tag(tex(name, size, INK), place=place, seen=seen), drawn
 
     def veil(self, n):
         """The half that is dropped at the halving number n + 1 goes dark."""
@@ -753,7 +759,9 @@ class Magnifier(Plot):
             l, r, bot, top, xa, xb, _, _ = self.now()
             x0, x1 = float(self.X(max(lo, xa))), float(self.X(min(hi, xb)))
             s["veil"].put(corners([[x0, bot], [x1, bot], [x1, top], [x0, top], [x0, bot]]) if x1 - x0 > 0.01 else NOTHING, fill=(BG, 0.72 * v.a))
-        return Drawn(draw, shapes=("veil",), watch=self.key)
+        dark = Drawn(draw, shapes=("veil",), watch=self.key)
+        dark.layout_ok = True                                     # it lies under the numbers on purpose
+        return dark
 
     def ruler(self, y, low):
         """The whole first segment under the window with the kept piece as a bar, joined to the lower corners of the window."""
@@ -779,7 +787,9 @@ def sheet(box, color="#33404f", pad=0.0):
     def draw(s, v):
         x = mix(l - pad, r + pad, v.u)
         s["sheet"].put(corners([[x, b], [r + pad, b], [r + pad, t], [x, t], [x, b]]) if v.u < 0.998 else NOTHING, fill=(color, v.a), stroke=(MUTED, 1.6, 0.6 * v.a))
-    return Drawn(draw, shapes=("sheet",), u=0.0)
+    grey = Drawn(draw, shapes=("sheet",), u=0.0)
+    grey.layout_ok = True                                         # points and numbers stand on it
+    return grey
 
 
 # ---------------------------------------------------------------- the hiker
