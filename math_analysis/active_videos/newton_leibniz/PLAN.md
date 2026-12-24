@@ -194,6 +194,13 @@ shows it. That is why `jump_answer` says "guaranteed only at points of continuit
   its ends.
 - `slip_ask`: a sheet with the friend's lines at the left, no plots. In `slip_answer` the three steps move to the panel as a short list.
 - `task_ask`: axes and starting point of the lower plot are visible, so that the student can sketch.
+- Round against still pictures (24 Dec): what the voice names answers at that word, with no new order, numbers or stops. `rule`: the
+  arcs above and below the axis light up BLUE and ORANGE (no area is filled before `sweep`), F(0) = 0 at the point. `sweep`: at π/2 the height
+  runs along the graph down to nothing, then the level of the maximum is drawn; at π the two equal bars light up. `strip_answer`: the lens
+  lights the lower column, the upper one, the width, the two heights. `constant`: height above and slope below run over [a, b] together; the
+  tangents of both antiderivatives run in parallel; u and v move and the two arrows keep their length. `formula`: the BLUE bar rises
+  to stand between Φ(a) and Φ(b). `harvest`: the wall goes to 0 and draws the graph again. `slip_ask`: the frame 'positive area' of the arch
+  comes along without its tick, the question mark comes with -2. `takeaway`: the three small pictures move, the lines are underlined.
 
 ## Words on screen (Armenian)
 

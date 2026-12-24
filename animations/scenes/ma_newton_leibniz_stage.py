@@ -20,7 +20,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from manim import (  # noqa: E402
-    DOWN, LEFT, RIGHT, CapStyleType, Circle, ManimColor, MathTex, RoundedRectangle, ValueTracker, VGroup, VMobject, config, linear, logger,
+    DOWN, LEFT, RIGHT, CapStyleType, Circle, LineJointType, ManimColor, MathTex, RoundedRectangle, ValueTracker, VGroup, VMobject, config, linear, logger,
     smooth, squish_rate_func, there_and_back,
 )
 from manim.utils.rate_functions import ease_in_out_sine, ease_out_sine  # noqa: E402,F401
@@ -237,7 +237,8 @@ class Glow(VGroup):
     LAYERS = [(1 - i / 9, 0.036) for i in range(9)]
 
     def __init__(self):
-        super().__init__(*[Shape(cap_style=CapStyleType.ROUND) for _ in range(len(self.LAYERS) + 1)])
+        round_ = dict(cap_style=CapStyleType.ROUND, joint_type=LineJointType.ROUND)          # a mitred join would put a spike on the arrow tips
+        super().__init__(*[Shape(**round_) for _ in range(len(self.LAYERS) + 1)])
 
     def put(self, points, color, width, opacity=1.0, glow=1.0, spread=7.0):
         for s, (k, o) in zip(self, self.LAYERS):
@@ -339,6 +340,16 @@ def win(v, a, b, rate=smooth):
     return (v, a, b, rate)
 
 
+def bump(u):
+    """Up, a moment at the top, and back."""
+    return smooth(float(np.clip(3.0 * min(u, 1 - u), 0, 1)))
+
+
+def lit(v=1.0, a=0.0, b=1.0):
+    """The target v and back again between the shares a and b of the play: something answers the voice."""
+    return (v, a, b, bump)
+
+
 def tex(s, size=34, color=INK):
     return MathTex(s, font_size=size, color=color)
 
@@ -420,10 +431,11 @@ class Duo(VGroup):
     x (place of the wall), l (left end of the area), area (its strength), new (the newest strip a little brighter), wall, guide, dot,
     trace (strength of the lower graph), to (how far it is drawn; with `link` always as far as the wall), tan (tangent of F at the wall),
     h (a step, any sign), strip (the strip between x and x + h), rise (the growth of F over it, a BLUE bar: the same amount), sec (the
-    secant of F over it), phi (F shifted up by C), grid.
+    secant of F over it), phi (F shifted up by C), grid,
+    lf, lF, lP (the graph of f, of F, of the shifted F lights up).
     """
     KNOBS = dict(axes=1.0, low=0.0, graph=1.0, grapha=1.0, x=None, l=None, area=0.0, new=0.0, wall=0.0, guide=0.0, dot=0.0, trace=0.0,
-                 to=None, tan=0.0, h=0.0, strip=0.0, rise=0.0, sec=0.0, phi=0.0, C=1.0, grid=0.0)
+                 to=None, tan=0.0, h=0.0, strip=0.0, rise=0.0, sec=0.0, phi=0.0, C=1.0, grid=0.0, lf=0.0, lF=0.0, lP=0.0)
 
     def __init__(self, fn, base1, unit1, base2=LOW2, unit2=1.0, ticks=(), up=(), down=(), names=("t", "x"), solo=False, tick_y=MID,
                  range1=(LOW1, TOP1), range2=(LOW2, TOP2), left_tick=False, **start):
@@ -538,7 +550,7 @@ class Duo(VGroup):
         reach = mix(fn.a, fn.b, v.graph)
         g = v.grapha * a
         s["graph"].put(join(*[corners(np.column_stack([self.X(q), self.Y(w)])) for q, w in fn.spans(fn.a, reach)]) if v.graph > 0.004 else NOTHING,
-                       INK, 4.0, g, glow=0.40)
+                       INK, 4.0 + 1.6 * v.lf, g, glow=0.40 + 1.5 * v.lf)
         jumps = [(p[1], float(p[2](p[1])), float(q[2](q[0]))) for p, q in zip(fn.pieces, fn.pieces[1:]) if abs(p[2](p[1]) - q[2](q[0])) > 1e-9 and reach > q[0]]
         s["hollow"].put(join(*[discs(self.X(q), self.Y(u), 0.085) for q, u, _ in jumps]), fill=(BG, g), stroke=(INK, 3.0, g))
         s["full"].put(join(*[discs(self.X(q), self.Y(w), 0.085) for q, _, w in jumps]), fill=(INK, g))
@@ -570,8 +582,8 @@ class Duo(VGroup):
         p = self.on_F(x)
         s["guide"].put(upright(xs, min(self.base1, foot) - 0.05, p[1] + 0.1) if v.guide > 0.01 else NOTHING, stroke=(MUTED, 2.2, v.guide * a))
         to = x if self.link else v.to
-        s["trace"].put(self.curve(fn.a, to) if v.trace > 0.004 else NOTHING, INK, 5.2, v.trace * a, glow=0.95)
-        s["phi"].put(self.curve(fn.a, fn.b, v.C) if v.phi > 0.004 else NOTHING, INK, 3.2, v.phi * a, glow=0.0)
+        s["trace"].put(self.curve(fn.a, to) if v.trace > 0.004 else NOTHING, INK, 5.2 + 1.8 * v.lF, v.trace * a, glow=0.95 + 1.4 * v.lF)
+        s["phi"].put(self.curve(fn.a, fn.b, v.C) if v.phi > 0.004 else NOTHING, INK, 3.2 + 1.6 * v.lP, v.phi * a, glow=1.7 * v.lP)
         if v.dot > 0.004:
             s["dot"].put(p[0], p[1], 0.085, INK, v.dot * a, glow=1.1)
         else:
@@ -598,7 +610,8 @@ class Lens(Drawn):
     """The strip between x and x + h of a Duo, enlarged to a fixed width; heights from the axis up at a fixed scale. The lower column is
     BLUE, the piece up to the upper one RED. Works for functions that are monotone on the strip: the bounds are the values at its ends.
 
-    Knobs: g (the lens opens out of the strip), lev (the two bounds as dashed levels), red (strength of the RED piece)."""
+    Knobs: g (the lens opens out of the strip), lev (the two bounds as dashed levels), red (strength of the RED piece); lights: lo, hi (the
+    top of the lower and of the upper column), wid (the width), hts (the heights at the two ends), run with runa (a dot on the graph)."""
     BOX = (PANEL, PANEL + 4.35, 0.52, 3.62)
     HALF = 0.92
 
@@ -606,8 +619,8 @@ class Lens(Drawn):
         self.d, self.unit, self.base = duo, unit, base
         self.mid = (self.BOX[0] + self.BOX[1]) / 2 if mid is None else mid
         layers = [("shapes", t) for t in ("rays", "back", "swept", "blue", "red", "axis")]
-        layers += [("glows", "graph"), ("shapes", "edges"), ("glows", "wall"), ("shapes", "levels"), ("shapes", "frame")]
-        super().__init__(self.picture, layers, z=4.4, g=0.0, lev=0.0, red=1.0)
+        layers += [("glows", "graph"), ("shapes", "edges"), ("glows", "wall"), ("shapes", "levels"), ("shapes", "frame"), ("glows", "light"), ("dots", "run")]
+        super().__init__(self.picture, layers, z=4.4, g=0.0, lev=0.0, red=1.0, lo=0.0, hi=0.0, wid=0.0, hts=0.0, run=0.0, runa=0.0)
 
     def ends(self):
         """The two ends of the strip and the values there, from left to right."""
@@ -638,7 +651,7 @@ class Lens(Drawn):
         s["rays"].put(strokes([[d.X(w), top], [d.X(w), d.base1]], [[rect[0], rect[3]], [rect[0], rect[2]]]), stroke=(INK, 1.3, 0.35 * o))
         o = a * float(clip01(v.g * 3 - 2))                           # the inside comes when the lens is open
         if o < 0.004:
-            for name in ("swept", "blue", "red", "axis", "graph", "edges", "wall", "levels"):
+            for name in ("swept", "blue", "red", "axis", "graph", "edges", "wall", "levels", "light", "run"):
                 s[name].clear()
             return
         lo, hi = min(fu, fw), max(fu, fw)
@@ -660,6 +673,15 @@ class Lens(Drawn):
         s["wall"].put(strokes([[xw, base]], [[xw, self.y(fu if h > 0 else fw)]]), BLUE, 6.5, o, glow=0.8)
         s["levels"].put(join(dashes((xl - 0.42, self.y(lo)), (xr + 0.42, self.y(lo)), 0.12), dashes((xl - 0.42, self.y(hi)), (xr + 0.42, self.y(hi)), 0.12))
                         if v.lev > 0.01 else NOTHING, stroke=(INK, 2.2, 0.9 * v.lev * o))
+        lines_ = [(v.lo, (xl, self.y(lo)), (xr, self.y(lo))), (v.hi, (xl, self.y(hi)), (xr, self.y(hi))), (v.wid, (xl, base), (xr, base)),
+                  (v.hts, (xl, base), (xl, self.y(fu))), (v.hts, (xr, base), (xr, self.y(fw)))]
+        on_ = [(p, q) for w_, p, q in lines_ if w_ > 0.01]
+        s["light"].put(strokes([p for p, _ in on_], [q for _, q in on_]) if on_ else NOTHING, INK, 6.0, max(w_ for w_, _, _ in lines_) * o, glow=1.3)
+        if v.runa > 0.01:
+            q = u + v.run * (w - u)
+            s["run"].put(float(X(q)), self.y(d.fn.f(q)), 0.085, INK, v.runa * o, glow=1.2)
+        else:
+            s["run"].clear()
 
 
 # ---------------------------------------------------------------- at the side: three bars, a tank
@@ -669,7 +691,7 @@ class Bars(Drawn):
 
     def __init__(self, duo):
         self.d = duo
-        super().__init__(self.picture, [("shapes", "zero"), ("shapes", "plus"), ("shapes", "minus"), ("shapes", "level")], z=2.4, level=1.0)
+        super().__init__(self.picture, [("shapes", "zero"), ("shapes", "plus"), ("shapes", "minus"), ("shapes", "level")], z=2.4, level=1.0, lit=0.0)
 
     def picture(self, s, v):
         d, a = self.d, v.a
@@ -681,8 +703,8 @@ class Bars(Drawn):
             if x > u + 1e-6:
                 y0, y1 = float(d.Z(np.sin(u))), float(d.Z(np.sin(min(x, w))))
                 (minus if i == 1 else plus).append(boxes(*at(i), y0, y1))
-        s["plus"].put(join(*plus), fill=(BLUE, 0.55 * a), stroke=(BLUE, 2.4, a))
-        s["minus"].put(join(*minus), fill=(ORANGE, 0.55 * a), stroke=(ORANGE, 2.4, a))
+        s["plus"].put(join(*plus), fill=(BLUE, (0.55 + 0.45 * v.lit) * a), stroke=(BLUE, 2.4 + 4.0 * v.lit, a))
+        s["minus"].put(join(*minus), fill=(ORANGE, (0.55 + 0.45 * v.lit) * a), stroke=(ORANGE, 2.4 + 4.0 * v.lit, a))
         i = 0 if x < H else 1 if x < 3 * H else 2
         y = float(d.Z(np.sin(x)))
         s["level"].put(dashes((float(d.X(x)) + 0.16, y), (at(i)[0] - 0.04, y), 0.13), stroke=(MUTED, 1.8, 0.9 * v.level * a))
@@ -708,6 +730,28 @@ class Tank(Drawn):
                            *[strokes([[self.x1 - 0.12, d.Z(t)]], [[self.x1, d.Z(t)]]) for t in self.marks]), stroke=(INK, 3.0, 0.9 * a))
         for m in self.tags:
             m.set_opacity(a)
+
+
+class Runner(Drawn):
+    """A point at k.q that runs along the graphs of a Duo. Knobs: onf, onF (the dot above, below), wall (the height of f there), tan (the
+    tangent of F there, its slope is that height), tan2 (the tangent of F + C there); near `gap` the tangent fades: a corner has none."""
+
+    def __init__(self, duo, gap=None, **knobs):
+        self.d, self.gap = duo, gap
+        layers = [("glows", "wall"), ("glows", "tan"), ("glows", "tan2"), ("dots", "f"), ("dots", "F")]
+        super().__init__(self.picture, layers, z=3.7, **{"q": duo.fn.a, "onf": 0.0, "onF": 0.0, "wall": 0.0, "tan": 0.0, "tan2": 0.0, **knobs})
+
+    def picture(self, s, v):
+        d, q = self.d, v.q
+        fq = d.fn.f(q)
+        near = 1.0 if self.gap is None else float(clip01((abs(q - self.gap) - 0.06) * 9))
+        x, y = float(d.X(q)), float(d.Y(fq))
+        s["wall"].put(strokes([[x, d.base1]], [[x, y]]) if v.wall > 0.01 and abs(y - d.base1) > 0.02 else NOTHING, signed(fq), 6.0, v.wall * v.a, glow=1.0)
+        s["tan"].put(d.line_at(q, fq, 0.95) if v.tan * near > 0.01 else NOTHING, signed(fq), 5.0, v.tan * near * v.a, glow=0.9)
+        s["tan2"].put(d.line_at(q, fq, 0.95, d.k.C.get_value()) if v.tan2 > 0.01 else NOTHING, signed(fq), 5.0, v.tan2 * v.a, glow=0.9)
+        s["f"].put(x, y, 0.085, INK, v.onf * v.a, glow=1.2)
+        p = d.on_F(q)
+        s["F"].put(p[0], p[1], 0.085, INK, v.onF * v.a, glow=1.2)
 
 
 # ---------------------------------------------------------------- live numbers
@@ -774,9 +818,12 @@ def side_strips(duo, at=1.0):
     def draw(s, v):
         h = v.h
         s["strips"].put(join(duo.region(at - h, at, 1), duo.region(at, at + h, 1)) if h > 1e-3 else NOTHING, fill=(BLUE, 0.60 * v.a))
+        both = join(boxes(duo.X(at - h), duo.X(at), duo.base1, duo.Y(duo.fn.f(at - 0.01))) if v.la > 0.01 else NOTHING,
+                    boxes(duo.X(at), duo.X(at + h), duo.base1, duo.Y(duo.fn.f(at))) if v.ra > 0.01 else NOTHING)
+        s["lit"].put(both if h > 1e-3 else NOTHING, fill=(BLUE, 0.55 * max(v.la, v.ra) * v.a), stroke=(INK, 3.5, max(v.la, v.ra) * v.a))
         s["rim"].put(boxes(duo.X([at - h, at]), duo.X([at, at + h]), duo.base1, duo.Y([duo.fn.f(at - 0.01), duo.fn.f(at)])) if h > 1e-3 else NOTHING,
                      stroke=(BLUE, 2.6, v.a))
-    return Drawn(draw, [("shapes", "strips"), ("shapes", "rim")], z=2.0, h=0.25)
+    return Drawn(draw, [("shapes", "strips"), ("shapes", "rim"), ("shapes", "lit")], z=2.0, h=0.25, la=0.0, ra=0.0)
 
 
 def guides(duo, h, names):
@@ -786,14 +833,15 @@ def guides(duo, h, names):
         for q, m in zip((1 - v.h, 1.0, 1 + v.h), names):
             x = float(duo.X(q))
             out.append(upright(x, LOW2, TOP1, 0.14))
-            m.move_to([x, MID, 0]).set_opacity(v.a if m is not names[1] else 0.0)      # the 1 is a tick name of the plot
+            m.move_to([x, MID, 0]).set_opacity(v.a * v.nm if m is not names[1] else 0.0)      # the 1 is a tick name of the plot
         s["g"].put(join(*out), stroke=(MUTED, 1.8, 0.8 * v.a))
-    return Drawn(draw, [("shapes", "g")], z=1.0, extra=names, h=h)
+    return Drawn(draw, [("shapes", "g")], z=1.0, extra=names, h=h, nm=1.0)
 
 
 def poles():
     """1/t² above and -1/t below on [-1, 1], both cut off at the edge of their plot; at 0 a dashed line, the graphs never meet.
-    Knobs: up (the upper graph), low (the lower one), ends (its two ends and the arrow between them)."""
+    Knobs: up (the upper graph), low (the lower one), ends (its two ends and the arrow between them), run with runa (two dots that climb
+    along the upper graph towards 0), brk (the break at 0 lights up)."""
     base1, unit1, cap1 = LOW1, 0.33, 8.0
     base2, unit2, cap2 = -1.80, 0.36, 3.85
     X = lambda q: X0 + WIDE * (np.asarray(q, float) + 1) / 2
@@ -816,6 +864,11 @@ def poles():
         fill = [branch(2, cap1, side, base1, unit1, v.up) for side in (-1, 1)] if v.up > 0.02 else []
         s["up"].put(join(*fill), INK, 4.0, v.a, glow=0.5)
         s["low"].put(join(*[branch(1, cap2, side, base2, unit2, v.low) for side in (-1, 1)]) if v.low > 0.02 else NOTHING, INK, 5.0, v.a, glow=0.9)
+        t = mix(1.0, cap1 ** -0.5, v.run)
+        for name, side in (("run1", -1), ("run2", 1)):
+            s[name].put(float(X(side * t)), base1 + unit1 / t ** 2, 0.09, INK, v.runa * v.a, glow=1.2)
+        s["brk"].put(join(strokes([[X(0), base1]], [[X(0), TOP1 + 0.1]]), strokes([[X(0), LOW2]], [[X(0), TOP2]]) if v.lowa > 0.5 else NOTHING), INK, 4.5,
+                     v.brk * v.a, glow=1.4)
         p, q = (float(X(-1)), base2 + unit2), (float(X(1)), base2 - unit2)
         s["end1"].put(*p, 0.09, INK, v.ends * v.a, glow=1.0)
         s["end2"].put(*q, 0.09, INK, v.ends * v.a, glow=1.0)
@@ -825,10 +878,63 @@ def poles():
             m.set_opacity(v.a)
         names[4].set_opacity(v.a * v.lowa)
     layers = [("shapes", "axes"), ("shapes", "axes2"), ("shapes", "zero"), ("glows", "up"), ("glows", "low"), ("shapes", "jump"), ("shapes", "drop"),
-              ("dots", "end1"), ("dots", "end2")]
-    out = Drawn(draw, layers, z=2.6, extra=names, up=0.0, low=0.0, lowa=0.0, ends=0.0)
+              ("dots", "end1"), ("dots", "end2"), ("glows", "brk"), ("dots", "run1"), ("dots", "run2")]
+    out = Drawn(draw, layers, z=2.6, extra=names, up=0.0, low=0.0, lowa=0.0, ends=0.0, run=0.0, runa=0.0, brk=0.0)
     out.X, out.base2, out.unit2 = X, base2, unit2
     return out
+
+
+def card_picture(kind, x, y, move):
+    """The small moving pictures of the takeaway card at (x, y). `move` = (factor, fixed point, shift): where k.move = 1 puts them when the card
+    makes room for the open question. 1: the wall sweeps (k.w); 2: height above, slope below (k.q); 3: the area as a bar (k.bar), which
+    stands between the two ends of the shifted graph (k.up)."""
+    k, about, shift = move[0], np.array(move[1], float), np.array(move[2], float)
+
+    def place(z):
+        def to(p):
+            if not len(p):
+                return p
+            return p + z * (about + k * (p - about) + shift - p)
+        return to
+
+    def one(s, v):
+        T, end = place(v.move), 1.35 * np.pi
+        X, Y = (lambda q: x - 0.75 + 1.5 * np.asarray(q) / end), (lambda q: y + 0.42 * np.cos(q))
+        q = np.linspace(0, end, 70)
+        r = np.linspace(0, max(1e-3, v.w * end), 60)
+        area = lambda h: corners(np.vstack([[X(0), y], np.column_stack([X(r), h]), [X(r[-1]), y], [X(0), y]]))
+        s["plus"].put(T(area(np.maximum(Y(r), y))), fill=(BLUE, 0.45 * v.a))
+        s["minus"].put(T(area(np.minimum(Y(r), y))), fill=(ORANGE, 0.45 * v.a))
+        s["axis"].put(T(strokes([[x - 0.8, y]], [[x + 0.85, y]])), stroke=(MUTED, 2.0, v.a))
+        s["graph"].put(T(corners(np.column_stack([X(q), Y(q)]))), stroke=(INK, 3.4, v.a))
+        s["wall"].put(T(strokes([[X(r[-1]), y]], [[X(r[-1]), Y(r[-1])]])), stroke=(signed(np.cos(r[-1])), 5, v.a))
+
+    def two(s, v):
+        T = place(v.move)
+        low = lambda q: y - 0.75 + 0.62 * np.asarray(q) ** 1.7
+        rise = lambda q: 0.62 * 1.7 * q ** 0.7 / 1.4
+        q = np.linspace(0, 1, 40)
+        m = np.array([x - 0.7 + 1.4 * v.q, float(low(v.q))])
+        d = np.array([1.0, rise(v.q)]) / np.hypot(1.0, rise(v.q)) * 0.46
+        s["axis"].put(T(strokes([[x - 0.7, y + 0.10]], [[x + 0.75, y + 0.10]])), stroke=(MUTED, 2.0, v.a))
+        s["wall"].put(T(strokes([[m[0], y + 0.10]], [[m[0], y + 0.10 + 1.165 * rise(v.q)]])), stroke=(BLUE, 6, v.a))
+        s["graph"].put(T(corners(np.column_stack([x - 0.7 + 1.4 * q, low(q)]))), stroke=(INK, 3.6, v.a))
+        s["tan"].put(T(strokes([m - d], [m + d])), stroke=(BLUE, 5, v.a))
+
+    def three(s, v):
+        T = place(v.move)
+        q = np.linspace(0, 1, 40)
+        curve = lambda c: np.column_stack([x - 0.62 + 1.1 * q, y - 0.55 + c + 0.72 * q ** 1.4])
+        base = y - 0.55 + 0.38 * v.up
+        s["bar"].put(T(boxes(x + 0.52, x + 0.70, base, base + 0.72 * max(v.bar, 1e-3))), fill=(BLUE, 0.75 * v.a), stroke=(BLUE, 2, v.a))
+        s["axis"].put(T(strokes([[x - 0.66, y - 0.55]], [[x + 0.80, y - 0.55]])), stroke=(MUTED, 2.0, v.a))
+        s["low"].put(T(corners(curve(0.0))), stroke=(INK, 3.6, v.a))
+        s["high"].put(T(corners(curve(0.38))), stroke=(INK, 2.0 + 1.6 * v.up, v.a))
+        s["level"].put(T(dashes((x - 0.62, y - 0.17), (x + 0.70, y - 0.17), 0.10)), stroke=(INK, 1.8, v.up * v.a))
+        s["ends"].put(T(discs([x - 0.62, x + 0.48], [y - 0.17, y + 0.55], 0.055)), fill=(INK, v.up * v.a))
+    draw, names, knobs = {1: (one, ("plus", "minus", "axis", "graph", "wall"), dict(w=0.0)), 2: (two, ("axis", "wall", "graph", "tan"), dict(q=0.58)),
+                          3: (three, ("bar", "axis", "level", "low", "high", "ends"), dict(bar=0.0, up=0.0))}[kind]
+    return Drawn(draw, [("shapes", n) for n in names], z=5.0, move=0.0, **knobs)
 
 
 # ---------------------------------------------------------------- the scene base (as in ma_darboux_stage.py)
@@ -838,7 +944,7 @@ class AreaBase(NarratedScene, HouseScene):
 
     def setup(self):
         super().setup()
-        self.temporary = []
+        self.temporary, self.marks = [], []
 
     def new(self, *mobs, z=6):
         """Something that shows and hides by its tracker op; it joins the scene when it is shown for the first time."""
@@ -878,6 +984,10 @@ class AreaBase(NarratedScene, HouseScene):
         if self.temporary:
             self.remove(*self.temporary)
             self.temporary = []
+        for m in self.marks:
+            m.op.set_value(0.0)
+        self.remove(*self.marks)
+        self.marks = []
 
     def play(self, *args, **kw):
         warned = self.__dict__.setdefault("_warned_off_frame", set())
@@ -897,6 +1007,27 @@ class AreaBase(NarratedScene, HouseScene):
     def pulse(self, *mobs, s=1.10):
         """A swell and back of something that stands still."""
         return [m.animate(rate_func=there_and_back).scale(s) for m in mobs]
+
+    def swell(self, *mobs, s=1.12, a=0.0, b=1.0, left=False):
+        """What the voice names swells and goes back; with `left` its left edge stays where it is."""
+        kw = {"about_edge": LEFT} if left else {}
+        return [m.animate(rate_func=squish_rate_func(bump, a, b)).scale(s, **kw) for m in mobs]
+
+    def mark(self, *mobs, a=0.0, b=1.0, down=0.10):
+        """A line runs along under what the voice names, from left to right, and is gone at the end of the play."""
+        out = {}
+        for mob in mobs:
+            x0, x1, y = mob.get_left()[0], mob.get_right()[0], mob.get_bottom()[1] - down
+
+            def draw(s, v, x0=x0, x1=x1, y=y):
+                tail, head = smooth(float(clip01(2.2 * v.u - 1.2))), smooth(float(clip01(2.2 * v.u)))
+                s["l"].put(strokes([[mix(x0, x1, tail), y]], [[mix(x0, x1, head), y]]) if head - tail > 0.004 else NOTHING, INK, 4.5, v.a, glow=1.0)
+            line = Drawn(draw, [("glows", "l")], z=6.5, u=0.0)
+            line.op.set_value(1.0)
+            self.add(line)
+            self.marks.append(line)
+            out[line.k.u] = (1.0, a, b, linear)
+        return out
 
     def ready(self, *mobs):
         """They are in the scene from now on; what they show is up to their knobs."""
