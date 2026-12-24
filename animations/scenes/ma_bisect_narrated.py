@@ -41,7 +41,7 @@ W = {
     "always": ("միշտ",), "same_speed": ("միայն նույն", "արագության դեպքում"), "rests": ("նայած որտեղ", "է հանգստացել"),
     "same_speed_1": ("միայն նույն արագության դեպքում",), "rests_1": ("նայած որտեղ է հանգստացել",),
     "tag": "Ձեր պատասխանը՝ ?",
-    "distance": "հեռավորությունը գյուղից", "both_cont": "երկուսն էլ անընդհատ են", "one_function": "մեկ ֆունկցիա՝", "cont": "անընդհատ է",
+    "distance": "հեռավորությունը գյուղից", "both_cont": "երկուսն էլ անընդհատ են", "one_function": "մեկ ֆունկցիա՝", "sign": "նշանը՝", "cont": "անընդհատ է",
     "here": "այս օրինակում՝",
     # the free graph
     "why": "Ինչո՞ւ", "how": "Ինչպե՞ս գտնել",
@@ -965,7 +965,7 @@ class MaBisectNarrated(BisectBase):
         mark = self.new(left_at(tex("?", 42), COL + 2.75, -0.18))
         self.go(on(head, mark), t=0.5)
         self.until_phrase("ի՞նչ նշան")
-        signs = self.new(left_at(tex(r"8{:}00\ \ ?", 38), COL + 0.1, -1.05), left_at(tex(r"18{:}00\ \ ?", 38), COL + 2.2, -1.05))
+        signs = self.new(col(label(W["sign"], 26), -1.05), left_at(tex(r"8{:}00\ \ ?", 38), COL + 1.35, -1.05), left_at(tex(r"18{:}00\ \ ?", 38), COL + 2.95, -1.05))
         self.go(on(signs), t=0.5)
         self.until_phrase("Դադար տվեք")
         sign = self.stop(W["think"])
