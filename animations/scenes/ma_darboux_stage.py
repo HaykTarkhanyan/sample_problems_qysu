@@ -420,7 +420,9 @@ class Steps(VGroup):
     lo, hi: the exact bounds on the parts (by default from the function); lo0, hi0: other heights from which they come (k.ml and k.mu
     go from 0 to 1), for a new point in an old column. Knobs: low, up, red (strengths), lowg, upg (how many columns have grown, counted
     from the left), fill (strength of the fill of the BLUE and ORANGE columns), seam (borders between the red rectangles; at 0 they
-    are one column), rim (the empty column that waits for them), ghost (what stays behind). u[i]: how far rectangle i has slid.
+    are one column), rim (the empty column that waits for them), ghost (what stays behind), fat (a factor for the widths: when every
+    part of a division is halved, the new rectangles in the column at fat = 2 are exactly the old ones). u[i]: how far rectangle i
+    has slid.
     """
 
     def __init__(self, board, points, lo=None, hi=None, lo0=None, hi0=None, side="left", **start):
@@ -434,7 +436,7 @@ class Steps(VGroup):
         self.n = len(self.p) - 1
         self.op = ValueTracker(0.0)
         self.op.owner = weakref.ref(self)
-        knobs = dict(low=0.0, up=0.0, red=0.0, lowg=self.n, upg=self.n, ml=1.0, mu=1.0, fill=1.0, seam=1.0, rim=0.0, ghost=1.0)
+        knobs = dict(low=0.0, up=0.0, red=0.0, lowg=self.n, upg=self.n, ml=1.0, mu=1.0, fill=1.0, seam=1.0, rim=0.0, ghost=1.0, fat=1.0)
         self.k = SimpleNamespace(**{name: ValueTracker(start.get(name, v)) for name, v in knobs.items()})
         self.u = [ValueTracker(0.0) for _ in range(self.n)]
         self.s = {}
@@ -469,11 +471,11 @@ class Steps(VGroup):
         lo, hi = self.heights()
         u = np.array([t.get_value() for t in self.u])
         left = mix(self.p[:-1], np.array([self.goal(i) for i in range(self.n)]), u)
-        return self.b.x(left), self.b.x(left + np.diff(self.p)), self.b.y(lo), self.b.y(hi)
+        return self.b.x(left), self.b.x(left + np.diff(self.p) * self.k.fat.get_value()), self.b.y(lo), self.b.y(hi)
 
     def column(self, wide=None):
         """The box of the whole column, `wide` units of x wide (default: the longest part)."""
-        w = self.wide if wide is None else wide
+        w = self.wide * self.k.fat.get_value() if wide is None else wide
         x0 = self.p[0] if self.side == "left" else self.p[-1] - w
         low, high = float(self.lo.min()), float(self.hi.max())
         return float(self.b.x(x0)), float(self.b.x(x0 + w)), float(self.b.y(low)), float(self.b.y(high))
@@ -613,7 +615,7 @@ class Scale(VGroup):
             self.s[name] = kind()
             self.s[name].set_z_index(5 + 0.02 * i)
             self.add(self.s[name])
-        self.ends = [tex(t, 28, MUTED).move_to([SCALE_X - 0.27, self.y(v), 0]) for t, v in (("0", 0), ("1", 1))]
+        self.ends = [tex(t, 28, MUTED).move_to([SCALE_X - 0.36, self.y(v), 0]) for t, v in (("0", 0), ("1", 1))]
         self.names = {k: tex(t, 34, c) for k, t, c in (("s", "s=", BLUE), ("S", "S=", ORANGE), ("s_1", "s_1", BLUE), ("S_2", "S_2", ORANGE),
                                                       ("L", "L", BLUE), ("U", "U", ORANGE), ("sig", r"\sigma", INK))}
         self.names["one"] = tex(r"\int_a^b\! f(x)\,dx", 28, INK)
@@ -846,9 +848,9 @@ def spike_columns(board, n, at=0.5):
     def draw(s, v):
         x0, x1 = board.x([u for u, _ in touch]), board.x([w for _, w in touch])
         s["bars"].put(strokes(np.column_stack([x0, np.full(len(x0), Y0)]), np.column_stack([x1, np.full(len(x0), Y0)])), ORANGE, 7.0, v.lit * v.a, glow=0.8)
-        top = mix(Y0, board.y(1), v.g)
-        s["red"].put(boxes(x0, x1, Y0, top), fill=(RED, 0.52 * v.red * v.a))
-        s["rim"].put(boxes(x0, x1, Y0, top) if v.g > 0.01 else NOTHING, stroke=(ORANGE, 2.8, v.a * float(clip01(v.g * 4))))
+        top, line, fill = mix(Y0, board.y(1), v.g), 2.8 if n < 50 else 1.0, 0.52 if n < 50 else 0.9
+        s["red"].put(boxes(x0, x1, Y0, top), fill=(RED, fill * v.red * v.a))
+        s["rim"].put(boxes(x0, x1, Y0, top) if v.g > 0.01 else NOTHING, stroke=(ORANGE, line, v.a * float(clip01(v.g * 4))))
     out = Drawn(draw, [("shapes", "red"), ("shapes", "rim"), ("glows", "bars")], z=2.0, lit=0.0, g=0.0, red=1.0)
     out.count, out.sum = len(touch), sum(w - u for u, w in touch)
     return out

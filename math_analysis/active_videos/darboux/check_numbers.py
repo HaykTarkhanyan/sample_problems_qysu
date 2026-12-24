@@ -99,7 +99,7 @@ def clear_way(f, p):
 def sums():
     p4, p8 = equal(4), equal(8)
     lo4, up4, lo8, up8 = lower(square, p4), upper(square, p4), lower(square, p8), upper(square, p8)
-    show("hook", "y = x²")
+    show("hook", "f(x) = x²")
     check("lower", "the bounds of x² on every part are at its ends", ends_are_bounds(square, p4) and ends_are_bounds(square, p8))
     for k, item in enumerate(("0", "1/16", "4/16", "9/16")):
         show("lower", item, square(p4[k]) == F(item))
