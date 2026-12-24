@@ -505,8 +505,10 @@ class Stack:
         self.p, self.n, self.kind = place, n, kind
         self.down, self.up, self.sink, self.red = (Track(board.scene, v) for v in ((1.0, 1.0, 0.0, 0.0) if done else (0.0,) * 4))
         self.lit = Track(board.scene, 0.0)                           # the smallest sections shine
+        self.under = board.add(lambda a, _: self._outer(a, True), SHEET)      # the lowest outer cylinder once it is the difference
         self.inner = board.add(self._inner, SECTION)
-        self.outer = board.add(self._outer, BODY)
+        self.outer = board.add(lambda a, _: self._outer(a, False), BODY)
+        self.under.op = self.outer.op
 
     def _style(self):
         return (2.6, 0.95) if self.n < 8 else (1.6, 0.6) if self.n < 20 else (0.9, 0.32)
@@ -514,33 +516,42 @@ class Stack:
     def _inner(self, a, _):
         n, g, (w, line) = self.n, self.down() * (self.n - 1), self._style()
         out = []
-        if self.kind == "ring":
-            out.append(polygon(self.p.slab(1, 0, 1), BLUE, 0.20 * a))
+        side, top = mix(BG, BLUE, 0.52), mix(BG, BLUE, 0.74 + 0.22 * self.lit())
+        if self.kind == "ring":                                      # a solid wall; through the opening one sees the steps of the hollow
+            mouth, m = self.p.ell(1, 1), self.p.at(0, 0, 1)
+            out += [polygon(self.p.slab(1, 0, 1), side, 0.95 * a), polygon(mouth, mix(BG, BLUE, 0.26), a)]
+            size = np.array([self.p.u(), self.p.u() * self.p.board.c()])
             for i in range(n):
-                out.append(stroke(self.p.ell((i + 1) / n, (i + 1) / n), BLUE, w, line * a))
-            return out
+                e = self.p.ell((i + 1) / n, (i + 1) / n, n=121)
+                inside = np.flatnonzero((((e - m) / size) ** 2).sum(axis=1) < 1.0)
+                if len(inside) > 2:                                  # one piece: the far part of the circle
+                    out.append(stroke(e[inside[0]:inside[-1] + 1], BLUE, 1.1, 0.55 * a))
+            cone_ = hull(np.concatenate([mouth, [self.p.at()]]))
+            return [*out, stroke(mouth, BLUE, 2.4, a), stroke(self.p.slab(1, 0, 1), BLUE, 2.4, a, closed=True), stroke(cone_, BLUE, 1.6, 0.45 * a, closed=True)]
         for i in range(n - 1):                                       # the smallest section of the top layer is a point
             z, r, k = (i + 1) / n, r_ball((i + 1) / n), float(np.clip(g - i, 0, 1))
             if k > 0.002:
-                out += [polygon(self.p.slab(r, z - k / n, z), BLUE, 0.40 * a), stroke(self.p.slab(r, z - k / n, z), BLUE, w, line * a, closed=True)]
+                out += [polygon(self.p.slab(r, z - k / n, z), side, 0.95 * a), stroke(self.p.slab(r, z - k / n, z), BLUE, w, line * a, closed=True)]
             if k > 0.002 or self.lit() > 0.01:
                 e = self.p.ell(r, z)
-                out += [polygon(e, BLUE, (0.30 + 0.25 * self.lit()) * a), stroke(e, BLUE, w, line * a)]
+                out += [polygon(e, top, 0.95 * a), stroke(e, BLUE, w, line * a)]
         return out
 
-    def _outer(self, a, _):
+    def _outer(self, a, under):
         n, k, (w, line) = self.n, self.up(), self._style()
         out = []
         if k < 0.004:
             return out
         if self.kind == "ring":
-            return [stroke(self.p.ell(i / n, (i + 1) / n), ORANGE, w, line * a) for i in range(1, n)] + [stroke(self.p.slab(1, 0, 1), ORANGE, 2.4, 0.9 * a, closed=True)]
+            return out
         for i in range(n):
+            if (i == 0 and self.red() > 0) != under or (i > 0 and n > 20):
+                continue
             z, r = (i - self.sink()) / n, r_ball(i / n)
             red = self.red() if i == 0 else 0.0
             color, (w1, l1) = mix(ORANGE, RED, red) if red > 0 else ORANGE, (2.6, 1.0) if i == 0 and red > 0 else (w, line)
             slab = self.p.slab(r, z, z + k / n)
-            out += [polygon(slab, color, (0.10 + 0.40 * red) * a), stroke(slab, color, w1, l1 * a, closed=True), stroke(self.p.ell(r, z + k / n), color, w1, l1 * a)]
+            out += [polygon(slab, color, 0.55 * red * a), stroke(slab, color, w1, l1 * a, closed=True), stroke(self.p.ell(r, z + k / n), color, w1, l1 * a)]
         return out
 
 
@@ -647,7 +658,7 @@ class Crossed:
     """Two cylinders of radius 1 along the horizontal axes u and v, seen from (phi, theta), parallel projection. Items: one, two (the cylinders),
     sheet, strip1, strip2, square, common (the common body with its two edges), ball, disc. Tracks: x (signed height of the plane), long1,
     long2 (how far the cylinders reach from the crossing point)."""
-    LONG = 1.75
+    LONG, REACH = 1.75, 1.04                                         # half a cylinder; the sheet is a little larger
 
     def __init__(self, board, x, y, unit, phi=68, theta=-62):
         self.x0, self.u = np.array([x, y], float), unit
@@ -692,7 +703,7 @@ class Crossed:
         return self.on([(-u, -v, z), (u, -v, z), (u, v, z), (-u, v, z)])
 
     def _sheet(self, a, _):
-        L = 1.12 * self.LONG
+        L = self.REACH * self.LONG
         q = self._plate(L, L, self.x())
         return [polygon(q, MUTED, 0.17 * a), stroke(q, MUTED, 2.0, 0.7 * a, closed=True)]
 

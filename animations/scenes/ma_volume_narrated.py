@@ -20,13 +20,13 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from manim import (  # noqa: E402
-    DOWN, LEFT, RIGHT, UP, Create, FadeIn, FadeOut, Line, RoundedRectangle, VGroup, VMobject, config, there_and_back,
+    DOWN, LEFT, RIGHT, UP, Create, FadeIn, FadeOut, Line, MathTex, RoundedRectangle, VGroup, VMobject, config, there_and_back,
 )
 
 from _discrete import pause_icon  # noqa: E402
 from ma_volume_stage import (  # noqa: E402
     BG, BLUE, BODY, BOWL, C0, CUP, INK, LINES, MUTED, ORANGE, RED, TOP, Area, Board, Cone, Crossed, Cylinder, Film, Flat, HalfBall, Layers, Place,
-    Sheet, Stack, Sweep, Track, Vase, area, bowl_depth, cup_level, drilled, fit, hull, label, polygon, r_ball, smooth, stream, stroke, tex,
+    Sheet, Stack, Sweep, Track, Vase, area, bowl_depth, cup_level, drilled, fit, glowing, hull, label, polygon, r_ball, smooth, stream, stroke, tex,
 )
 
 # ---------------------------------------------------------------- the words on the screen (PLAN.md, "Words on screen")
@@ -44,7 +44,7 @@ W = {
     "same": "նույն s-ը և նույն S-ը",
     "cone_v": "Որքա՞ն է կոնի ծավալը", "cups": "{} բաժակ",
     "slip": "Ո՞ր քայլն է սխալ, և ինչո՞ւ",
-    "steps": (("Եռանկյունն ուղղանկյան կեսն է",), ("Պտտելիս ուղղանկյունից ստացվում", "է գլան, եռանկյունից՝ կոն"), ("Կեսը մնում է կես, ուրեմն", "կոնը գլանի կեսն է")),
+    "steps": (("Եռանկյունն ուղղանկյան", "կեսն է"), ("Պտտելիս ստացվում են", "գլանը և կոնը"), ("Կեսը մնում է կես, ուրեմն", "կոնը գլանի կեսն է")),
     "by_integral": "Ինտեգրալով՝", "near": "մոտ կեսը", "far": "հեռու կեսը", "areas": "մակերեսները՝", "volumes": "ծավալները՝",
     "f_ok": "f-ն անընդհատ է և բացասական չէ",
     "your_turn": "Ձեր հերթն է", "common": ("ընդհանուր մասը՝", "երկու գլանի էլ ներսում"), "figure": "Ի՞նչ պատկեր է հատույթը", "square": "քառակուսի",
@@ -61,8 +61,8 @@ CARD_P, CARD_SAME, CARD_F = "P-ն անընդհատ է [a, b] հատվածում"
 PAUSES = dict(guess_ask=6, compare_ask=8, gap_ask=7, cone_ask=7, slip_ask=7, task_ask=7, square_ask=8)      # seconds of the ring
 
 # ---------------------------------------------------------------- places
-X1, X2, Y0, U = -4.75, -0.85, -1.0, 1.7                                  # the two places on the table and their unit
-AXIS = -2.8                                                              # the scale of heights between them
+X1, X2, Y0, U = -4.85, -0.75, -0.75, 1.7                                  # the two places on the table and their unit
+AXIS = -2.72                                                              # the scale of heights between them
 PX, PW = 1.45, 5.35                                                      # the right column: its left edge, its width
 FX, FY1, FY2, FU = 2.55, 1.75, -0.45, 0.95                               # the two flat figures
 NX = 3.85                                                                # what stands beside them
@@ -115,7 +115,7 @@ def ell(r, z=0.0, u=1.0, a0=0.0, a1=360.0, c=C0):
     return u * np.column_stack([r * np.cos(t), c * r * np.sin(t) + np.sqrt(1 - c * c) * z])
 
 
-def icon(kind, u=0.42, blue=0.0):
+def icon(kind, u=0.42, blue=0.0, half=False):
     """A small still picture of a body, its middle at the origin."""
     if kind == "ball":
         t = np.radians(np.linspace(0, 180, 40))
@@ -124,6 +124,11 @@ def icon(kind, u=0.42, blue=0.0):
         q = [shape(np.concatenate([ell(1, 1, u, 0, 180), ell(1, 0, u, 180, 360)]), fill=0.14), shape(ell(1, 1, u), width=2.0)]
     elif kind == "cone":
         q = [shape(hull(np.concatenate([ell(1, 1, u), [[0, 0]]])), fill=0.14), shape(ell(1, 1, u), width=2.0)]
+        if half:                                                         # cut along the axis: half of the volume
+            e = ell(1, 1, u, 90, 270)
+            q[0].set_fill(INK, opacity=0.0)
+            q.append(shape(np.concatenate([e, [[0, 0]]]), width=0, fill=blue, fill_color=BLUE))
+            return VGroup(*q).move_to([0, 0, 0])
     elif kind == "sphere":
         q = [shape(u * ell(1, 0, 1, c=1.0), fill=0.14), shape(ell(1, 0, u), width=1.4)]
     elif kind == "crossed":
@@ -196,32 +201,45 @@ class MaVolumeNarrated(Film):
     def num(self, s, place, shift=(0, 0), size=34, color=INK):
         return self.b.tag(tex(s, size, color), place, shift)
 
+    def asked(self, lead, answer, size, x, y, color=INK):
+        """(lead, a question mark, the answer): the answer stands exactly where the formula has it."""
+        full = MathTex(lead, answer, font_size=size, color=INK)
+        put(full, x, y)
+        full[1].set_color(color)
+        q = tex("?", size)
+        q.move_to([full[1].get_left()[0] + q.width / 2 + 0.04, full[0].get_y(), 0])
+        return full[0], q, full[1]
+
     # ================================================================ how many cups
 
     def b_hook(self):
         self.beat("hook")
         b = self.b
         self.head = VGroup(label(TITLE, 36).move_to([0, 3.45, 0]), label(TITLE_2, 24, MUTED).move_to([0, 2.92, 0]))
-        self.pb, self.pc = Place(b, X1 + 0.15, -0.05, U), Place(b, X2, -1.75, U)      # the middle of the rim of the bowl, the tip of the cup
+        self.pb, self.pc = Place(b, -2.35, 0.1, 1.9), Place(b, 2.35, -1.8, 1.9)      # the middle of the rim of the bowl, the tip of the cup
         self.bowl, self.cup = HalfBall(b, self.pb), Cone(b, self.pc)
-        self.ground = b.seg([-6.9, -1.76, 0], [1.05, -1.76, 0], MUTED, 2.0, band=0, alpha=0.6)
-        self.play(FadeIn(self.head), self.ground.show(), self.bowl.vessel.show(), run_time=0.9)
+        self.wide = Track(self, 4.9)
+        self.mid = Track(self, 0.0)
+        level = lambda: self.pb.y() - self.pb.u()
+        self.ground = b.seg(lambda: np.array([self.mid() - self.wide(), level()]), lambda: np.array([self.mid() + self.wide(), level()]), MUTED, 2.0, band=0, alpha=0.6)
+        self.ground.now(), self.bowl.vessel.now()
+        self.play(FadeIn(self.head), run_time=0.8)
         self.until_phrase("կոնաձև բաժակ")
         self.play(self.cup.vessel.show(), run_time=0.8)
         self.until_phrase("Դրանց բերանները")
         b.flash(lambda: self.pb.ell(1), INK, 5), b.flash(lambda: self.pc.ell(1, 1), INK, 5)
-        up = 0.78
+        up = 0.86
         rims = [b.measure(lambda p=p, z=z: p.at(-1, 0, z) + [0, up], lambda p=p, z=z: p.at(1, 0, z) + [0, up]) for p, z in ((self.pb, 0), (self.pc, 1))]
         self.play(*[r.grow() for r in rims], run_time=1.0)
         self.until_phrase("խորությունն")
-        deep = [b.measure(lambda: self.pb.at(1.13, 0, 0), lambda: np.array([self.pb.at(1.13)[0], self.pb.y() - U])),
-                b.measure(lambda: np.array([self.pc.at(1.13)[0], self.pc.y() + U]), lambda: self.pc.at(1.13))]
+        deep = [b.measure(lambda: self.pb.at(1.13, 0, 0), lambda: np.array([self.pb.at(1.13)[0], self.pb.y() - self.pb.u()])),
+                b.measure(lambda: self.pc.at(1.13, 0, 1), lambda: self.pc.at(1.13))]
         self.play(*[d.grow() for d in deep], run_time=0.9)
         self.until_phrase("Բաժակը լցնում ենք")
         self.cup.v.go(CUP, 1.5)
         self.play(self.cup.water.show(), *[i.hide() for i in (*rims, *deep)], FadeOut(self.head), run_time=0.6)
         self.until_phrase("դատարկում թասի մեջ")
-        self.pc.go(1.5, x=self.pb.x(), y=0.62)
+        self.pc.go(1.5, x=self.pb.x(), y=0.86)
         self.wait(1.3)
         self.until_phrase("Քանի՞ բաժակ")
         self.q = b.tag(tex("?", 80), lambda: self.pb.at(0, 0, -0.52))
@@ -230,19 +248,21 @@ class MaVolumeNarrated(Film):
 
     def b_guess_ask(self):
         self.beat("guess_ask")
+        self.pb.go(1.0, x=X1 + 0.15, y=-0.05, u=U)                       # aside, to make room for the card
+        self.pc.go(1.0, x=X1 + 0.15, y=0.62, u=U)
+        self.wide.go(3.9, 1.0), self.mid.go(-2.85, 1.0)
         x0, x1 = PX - 0.25, PX + PW + 0.1
-        frame = box(x1 - x0, 5.25).move_to([(x0 + x1) / 2, 0.12, 0])
+        frame = box(x1 - x0, 4.45).move_to([(x0 + x1) / 2, 0.65, 0])      # the place of the pause sign stays free
         self.allow_overlap(frame)
-        head = put(label(W["how_many"], 30), PX, 2.3)
+        head = put(label(W["how_many"], 30), PX, 2.4)
         self.options = []
         for i, (name, n) in enumerate(zip(CUPS, (1.5, 2, 3))):
-            y = 1.35 - 0.95 * i
+            y = 1.5 - 0.88 * i
             text = label(f"{LETTERS[i]}  {name}", 28)
             put(text, PX, y, 2.6)
             cups = VGroup(*[icon("cone", 0.3, 0.45) for _ in range(int(n))])
             if n != int(n):                                              # half a cup: cut along the axis, that is half of the volume
-                half = shape(0.3 * np.array([[-1, 0.95], [0, 0.95 - C0], [0, 0]]), fill=0.45, fill_color=BLUE, width=2.4)
-                cups.add(half)
+                cups.add(icon("cone", 0.3, 0.45, half=True))
             cups.arrange(RIGHT, buff=0.14).move_to([PX + 2.55 + cups.width / 2, y, 0])
             self.options.append(VGroup(text, cups))
         self.until_phrase("Առաջին տարբերակ")
@@ -252,7 +272,7 @@ class MaVolumeNarrated(Film):
         self.until_phrase("Երրորդ՝ երեք")
         self.play(FadeIn(self.options[2], shift=UP * 0.08), run_time=0.5)
         self.until_phrase("նկատեք, թե ինչ եք համեմատում")
-        what = put(label(W["compare_what"], 27), PX, -1.35)
+        what = put(label(W["compare_what"], 27), PX, -1.08)
         self.b.flash(lambda: self.bowl.shape()[0], INK, 5, 1.6), self.b.flash(lambda: self.cup.outline(1.0)[0], INK, 5, 1.6)
         self.play(FadeIn(what), run_time=0.6)
         self.until_phrase("Դադար տվեք")
@@ -277,7 +297,7 @@ class MaVolumeNarrated(Film):
         top = lambda: self.pb.at(0, 0, bowl_depth(bowl.v()) - 1)
         s1 = self.pour(cup, 0.0, bowl, 2.0, top)
         self.wait(2.05)
-        half = b.tag(label(W["half"], 24), lambda: self.pb.at(1.0, 0, -0.5) + [0.72, 0.0])
+        half = b.tag(label(W["half"], 24), lambda: self.pb.at(1.0, 0, -0.62) + [0.95, 0.0])
         self.play(half.show(), s1.hide(), run_time=0.4)
         self.until_phrase("երկրորդից հետո")
         cup.v = Track(self, 0.0)
@@ -296,12 +316,12 @@ class MaVolumeNarrated(Film):
         self.until_phrase("կիսաշրջանի մակերեսը")
         fills = [b.add(lambda a, _: [polygon(bowl.shape()[0], INK, 0.20 * a)], BODY), b.add(lambda a, _: [polygon(cup.outline(1.0)[0], INK, 0.20 * a)], BODY)]
         a1, a2 = b.tag(tex(r"\frac{\pi}{2}", 48), lambda: self.pb.at(0, 0, -0.45)), b.tag(tex("1", 48), lambda: self.pc.at(0, 0, 0.66))
-        ratio = tex(r"\frac{\pi}{2}:1\approx 1{,}57", 40).move_to([(X1 + X2) / 2 + 0.1, 1.35, 0])
+        ratio = tex(r"\frac{\pi}{2}:1\approx 1{,}57", 40).move_to([(X1 + X2) / 2 + 0.1, 1.2, 0])
         self.play(*[f.show() for f in fills], a1.show(), a2.show(), run_time=0.7)
-        near = tex(r"\approx 1{,}57", 36).next_to(self.options[0], RIGHT, buff=0.3)
+        near = tex(r"\approx 1{,}57", 34).next_to(self.options[0], RIGHT, buff=0.17)
         self.play(FadeIn(ratio, shift=UP * 0.08), FadeIn(near), run_time=0.7)
         self.until_phrase("Դրան դեռ կվերադառնանք")
-        q = tex("?", 44).next_to(near, RIGHT, buff=0.12)
+        q = tex("?", 40).next_to(near, RIGHT, buff=0.08)
         self.play(FadeIn(q, scale=1.4), run_time=0.5)
         self.finish_beat()
         self.wait(1.0)
@@ -313,18 +333,19 @@ class MaVolumeNarrated(Film):
     def table(self):
         """The two places on the table, the scale of heights and the plane."""
         b = self.b
-        self.p1, self.p2 = Place(b, X1, Y0, U), Place(b, X2, Y0, U)
+        self.p1, self.p2 = Place(b, -2.6, -1.1, 2.2), Place(b, X2, Y0, U)
         self.z = Track(self, 0.45)
-        self.plate = Sheet(b, self.p1, lambda: 0.0, -6.75, 1.12)         # the table itself
-        self.sheet = Sheet(b, self.p1, lambda: self.z(), -6.75, -6.75)
-        ax = lambda z: np.array([AXIS, self.p1.at(0, 0, z)[1]])
+        self.plate = Sheet(b, self.p1, lambda: 0.0, -5.15, -0.15)        # the table itself
+        self.sheet = Sheet(b, self.p1, lambda: self.z(), -5.15, -5.15)
+        self.axx = Track(self, 0.08)
+        ax = lambda z: np.array([self.axx(), self.p1.at(0, 0, z)[1]])
         self.scale = b.seg(lambda: ax(0), lambda: ax(1.16), MUTED, 2.4)
         self.ticks = b.add(lambda a, _: [stroke(np.array([ax(k / 10) - [w, 0], ax(k / 10) + [w, 0]]), MUTED, 2.0, 0.9 * a)
                                          for k in range(11) for w in ((0.09,) if k in (0, 10) else (0.05,))], LINES)
         self.one = self.num("1", lambda: ax(1), (-0.2, 0.06), 30, MUTED)
         self.zero = self.num("0", lambda: ax(0), (0.0, -0.24), 30, MUTED)
         self.up = b.measure(lambda: ax(0), lambda: ax(self.z()), INK, 3.4)
-        self.x_name = self.num("x", lambda: ax(self.z() / 2), (-0.2, 0.0), 36)
+        self.x_name = self.num("x", lambda: ax(self.z() / 2), (-0.24, 0.0), 36)
         self.ax = ax
 
     def b_cut(self):
@@ -338,7 +359,7 @@ class MaVolumeNarrated(Film):
         self.play(self.bowl.solid.show(), self.bowl.water.hide(), self.bowl.vessel.hide(), run_time=0.8)
         self.until_phrase("Շրջենք այն")
         self.bowl.turn.go(1.0, 1.6)
-        self.pb.go(1.6, x=X1, y=Y0)
+        self.pb.go(1.6, x=-2.6, y=-1.1, u=2.2)
         self.play(self.plate.item.to(0.55), run_time=1.0)
         self.until_phrase("շառավիղը վերցնենք մեկ")
         rad = b.seg(lambda: self.p1.at(), lambda: self.p1.at(1), INK, 4.0)
@@ -346,7 +367,7 @@ class MaVolumeNarrated(Film):
         self.play(rad.grow(), one.show(), self.scale.grow(), self.ticks.show(), self.one.show(), self.zero.show(), run_time=0.9)
         self.until_phrase("Սեղանին զուգահեռ հարթությունն")
         self.sheet.item.now()
-        self.sheet.right.go(-2.95, 1.2)
+        self.sheet.right.go(-0.15, 1.2)
         self.play(rad.hide(), one.hide(), run_time=0.5)
         self.until_phrase("սեղանից իքս բարձրության վրա")
         self.play(self.up.grow(), self.x_name.show(), run_time=0.8)
@@ -363,6 +384,12 @@ class MaVolumeNarrated(Film):
     def b_ring(self):
         self.beat("ring")
         b = self.b
+        for p in (self.p1, self.pb):                                     # room for a second body
+            p.go(1.1, x=X1, y=Y0, u=U)
+        self.axx.go(AXIS, 1.1)
+        for s, right in ((self.plate, 1.12), (self.sheet, AXIS - 0.3)):
+            s.left.go(-6.6, 1.1), s.right.go(right, 1.1)
+        self.wait(0.9)
         self.until_phrase("նույն հիմքով և նույն բարձրությամբ գլան")
         self.cyl = Cylinder(b, self.p2)
         self.play(self.cyl.solid.show(), run_time=0.8)
@@ -399,7 +426,7 @@ class MaVolumeNarrated(Film):
         b, p = self.b, self.p1
         self.until_phrase("զրո ամբողջ վեց տասնորդական")
         self.z.go(0.6, 1.0)
-        at06 = self.six = self.num(r"0{,}6", lambda: self.ax(self.z() / 2), (-0.32, 0.0), 32)
+        at06 = self.six = self.num(r"0{,}6", lambda: self.ax(self.z()), (-0.36, 0.0), 30)
         self.play(self.x_name.hide(), at06.show(), FadeOut(self.section_word), run_time=0.8)
         self.until_phrase("Շրջանի շառավիղն")
         t = lambda: np.array([p.at(), p.at(0, 0, self.z()), p.at(r_ball(self.z()), 0, self.z())])
@@ -419,7 +446,7 @@ class MaVolumeNarrated(Film):
         ask = put(label(W["compare"], 28), PX, 3.2)
         self.play(FadeIn(ask, shift=UP * 0.08), run_time=0.6)
         self.until_phrase("Դադար տվեք")
-        self.leave(ask)
+        self.ask_ = ask
         self.radii = [tri, r1, r2, r3, *n1, r1n, *n2]
         self.pause("compare_ask", COMPUTE)
 
@@ -427,7 +454,7 @@ class MaVolumeNarrated(Film):
         self.beat("compare_answer")
         self.until_phrase("Հավասար են")
         big = [put(tex(r"=0{,}64\,\pi", 46, BLUE), NX, y) for y in (FY1 - 0.62, FY2 - 0.62)]
-        self.play(*self.rows(*big), run_time=0.6)
+        self.play(*self.rows(*big), FadeOut(self.ask_), run_time=0.6)
         self.until_phrase("Պյութագորասի թեորեմով")
         d1, d2 = put(tex(r"\pi r^2", 38), NX, FY1 + 0.62), put(tex(r"=\pi(1-0{,}6^2)", 38), NX, FY1 + 0.02)
         self.play(*self.rows(d1), run_time=0.5)
@@ -514,8 +541,9 @@ class MaVolumeNarrated(Film):
         self.play(self.f1.inside.hide(), run_time=0.4)
         self.wait(1.6)
         self.until_phrase("հավասար հաստությամբ չորս շերտի")
-        self.pb.go(1.2, x=-4.3, y=-0.95, u=2.25)
-        self.p1.go(1.2, x=-4.3, y=-0.95, u=2.25)
+        self.pb.go(1.2, x=-4.35, y=-0.95, u=2.25)
+        self.p1.go(1.2, x=-4.35, y=-0.95, u=2.25)
+        self.plate.right.go(-1.95, 1.2)
         away = (thin, self.f2.inside, self.cyl.solid, self.cyl.hollow, self.sheet.item, self.scale, self.ticks, self.up, self.one, self.zero, self.x_name)
         self.play(*[i.hide() for i in away], run_time=0.7)
         cuts = Layers(b, self.p1, 4)
@@ -555,22 +583,22 @@ class MaVolumeNarrated(Film):
         self.beat("gap_ask")
         b = self.b
         self.until_phrase("Գրված են")
-        xo, xi = -1.12, 0.22
+        xo, xi = -1.27, 0.12
         top = self.layer_y(3)
-        head = label(W["bases"], 24).move_to([(xo + xi) / 2, top + 1.13, 0])
+        head = label(W["bases"], 23).move_to([(xo + xi) / 2 - 0.05, top + 1.08, 0])
         h1, h2 = label(W["out"], 23, ORANGE).move_to([xo, top + 0.66, 0]), label(W["in"], 23, BLUE).move_to([xi, top + 0.66, 0])
-        outer, inner = (r"\pi", r"\tfrac{15}{16}\pi", r"\tfrac{12}{16}\pi", r"\tfrac{7}{16}\pi"), (r"\tfrac{15}{16}\pi", r"\tfrac{12}{16}\pi", r"\tfrac{7}{16}\pi", "0")
-        self.co = [tex(s, 40, ORANGE).move_to([xo, self.layer_y(i), 0]) for i, s in enumerate(outer)]
-        self.ci = [tex(s, 40, BLUE).move_to([xi, self.layer_y(i), 0]) for i, s in enumerate(inner)]
-        rules = [b.seg([-1.7, self.p1.at(0, 0, k / 4)[1], 0], [0.8, self.p1.at(0, 0, k / 4)[1], 0], MUTED, 1.3, alpha=0.5) for k in range(5)]
+        outer, inner = (r"\pi", r"15\pi/16", r"12\pi/16", r"7\pi/16"), (r"15\pi/16", r"12\pi/16", r"7\pi/16", "0")
+        self.co = [tex(s, 36, ORANGE).move_to([xo, self.layer_y(i), 0]) for i, s in enumerate(outer)]
+        self.ci = [tex(s, 36, BLUE).move_to([xi, self.layer_y(i), 0]) for i, s in enumerate(inner)]
+        rules = [b.seg([-1.85, self.p1.at(0, 0, k / 4)[1], 0], [0.7, self.p1.at(0, 0, k / 4)[1], 0], MUTED, 1.3, alpha=0.5) for k in range(5)]
         self.play(FadeIn(head), FadeIn(h1), FadeIn(h2), *[r.show() for r in rules], run_time=0.6)
         self.play(*[FadeIn(m) for m in self.co], run_time=0.6)
         self.play(*[FadeIn(m) for m in self.ci], run_time=0.6)
         self.until_phrase("յուրաքանչյուրի բարձրությունը")
-        x = -6.3
+        x = -6.4
         hi, lo = (lambda: np.array([x, self.p1.at(0, 0, 1)[1]])), (lambda: np.array([x, self.p1.at(0, 0, 0.75)[1]]))
         arrow = b.measure(hi, lo, INK, 3.0, 0.13)
-        h = self.num(r"h=\tfrac14", lambda: hi(), (0.0, 0.34), 36)
+        h = self.num("h=1/4", lambda: hi(), (0.0, 0.32), 34)
         self.play(arrow.show(), h.show(), run_time=0.7)
         self.until_phrase("Որքանո՞վ")
         self.diff = VGroup(tex("S-s=", 52), tex("?", 52)).arrange(RIGHT, buff=0.2)
@@ -612,9 +640,9 @@ class MaVolumeNarrated(Film):
         self.until_phrase("Ավելորդ է միայն")
         st.red.go(1.0, 0.7)
         low = self.co[0]
-        red = tex(r"\pi", 40, RED).move_to(low)
-        part = tex(r"\pi\cdot\tfrac14", 44, RED)
-        part.move_to([low.get_center()[0] + 1.35, low.get_center()[1], 0])
+        red = tex(r"\pi", 36, RED).move_to(low)
+        part = tex(r"\pi\cdot 1/4", 38, RED)
+        part.move_to([0.12, low.get_center()[1], 0])
         self.play(FadeOut(low), FadeIn(red), run_time=0.6)
         self.play(FadeIn(part, shift=LEFT * 0.1), run_time=0.6)
         self.until_phrase("Էն շերտի դեպքում")
@@ -645,32 +673,37 @@ class MaVolumeNarrated(Film):
         self.until_phrase("Նույնը ճիշտ է")
         p1 = VGroup(tex("P(x)", 38), label(W["area_of"], 24)).arrange(RIGHT, buff=0.22)
         p2 = label(W["continuous"], 24)
-        put(p1, PX, 3.25), put(p2, p1[1].get_left()[0], 2.82)
-        e = put(tex(r"S-s\le(b-a)\,\max_i\,(M_i-m_i)\to 0", 36), PX, 2.1)
+        put(p1, PX, 3.35), put(p2, PX, 2.93)
+        e = put(tex(r"S-s\le(b-a)\,\max_i\,(M_i-m_i)\to 0", 36), PX, 2.3)
         self.play(FadeOut(text), FadeIn(p1), FadeIn(p2), run_time=0.6)
-        self.play(FadeIn(e, shift=UP * 0.08), run_time=0.7)
+        run = Track(self, 0.04)
+        run.go(0.86, 3.0, 0.2), run.go(0.3, 2.6, 3.3)
+        probe = b.add(lambda a, _: [polygon(self.p1.ell(r_ball(run()), run()), BLUE, 0.75 * a), *glowing(self.p1.ell(r_ball(run()), run()), INK, 3.0, a, 0.7)], LINES)
+        name = self.num("P(x)", lambda: self.p1.at(r_ball(run()), 0, run()), (0.58, 0.05), 38)
+        self.play(FadeIn(e, shift=UP * 0.08), probe.show(), name.show(), run_time=0.7)
         self.until_phrase("ստորին և վերին գումարներն են")
         f = VGroup(tex(r"s=\sum m_i\,\Delta x_i", 38, BLUE), tex(r"S=\sum M_i\,\Delta x_i", 38, ORANGE)).arrange(RIGHT, buff=0.45)
-        put(f, PX, 1.3)
+        put(f, PX, 1.55)
         self.play(FadeIn(f, shift=UP * 0.08), run_time=0.7)
         self.until_phrase("ծավալը դրա ինտեգրալն է")
-        c1 = put(tex(r"s\le V_*\le V^*\le S", 38), PX, 0.5)
-        c2 = put(tex(r"s\le\int_a^b P(x)\,dx\le S", 38), PX, -0.3)
-        self.play(FadeIn(c1), FadeIn(c2), run_time=0.7)
-        main = put(tex(r"V=\int_a^b P(x)\,dx", 48), PX + 0.2, -1.4)
+        c1 = put(tex(r"s\le V_*\le V^*\le S", 38), PX, 0.85)
+        c2 = put(tex(r"s\le\int_a^b P(x)\,dx\le S", 38), PX, 0.08)
+        self.play(FadeIn(c1), FadeIn(c2), probe.hide(), name.hide(), run_time=0.7)
+        main = put(tex(r"V=\int_a^b P(x)\,dx", 46), PX + 0.2, -1.3)
         ring = framed(main, 0.16)
         self.allow_overlap(ring)
-        nest = put(words(W["nested"], SMALL, MUTED, 0.08), PX, -2.42)
+        nest = put(words(W["nested"], SMALL, MUTED, 0.08), PX, -2.6)
         self.play(FadeIn(main, scale=1.08), Create(ring), FadeIn(nest), run_time=0.9)
         self.until_phrase("մարմնի ձևը չի տեսնում")
         self.play(*[FadeOut(m) for m in (p1, p2, e, f, c1, c2, nest)], self.fine.outer.hide(), run_time=0.7)
-        self.play(VGroup(main, ring).animate.shift(UP * 3.9), run_time=0.8)
+        self.play(VGroup(main, ring).animate.shift(UP * 3.8), run_time=0.8)
         self.until_phrase("Մեր երկու մարմնի դեպքում")
         self.p1.go(1.1, x=X1, y=Y0, u=U)
         self.pb.go(1.1, x=X1, y=Y0, u=U)
+        self.plate.right.go(1.12, 1.1)
         rs = self.rs = Stack(b, self.p2, 40, "ring", done=True)
         self.play(rs.inner.show(), self.bowl.solid.to(0.6), run_time=1.1)
-        same = label(W["same"], 26).move_to([(X1 + X2) / 2, 1.45, 0])
+        same = label(W["same"], 26).move_to([(X1 + X2) / 2, 1.75, 0])
         self.play(rs.outer.show(), self.fine.outer.hide(), FadeIn(same, shift=UP * 0.08), run_time=0.8)
         self.until_phrase("կիսագնդի ծավալը")
         v = [VGroup(tex("V", 50), icon("ball", 0.3)), tex("=", 50), VGroup(tex("V", 50), icon("cylinder", 0.27)), tex("-", 50), VGroup(tex("V", 50), icon("cone", 0.27))]
@@ -709,27 +742,25 @@ class MaVolumeNarrated(Film):
         name = self.num("x", lambda: self.p2.at(self.z() / 2, 0, self.z()), (0.0, 0.17), 36)
         self.play(disc.inside.show(), rad.grow(), name.show(), run_time=0.8)
         self.until_phrase("Գրեք այդ շրջանի մակերեսը")
-        self.pq = VGroup(tex("P(x)=", 44), tex("?", 44)).arrange(RIGHT, buff=0.18)
-        put(self.pq, PX, 0.95)
-        self.play(FadeIn(self.pq, shift=UP * 0.08), run_time=0.6)
+        self.pq = self.asked("P(x)=", r"\pi x^2", 44, PX, 0.95, BLUE)
+        self.play(FadeIn(self.pq[0], shift=UP * 0.08), FadeIn(self.pq[1], shift=UP * 0.08), run_time=0.6)
         self.until_phrase("գտեք կոնի ծավալը")
-        self.vq = VGroup(tex(r"V=\int_0^1 P(x)\,dx=", 44), tex("?", 44)).arrange(RIGHT, buff=0.18)
-        put(self.vq, PX, -0.05)
+        self.vq = self.asked(r"V=\int_0^1 P(x)\,dx=", r"\frac{\pi}{3}", 44, PX, -0.05)
         self.ask = put(label(W["cone_v"], 27), PX, -1.15)
-        self.play(FadeIn(self.vq, shift=UP * 0.08), FadeIn(self.ask), run_time=0.6)
+        self.play(FadeIn(self.vq[0], shift=UP * 0.08), FadeIn(self.vq[1], shift=UP * 0.08), FadeIn(self.ask), run_time=0.6)
         self.until_phrase("Դադար տվեք")
-        self.leave(v1)
-        self.leave_items(disc.inside, rad, name, self.sheet.item, self.up, self.x_name, self.scale, self.ticks, self.zero, self.one)
+        self.v1 = v1
+        self.plane = [disc.inside, rad, name, self.sheet.item, self.up, self.x_name, self.scale, self.ticks, self.zero, self.one]
         self.pause("cone_ask", COMPUTE)
 
     def b_cone_answer(self):
         self.beat("cone_answer")
         b = self.b
         self.until_phrase("Պի բաժանած երեք")
-        third = tex(r"\frac{\pi}{3}", 48, INK).next_to(self.vq[0], RIGHT, buff=0.18)
+        third = self.vq[2]
         self.play(FadeOut(self.vq[1]), FadeIn(third, scale=1.3), FadeOut(self.ask), run_time=0.6)
         self.until_phrase("Հատույթի մակերեսը")
-        px = tex(r"\pi x^2", 44, BLUE).next_to(self.pq[0], RIGHT, buff=0.18)
+        px = self.pq[2]
         self.play(FadeOut(self.pq[1]), FadeIn(px, scale=1.2), run_time=0.6)
         self.until_phrase("իքս քառակուսու ինտեգրալը")
         calc = put(tex(r"\int_0^1\pi x^2\,dx=\Bigl[\frac{\pi x^3}{3}\Bigr]_0^1=\frac{\pi}{3}", 42), PX, -1.25)
@@ -739,31 +770,31 @@ class MaVolumeNarrated(Film):
         cross = cross_mark().next_to(bad, RIGHT, buff=0.3)
         self.play(FadeIn(bad), run_time=0.5)
         self.play(FadeIn(cross, scale=1.4), run_time=0.4)
+        self.play(*[i.hide() for i in self.plane], run_time=0.5)
         # the cone becomes the cup, the empty bowl comes back, everything moves down to make room above the cylinder
         self.until_phrase("Ուրեմն երեք բաժակը")
-        self.p1.go(0.9, y=-1.75)
+        self.p1.go(0.9, y=-1.85)
         pk = self.pk = Place(b, X2, Y0, U)
         cup = self.cup = Cone(b, pk)
         cup.vessel.now()
-        pk.go(0.9, x=X1, y=0.62)
-        self.pb = Place(b, X2, -0.05, U)
+        pk.go(0.9, x=X1, y=0.5)
+        self.pb = Place(b, X2, -0.35, U)
         bowl = self.bowl = HalfBall(b, self.pb)
-        ground = b.seg([-6.9, -1.76, 0], [1.05, -1.76, 0], MUTED, 2.0, band=0, alpha=0.6)
         self.k.solid.now(0.0)
-        self.play(*self.clear(), FadeOut(bad), FadeOut(cross), self.plate.item.hide(), ground.show(), bowl.vessel.show(), run_time=0.7)
+        self.play(*self.clear(), FadeOut(bad), FadeOut(cross), self.plate.item.hide(), bowl.vessel.show(), run_time=0.7)
         cup.water.now(), self.c1.water.now()
         self.wait(0.2)
         flows = []
         for i in range(3):
             cup.v = Track(self, 0.0)
-            cup.v.go(CUP, 0.22)
-            self.wait(0.22)
-            flows.append(self.pour(cup, i * CUP, self.c1, 0.78, lambda: self.p1.at(0, 0, self.c1.v())))
-            self.wait(0.8)
+            cup.v.go(CUP, 0.2)
+            self.wait(0.2)
+            flows.append(self.pour(cup, i * CUP, self.c1, 0.74, lambda: self.p1.at(0, 0, self.c1.v())))
+            self.wait(0.75)
             flows[-1].now(0)
         cup.v, self.c1.v = Track(self, 0.0), Track(self, 1.0)
-        three = label(W["cups"].format(3), 26).move_to([X1, -2.6, 0])
-        self.play(FadeIn(three), run_time=0.35)
+        three = label(W["cups"].format(3), 27).move_to([X1, -1.25, 0])
+        self.play(FadeIn(three), run_time=0.3)
         self.until_phrase("Մեկը հանենք")
         self.c1.v.go(BOWL, 0.9)
         cup.v.go(CUP, 0.9)
@@ -774,19 +805,21 @@ class MaVolumeNarrated(Film):
         run.go(BOWL, 1.8)
         bowl.water.now()
         self.c1.v, bowl.v = (lambda: BOWL - run()), (lambda: run())
-        arc = b.line(lambda: np.array([[X1 + 1.0 + (X2 - X1 - 2.0) * s, 0.75 + 0.55 * np.sin(np.pi * s)] for s in np.linspace(0, 1, 30)]), INK, 4.0, 0.4)
-        head = b.add(lambda a, _: [polygon(np.array([[X2 - 1.0, 0.68], [X2 - 1.28, 0.78], [X2 - 1.08, 0.98]]), INK, a)], LINES)
-        two = label(W["cups"].format(2), 26).move_to([X2, -2.6, 0])
+        arc = b.line(lambda: np.array([[X1 + 1.15 + (X2 - X1 - 2.1) * s, 0.55 + 0.55 * np.sin(np.pi * s)] for s in np.linspace(0, 1, 30)]), INK, 4.0, 0.4)
+        head = b.add(lambda a, _: [polygon(np.array([[X2 - 0.92, 0.46], [X2 - 1.2, 0.58], [X2 - 0.99, 0.77]]), INK, a)], LINES)
+        two = label(W["cups"].format(2), 27).move_to([X2, -1.2, 0])
         self.play(arc.grow(), run_time=0.8)
         self.play(head.show(), FadeIn(two), run_time=0.5)
         self.until_phrase("Հիմա դա ապացուցված է")
-        self.play(*self.subtitle(W["why2"]), run_time=0.5)
-        ok = check_mark(46).next_to(self.caption, RIGHT, buff=0.25)
+        why = fit(label(W["why2"], 27), 6.6).move_to([(X1 + X2) / 2 - 0.2, -2.85, 0])
+        self.play(FadeIn(why, shift=UP * 0.08), run_time=0.5)
+        ok = check_mark(46).next_to(why, RIGHT, buff=0.2)
+        self.leave(why)
         self.play(FadeIn(ok, scale=1.4), run_time=0.5)
         self.finish_beat()
         self.wait(1.0)
-        self.leave(self.three, self.pq[0], px, self.vq[0], third, calc, sub, three, two, ok)
-        self.leave_items(self.c1.solid, self.c1.water, cup.vessel, cup.water, bowl.vessel, bowl.water, ground, arc, head)
+        self.leave(self.three, self.v1, self.pq[0], px, self.vq[0], third, calc, sub, three, two, ok)
+        self.leave_items(self.c1.solid, self.c1.water, cup.vessel, cup.water, bowl.vessel, bowl.water, arc, head)
 
     # ================================================================ a half stays a half?
 
@@ -806,17 +839,16 @@ class MaVolumeNarrated(Film):
         self.play(*self.clear(), *self.subtitle(None), FadeIn(paper), run_time=0.7)
         axes = self.turn_axes = self.axes2()
         lines = []
-        ys = (3.05, 2.1, 0.85)
+        ys = (2.95, 1.9, 0.85)
         for i, rows in enumerate(W["steps"]):
             n, t = tex(f"{i + 1}.", 36), words(rows, 25, buff=0.1)
             n.move_to([PX + 0.12, ys[i], 0])
-            put(t, PX + 0.42, ys[i], PW - 0.45)
+            put(t, PX + 0.42, ys[i], PW - 1.0)
             n.set_y(t[0].get_y())
             lines.append(VGroup(n, t))
-        self.play(axes[0].show(), run_time=0.4)
-        self.until_phrase("Եռանկյունն ուղղանկյան կեսն է")
         rect, tri = Sweep(b, self.p1, [(0, 0), (1, 0), (1, 1), (0, 1)], fill=0.12), Sweep(b, self.p1, [(0, 0), (1, 1), (0, 1)], fill=0.36)
-        self.play(rect.item.show(), run_time=0.6)
+        self.play(axes[0].show(), rect.item.show(), run_time=0.6)
+        self.until_phrase("Եռանկյունն ուղղանկյան կեսն է")
         self.play(tri.item.show(), FadeIn(lines[0], shift=UP * 0.08), run_time=0.7)
         self.until_phrase("Երկուսն էլ պտտենք")
         tri2 = Sweep(b, self.p2, [(0, 0), (1, 1), (0, 1)], fill=0.36)
@@ -854,7 +886,7 @@ class MaVolumeNarrated(Film):
         self.until_phrase("Եռանկյունները հավասար են")
         near = Sweep(b, self.p1, [(0, 0), (1, 1), (0, 1)], cut=(0.0, 0.5, 0.5), fill=0.30)
         far = Sweep(b, self.p2, [(0, 0), (1, 0), (1, 1)], cut=(0.5, 1.0, 0.5), fill=0.30)
-        names = [label(W[k], 25).move_to([x, 1.75, 0]) for k, x in (("near", X1), ("far", X2))]
+        names = [label(W[k], 25).move_to([x, 1.85, 0]) for k, x in (("near", X1), ("far", X2))]
         self.play(*[i.hide() for i in self.turned], near.item.show(), far.item.show(), *[FadeIn(n) for n in names], run_time=0.8)
         self.until_phrase("առանցքից հեռու կեսն")
         for s in (near, far):
@@ -868,7 +900,7 @@ class MaVolumeNarrated(Film):
             s.segment.now(0)
         cut = b.seg(lambda: self.p1.at(0, 0, 0.5) - [0.5, 0], lambda: self.p2.at(0, 0, 0.5) + [1.85, 0], MUTED, 2.2, dashes=26)
         self.play(near.segment.show(), far.segment.show(), cut.show(), run_time=0.6)
-        halves = [self.num(r"\tfrac12", lambda p=p, r=r: p.at(r, 0, 0.5), (0.0, -0.3), 34) for p, r in ((self.p1, 0.27), (self.p2, 0.75))]
+        halves = [self.num("1/2", lambda p=p, r=r: p.at(r, 0, 0.5), (0.0, up), 34) for p, r, up in ((self.p1, 0.27, 0.24), (self.p2, 0.75, -0.26))]
         self.play(*[h.show() for h in halves], run_time=0.5)
         self.until_phrase("Մոտիկը պտտվելիս")
         near.deg.go(360, 1.8)
@@ -926,13 +958,14 @@ class MaVolumeNarrated(Film):
         self.until_phrase("գրաֆիկի տակ ընկած պատկերը")
         v.body.now()
         v.deg.go(360, 2.0)
-        self.play(*[m.to(0.0) for m in ab], run_time=0.5)
+        self.play(*[m.hide() for m in ab], run_time=0.5)
+        ab = [self.num(s, v.at(x, -v.f(x)), (0, -0.3), 34) for s, x in (("a", 0.45), ("b", 3.55))]      # the same names under the body
         self.until_phrase("Հատույթը շրջան է")
         v.x = Track(self, 0.8)
         v.x.go(3.1, 3.4, delay=0.4)
         rad = b.seg(lambda: v.at(v.x(), 0), lambda: v.at(v.x(), v.f(v.x())), INK, 4.2, band=TOP)
-        r_name = self.num("f(x)", lambda: v.at(v.x(), v.f(v.x()) / 2), (0.42, 0.0), 34)
-        self.play(v.section.show(), v.figure.hide(), run_time=0.5)
+        r_name = self.num("f(x)", lambda: v.at(v.x(), v.f(v.x()) / 2), (0.78, 0.0), 34)
+        self.play(v.section.show(), v.figure.hide(), *[m.show() for m in ab], run_time=0.5)
         self.play(rad.show(), r_name.show(), run_time=0.5)
         self.until_phrase("ուստի ինտեգրում ենք")
         g1 = put(tex(r"P(x)=\pi f(x)^2", 44, BLUE), PX, 0.85)
@@ -943,7 +976,7 @@ class MaVolumeNarrated(Film):
         self.play(FadeIn(g2, scale=1.06), Create(ring), run_time=0.8)
         self.finish_beat()
         self.leave(c1, c2, g1, g2, ring)
-        self.leave_items(ox, oy, tips, *names, v.graph, v.body, v.section, rad, r_name)
+        self.leave_items(ox, oy, tips, *names, *ab, v.graph, v.body, v.section, rad, r_name)
 
     # ================================================================ two crossed cylinders
 
@@ -951,8 +984,12 @@ class MaVolumeNarrated(Film):
         self.beat("task_ask")
         b = self.b
         self.head = put(label(W["your_turn"], 34), PX, 3.2)
-        self.play(*self.clear(), FadeIn(self.head), run_time=0.7)
-        c = self.x = Crossed(b, -2.95, -0.15, 1.36)
+        flat = [m for m in self.gone]
+        self.gone = []
+        self.play(*[FadeOut(m) for m in flat], FadeIn(self.head), run_time=0.7)
+        c = self.x = Crossed(b, -2.7, -0.1, 1.36)
+        self.until_phrase("պտտելով չի ստացվում")                         # the turned body goes with these words
+        self.play(*self.clear(), run_time=0.8)
         self.until_phrase("Երկու գլանի առանցքները")
         L = c.LONG
         a1 = b.seg(lambda: c.at(-L - 0.35, 0, 0), lambda: c.at(L + 0.35, 0, 0), MUTED, 2.6, dashes=15, band=TOP)
@@ -965,15 +1002,15 @@ class MaVolumeNarrated(Film):
         c.long2.go(L, 1.3)
         self.until_phrase("երկուսի շառավիղն")
         r = b.seg(lambda: c.at(L, 0, 0), lambda: c.at(L, 0, 1), INK, 4.4, band=TOP)
-        rn = self.num("1", lambda: c.at(L, 0, 0.5), (0.17, 0.0), 36)
+        rn = self.num("1", lambda: c.at(L, 0, 0.45), (-0.17, 0.0), 36)
         rt = put(tex("r=1", 42), PX, 2.45)
         self.play(r.grow(), rn.show(), FadeIn(rt), run_time=0.7)
         self.until_phrase("Դրանց ընդհանուր մասը")
         com = put(words(W["common"], 25), PX, 1.6)
         self.play(FadeIn(com, shift=UP * 0.08), run_time=0.6)
         self.until_phrase("երկու առանցքին էլ զուգահեռ")
-        K = 1.12 * L
-        corner = lambda z: c.at(-K, K, z)
+        K = c.REACH * L
+        corner = lambda z: c.at(-K, -K, z)                               # the corner of the sheet at the far left
         rail = b.seg(lambda: corner(-1), lambda: corner(1.02), MUTED, 2.6)
         tick = b.add(lambda a, _: [stroke(np.array([corner(z) - [0.08, 0], corner(z) + [0.08, 0]]), MUTED, 2.4, a) for z in (-1, 0, 1)], LINES)
         nums = [self.num(s, lambda z=z: corner(z), (-0.27, 0.0), 30, MUTED) for s, z in (("-1", -1), ("0", 0), ("1", 1))]
@@ -981,8 +1018,8 @@ class MaVolumeNarrated(Film):
         c.x.go(0.6, 1.5)
         self.play(c.sheet.show(), run_time=0.7)
         self.until_phrase("առանցքներից իքս բարձրության")
-        up = b.measure(lambda: corner(0) + [0.17, 0], lambda: corner(c.x()) + [0.17, 0], INK, 3.4)
-        x_name = self.num("x", lambda: corner(c.x() / 2), (0.42, 0.0), 38)
+        up = b.measure(lambda: corner(0) + [0.16, 0], lambda: corner(c.x()) + [0.16, 0], INK, 3.4)
+        x_name = self.num("x", lambda: corner(c.x() / 2), (0.4, 0.0), 38)
         rng = put(tex(r"-1\le x\le 1", 40), PX, 0.75)
         self.play(rail.show(), tick.show(), *[n.show() for n in nums], up.grow(), x_name.show(), FadeIn(rng), r.hide(), rn.hide(), run_time=0.8)
         self.until_phrase("Ի՞նչ պատկեր")
@@ -999,14 +1036,14 @@ class MaVolumeNarrated(Film):
         self.beat("square_ask")
         b, c = self.b, self.x
         self.until_phrase("Քառակուսի։")
-        word = label(W["square"], 34).move_to([PX + 0.95, -1.25, 0])
-        self.play(FadeIn(word, scale=1.2), run_time=0.5)
+        word = put(label(W["square"], 34), PX, -1.3)
+        self.play(FadeIn(word, scale=1.1), run_time=0.5)
         self.until_phrase("ամեն գլանից կտրում է")
         self.play(c.strip1.show(), c.two.to(0.35), run_time=0.7)
         self.wait(0.5)
         self.play(c.strip2.show(), c.one.to(0.35), c.two.to(0.35), run_time=0.7)
         self.until_phrase("դրանք խաչվում են")
-        home, size = np.array([2.65, 1.15]), 1.28
+        home, size = np.array([2.6, 1.2]), 1.13
         self.fly = Track(self, 0.0)
 
         def flat(a, _):
@@ -1057,21 +1094,21 @@ class MaVolumeNarrated(Film):
         self.play(FadeOut(self.vq[3]), FadeIn(ans, scale=1.3), FadeOut(self.hint), run_time=0.6)
         self.until_phrase("Ամեն բարձրության վրա")
         c.x.go(0.93, 1.3)
-        c.x.go(0.25, 2.2, delay=1.35)
-        rel = put(tex(r"\pi\rho^2=\frac{\pi}{4}\,(2\rho)^2", 42), PX, -0.95)
+        c.x.go(-0.5, 2.4, delay=1.35)
+        rel = put(tex(r"\pi\rho^2=\frac{\pi}{4}\,(2\rho)^2", 42), PX, -0.85)
         self.play(FadeIn(rel, shift=UP * 0.08), run_time=0.7)
         self.until_phrase("բազմապատկած նույն թվով")
         px = VGroup(tex("P", 42), icon("sphere", 0.17), tex(r"(x)=\frac{\pi}{4}\,P", 42), icon("crossed", 0.17), tex("(x)", 42)).arrange(RIGHT, buff=0.05)
         rng = tex(r"-1\le x\le 1", 30, MUTED)
-        line2 = put(VGroup(px, rng).arrange(RIGHT, buff=0.35), PX, -1.85)
+        line2 = put(VGroup(px, rng).arrange(RIGHT, buff=0.35), PX, -1.8)
         self.play(FadeIn(line2, shift=UP * 0.08), run_time=0.7)
         self.until_phrase("ծավալներն էլ նույն կապն")
         line3 = VGroup(tex(r"\frac{4\pi}{3}=\frac{\pi}{4}\,V", 44), icon("crossed", 0.2)).arrange(RIGHT, buff=0.06)
-        put(line3, PX, -2.85)
+        put(line3, PX, -2.75)
         self.play(FadeIn(line3, shift=UP * 0.08), run_time=0.7)
         self.until_phrase("բաժանում ենք")
         div = self.division()
-        put(div, PX + 2.55, -2.85, 2.9)
+        put(div, PX + 2.95, -2.75, 2.45)
         self.play(FadeIn(div, shift=LEFT * 0.1), run_time=0.7)
         slashes = [Line(m.get_corner(DOWN + LEFT) + 0.05 * (DOWN + LEFT), m.get_corner(UP + RIGHT) + 0.05 * (UP + RIGHT), color=INK, stroke_width=3.5) for m in self.pis]
         self.allow_overlap(*slashes)
@@ -1105,7 +1142,7 @@ class MaVolumeNarrated(Film):
 
     def card_rows(self, big=True):
         """The rows of the takeaway card: (small picture, words and formulas). big: the full card, else the small one of the last frame."""
-        s, m, u = (27, 40, 0.42) if big else (SMALL, 32, 0.3)
+        s, m, u = (27, 37, 0.42) if big else (SMALL, 32, 0.3)
         gray = 23 if big else 20.5
         cut = VGroup(icon("ball", u), shape(ell(0.8, 0.6, u), BLUE, 2.6, 0.6).shift(DOWN * 0.0))
         cut[1].move_to(cut[0].get_center() + np.array([0, 0.08 * u / 0.42 * 1.2, 0]))
@@ -1121,7 +1158,7 @@ class MaVolumeNarrated(Film):
         cross = icon("crossed", u)
         eq = lambda q: tex(q, m)
         if big:
-            r1 = VGroup(row_of(label(CARD[0], s), eq(r"V=\int_a^b P(x)\,dx"), buff=0.35), label(CARD_P + "; " + W["nested"][0].lower() + " " + W["nested"][1], 19, MUTED))
+            r1 = VGroup(row_of(label(CARD[0], s), eq(r"V=\int_a^b P(x)\,dx"), buff=0.35), label(CARD_P, gray, MUTED), label(" ".join(W["nested"]), SMALL - 1, MUTED))
             r2 = VGroup(row_of(label(CARD[1] + " " + CARD[2], s)), row_of(eq(r"P_1(x)=P_2(x)\ \Rightarrow\ V_1=V_2"), label(CARD_SAME, gray, MUTED), buff=0.35))
             r3 = VGroup(row_of(label(CARD[3], s), eq(r"V=\pi\int_a^b f(x)^2\,dx"), label(CARD_F, gray, MUTED), buff=0.35))
             r4 = VGroup(label(CARD[4] + " " + CARD[5], s))
@@ -1131,7 +1168,7 @@ class MaVolumeNarrated(Film):
             r3 = VGroup(row_of(label(CARD[3], s), eq(r"V=\pi\int_a^b f(x)^2\,dx"), buff=0.25))
             r4 = VGroup(label(CARD[4], s), label(CARD[5], s))
         for r in (r1, r2, r3, r4):
-            r.arrange(DOWN, buff=0.13 if big else 0.1, aligned_edge=LEFT)
+            r.arrange(DOWN, buff=0.09, aligned_edge=LEFT)
         return [(cut, r1), (pair, r2), (vase, r3), (cross, r4)]
 
     def b_takeaway(self):
@@ -1139,12 +1176,12 @@ class MaVolumeNarrated(Film):
         frame = box(13.0, 6.3, MUTED).move_to([0, 0.3, 0])
         self.allow_overlap(frame)
         rows = self.card_rows()
-        for (pic, text), y in zip(rows, (2.5, 0.95, -0.6, -2.0)):
+        for (pic, text), y in zip(rows, (2.35, 0.65, -0.8, -2.1)):
             pic.move_to([-5.55, y, 0])
             put(text, -4.6, y, 10.7)
         self.play(*self.clear(), FadeIn(frame), run_time=0.55)
         self.until_phrase("Ծավալը հատույթի մակերեսի")
-        first = framed(rows[0][1], 0.15)
+        first = framed(rows[0][1], 0.11)
         self.allow_overlap(first)
         self.play(FadeIn(rows[0][0]), FadeIn(rows[0][1], shift=UP * 0.08), run_time=0.7)
         self.play(Create(first), run_time=0.7)
@@ -1171,21 +1208,28 @@ class MaVolumeNarrated(Film):
         home = put(label(W["home"], 29), x, 3.05, 6.8)
         self.play(*[FadeOut(m) for m in self.big], run_time=0.5)
         self.play(FadeIn(frame), *[FadeIn(m) for r in rows for m in r], FadeIn(home), run_time=0.7)
+        self.until_phrase("պատասխանը գրեք մեկնաբանություններում")
+        say = put(label(W["comments"], SMALL + 1, MUTED), x, -2.42, 6.8)
+        self.play(FadeIn(say), run_time=0.6)
+        self.until_phrase("Գնդի կենտրոնով")
+        ball, p, h = drilled(self.b, 3.1, 0.72, 1.7)
+        full = self.b.add(lambda a, _: [polygon(p.at() + 1.7 * np.array([[np.cos(t), np.sin(t)] for t in np.linspace(0, 2 * np.pi, 73)]), INK, 0.13 * a),
+                                        stroke(p.at() + 1.7 * np.array([[np.cos(t), np.sin(t)] for t in np.linspace(0, 2 * np.pi, 73)]), INK, 3.2, a)])
+        axis = self.b.seg(lambda: p.at(0, 0, -1.2), lambda: p.at(0, 0, 1.2), MUTED, 2.6, dashes=17, band=TOP)
+        self.play(full.show(), run_time=0.8)
         self.until_phrase("գլանաձև անցք")
-        ball, p, h = drilled(self.b, 3.1, 0.85, 1.6)
-        axis = self.b.seg(lambda: p.at(0, 0, -1.22), lambda: p.at(0, 0, 1.22), MUTED, 2.6, dashes=17, band=TOP)
-        self.play(ball.show(), run_time=0.8)
+        self.play(ball.show(), full.hide(), run_time=0.7)
         self.play(axis.show(), run_time=0.5)
         self.until_phrase("վեց սանտիմետր")
         r = 0.5
         arrow = self.b.measure(lambda: p.at(r, 0, h) + [0.0, 0.0], lambda: p.at(r, 0, -h), INK, 3.8, 0.17)
-        cm = self.b.tag(label(W["cm"], 28), lambda: p.at(r, 0, 0), (0.42, 0.0))
+        cm = self.b.tag(label(W["cm"], 25), lambda: p.at(r, 0, 0), (0.44, 0.0))
         self.play(arrow.grow(), cm.show(), run_time=0.8)
         self.until_phrase("Որքա՞ն է մնացած")
-        ask = put(words(W["left"], 27), x, -1.55, 6.8)
+        ask = put(words(W["left"], 27), x, -1.72, 6.8)
         self.play(FadeIn(ask, shift=UP * 0.08), run_time=0.7)
         self.wait(0.6)
-        say, src = put(label(W["comments"], SMALL, MUTED), x, -2.3, 6.8), put(label(W["source"], 18, MUTED), x, -2.68, 6.8)
-        self.play(FadeIn(say), FadeIn(src), run_time=0.6)
+        src = put(label(W["source"], 18, MUTED), x, -2.84, 6.8)
+        self.play(FadeIn(src), run_time=0.6)
         self.finish_beat()
         self.wait(2.0)
