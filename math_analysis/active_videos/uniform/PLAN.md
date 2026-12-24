@@ -138,6 +138,11 @@ sqrt(2 pi k + pi/2) come together, the values are 0 and 1. Never shown or said, 
 - `slip_answer`: the difference at the side of the window with delta = 1/4 is exactly 1/2 at 0 and at 1/4 (the same two points): they are at a
   distance of exactly delta, so they do not count.
 - During a pause nothing moves except the ring.
+- Still round (24 Dec): in the long explanations the picture answers the words. `at_one`: a light goes to the value 1, along the upper edge and down
+  the graph to 2/3. `own_delta`: the point runs through (0, 1], its window always as wide as its own delta. `one_answer`: over every point stands
+  the length of its delta. `pair_answer`: each point, then its value. `segment`: the same window goes over all points and back. `slip_answer`: the
+  part of the inequality being named is underlined while two points come closer. `task_answer`: bad pairs leave the picture along the graph.
+  `takeaway`: the named chips swell, the bad pair gets narrower at the same height. On the last frame the card is narrow and high.
 
 ## Length
 

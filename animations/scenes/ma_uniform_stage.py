@@ -368,6 +368,7 @@ class Plot(VGroup):
         self.lens_at, self.lens_half, self.numbers_y = np.asarray(lens_at, float), np.asarray(lens_half, float), numbers_y
         self.op = ValueTracker(0.0)
         self.op.owner = self
+        self.tie = None                                             # a function: delta follows the point p (every point has its own)
         self.k = SimpleNamespace(**{name: ValueTracker(start.get(name, v)) for name, v in self.KNOBS.items()})
         self.s = {}
 
@@ -453,6 +454,8 @@ class Plot(VGroup):
             for m in (*self.ticks, self.dname, self.dname2, self.ename):
                 m.set_opacity(0)
             return
+        if self.tie is not None:
+            self.k.d.set_value(float(self.tie(self.k.p.get_value())))
         v = SimpleNamespace(**{name: t.get_value() for name, t in vars(self.k).items()})
         fp = float(self.fn.f(v.p))
         self.draw_axes(v, a)
@@ -703,6 +706,21 @@ class UniformBase(NarratedScene, HouseScene):
         """A swell and back of something that stands still."""
         from manim import there_and_back
         return [m.animate(rate_func=there_and_back).scale(s) for m in mobs]
+
+    def marker(self, color=INK, width=3.4, glow=0.8):
+        """A line that glides under the part of a formula the voice names: go({**under(m, part), ...})."""
+        def draw(s, v):
+            s["line"].put(strokes([[v.x0, v.y]], [[v.x1, v.y]]), color, width, v.a, glow=glow)
+        return Drawn(draw, glows=("line",), x0=0.0, x1=0.1, y=0.0)
+
+    def under(self, m, part, at_once=False, low=0.13):
+        """Targets that bring the marker m under `part`; at_once: put it there while it is still hidden."""
+        out = {m.k.x0: part.get_left()[0], m.k.x1: part.get_right()[0], m.k.y: part.get_bottom()[1] - low}
+        if at_once:
+            for tracker, value in out.items():
+                tracker.set_value(value)
+            return {}
+        return out
 
     def shown(self):
         return [m for m in self.mobjects if hasattr(m, "op") and m.op.get_value() > 0]
