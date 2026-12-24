@@ -160,7 +160,7 @@ BREAK = (-6.0, 1.1, -1.45, 2.95, -1, 1, -1.35, 1.35)
 RATIO = (-6.0, 1.1, -0.75, 3.05, 1, 2, -1.45, 2.25)
 DAYS = (-5.35, 1.25, -3.02, -0.62, 8, 18, 0, 1)
 COSINE = (-5.7, 1.1, -2.45, 2.75, 0, 1, 0, 1.08)
-SMALL = (2.75, 6.55, -3.10, -1.15)                                            # a second small plot under the column
+SMALL = (2.80, 6.40, -3.10, -1.15)                                            # a second small plot under the column
 
 COL = 2.30                                                                    # left edge of the right column
 TASK = (2.05, -2.80)                                                          # the bracket beside every task: x and its low end
@@ -209,7 +209,7 @@ class MaBisectNarrated(BisectBase):
         self.free_graph = p.signed(lambda x, v: g(x), 7.0)
         self.free_axis, self.old_axis = p.line(color=INK, width=2.8), p.line(0.0, MUTED, 2.0)
         self.free_rings = p.rings(zeros)
-        self.free_ends = p.points([0, 4], lambda x: g(x) - p.level.get_value(), 0.105)
+        self.free_ends = p.points([0, 4], g, 0.105)
         # the proof
         q = self.proof = Plot(PROOF_TOP)
         self.proof_axis = q.line()
@@ -221,10 +221,10 @@ class MaBisectNarrated(BisectBase):
         s = self.slope = Slope(0.0, -0.30, 9.0)
         self.ground, self.way = s.ground(), s.path()
         self.walk_1, self.walk_2 = s.walker(DAY_1, self.clock), s.walker(DAY_2, self.clock, hollow=True)
-        self.time = clock_face(self.clock, s.spot(0.15, 0.93))
+        self.dial = clock_face(self.clock, s.spot(0.15, 0.93))
         self.layers(self.graph, self.sheet, self.hidden, *self.veils, self.axis, self.ruler, *self.nodes.values(), *self.tags.values(),
                     self.old_axis, self.free_axis, self.free_graph, self.free_ends, self.free_rings,
-                    self.proof_axis, self.proof_graph, self.ring_c, self.dot_c, self.ground, self.way, self.walk_1, self.walk_2, self.time)
+                    self.proof_axis, self.proof_graph, self.ring_c, self.dot_c, self.ground, self.way, self.walk_1, self.walk_2, self.dial)
 
     def finish_beat(self, hold=None):
         super().finish_beat(HOLD.get(self._key, 0.0) if hold is None else hold)
@@ -263,7 +263,7 @@ class MaBisectNarrated(BisectBase):
         day_2 = self.new(label(W["day_2"], 28), place=s.spot(0.15, 0.82))
         self.beat("hook")
         self.until_phrase("առավոտյան ութին")
-        self.go(on(self.time, day_1, self.walk_1), t=0.5)
+        self.go(on(self.dial, day_1, self.walk_1), t=0.5)
         self.run_to("հասնում լեռան տնակ", {self.clock: 18.0}, rate=ease_in_out_sine, lead=-0.5)
         self.wait(0.4)
         self.go(off(self.walk_1, day_1), t=0.4)
@@ -272,7 +272,7 @@ class MaBisectNarrated(BisectBase):
         self.go(on(self.walk_2, day_2), t=0.4)
         self.run_to("Գոյություն ունի՞", {self.clock: 18.0}, rate=ease_in_out_sine, lead=0.6)
         self.until_phrase("Գոյություն ունի՞")
-        self.go(off(title, self.walk_2, self.time, day_2), s.move(-2.40, 0.15, 7.7), t=0.9)
+        self.go(off(title, self.walk_2, self.dial, day_2), s.move(-2.40, 0.15, 7.7), t=0.9)
         self.until_phrase("օրվա այնպիսի պահ")
         card = self.new(bracket(TASK[0], TASK[1], 3.35))
         question = self.new(col(lines(W["hook_q"], 27), 2.62))
@@ -985,7 +985,7 @@ class MaBisectNarrated(BisectBase):
         gone = (what, times, *rows, *[c for r in cells for c in r], both, cont, low, up, *self.opts, yes, no, name, self.way)
         keep = {d.op: 1.0, zero.op: 1.0}
         self.go({m.op: win(0.0, 0.0, 0.35) for m in gone}, keep, {k: win(v, 0.2, 0.9, ease_in_out_sine) for k, v in s.move(-2.05, 1.62, 5.35).items()},
-                {m.op: win(1.0, 0.6, 1.0) for m in (axis, self.walk_1, self.walk_2, self.time, gap, *lines_)}, t=1.6)
+                {m.op: win(1.0, 0.6, 1.0) for m in (axis, self.walk_1, self.walk_2, self.dial, gap, *lines_)}, t=1.6)
         self.until_phrase("մեկը բարձրանում է")
         self.run_to("անպայման կհանդիպեն", {self.clock: MEET}, rate=ease_in_out_sine, lead=-0.6)
         spark = s.spark(0.6)
@@ -1047,18 +1047,17 @@ class MaBisectNarrated(BisectBase):
         v0 = self.new(col(tex(r"f(0)=1-0>0", 37, ORANGE), 2.32))
         v1 = self.new(col(tex(r"f(\tfrac12)>0{,}8-\tfrac12=0{,}3", 37, ORANGE), 1.66))
         v2 = self.new(col(tex(r"f(1)<0{,}6-1=-0{,}4", 37, BLUE), 1.00))
-        self.go(on(v0, frame_), t=0.4)
+        self.go(on(v0, frame_), self.draw_in(one), self.draw_in(two), {names.op: win(1.0, 0.6, 1.0)}, t=0.9)
         self.until_phrase("միջնակետում պլյուս է")
         self.go(on(v1), t=0.4)
         self.until_phrase("աջ ծայրում՝ մինուս")
         self.go(on(v2), t=0.4)
         self.until_phrase("Ուրեմն նշանները")
-        self.go(self.draw_in(one), self.draw_in(two), {names.op: win(1.0, 0.6, 1.0)}, t=0.9)
-        self.until_phrase("աջ կեսի ծայրերում")
         at = ValueTracker(0.5)
         gap = gap_arrow(p, np.cos, lambda x: x, at)
         part = p.seg(lambda v: ((0.5, 0.0), (1.0, 0.0)), INK, 11.0, 0.5)
-        self.go(on(gap, part), t=0.4)
+        self.go(on(gap, part), t=0.5)
+        self.until_phrase("տարբեր են աջ կեսի")
         self.go({at: 1.0}, t=2.0, rate=ease_in_out_sine)
         self.until_phrase("Ձախը գայթակղիչ է")
         a, b = COL + 0.35, COL + 4.10

@@ -193,7 +193,7 @@ class Shown(VGroup):
         self.base = [(m, m.get_fill_opacity(), m.get_stroke_opacity()) for m in self.get_family() if len(m.points)]
         self.last, self.place = None, place
         self.here = np.array([*self.get_center()[:2], 0.0])
-        self.add_updater(Shown.follow)
+        self.add_updater(lambda m: m.follow())
         self.follow()
 
     def follow(self):
@@ -658,7 +658,8 @@ class Plot(Field):
         def draw(s, v):
             m = int(round(v.k))
             y = np.array([float(f(x)) for x in xs[:m]])
-            for name, mask, c in (("low", y < 0, BLUE), ("up", y > 0, ORANGE)):
+            level = self.level.get_value()
+            for name, mask, c in (("low", y < level, BLUE), ("up", y > level, ORANGE)):
                 if m == 0 or not mask.any():
                     s[name].clear()
                     continue
