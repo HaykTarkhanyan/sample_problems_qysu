@@ -168,8 +168,11 @@ def the_arc():
     check("rule_answer", "the outer ones lie above the arc", all(x * x + y * y > 1 for (x, y), o in zip(st, on) if not o))
     check("rule_answer", "without the outer vertices the four chords of `grow` are left", st[::2] == arc_points(4))
     show("rule_answer", "2048 · 1/1024 = 2", len(stairs(1024)) - 1 == 2048 and 2048 * F(1, 1024) == 2)
-    show("rule_answer", "≈ 0,0007", dec(root(F(1, 2 * 1024**2)), 4) == "0,0007")
-    show("rule_answer", "2")
+    show("rule_ask", "0,001")
+    show("rule_answer", "1/1024 < 0,001", F(1, 1024) < F(1, 1000))
+    show("rule_answer", "1/(1024√2) ≈ 0,0007 < 0,001", dec(root(F(1, 2 * 1024**2)), 4) == "0,0007")
+    check("rule_answer", "option c fails for n = 1, 2, 3, 4, 64, 1024: every outer vertex of the staircase is off the diagonal",
+          all(x != y for n in (1, 2, 3, 4, 64, 1024) for x, y in stairs(n)[1::2]))
 
     p = {n: length(arc_points(n)) for n in (1, 2, 4, 8, 16, 256)}
     show("grow", "√2 ≈ 1,4142", same(p[1], root(2)) and dec(p[1], 4) == "1,4142")
@@ -301,7 +304,7 @@ R2, PI2 = "√2", "π/2"
 WORDS = {HUNDREDTHS.format("մեկ", "քառասունմեկ"): F(141, 100), HUNDREDTHS.format("մեկ", "հիսունյոթ"): F(157, 100),
          HUNDREDTHS.format("զրո", "հիսունինը"): F(59, 100), HUNDREDTHS.format("երկու", "յոթ"): F(207, 100),
          HUNDREDTHS.format("երկու", "չորս"): F(204, 100), HUNDREDTHS.format("երկու", "ութսունյոթ"): F(287, 100),
-         "երեք հազարերորդական": F(3, 1000), "չորս հազարերորդական": F(4, 1000), "հինգ հազարերորդական": F(5, 1000),
+         "մեկ հազարերորդական": F(1, 1000), "երեք հազարերորդական": F(3, 1000), "չորս հազարերորդական": F(4, 1000), "հինգ հազարերորդական": F(5, 1000),
          "հիսունվեց քսանյոթերորդ": F(56, 27), "մինուս չորս երրորդ": F(-4, 3), "չորս երրորդ": F(4, 3), "հինգ երրորդ": F(5, 3),
          "երեք երկրորդ": F(3, 2), "ինը քառորդ": F(9, 4), "շրջանագծի քառորդ": F(1, 4), "արմատ երկու": R2, "պի երկրորդ": PI2,
          "հազար քսանչորս": F(1024), "տասնվեց": F(16), "կրկնակի": F(2),
@@ -335,7 +338,8 @@ def voice(text):
         "paradox": [2, R2, 2],
         "lens": [R2],
         "arc": [1, F(1, 4), 1, 1, 2, PI2, about(PI / 2)],
-        "rule_answer": [2, 1],                                          # the length stays two; one chord is left
+        "rule_ask": [F(1, 1000), F(1, 1000)],
+        "rule_answer": [1024, 2, legs(stairs(1024)), 1],                # the first two conditions; the length; one chord is left
         "grow": [1, R2, 1, 1, 2, 2, 4, 8, 2],                           # one chord; one more vertex; one side, two sides; ...
         "definition": [PI2, R2],
         "piece_ask": [dx, dy],
