@@ -260,8 +260,6 @@ class MaPlaneNarrated(Film):
         zoom, step, bar, name = self.scale_
         zoom.op.set_value(1.0), step.op.set_value(1.0)
         self.add(zoom, step, bar, name)
-        for m in (zoom, step, lens.mob):                                 # the first frame is complete
-            m.update(0)
         head = VGroup(rows_of(TITLE, 46, buff=0.2), rows_of(TITLE_2, 27, MUTED)).arrange(DOWN, buff=0.45, aligned_edge=LEFT)
         put(head, 0.3, 0.5)
 
@@ -269,10 +267,14 @@ class MaPlaneNarrated(Film):
             t, s = np.linspace(-4.6, 4.6, 321), lens.s()
             return np.column_stack([HOME["x"] + UNIT * t, HOME["y"] + UNIT * 3.4 * (np.sin(0.52 * s * t + 0.95) - np.sin(0.95)) / s])
         curve, self.p0 = lens.curve(graph), lens.dot((0, 0, 0), INK, 0.085)
-        self.until_phrase("Մեկ փոփոխականի")
+        curve.now(), self.p0.now()                                       # the first frame is complete: title, curve, point
+        self.add(head)
+        for m in (zoom, step, lens.mob):
+            m.update(0)
         note = label(W["finite"], SMALL, MUTED)
         note.move_to([-6.5 + note.width / 2, 2.52, 0])
-        self.play(FadeIn(head), curve.show(), self.p0.show(), run_time=0.8)
+        self.until_phrase("Մեկ փոփոխականի")
+        lens.flash((0, 0, 0), size=0.6)
         self.until_phrase("մանրադիտակի տակ")
         lens.z.go(2.0, max(2.6, self.cue("Իսկ ի՞նչ") - 0.4))
         self.play(FadeIn(note), run_time=0.6)
@@ -629,7 +631,7 @@ class MaPlaneNarrated(Film):
         self.pu, self.pv = Track(self, ANY[0]), Track(self, ANY[1])
         at = lambda: (self.pu(), self.pv())
         foot = lambda: np.array([*at(), 0.0])
-        lens.net.now(0.8), lens.sheet.now(0.8), lens.level.now()
+        lens.net.now(0.8), lens.sheet.now(0.8), lens.level.now(), lens.axes.now(0.7)
         self.rho = lens.seg((0, 0, 0), foot, INK, 6.0, glow=0.7).now()
         self.base = lens.dot(foot, INK, 0.06).now()
         self.tip = lens.dot(lambda: lens.S(*at()), INK, 0.075).now()
@@ -701,7 +703,7 @@ class MaPlaneNarrated(Film):
         self.play(*self.rows(r3), run_time=0.7)
         self.until_phrase("Թեկնածուն կոչվում է")
         r4 = put(line(tex(r"Z=z_0+A\,\Delta x+B\,\Delta y", 42, ORANGE), label(W["only"], 26, ORANGE), buff=0.45), PX, y[3])
-        self.play(*self.rows(r4), *[i.hide() for i in (self.part_a, self.part_b, self.red, self.rho, self.base, self.tip)], self.rho_tag.hide(), lens.level.hide(), lens.sheet.show(), run_time=0.8)
+        self.play(*self.rows(r4), *[i.hide() for i in (self.part_a, self.part_b, self.red, self.rho, self.base, self.tip)], self.rho_tag.hide(), lens.level.hide(), lens.axes.hide(), lens.sheet.show(), run_time=0.8)
         self.until_phrase("միայն եթե անցնում է")
         test = tex(r"\frac{|z-Z|}{\rho}\to 0", 42)
         ring = framed(test, 0.13)
@@ -920,7 +922,7 @@ class MaPlaneNarrated(Film):
         self.play(FadeIn(ok, scale=1.4), lens.net.show(), lens.sheet.show(), run_time=0.8)
         self.until_phrase("թեկնածուն նույնն է")
         z = tex_parts(["Z=", "0"], 44, ORANGE).move_to(t1[1], aligned_edge=LEFT)
-        ax = put(tex(r"p(x;\,0)=p(0;\,y)=0", 36, MUTED), t1.get_right()[0] + 0.7, self.ty[0])
+        ax = put(tex(r"p(x;\,0)=p(0;\,y)=0", 36, MUTED), t1.get_right()[0] + 0.7, self.ty[0], 3.0)
         self.play(FadeOut(t1[1][1]), FadeIn(z[1], scale=1.3), FadeIn(ax), run_time=0.7)
         self.until_phrase("Կոտորակը մեկից մեծ չէ")
         fr = self.pf[3]
@@ -984,15 +986,20 @@ class MaPlaneNarrated(Film):
         self.until_phrase("Մի հարց տանը")
         # the takeaway stays, small, at the left: words of size 22
         x0, x1 = -6.9, -0.1
-        frame = box(x1 - x0, 5.5, MUTED).move_to([(x0 + x1) / 2, 0.68, 0])
+        frame = box(x1 - x0, 6.2, MUTED).move_to([(x0 + x1) / 2, 0.35, 0])
         self.allow_overlap(frame)
         x, w = x0 + 0.2, x1 - x0 - 0.4
         s = SMALL
         rows = [VGroup(label(W["c1"], s), tex(r"Z=z_0+f'_x(P_0)\,\Delta x+f'_y(P_0)\,\Delta y", 33, ORANGE)).arrange(DOWN, buff=0.16, aligned_edge=LEFT),
-                line(label(W["c2"], s), tex(r"\frac{E}{\rho}\xrightarrow[\rho\to 0]{}0", 33, RED), tex(r"(E=z-Z)", 29, MUTED), buff=0.2),
+                VGroup(label(W["c2"], s), line(tex(r"\frac{E}{\rho}\xrightarrow[\rho\to 0]{}0", 34, RED), tex(r"(E=z-Z)", 31, MUTED), buff=0.35)).arrange(DOWN, buff=0.12, aligned_edge=LEFT),
                 rows_of(("Բավական է՝ մասնակի ածանցյալները", "գոյություն ունեն $P_0$ կետի շրջակայքում", "և անընդհատ են $P_0$ կետում"), s, buff=0.1),
-                line(label(W["c4"], s), tex(r"\frac{x^2y}{x^2+y^2}", 33), buff=0.2)]
-        small = [frame, *[put(m, x, y, w) for m, y in zip(rows, (2.7, 1.5, 0.12, -1.35))]]
+                VGroup(label(W["c4"], s), tex(r"x^2y/(x^2+y^2)", 33)).arrange(DOWN, buff=0.14, aligned_edge=LEFT)]
+        gap, y = (5.8 - sum(m.height for m in rows)) / 3, 3.25                # equal room between the four lines
+        for m in rows:
+            assert m.width <= w, "the small card would shrink its words"
+            put(m, x, y - m.height / 2, w)
+            y -= m.height + gap
+        small = [frame, *rows]
         x = 0.3
         home = put(label(W["home"], 29), x, 3.05, 6.5)
         self.play(*[FadeOut(m) for m in self.big], run_time=0.5)

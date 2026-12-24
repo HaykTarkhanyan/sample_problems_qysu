@@ -299,7 +299,7 @@ class Lens:
         self.mob.add_updater(lambda m: m.draw(self.shapes()))
         scene.add(self.mob)
         self.names = [self.tag(tex(s, 30, MUTED), lambda e=e: np.array([*(1.1 * self.rim * np.array(e)), 0.0]), sh, follow=self.axes.op)
-                      for s, e, sh in (("x", (1.0, 0.0), (0.1, -0.2)), ("y", (0.0, 1.0), (0.22, 0.05)))]
+                      for s, e, sh in (("x", (1.0, 0.0), (0.1, -0.2)), ("y", (0.0, 1.0), lambda: (-0.2, 0.17) if self.view.get("theta") > -62 else (0.22, 0.05)))]
 
     def set_surface(self, fn, rim, tall, cut=False):
         """rim: the radius of the piece in steps; tall: factor of the heights; cut: the surface goes through its (horizontal) plane."""
