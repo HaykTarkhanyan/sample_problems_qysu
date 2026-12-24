@@ -117,6 +117,11 @@ def lit_arrow(a, b, color, width=8, head=0.26):
     return lit_line(strokes([a], [b]), color, width, 0.9), still(arrow(a, b, head), stroke=(color, width))
 
 
+def swap(old, new):
+    """The new amount takes the place of the old one in the second half of a play."""
+    return {old.op: win(0.0, 0.45, 0.7)}, {new.op: win(1.0, 0.65, 1.0)}
+
+
 def rows(texts, x, y, size=25, color=INK, step=0.42, width=WIDE):
     """Lines of words under each other, each no wider than `width`."""
     return VGroup(*[left_at(fit(words(t, size, color), width), x, y - i * step) for i, t in enumerate(texts)])
@@ -302,7 +307,7 @@ class MaLengthNarrated(LengthBase):
         self.until_phrase("նորից ու նորից")
         self.refine(1.0)
         self.until_phrase("Հետևեք միայն")
-        ring = self.new(frame(SIDE - 0.08, SIDE + 2.75, 0.18, 1.08, INK, 2.6))
+        ring = self.new(frame(SIDE - 0.05, live.get_right()[0] + 0.20, 0.18, 1.08, INK, 2.6))
         self.go(on(ring), t=0.4)
         for t in (1.0, 0.9, 0.8, 0.7, 0.6, 0.6, 0.6):
             self.refine(t)
@@ -849,21 +854,22 @@ class MaLengthNarrated(LengthBase):
         floor = self.new(still(strokes([[-0.85, base]], [[2.10, base]]), stroke=(MUTED, 3)))
         names = self.new(words(W["area"], 22).move_to([-0.30, base - 0.32, 0]), words(W["size"], 22).move_to([1.50, base - 0.32, 0]))
         r1 = left_at(tex(r"=\frac{1}{2n}", 40), e1[1].get_right()[0] + 0.14, e1.get_center()[1])
-        r2 = left_at(tex(r"=2-\sqrt2\approx0{,}59", 40), e2[1].get_right()[0] + 0.14, e2.get_center()[1])
-        left = r2.get_left()[0]
-        r1, r2 = self.new(r1), self.new(left_at(fit(r2, 6.82 - left), left, e2.get_center()[1]))
+        r1, r2 = self.new(r1), self.put(tex(r"=2-\sqrt2\approx0{,}59", 40), PANEL + 0.42, -1.02)
+        # the amounts stand on the bars; that of the area rides down with its bar
+        size = self.new(tex(r"\approx0{,}59", 34, RED).move_to([1.50, top + 0.30, 0]))
+        amounts = [Shown(tex(rf"\tfrac{{1}}{{{2 * n}}}", 36), place=lambda: (-0.30, base + (top - base) * share() * bars["area"].k.up.get_value() + 0.36)) for n in (4, 8, 16, 32)]
         nd = [self.new(e1[0].copy()), self.new(e2[0].copy())]
         self.go(off(*self.slip_things, *self.times), on(*nd), off(*self.lens_things), t=0.5)
         self.until_phrase("մակերեսի ընդհանուր")
-        self.go(on(r1, floor, names), {bars["area"].op: win(1.0, 0.0, 0.05), bars["area"].k.up: 1.0}, t=0.7)
+        self.go(on(r1, floor, names, amounts[0]), {bars["area"].op: win(1.0, 0.0, 0.05), bars["area"].k.up: 1.0}, t=0.7)
         self.until_phrase("Իսկ երկարության սխալանքը")
-        self.go(on(r2), {bars["size"].op: win(1.0, 0.0, 0.05), bars["size"].k.up: 1.0}, t=0.7)
+        self.go(on(r2, size), {bars["size"].op: win(1.0, 0.0, 0.05), bars["size"].k.up: 1.0}, t=0.7)
         self.until_phrase("ցանկացած էն-ի դեպքում")
-        self.refine(1.6)
+        self.refine(1.6, *swap(amounts[0], amounts[1]))
         self.until_phrase("Մեկ աստիճանի սխալանքը")
-        self.refine(1.5)
+        self.refine(1.5, *swap(amounts[1], amounts[2]))
         self.until_phrase("աստիճաններն էլ են")
-        self.refine(1.4)
+        self.refine(1.4, *swap(amounts[2], amounts[3]))
         self.until_phrase("Կարևորը դրանց գումարն է")
         word = self.claim[2]
         strike = self.new(still(strokes([[word.get_left()[0] - 0.05, word.get_center()[1] - 0.16]], [[word.get_right()[0] + 0.02, word.get_center()[1] + 0.16]]), stroke=(INK, 6)))

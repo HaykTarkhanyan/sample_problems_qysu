@@ -307,6 +307,7 @@ def the_slip():
     show("slip_answer", "n · (2 - √2)/n = 2 - √2 ≈ 0,59", all(same(d(legs(stairs(n))) - length([(0, 0), (1, 1)]), gap) for n in ns))
     for n in (4, 8, 16, 32):
         show("slip_answer", f"n = {n}", F(1, 2 * 2 * n) == F(1, 2 * n) / 2)    # doubling n halves the area error
+        show("slip_answer", f"1/{2 * n}", F(1, 2) - area(n) == F(1, 2 * n))
 
 
 def the_cards():
