@@ -152,13 +152,14 @@ class MaTaylorNarrated(TaylorBase):
         self.axes_, self.x_name = f.axes(), f.name_x()
         top = (1, "1", -0.02, 0.28)                                               # the cosine passes through (0, 1): its number stands above it
         self.ticks = {
-            "hook": f.ticks(((0, "0", -0.17, 0.0), 1)),
+            "hook": f.ticks(((0, "0", 0.17, 0.0), 1)),
+            "any": f.ticks((-2, (-1, "-1", -0.34, 0.0), (0, "0", -0.17, 0.0), 1, (2, "2", 0.24, 0.0)), (top, -1)),
             "near": f.ticks(((-2, "-2", 0.12, 0.0), (-1, "-1", 0.30, 0.0), (0, "0", -0.17, 0.0), (1, "1", -0.18, 0.0), (2, "2", -0.12, 0.0)), (top, -1)),
             "close": f.ticks(((0, "0", -0.17, 0.0), (0.5, r"\tfrac12", 0.0, -0.06), (1, "1", -0.18, 0.0)), (top,)),
             "peano": f.ticks((-1, (0, "0", -0.17, 0.0), 1), (top,)),
-            "half": f.ticks(((0, "0", -0.17, 0.0), 1, 2, 3), (1, -1)),
-            "wide": f.ticks(((0, "0", -0.17, 0.0), 1, 5), (1, -1), bare=[v for v in range(-6, 7) if v not in (0, 1, 5)]),
-            "shift": f.ticks(((0, "0", -0.17, 0.0), 1, 2, (3, "3", -0.10, 0.0), (PI, r"\pi", 0.18, 0.62), 4), (1, -1)),
+            "half": f.ticks(((0, "0", 0.17, 0.0), 1, 2, 3), (1, -1)),
+            "wide": f.ticks(((0, "0", 0.17, 0.0), 1, 5), (1, -1), bare=[v for v in range(-6, 7) if v not in (0, 1, 5)]),
+            "shift": f.ticks(((0, "0", 0.17, 0.0), 1, 2, (3, "3", -0.10, 0.0), (PI, r"\pi", 0.18, 0.62), 4), (1, -1)),
             "log": f.ticks(((0, "0", -0.17, 0.0), (1, "1", -0.16, 0.0), (1.5, r"1{,}5", 0.0, 0.0), 2), (1, -1, -2)),
             "flat": f.ticks((-2, -1, (0, "0", -0.17, 0.0), 1, 2), (1,)),
             "task": f.ticks((-2, -1, (0, "0", -0.17, 0.0), (0.2, r"\tfrac15", 0.0, -0.06), 1, 2), (top,)),
@@ -201,6 +202,16 @@ class MaTaylorNarrated(TaylorBase):
     @property
     def plot(self):
         return self.axes_, self.x_name
+
+    WAVE = {"hook": PI / 2, "hug_ask": 0, "hug_answer": 0, "why": 0, "factorial": ANY, "peano": 0, "sin_ask": PI / 2, "sin_answer": PI / 2,
+            "sin_run": PI / 2, "lagrange": PI / 2, "lagrange_sin": PI / 2, "shift": PI / 2, "task_answer": 0}
+
+    def finish_beat(self, hold=0.0):
+        """At the end of every beat that shows the wave it is the right function: cosine (0), sine (pi/2) or the shifted one."""
+        if self.wave.op.get_value() > 0.5:
+            have, want = self.wave.k.phase.get_value(), self.WAVE[self._key]
+            assert abs(have - want) < 1e-6, f"{self._key}: the curve is cos(x - {have:.3f}), not cos(x - {want:.3f})"
+        super().finish_beat(hold)
 
     def draw_in(self, curve, a=1.0):
         """Targets that draw a curve from its start."""
@@ -263,7 +274,7 @@ class MaTaylorNarrated(TaylorBase):
 
     # ================================================================ which parabola
 
-    OPTION_Y = (1.02, -0.02, -1.06)
+    OPTION_Y = (1.08, 0.02, -1.04)
 
     def b_hug_ask(self):
         f = self.field
@@ -284,7 +295,7 @@ class MaTaylorNarrated(TaylorBase):
         a, b, y0 = float(f.X(-0.45)), float(f.X(0.45)), float(f.Y(0))
         near = self.new(path_mob(strokes([[a, y0], [a, y0 - 0.14], [b, y0 - 0.14]], [[b, y0], [a, y0 + 0.14], [b, y0 + 0.14]]), INK, 6))
         self.go(on(near), t=0.5)
-        self.options = [self.new(plate(i + 1, COL + 0.4, y), left_at(tex(s, 42), COL + 0.95, y))
+        self.options = [self.new(plate(i + 1, COL + 0.4, y), left_at(tex(s, 38), COL + 0.95, y))
                         for i, (s, y) in enumerate(zip(("1-x^2", r"1-\frac{x^2}{2}", r"1-\frac{x^2}{4}"), self.OPTION_Y))]
         self.until_phrase("Առաջին տարբերակ")
         self.go(on(self.options[0]), t=0.5)
@@ -375,7 +386,7 @@ class MaTaylorNarrated(TaylorBase):
         self.go({m.op: win(0.0, 0.0, 0.35) for m in gone}, {self.first.k.lit: 0.0, self.first.op: 0.6}, {name.op: win(1.0, 0.35, 0.7), value.op: win(1.0, 0.35, 0.7), a3.op: win(1.0, 0.65, 1.0)}, t=1.4)
         self.until_phrase("երրորդ աստիճանի անդամ", lead=0.9)
         row, p = self.row_any, self.any
-        self.wipe(row.to(2, 3), on(self.ticks["near"]), {self.wave.k.phase: win(ANY, 0.3, 0.9)}, keep=(self.wave, *self.plot), t=1.2)      # now f is any function
+        self.wipe(row.to(2, 3), on(self.ticks["any"]), {self.wave.k.phase: win(ANY, 0.3, 0.9)}, keep=(self.wave, *self.plot), t=1.2)      # now f is any function
         self.go(self.draw_in(p), t=0.7)
         agree = self.new(col(tex("P_3'''(0)=f'''(0)", 44), 0.35))
         self.go({p.k.d: 1.0}, row.to(3, 4), {agree.op: win(1.0, 0.4, 1.0)}, t=1.4, rate=ease_in_out_sine)
@@ -427,6 +438,7 @@ class MaTaylorNarrated(TaylorBase):
         self.until_phrase("ի՞նչ է նշանակում")
         self.wipe(t=0.4)
         f.jump(CLOSE)
+        self.wave.k.phase.set_value(0.0)                                      # the cosine again
         self.go(on(*self.plot, self.ticks["peano"], self.wave, self.second), self.row_cos.to(2, 2), t=0.7)
         self.until_phrase("Սխալանքը բաժանենք")
         probe = f.dot(lambda v: (v.x, math.cos(v.x)), INK, x=0.5)
@@ -621,16 +633,16 @@ class MaTaylorNarrated(TaylorBase):
         self.wipe(on(all_, self.start, strip), row.to(3, 2), keep=(self.wave, self.poly, *self.plot, self.ticks["half"], self.dot_56, self.name_56, self.lens,
                                                                       self.in_lens, self.unknown), t=0.8)
         self.until_phrase("մեկից մեծ չեն")
-        one = self.new(col(tex(r"|f^{(k)}(t)|\le1,\qquad M=1", 38), 1.52))
+        one = self.new(col(tex(r"|f^{(k)}(t)|\le1,\qquad M=1", 38), 1.55))
         self.go(on(one), t=0.6)
         self.until_phrase("Չորրորդ աստիճանի անդամը")
         fourth = self.new(left_at(tex(r"+\,0\cdot x^4", 36, ORANGE), row.t[2].get_left()[0], row.equals.get_center()[1] + 0.02))
         self.go(on(fourth), t=0.6)
         self.until_phrase("նաև չորրորդ աստիճանինն")
-        same = self.new(col(tex(r"P_3=P_4\ \Rightarrow\ r_3=r_4", 40), 0.76))
+        same = self.new(col(tex(r"P_3=P_4\ \Rightarrow\ r_3=r_4", 40), 0.84))
         self.go({fourth.op: 0.25}, on(same), t=0.7)
         self.until_phrase("հինգերորդ աստիճանն է")
-        fifth = self.new(col(tex(r"|r_4(x)|\le\frac{|x|^5}{5!}", 44), -0.18))
+        fifth = self.new(col(tex(r"|r_4(x)|\le\frac{|x|^5}{5!}", 44), -0.06))
         self.go(off(fourth), on(fifth), t=0.7)
         self.until_phrase("Երբ իքսը մեկ է")
         formula = col(tex(r"|r_4(1)|\le\frac{1}{5!}=\frac{1}{120}", 44), -1.38, dx=0.15)
@@ -708,10 +720,11 @@ class MaTaylorNarrated(TaylorBase):
         self.until_phrase("սինուս երե՞քը")
         self.wipe(t=0.4)
         f.jump(SHIFT)
+        self.wave.k.phase.set_value(PI / 2)
         self.start.k.x.set_value(0.0)
         three = f.dot(lambda v: (3, math.sin(3)), INK, 0.075, glow=0.45)
         ask = self.new(left_at(tex(r"\sin3=\ ?", 50, BLUE), COL, 2.05))
-        need = self.new(left_at(side_by_side(label(W["error"], 25), tex(r"<\frac{1}{1000}", 36, RED), buff=0.15), COL + 2.05, 2.05))
+        need = self.new(left_at(tex(r"|r_n(3)|<\frac{1}{1000}", 40, RED), COL + 2.15, 2.05))
         self.go(on(*self.plot, self.ticks["shift"], self.wave, self.start), t=0.7)
         self.go(on(three, ask), self.ripple(f.at(3, math.sin(3))), t=0.8)
         self.until_phrase("մեկ հազարերորդի")
