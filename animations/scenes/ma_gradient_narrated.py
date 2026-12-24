@@ -20,7 +20,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from manim import (  # noqa: E402
-    DOWN, LEFT, RIGHT, UP, Create, FadeIn, FadeOut, Line, Rectangle, RoundedRectangle, VGroup, rgb_to_color, there_and_back,
+    DEGREES, DOWN, LEFT, RIGHT, UP, Create, FadeIn, FadeOut, Line, Rectangle, Restore, Rotate, RoundedRectangle, VGroup, rgb_to_color, there_and_back,
 )
 
 from _discrete import pause_icon, tex_parts  # noqa: E402
@@ -156,6 +156,15 @@ class MaGradientNarrated(Film):
 
     # ---------- helpers
 
+    def swell(self, track, seconds, peak=1.0, delay=0.0):
+        """A light of the picture goes up and down again under everything else."""
+        track.go(peak, 0.45 * seconds, delay)
+        track.go(0.0, 0.55 * seconds, delay + 0.45 * seconds)
+
+    def lane(self, a, b, width=5.0, glow=0.8):
+        """A bright line on the map between two points of the plane."""
+        return self.p.seg(self.foot(a), self.foot(b), INK, width, glow, band=LOW)
+
     def leave(self, *mobs):
         self.gone += mobs
 
@@ -228,7 +237,7 @@ class MaGradientNarrated(Film):
         """The slope arrow over the direction arrow, on the tangent plane, with its post."""
         p, get = self.p, deg if callable(deg) else (lambda: deg)
         tip = lambda: np.array([*ray(get()), slope(get())])
-        return (p.arrow((0, 0, 0), tip, lambda: tone(slope(get())), width, 0.25, glow=glow, alpha=alpha),
+        return (p.arrow((0, 0, 0), tip, lambda: tone(slope(get())), width, 0.25, glow=lambda: glow + 2.2 * p.flare(), alpha=alpha),
                 p.seg(lambda: p.low(ray(get()))[0], tip, MUTED, 2.0, alpha=0.75 * alpha))
 
     # ================================================================ in the fog
@@ -285,11 +294,20 @@ class MaGradientNarrated(Film):
         self.until_phrase("երկու կոորդինատն էլ")
         self.p0 = p.tag(tex("P_0", 34), self.foot(), (-0.38, -0.2))
         at = put(tex_parts(["P_0=(-1,-1)", r",\qquad f(P_0)=10-1-2=7"], 38), PX, 2.25)
-        self.play(self.p0.show(), FadeIn(at[0]), run_time=0.6)
+        way = [self.lane((1.25, 1.25), (0, 1.25)), self.lane((0, 1.25), (0, 0))]
+        self.play(way[0].grow(), run_time=0.8)
+        self.play(way[1].grow(), self.p0.show(), FadeIn(at[0]), run_time=0.8)
         self.until_phrase("բարձրությունը՝ յոթ")
-        self.play(FadeIn(at[1]), run_time=0.6)
+        lift = p.seg(self.foot(), (0, 0, 0), INK, 6.0, 1.0)
+        self.play(FadeIn(at[1]), lift.grow(), *[i.hide() for i in way], run_time=0.8)
         self.add(at)
+        self.play(*pulse(at[1][-1], s=1.6), run_time=0.7)
         self.leave(at)
+        self.until_phrase("Այս կետում")
+        self.lamp.go(1.7, 0.7)
+        self.lamp.go(0.6, 1.0, delay=0.7)
+        p.flash((0, 0, 0), size=1.1)
+        self.play(lift.hide(), run_time=0.9)
         self.until_phrase("մասնակի ածանցյալներն են")
         der = put(tex(r"f'_x=-2x,\qquad f'_y=-4y", 38, MUTED), PX, 1.6)
         self.play(*self.rows(der), *self.rows(put(words(W["slope_is"], 24, MUTED), PX, -0.75)), run_time=0.8)
@@ -322,15 +340,27 @@ class MaGradientNarrated(Film):
         self.play(FadeOut(der), FadeOut(what), row1.animate.shift(UP * 0.72), row2.animate.shift(UP * 0.78), FadeIn(c.frame), FadeIn(c.question), run_time=0.7)
         self.until_phrase("Առաջին տարբերակ")
         self.play(FadeIn(c.rows[0], shift=UP * 0.08), self.east.to(0.3), self.north.to(0.75), run_time=0.5)
+        # each option lights up once when it is named, then all three are equal again
+        first, second = self.lane((0, 0), (0, 0.8)), self.lane((0, 0), (1.25, 1.25))
+        self.until_phrase("դեպի հյուսիս")
+        self.play(first.grow(), run_time=0.7)
+        self.until_phrase("չորսը մեծ է երկուսից")
+        self.swell(p.flare, 1.8)
+        self.play(first.hide(), run_time=0.9)
         self.until_phrase("Երկրորդ")
         self.play(FadeIn(c.rows[1], shift=UP * 0.08), run_time=0.5)
+        self.until_phrase("ուղիղ դեպի գագաթ")
+        self.play(second.grow(), run_time=0.7)
         p.flash(p.low((1.25, 1.25))[0], size=0.5)
+        self.play(second.hide(), run_time=0.9)
         self.until_phrase("Երրորդ")
         self.fan = p.arc(45, 90, 1.0, INK, 5.0)
         self.fan_ask = p.tag(tex("?", 40), p.low(ray(72, 1.0))[0], (0.06, 0.3))
         self.fan.op.set_value(0.6)                                       # no brighter than the ways of the other two options
         self.fan.grown.set_value(0.0)
         self.play(FadeIn(c.rows[2], shift=UP * 0.08), self.fan.grown.animate.set_value(1.0), run_time=0.7)
+        third = p.arc(45, 90, 1.0, INK, 9.0)
+        self.play(third.show(rate_func=there_and_back), run_time=1.2)
         self.until_phrase("Դադար տվեք")
         self.pause(CHOOSE)
 
@@ -363,6 +393,8 @@ class MaGradientNarrated(Film):
         much = LiveNumber(lambda: self.c() * t() * (ray(STEP)[0] ** 2 + 2 * ray(STEP)[1] ** 2), [rate.get_right()[0] + 0.25, 0.64, 0], "=", 42, INK, 2, left=True)
         self.add(much)
         self.play(FadeIn(name), size.show(), FadeIn(rate), much.show(), self.top.hide(), self.top_name.hide(), run_time=0.7)
+        self.until_phrase("Հարթության վրա")
+        self.swell(p.glint, 1.8)
         self.until_phrase("քայլը կարելի է բաժանել")
         step = self.step = p.seg(self.foot(), lambda: p.low(s())[0], INK, 8.0, band=LOW)
         self.play(step.grow(), real.to(0.35), end.to(0.6), gap.hide(), self.ne.to(0.25), FadeOut(name), size.hide(), off.hide(), run_time=0.8)
@@ -370,11 +402,12 @@ class MaGradientNarrated(Film):
         corner = lambda: np.array([s()[0], 0.0])
         a1 = p.seg(self.foot(), lambda: p.low(corner())[0], INK, 3.4, band=LOW)
         a2 = p.tag(tex("a", 36), lambda: p.low(corner() / 2)[0], (-0.05, -0.27))
-        self.play(a1.grow(), a2.show(), run_time=0.7)
+        axis = [self.lane((-1.6, 0), (1.6, 0), 4.2), self.lane((0, -1.6), (0, 1.6), 4.2)]
+        self.play(axis[0].grow(), a1.grow(), a2.show(), run_time=0.8)
         self.until_phrase("հետո՝ իգրեկների")
         b1 = p.seg(lambda: p.low(corner())[0], lambda: p.low(s())[0], INK, 3.4, band=LOW)
         b2 = p.tag(tex("b", 36), lambda: p.low((corner() + s()) / 2)[0], (0.24, -0.04))
-        self.play(b1.grow(), b2.show(), run_time=0.7)
+        self.play(axis[0].hide(), axis[1].grow(), b1.grow(), b2.show(), run_time=0.8)
         self.until_phrase("Բարձրության փոփոխությունները")
         q0, q1 = (lambda: np.array([*corner(), 0.0])), (lambda: np.array([*corner(), 2 * s()[0]]))
         q2, q3 = (lambda: np.array([*s(), 2 * s()[0]])), (lambda: np.array([*s(), flat(s())]))
@@ -382,7 +415,7 @@ class MaGradientNarrated(Film):
         ta = p.tag(tex("2a", 34, ORANGE), lambda: (q0() + q1()) / 2, (0.3, -0.02))
         tb = p.tag(tex("4b", 34, ORANGE), lambda: (q2() + q3()) / 2, (0.32, 0.02))
         ex = put(tex_parts(["f(-1+a,\\,-1+b)=", "7+2a+4b", r"-\,(a^2+2b^2)"], 38), PX, 0.65)
-        self.play(FadeOut(rate), much.hide(), straight.to(0.5), up[0].show(), up[1].grow(), ta.show(), *self.rows(ex[0]), run_time=0.7)
+        self.play(FadeOut(rate), much.hide(), axis[1].hide(), straight.to(0.5), up[0].show(), up[1].grow(), ta.show(), *self.rows(ex[0]), run_time=0.7)
         n1 = label(W["plane"], SMALL, MUTED).next_to(ex[1], DOWN, buff=0.16)
         self.play(up[2].show(), up[3].grow(), tb.show(), *self.rows(ex[1], n1), run_time=0.7)
         n2 = label(W["rest"], SMALL, MUTED)
@@ -401,7 +434,7 @@ class MaGradientNarrated(Film):
         self.until_phrase("միավոր վեկտորով")
         self.ang = Track(self, STEP)
         v = self.v = self.direction(lambda: self.ang())
-        name = p.tag(tex("v", 38), lambda: p.low(ray(self.ang(), 1.0))[0], (0.16, 0.25))
+        name = p.tag(tex("v", 38), lambda: p.low(ray(self.ang(), 1.0))[0], (0.3, 0.17))
         t.go(0.62, 1.3)
         unit = label(W["unit"], SMALL, MUTED)
         r1 = put(tex_parts(["v=(v_1,v_2)", r",\quad |v|=\sqrt{v_1^2+v_2^2}=1"], 38), PX, 0.85)
@@ -413,24 +446,41 @@ class MaGradientNarrated(Film):
                 p.tag(tex("v_2", 34), lambda: p.low(ray(STEP) * [1.0, 0.5])[0], (0.3, -0.02))]
         thin = [p.seg(self.foot(), p.low((ray(STEP)[0], 0))[0], MUTED, 2.6, band=LOW, dashes=7), p.seg(p.low((ray(STEP)[0], 0))[0], p.low(ray(STEP))[0], MUTED, 2.6, band=LOW, dashes=4)]
         self.play(*[i.hide() for i in self.legs_], *[i.show() for i in thin], side[0].show(), run_time=0.6)
+        half = [self.lane((0, 0), q) for q in ((1.6, 0), (0, 1.6), (-1.6, 0), (0, -1.6))]
+        self.until_phrase("դեպի արևելք")
+        self.play(half[0].grow(), self.winds[0].animate.set_color(INK), run_time=0.8)
         self.until_phrase("երկրորդը՝ դեպի հյուսիս")
-        self.play(side[1].show(), run_time=0.5)
+        self.play(side[1].show(), half[0].hide(), half[1].grow(), self.winds[0].animate.set_color(MUTED), self.winds[1].animate.set_color(INK), run_time=0.8)
+        self.until_phrase("մինուսը նշանակում է")
+        self.play(half[1].hide(), half[2].grow(), half[3].grow(), self.winds[1].animate.set_color(MUTED), run_time=1.1)
         self.until_phrase("Ուրեմն թեքությունը")
         quo = put(tex_parts([r"\frac{f(P_0+tv)-f(P_0)}{t}=\;\;", "2v_1+4v_2", r"\;\;-\,t\,(v_1^2+2v_2^2)"], 38), PX, -0.45)
         tn = p.tag(tex("tv", 34), lambda: p.low(ray(STEP, 0.5 * t()))[0], (-0.16, 0.27))
-        self.play(*self.rows(quo[0]), self.real.to(0.8), tn.show(), run_time=0.7)
+        self.play(*self.rows(quo[0]), self.real.to(0.8), tn.show(), half[2].hide(), half[3].hide(), run_time=0.7)
         around_ = framed(quo[1], 0.09)
         self.allow_overlap(around_)
         self.play(*self.rows(quo[1], quo[2], around_), run_time=0.7)
+        # two times the first coordinate, four times the second: the two climbs of the arrow of length 1
+        (x1, y1), base = ray(STEP), 2 * ray(STEP)[0]
+        bars = [p.seg((0, 0, 0), (x1, 0, 0), MUTED, 2.2, dashes=7), p.seg((x1, 0, 0), (x1, 0, base), ORANGE, 6.0, 0.9),
+                p.seg((x1, 0, base), (x1, y1, base), MUTED, 2.2, dashes=5), p.seg((x1, y1, base), (x1, y1, base + 4 * y1), ORANGE, 6.0, 0.9)]
+        self.until_phrase("առաջին կոորդինատն է")
+        self.play(bars[0].show(), bars[1].grow(), *pulse(quo[1][:3], s=1.35), run_time=0.9)
+        self.until_phrase("չորս անգամ երկրորդը")
+        self.play(bars[2].show(), bars[3].grow(), *pulse(quo[1][4:], s=1.35), run_time=0.9)
+        up, post = self.climb(STEP)
+        self.play(up.grow(), post.show(), self.straight.hide(), self.end.hide(), run_time=0.8)
         self.until_phrase("ձգտում է զրոյի", lead=0.15)
         t.go(0.05, 3.2)
-        self.play(quo[2].animate.set_opacity(0.3), tn.hide(), run_time=1.6)
+        self.play(quo[2].animate.set_opacity(0.3), tn.hide(), run_time=1.3)
+        self.until_phrase("հարթությունից շեղումը")
+        self.swell(p.glint, 2.0)
         self.until_phrase("Այս սահմանը կոչվում է")
         lim = put(tex_parts([r"\frac{\partial f}{\partial v}(P_0)=\lim_{t\to 0}\frac{f(P_0+tv)-f(P_0)}{t}=", "2v_1+4v_2"], 38), PX, -1.5)
         self.play(*self.rows(lim), run_time=0.8)
         self.play(*self.rows(put(label(W["derivative"], 24, MUTED), PX, -2.3)), run_time=0.5)
         self.finish_beat()
-        self.leave_items(*thin, *side, self.step, self.real, self.end, self.straight)
+        self.leave_items(*thin, *side, self.step, self.real, self.end, self.straight, *bars, up, post)
         self.v_name = name
 
     # ================================================================ one direction, two rivals
@@ -461,37 +511,62 @@ class MaGradientNarrated(Film):
         p, o = self.p, self.options
         self.until_phrase("Քսաներկու հինգերորդ")
         up, post = self.up, self.up_post = self.climb(lambda: self.ang())
-        val = p.tag(tex("4{,}4", 36, ORANGE), lambda: np.array([*ray(self.ang()), slope(self.ang())]), (0.42, 0.12))
+        val = p.tag(tex("4{,}4", 36, ORANGE), lambda: np.array([*ray(self.ang()), slope(self.ang())]), (-0.14, 0.29))
         r1 = put(tex_parts([r"v=\left(\tfrac35,\tfrac45\right):", r"\quad 2\cdot\tfrac35+4\cdot\tfrac45=\tfrac{22}{5}=", "4{,}4"], 38), PX, -0.15)
         r1[2].set_color(ORANGE)
         self.swap(self.clear(), [*self.rows(r1), up.grow(), post.show(), val.show()], 0.25, 0.7)
+        self.until_phrase("չորս ամբողջ չորս")
+        self.swell(p.flare, 1.6)
+        self.play(*pulse(r1[2], s=1.3), run_time=0.8)
         self.until_phrase("ավելի կտրուկ է, քան")
         marks = self.marks = [cross_mark().next_to(o[0], RIGHT, buff=0.25)]
-        self.play(*self.rows(put(tex("4{,}4>4", 38), PX, -0.75)), run_time=0.5)
+        up1, post1 = self.climb(90, 5.0, 0.6, 0.9)
+        n1 = p.tag(tex("4", 38, ORANGE), (0, 1, 4), (-0.26, 0.1))
+        self.play(*self.rows(put(tex("4{,}4>4", 38), PX, -0.75)), up1.grow(), post1.show(), n1.show(), self.north.show(), run_time=0.7)
         self.play(FadeIn(marks[0], scale=1.4), run_time=0.4)
+        self.until_phrase("Իսկ դեպի գագա՞թ")
+        go = self.lane((0, 0), (1.6, 1.6))
+        self.play(up1.hide(), post1.hide(), n1.hide(), self.north.to(0.4), go.grow(), run_time=1.0)
         self.until_phrase("Այնտեղ է նայում")
         m = Track(self, np.sqrt(2))
         w = p.arrow(self.foot(), lambda: p.low(ray(45, m()))[0], INK, 4.0, 0.2, band=LOW)
         wn = p.tag(tex("w=(1,1)", 34), lambda: p.low(ray(45, m()))[0], (0.84, 0.03))
-        self.play(w.grow(), wn.show(), self.ne.hide(), run_time=0.7)
+        self.play(w.grow(), wn.show(), self.ne.hide(), go.hide(), run_time=0.7)
         self.until_phrase("Գումարը վեց է")
         r2 = put(tex_parts(["w=(1,1):", r"\quad 2+4=6", r",\quad |w|=\sqrt2"], 38), PX, -1.45)
-        self.play(*self.rows(r2[0], r2[1]), run_time=0.5)
+        high = lambda: m() * np.array([*ray(45), slope(45)])
+        lit = Track(self, 0.0)
+        up2 = p.arrow((0, 0, 0), high, ORANGE, 4.6, 0.25, glow=lambda: 0.4 + 2.4 * lit(), alpha=0.75)
+        post2 = p.seg(lambda: p.low(ray(45, m()))[0], high, MUTED, 2.0, alpha=0.55)
+        self.play(*self.rows(r2[0], r2[1]), up2.grow(), post2.show(), self.winds[1].hide(), run_time=0.9)
+        self.until_phrase("երկարությունը մեկ չէ")
+        rest = p.seg(p.low(ray(45, 1.0))[0], p.low(ray(45, np.sqrt(2)))[0], INK, 9.0, 1.4, band=LOW)
+        self.play(rest.show(), run_time=0.5)
+        self.play(rest.op.animate(rate_func=there_and_back).set_value(0.15), run_time=0.7)
         self.until_phrase("արմատ երկու")
         self.play(*self.rows(r2[2]), run_time=0.5)
         self.until_phrase("Բաժանենք")
         m.go(1.0, 1.4)
-        up2, post2 = self.climb(45, 4.6, 0.4, 0.75)
         r3 = put(tex(r"\tfrac{6}{\sqrt2}=3\sqrt2\approx 4{,}24<4{,}4", 38), PX, -2.15)
-        self.play(wn.hide(), *self.rows(r3), run_time=0.7)
+        self.play(wn.hide(), rest.hide(), *self.rows(r3), run_time=0.7)
         val2 = p.tag(tex(r"\approx4{,}24", 32, ORANGE), np.array([*ray(45), slope(45)]), (0.62, -0.2))
-        self.play(up2.grow(), post2.show(), val2.show(), run_time=0.7)
+        self.play(val2.show(), self.winds[1].show(), run_time=0.5)
+        self.until_phrase("քսանչորս հարյուրերորդական")
+        self.swell(lit, 1.8)
+        # the two ways that fell light up together, then the arc between them that is left
         self.until_phrase("առաջին երկու տարբերակը")
         marks.append(cross_mark().next_to(o[1], RIGHT, buff=0.25))
-        self.play(FadeIn(marks[1], scale=1.4), run_time=0.5)
+        gone = [self.lane((0, 0), (0, 1.25)), self.lane((0, 0), (1.6, 1.6))]
+        self.play(FadeIn(marks[1], scale=1.4), *[g.grow() for g in gone], run_time=0.8)
+        self.until_phrase("ճիշտ չեն")
+        self.play(*[g.hide() for g in gone], run_time=0.7)
+        self.until_phrase("Երրորդը դեռ")
+        third = p.arc(45, 90, 1.0, INK, 9.0)
+        self.play(third.grow(), run_time=0.55)
         self.until_phrase("դեռ պետք է ստուգել")
         marks.append(tex("?", 40).next_to(o[2], RIGHT, buff=0.25))
         self.play(FadeIn(marks[2], scale=1.4), self.fan_ask.show(), run_time=0.6)
+        self.play(third.hide(), run_time=0.8)
         self.finish_beat()
         self.leave_items(w, up2, post2, val, val2)
 
@@ -524,8 +599,14 @@ class MaGradientNarrated(Film):
         off = Line(r2[1].get_corner(DOWN + LEFT) + np.array([-0.04, -0.03, 0]), r2[1].get_corner(UP + RIGHT) + np.array([0.04, 0.03, 0]), color=INK, stroke_width=3)
         self.allow_overlap(off)
         self.play(Create(off), run_time=0.5)
+        whole = p.arc(0, 360, 1.0, INK, 6.0)                             # the length 1: the arrow reaches this circle
+        self.play(whole.grow(), run_time=1.3)
+        self.until_phrase("վեկտորի երկարությունն է")
+        self.play(whole.hide(), FadeIn(sk[0]), FadeIn(sk[3]), *pulse(r2[0][6:9], g, s=1.25), run_time=0.9)
         self.until_phrase("անկյան կոսինուսով")
-        self.play(FadeIn(sk), run_time=0.6)
+        self.play(FadeIn(VGroup(sk[1], sk[4])), run_time=0.5)
+        self.play(Create(sk[2]), FadeIn(sk[5]), run_time=0.6)
+        self.add(sk)
         self.until_phrase("ամենամեծ արժեքը")
         one = self.one = put(tex(r"\frac{\partial f}{\partial v}(P_0)=|g|\cdot\cos\varphi", 42), PX, -0.15)
         ask = VGroup(put(line(label(W["largest"], 28), tex(r"=\ ?", 44), buff=0.25), PX, -1.15), put(label(W["exact"], SMALL, MUTED), PX, -1.6))
@@ -542,11 +623,17 @@ class MaGradientNarrated(Film):
         r1 = put(tex_parts([r"|g|=\sqrt{2^2+4^2}=", r"\sqrt{20}\approx 4{,}47"], 40), PX, 1.95)
         self.play(*self.clear(self.g_row), run_time=0.35)
         self.play(FadeIn(r1), self.one.animate.move_to([PX + self.one.width / 2, 2.85, 0]), run_time=0.7)
+        end = ray(BEST, TOP_SLOPE / 3)                                   # (2, 4) at 1 : 3
+        legs = [p.seg(self.foot(), self.foot((end[0], 0)), ORANGE, 4.2, 0.5, band=LOW), p.seg(self.foot((end[0], 0)), self.foot(end), ORANGE, 4.2, 0.5, band=LOW)]
+        self.play(legs[0].grow(), run_time=0.45)
+        self.play(legs[1].grow(), run_time=0.55)
+        grad = self.grad = p.arrow(self.foot(), self.foot(end), ORANGE, 8.0, 0.27, glow=lambda: 0.5 + 1.6 * p.sheen(), band=LOW)
+        note = self.note = p.tag(tex("1:3", 28, MUTED), self.foot(end), (0.42, 0.06))
+        self.until_phrase("քառասունյոթ")
+        self.play(grad.grow(), note.show(), *pulse(r1[1], s=1.15), run_time=0.9)
         self.until_phrase("Կոսինուսն ամենաշատը")
         r2 = put(tex_parts([r"\cos\varphi\le 1", r",\qquad \cos\varphi=1:\ \ \varphi=0^\circ"], 38), PX, 1.25)
-        grad = self.grad = p.arrow(self.foot(), p.low(ray(BEST, TOP_SLOPE / 3))[0], ORANGE, 8.0, 0.27, glow=0.5, band=LOW)
-        note = self.note = p.tag(tex("1:3", 28, MUTED), p.low(ray(BEST, TOP_SLOPE / 3))[0], (0.42, 0.06))
-        self.play(FadeIn(r2[0]), grad.grow(), note.show(), run_time=0.8)
+        self.play(FadeIn(r2[0]), *[i.hide() for i in legs], run_time=0.8)
         self.until_phrase("միայն երբ սլաքը", lead=0.15)
         num = LiveNumber(lambda: slope(self.ang()), lambda: p.at([*ray(self.ang()), slope(self.ang())]) + np.array([0.2, 0.16, 0]), r"\approx", 36, ORANGE, 2, left=True)
         self.add(num)
@@ -559,6 +646,10 @@ class MaGradientNarrated(Film):
         name.next_to(r3, DOWN, buff=0.14, aligned_edge=LEFT)
         r3[0].set_color(ORANGE)
         self.play(FadeIn(r3), FadeIn(name), run_time=0.8)
+        self.until_phrase("քարտեզի վրա ցույց է տալիս")
+        self.swell(p.sheen, 2.4)
+        self.until_phrase("ամենակտրուկ վերելքի")
+        self.swell(p.flare, 2.2)
         self.until_phrase("ամենամեծ թեքությունը գրադիենտի")
         r4 = put(line(label(W["largest"], 26), tex(r"=|\mathrm{grad}\,f(P_0)|", 38), buff=0.2), PX, -0.75)
         p.flash(p.low(ray(BEST, TOP_SLOPE / 3))[0], ORANGE, 0.5)
@@ -709,7 +800,7 @@ class MaGradientNarrated(Film):
         wn = p.tag(plate(tex("w", 34)), p.low(q + 0.5 * d)[0], (0.02, -0.27))
         self.play(w.grow(), wn.show(), run_time=0.6)
         self.until_phrase("գրադիենտն ուղղահայաց է")
-        self.g0 = p.arrow(p.low(q)[0], p.low(q + np.array([2, 4]) / 5)[0], ORANGE, 7.0, 0.24, glow=0.5, band=LOW)
+        self.g0 = p.arrow(p.low(q)[0], p.low(q + np.array([2, 4]) / 5)[0], ORANGE, 7.0, 0.24, glow=lambda: 0.5 + 2.2 * p.flare(), band=LOW)
         self.sq0 = p.corner(q, (1, 2), (2, -1), 0.2)
         note = self.note = p.tag(label(W["scale"], SMALL, MUTED), p.low((-3.0, -2.2))[0], (1.2, 0.22))
         r4 = put(tex(r"\mathrm{grad}\,f(P_0)=(2,4)\ \perp\ w=(2,-1)", 38), PX, -0.4)
@@ -743,14 +834,27 @@ class MaGradientNarrated(Film):
         self.until_phrase("ձգված է")
         q = np.array([-1.0, -1.0])
         away = p.seg(p.low(q + [0.4, 0.8])[0], p.low(q + np.array([1, 2]) * 1.5)[0], ORANGE, 2.8, dashes=9, band=LOW, alpha=0.9)
+        k, r0 = Track(self, 0.0), 1.5 ** 0.25 * 3 ** 0.25                # a circle with the area of the walker's oval
+        oval = p.curve(lambda: p.low(np.column_stack([(r0 + k() * (np.sqrt(3) - r0)) * np.cos(np.linspace(0, 2 * np.pi, 97)),
+                                                      (r0 + k() * (np.sqrt(1.5) - r0)) * np.sin(np.linspace(0, 2 * np.pi, 97))])), INK, 6.0, 0.8, band=LOW).now()
+        k.go(1.0, 1.7, delay=0.15)
         self.play(*[m.animate.set_opacity(0.25) for m in (head, fr, gr)], ring.animate.set_stroke(opacity=0.25), arrows.animate.set_opacity(0.25), four.hide(), *[s.hide() for s in sq], run_time=0.7)
-        self.until_phrase("անցնում է գագաթի կողքով")
-        self.play(away.grow(), run_time=0.9)
-        p.flash(p.low((0, 0))[0], size=0.4)
+        self.until_phrase("գրադիենտի ուղիղն", lead=0.2)
+        look = Track(self, 45.0)
+        sight = p.seg(p.low(q)[0], lambda: p.low(q + ray(look(), 2.9))[0], INK, 5.0, 0.8, band=LOW)
+        self.play(sight.grow(), oval.hide(), run_time=0.7)
+        look.go(BEST, max(1.0, self.cue("գագաթի կողքով")))
+        self.until_phrase("գագաթի կողքով")
+        aside = p.seg(p.low((0, 0))[0], p.low((-0.4, 0.2))[0], INK, 5.0, 0.9, band=LOW)      # how far the line passes from the top
+        self.play(away.grow(), sight.hide(), aside.grow(), run_time=0.9)
+        self.until_phrase("Գրադիենտը խոսում է")
+        self.swell(p.flare, 2.6)
+        p.flash(p.low(q)[0], ORANGE, 0.7)
+        self.play(*[i.to(0.12) for i in self.others], aside.hide(), away.to(0.4), run_time=0.7)
         self.until_phrase("ուրիշ կետում")
-        for x, y in pts:
+        for i, (x, y) in enumerate(pts):
             p.flash(p.low((x, y))[0], ORANGE, 0.45)
-            self.wait(0.35)
+            self.play(*[j.show() for j in self.others[2 * i:2 * i + 2]], run_time=0.38)
         self.finish_beat()
         self.wait(0.5)
         self.leave(head, fr, gr, ring, arrows)
@@ -774,8 +878,22 @@ class MaGradientNarrated(Film):
         self.back(FadeIn(head))
         self.until_phrase("համարիչը իքս անգամ")
         h = self.h = put(tex_parts([r"h(x,y)=\frac{xy}{x^2+y^2}", r",\qquad h(0,0)=0"], 42), PX, 2.45)
-        self.play(FadeIn(h[0]), run_time=0.7)
+        turn, far = Track(self, 24.0), Track(self, 1.05)
+        spot = lambda: far() * ray(turn())
+        xs = p.seg(p.low((0, 0))[0], lambda: p.low((spot()[0], 0))[0], INK, 6.0, 0.8, band=LOW)
+        ys = p.seg(p.low((0, 0))[0], lambda: p.low((0, spot()[1]))[0], INK, 6.0, 0.8, band=LOW)
+        guide = [p.seg(lambda: p.low((spot()[0], 0))[0], lambda: p.low(spot())[0], MUTED, 2.4, dashes=6, band=LOW),
+                 p.seg(lambda: p.low((0, spot()[1]))[0], lambda: p.low(spot())[0], MUTED, 2.4, dashes=8, band=LOW)]
+        point = p.dot(lambda: p.low(spot())[0], INK, 0.08, 0.8)
+        self.play(FadeIn(h[0][:10]), point.show(), *[g.show() for g in guide], run_time=0.6)
+        self.play(xs.grow(), ys.grow(), run_time=0.8)
+        self.until_phrase("հայտարարը՝ իքս")
+        radius = p.seg(p.low((0, 0))[0], lambda: p.low(spot())[0], INK, 5.0, 0.8, band=LOW)
+        self.play(FadeIn(h[0][10:]), radius.grow(), xs.to(0.5), ys.to(0.5), run_time=0.8)
+        turn.go(-38.0, 2.6)                                              # the denominator is the square of this distance, whatever the direction
         self.until_phrase("սկզբնակետում արժեքը")
+        far.go(0.0, 1.0)
+        self.play(*[i.hide() for i in (xs, ys, radius, point, *guide)], run_time=0.9)
         self.me = p.dot((0, 0, 0), INK, 0.09, 0.9, band=LAST)
         self.play(FadeIn(h[1]), self.me.show(), run_time=0.6)
         self.add(h)
@@ -998,7 +1116,9 @@ class MaGradientNarrated(Film):
         """A small map beside a line of the card: level lines, the gradient at P₀ and what the line speaks about."""
         at = np.array(at)
         c = lambda q: at + u * np.array(q, float)
-        g = small_map(at, u)
+        g = small_map(at, u, heights=(9, 7, 4.5))                        # the walker's place lies on the middle line
+        if what == "tangent":
+            g[1].set_stroke(INK, 3.2)
         q = np.array([-1.0, -1.0])
         if what == "tangent":
             a, b = c(q - np.array([2, -1]) * 0.62), c(q + np.array([2, -1]) * 0.62)
@@ -1020,6 +1140,10 @@ class MaGradientNarrated(Film):
         rows = self.card_rows(x, ys, 28, 40, 9.1)
         rows[0].move_to([0, ys[0], 0])
         pics = [self.card_picture((-4.75, y), 0.42, k) for y, k in zip(ys[1:], ("along", "tangent", "beside"))]
+        pin = np.array([-4.75 - 0.42, ys[2] - 0.42, 0.0])                # P₀ in the second picture
+        seven, touch = pics[1][1], pics[1][4]
+        seven.set_stroke(MUTED, 2.0)
+        touch.rotate(-90 * DEGREES, about_point=pin)
         for m in (*self.names, self.top_name, self.p0, self.p1, self.note):
             m.op.set_value(m.op.get_value())
         self.swap([*self.clear(), p.master.animate.set_value(0.0)], [FadeIn(frame), FadeIn(top), FadeIn(rows[0])], 0.4, 0.5)
@@ -1030,9 +1154,18 @@ class MaGradientNarrated(Film):
         self.until_phrase("ամենակտրուկ վերելքը")
         self.play(FadeIn(pics[0]), FadeIn(rows[1], shift=UP * 0.08), run_time=0.7)
         self.until_phrase("Դրան ուղղահայաց")
-        self.play(FadeIn(pics[1]), FadeIn(rows[2], shift=UP * 0.08), run_time=0.7)
+        for m in (rows[1], pics[0]):
+            m.save_state()
+        self.play(FadeIn(pics[1]), FadeIn(rows[2], shift=UP * 0.08), *[m.animate.fade(0.55) for m in (rows[1], pics[0])], run_time=0.7)
+        self.play(Rotate(touch, 90 * DEGREES, about_point=pin), run_time=1.4)
+        self.until_phrase("մակարդակի գծի")
+        self.play(seven.animate.set_stroke(INK, 4.5), run_time=0.8)
         self.until_phrase("միայն մեկ կետի մասին")
-        self.play(FadeIn(pics[2]), FadeIn(rows[3], shift=UP * 0.08), run_time=0.7)
+        for m in (rows[2], pics[1]):
+            m.save_state()
+        self.play(FadeIn(pics[2]), FadeIn(rows[3], shift=UP * 0.08), *[m.animate.fade(0.55) for m in (rows[2], pics[1])], run_time=0.7)
+        self.until_phrase("կարող է գագաթին")
+        self.play(*[Restore(m) for m in (rows[1], rows[2], pics[0], pics[1])], run_time=0.8)
         self.finish_beat()
         self.wait(1.0)
         self.big = [frame, top, *rows, *pics]

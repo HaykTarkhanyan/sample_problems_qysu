@@ -281,7 +281,7 @@ def low_band(band):
 
 class Picture:
     """Tracks: tall (1: heights as they are, 0: pressed flat into the map), seen (the net is drawn only up to this distance from the point `eye`),
-    shine (1: the net glows). Opacities are Items: item.show(), item.hide(), item.to(0.3), item.now()."""
+    shine (1: the net glows), glint (the tangent plane lights up), sheen (the map lights up), flare (more glow for arrows that ask for it). Opacities are Items: item.show(), item.hide(), item.to(0.3), item.now()."""
 
     def __init__(self, scene, fn, half=(1.5, 1.5), U=1.25, V=0.19, below=0.0, sheet=(1.6, 1.6), rings=5, pool=1000, weight=1.0, rim=0.05, **cam):
         self.scene, self.weight, self.items = scene, weight, []
@@ -289,6 +289,7 @@ class Picture:
         self.master = ValueTracker(1.0)
         self.set_surface(fn, half, U, V, below, sheet, rings, rim)
         self.tall, self.seen, self.shine = Track(scene, 1.0), Track(scene, 99.0), Track(scene, 0.0)
+        self.glint, self.sheen, self.flare = (Track(scene, 0.0) for _ in range(3))
         self.eye = np.zeros(2)
         self.map = self._add(self._map, LOW)
         self.net = Item(self, None)
@@ -432,13 +433,15 @@ class Picture:
         t = np.radians(np.linspace(0, 360, 73))
         x, y = self.half[0] * np.cos(t), self.half[1] * np.sin(t)
         xy = self.on(np.column_stack([x, y, self.tangent(x, y)]))
-        return [polygon(xy, MUTED, 0.07 * a), stroke(xy, MUTED, 2.4, 0.75 * a, soft=True)]
+        k = self.glint()
+        return [polygon(xy, MUTED, (0.07 + 0.20 * k) * a), stroke(xy, INK if k > 0.02 else MUTED, 2.4 + 1.6 * k, (0.75 + 0.25 * k) * a, soft=True)]
 
     # ---- the map
     def _map(self, a, _):
         x, y = self.sheet
         edge = self.on(self.low([[-x, -y], [x, -y], [x, y], [-x, y], [-x, -y]]))
-        out = [polygon(edge[:-1], MUTED, 0.085 * a), stroke(edge, MUTED, 1.8, 0.45 * a, soft=True)]
+        k = self.sheen()
+        out = [polygon(edge[:-1], MUTED, (0.085 + 0.13 * k) * a), stroke(edge, MUTED, 1.8 + 1.4 * k, (0.45 + 0.5 * k) * a, soft=True)]
         for e, L in (((1, 0), 1.09 * x), ((0, 1), 1.09 * y)):
             s = self.on(self.low([[-x * e[0], -y * e[1]], [L * e[0], L * e[1]]]))
             d = s[1, :2] - s[0, :2]
@@ -487,8 +490,8 @@ class Picture:
 
     # ---- arrows, steps, posts, dots (points may be callables)
     def arrow(self, p, q, color=INK, width=5.0, tip=0.22, glow=0.0, band=TOP, alpha=1.0):
-        """A straight arrow from p to q; color may be a callable that returns a colour."""
-        gp, gq = _call(p), _call(q)
+        """A straight arrow from p to q; color and glow may be callables."""
+        gp, gq, light = _call(p), _call(q), _call(glow)
 
         def build(a, g):
             u, v = gp(), gq()
@@ -500,7 +503,7 @@ class Picture:
                 return []
             d = (s[1] - s[0]) / size
             m, h, c = np.array([-d[1], d[0]]), min(tip, 0.6 * size), color() if callable(color) else color
-            line = glowing(np.array([s[0], s[1] - 0.75 * h * d]), c, width, a * alpha, glow, BUTT, soft=band == LOW)
+            line = glowing(np.array([s[0], s[1] - 0.75 * h * d]), c, width, a * alpha, float(light()), BUTT, soft=band == LOW)
             return [*line, polygon([s[1], s[1] - h * d + 0.42 * h * m, s[1] - h * d - 0.42 * h * m], c, a * alpha, soft=band == LOW)]
         return self._add(build, band)
 

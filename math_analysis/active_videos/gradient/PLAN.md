@@ -172,6 +172,13 @@ P₀, φ, θ, grad f) are formulas on the screen; the voice names none of them.
   plane visibly, and the top, at the distance √2, lies just outside the piece.
 - **The fog** (`hook`, start of `level`) is one see-through picture made of soft clouds with a clear place around the walker; many soft discs on top of each other turn violet and
   green, because 8-bit colours are rounded at every layer.
+- **Between the steps of the table the picture answers the voice** (round of 24 December, 07:50: nothing stands still for long while the voice explains). No new words and no new
+  numbers. `slopes`: from the top one unit west and one south to the walker, the height runs up the post. `predict_ask`: each option lights up once when it is named. `plane`: the
+  tangent plane, then the two axes. `formula`: east, north, the opposite sides; the two climbs 2v₁ and 4v₂ and the slope arrow over v. `compute_answer`: the slope arrow to the
+  north beside 4,4, the way to the top, the climb 6 over w, the piece of w outside the circle,
+  the two ways that fell, the arc that is left. `largest_ask`: the circle of radius 1. `gradient`: the legs 2 and 4 of the root, the map, the
+  slope arrow. `map`: a circle is stretched into the walker's oval, the line to the top turns onto the gradient, then only P₀ is lit, then the other points. `slip_ask`: x, y and the distance of one
+  point, which turns away from y = x. `takeaway`: line by line, the tangent turns into its place.
 - Old words go before new ones come to the same place (`swap` in the scene): two texts never lie on top of each other.
 - **The hill** (`level`, `map`, `task_*`): the part with f ≥ 2, so its foot is itself a level line, x² + 2y² = 8. In T the heights go to 0 with the camera.
 - **Gradients in `map`:** at (-1, 1) and (√3, 0) on the line 7, at (1, -√(5/2)) and (-√6, 0) on the line 4. Not at 1 : 4: the second coordinate of the gradient is -4y, so all
