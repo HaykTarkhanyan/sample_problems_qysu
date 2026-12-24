@@ -200,15 +200,17 @@ class MaPlaneNarrated(Film):
         return [FadeIn(m, shift=UP * 0.08) for m in mobs]
 
     def lamp(self, *mobs, pad=0.12):
-        """A quiet light behind what the voice names just now: it comes on, or it moves over from the last place."""
+        """A quiet light behind what the voice names just now: it comes on, or it moves over from the last place; a long way it does not travel
+        (an empty box would fly over the screen): it goes out there and comes on here."""
         g = VGroup(*mobs)
         p = RoundedRectangle(corner_radius=0.1, width=g.width + 2 * pad, height=g.height + 1.6 * pad, stroke_width=0)
         p.set_fill(INK, opacity=0.14).move_to(g).set_z_index(-1)
-        if self.light is not None:
+        if self.light is not None and np.linalg.norm(p.get_center() - self.light.get_center()) < 3.2:
             return [Transform(self.light, p)]
+        out = self.lamp_off()
         self.light = p
         self.allow_overlap(p)
-        return [FadeIn(p)]
+        return [*out, FadeIn(p)]
 
     def lamp_off(self):
         p, self.light = self.light, None
