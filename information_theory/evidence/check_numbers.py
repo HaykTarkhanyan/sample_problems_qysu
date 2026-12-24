@@ -20,8 +20,9 @@ from math import log, log2, sqrt
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8")
-RATE, RING, PAD, LIMIT = 700, 6, 0.35, 660     # characters a minute; seconds: a thinking ring, the pause after a beat, the limit
-HOLDS = {"extremes": 3, "split": 2, "task_answer": 3, "question": 4}         # seconds held after the voice of a beat
+RATE, RING, PAD, LIMIT = 730, 6, 0.35, 660     # characters a minute (as recorded on 24 December); seconds: a thinking ring, the pause after a beat, the limit
+HOLDS = {"hook": 0.8, "height": 0.6, "table": 0.8, "rises": 0.7, "average": 1.5, "extremes": 3, "columns": 0.8, "chain": 2.6, "split": 2,
+         "why": 1.2, "takeaway": 1.8, "task_answer": 3, "question": 4}         # seconds held after the voice of a beat
 here = Path(__file__).resolve().parent
 beats = json.loads((here.parents[1] / "animations/narration/evidence.hy.json").read_text(encoding="utf-8"))
 text = {x["key"]: x["text"] for x in beats}
