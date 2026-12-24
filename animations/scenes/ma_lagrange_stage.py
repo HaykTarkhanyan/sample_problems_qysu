@@ -22,6 +22,7 @@ from manim import (  # noqa: E402
 )
 from manim.utils.rate_functions import ease_in_out_sine, ease_out_sine  # noqa: E402
 
+from _discrete import pause_icon  # noqa: E402
 from _la3d import whole_frames  # noqa: E402
 from _template import BG, BLUE, FONT, INK, MUTED, ORANGE, RED, HouseScene, fit, label  # noqa: E402
 from narration import NarratedScene  # noqa: E402
@@ -126,7 +127,7 @@ class GlowDot(VGroup):
 
     def put(self, x, y, r, color=INK, opacity=1.0, glow=1.0):
         for s, (k, o) in zip(self, self.LAYERS):
-            s.put(discs(x, y, r * (1 + 3.2 * k)) if opacity * glow > 0.01 else NOTHING, fill=(color, o * glow * opacity))
+            s.put(discs(x, y, r * (1 + 2.7 * k)) if opacity * glow > 0.01 else NOTHING, fill=(color, 0.85 * o * glow * opacity))
         self[-1].put(discs(x, y, r), fill=(color, opacity))
 
     def clear(self):
@@ -309,9 +310,10 @@ class Plot:
         self.xr, self.yr = xr, yr
         self.sx = (self.x1 - self.x0) / (xr[1] - xr[0])
         self.sy = (self.y1 - self.y0) / (yr[1] - yr[0])
+        self.shift = ValueTracker(0.0)                                       # the whole plot glides sideways by this
 
     def X(self, x):
-        return self.x0 + (np.asarray(x, float) - self.xr[0]) * self.sx
+        return self.x0 + self.shift.get_value() + (np.asarray(x, float) - self.xr[0]) * self.sx
 
     def Y(self, y):
         return self.y0 + (np.asarray(y, float) - self.yr[0]) * self.sy
@@ -361,7 +363,8 @@ class Plot:
             n.next_to([x_end, ay, 0], RIGHT, buff=0.14) if i == 0 else n.next_to([ax, y_end, 0], RIGHT, buff=0.18)
             group.add(n)
         group.add(*self.names.values())
-        return Shown(group)
+        cx, cy = group.get_center()[:2]
+        return Shown(group, place=lambda: (cx + self.shift.get_value(), cy))
 
     # ---------- drawn things
 
@@ -541,22 +544,24 @@ class LagrangeBase(NarratedScene, HouseScene):
 
     # ---------- the pause: the same place and the same look in every stop
 
-    def think(self, text, seconds, x=2.72, y=-3.40):
-        """The pause sign with its words; a ring round it empties in `seconds`."""
-        bars = VMobject(stroke_width=0, fill_color=INK, fill_opacity=0.95)
-        bars.points = np.vstack([corners([[a, y - 0.13], [b, y - 0.13], [b, y + 0.13], [a, y + 0.13], [a, y - 0.13]])
-                                 for a, b in ((x - 0.11, x - 0.04), (x + 0.04, x + 0.11))])
-        sign = self.new(bars, left_at(label(text, 26), x + 0.52, y))
+    def think(self, text, seconds):
+        """The pause sign with its words; beside it a ring fills in `seconds`. Size, look and place are those of `task_ask` in
+        scenes/skew_lines_narrated.py, the same in all five math analysis videos: keep this spot free on every question card."""
+        x, y = 2.45, -2.10
+        stop = VGroup(pause_icon(INK), label(text, 26)).arrange(RIGHT, buff=0.25)
+        fit(stop, 3.7)
+        left_at(stop, x, y)
+        sign = self.new(stop)
+        cx = x + 3.7 + 0.45
 
         def draw(s, v):
-            t = np.linspace(np.pi / 2, np.pi / 2 - 2 * np.pi, 121)
-            full = np.stack([x + 0.31 * np.cos(t), y + 0.31 * np.sin(t)], 1)
-            s["back"].put(corners(full), stroke=(MUTED, 3, 0.45 * v.a))
-            k = int(round(120 * v.u))
-            s["ring"].put(corners(full[k:]) if k < 119 else NOTHING, INK, 4.5, v.a, glow=0.4)
-        ring = Drawn(draw, shapes=("back",), glows=("ring",), u=0.0)
-        self.go(on(sign, ring), t=0.5)
+            t = np.linspace(np.pi / 2, np.pi / 2 - 2 * np.pi * v.u, max(2, int(120 * v.u) + 2))
+            s["ring"].put(corners(np.stack([cx + 0.28 * np.cos(t), y + 0.28 * np.sin(t)], 1)) if v.u > 0.002 else NOTHING, stroke=(INK, 7, v.a))
+        ring = Drawn(draw, shapes=("ring",), u=0.0)
+        self.go(on(sign), t=0.5)
         self.finish_beat()
+        ring.op.set_value(1.0)
+        self.add(ring)
         self.go({ring.k.u: 1.0}, t=seconds, rate=linear)
         self.go(off(sign, ring), t=0.3)
 

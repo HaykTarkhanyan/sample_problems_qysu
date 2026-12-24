@@ -46,7 +46,7 @@ W = {
     "three_places": "$(0,3\\pi)$-ում ճիշտ երեք կետ",
     "at_least": ("Երաշխավորված է", "առնվազն մեկը"),
     # the theorem
-    "lagrange": "Լագրանժի թեորեմ", "rolle": "Ռոլի թեորեմ", "book_43": "(Մուսոյան, 4.3)", "book_42": "(Մուսոյան, 4.2)",
+    "lagrange": "Լագրանժի թեորեմ", "rolle": "Ռոլի թեորեմ",
     "cond_1": "1. $f$-ն անընդհատ է $[a,b]$-ում", "cond_2": ("2. $f$-ն ունի վերջավոր", "ածանցյալ $(a,b)$-ում"),
     "there_is": "Գոյություն ունի առնվազն մեկ $c$",
     "left_side": ("շոշափողի", "թեքություն"), "right_side": ("լարի", "թեքություն"),
@@ -57,25 +57,25 @@ W = {
     "cond_2r": "2. ունի ածանցյալ $(a,b)$-ում", "cond_3": "3. $f(a)=f(b)$",
     "then_c": "Գոյություն ունի $c$, $f'(c)=0$",
     "weierstrass": "ըստ Վայերշտրասի",
-    "secant": "հատողի թեքությունը՝", "from_left": "ձախից", "from_right": "աջից",
+    "secant": ("հատողի", "թեքությունը"), "from_left": "ձախից", "from_right": "աջից",
     "always": ("Ամենաբարձր կետը", "միշտ ներսո՞ւմ է"), "not_always": "Ոչ միշտ",
     "flat": "հաստատուն ֆունկցիա",
     # the tilt
     "minus_chord": "հանում ենք լարի բարձրությունը",
     "which": ("Հիմա ո՞ր թեորեմը", "կարող ենք կիրառել"),
-    "the_slope": "թեքությունը՝",
-    "keeps": "$\\varphi$-ն էլ է բավարարում 1 և 2 պայմաններին",
+    "the_slope": ("լարի և շոշափողի", "թեքությունը՝"),
+    "keeps": ("$\\varphi$-ն էլ է անընդհատ $[a,b]$-ում", "և ունի ածանցյալ $(a,b)$-ում"),
     "by_rolle": "Ռոլի թեորեմով՝",
     # break it
     "no_tangent": ("Ներսում հորիզոնական", "շոշափող չլինի"), "gave_up": ("Մեկը պահեք։", "Ո՞ր մեկից հրաժարվեցիք"),
     # use, task
-    "constant": "հաստատուն է",
+    "constant": "$f$-ը հաստատուն է",
     "last": "Վերջին խնդիրը", "cont_03": "$f$-ն անընդհատ է $[0,3]$-ում", "how_large": "Ամենաշատը որքա՞ն է $f(3)$-ը",
     "at_70": "ամենաշատը 70 կմ/ժ", "proved": "Ապացուցված է", "some_moment": "ինչ-որ $c$ պահի",
     # takeaway
     "sum_up": "Ամփոփում",
-    "take_1": "$f$-ն անընդհատ է $[a,b]$-ում, ունի վերջավոր ածանցյալ $(a,b)$-ում",
-    "take_1b": "առնվազն մեկ ներքին $c$ կետում շոշափողը զուգահեռ է լարին",
+    "take_1": "Եթե $f$-ն անընդհատ է $[a,b]$-ում և ունի վերջավոր ածանցյալ $(a,b)$-ում,",
+    "take_1b": "ապա առնվազն մեկ ներքին $c$ կետում շոշափողը զուգահեռ է լարին",
     "take_2": "Տեսանք՝ լարը սահեցնելով",
     "take_3": "Ապացուցեցինք՝ հանեցինք լարի ուղիղը և կիրառեցինք Ռոլի թեորեմը",
     "take_4": "Եթե նաև $f'(x)\\le M$ ներսում, ապա",
@@ -97,7 +97,11 @@ C_ROAD = 3 - R3
 
 
 def road(t):
-    return 140 * t - 30 * t**2 + 10 / 3 * t**3
+    return 152 * t - 36 * t**2 + 4 * t**3
+
+
+def road_d(t):
+    return 152 - 72 * t + 12 * t**2
 
 
 def road_gap(t):
@@ -118,7 +122,7 @@ def hill_d(x):
     return (18 - 18 * x + 3 * x**2) / 6
 
 
-assert abs(road(3) - 240) < 1e-9 and abs(road_gap(C_ROAD) - 20 * R3) < 1e-9 and abs(hill_d(C_ROAD)) < 1e-9
+assert abs(road(3) - 240) < 1e-9 and abs(road_gap(C_ROAD) - 24 * R3) < 1e-9 and abs(hill_d(C_ROAD)) < 1e-9
 
 COL = 2.40                                                 # left edge of the right column
 WIDE = 4.35                                                # its width
@@ -184,7 +188,7 @@ class MaLagrangeNarrated(LagrangeBase):
         car = Drawn(lambda s, v: s["dot"].put(mix(-far, far, v.go), y, 0.14, BLUE, v.a, glow=0.5), dots=("dot",), go=0.0)
         clock = self.clock_face(0.0, 1.95, 0.62)
         hours = self.new(left_at(label(W["hours"], 30), 0.95, 1.95))
-        self.until_phrase("երեք ժամում")
+        self.until_phrase("Մեքենան այս ճանապարհն")
         self.go(on(car, clock), t=0.4)
         self.run_to("Թույլատրված է", {car.k.go: 1.0, clock.k.h: 3.0}, {hours.op: win(1.0, 0.75, 1.0)}, rate=ease_in_out_sine, least=1.8)
 
@@ -197,6 +201,7 @@ class MaLagrangeNarrated(LagrangeBase):
         cover = VMobject(stroke_color=MUTED, stroke_width=2.5, fill_color=BG, fill_opacity=1)
         cover.points = frame(-far + 0.45, far - 0.45, y - 0.42, y + 0.42).points
         unseen = self.new(cover, tex("?", 54).move_to([0, y, 0]))
+        self.allow_overlap(ground)                                            # covered by the strip
         self.go(on(unseen), t=0.7)
         self.until_phrase("Կարո՞ղ ենք ապացուցել")
         question = self.new(label(W["prove"], 34).move_to([0, -2.55, 0]))
@@ -227,7 +232,7 @@ class MaLagrangeNarrated(LagrangeBase):
 
     def road_plot(self, letters=False):
         """The plot of the road: axes, graph, chord, the ends, the line that slides (knob t1: its left meeting point)."""
-        self.pl = pl = Plot((-5.25, 1.05, -2.75, 3.05), (0, 3), (0, 280))
+        self.pl = pl = Plot((-5.25, 1.05, -2.75, 3.05), (0, 3), (0, 290))
         xt = ((0, "a"), (3, "b")) if letters else ((0, "0", -0.18), 1, 2, 3)
         self.axes_ = pl.axes(xt, () if letters else (80, 160, 240), (None, None) if letters else (words(W["t_name"], 24, MUTED), words(W["s_name"], 24, MUTED)))
         self.curve = pl.graph(lambda t, v: road(t), 0, 3)
@@ -263,8 +268,8 @@ class MaLagrangeNarrated(LagrangeBase):
     def b_chord(self):
         self.clear_all()
         pl = self.road_plot()
-        ghosts = [pl.graph(f, 0, 3, MUTED, 3.5, 0.0) for f in (lambda t, v: 80 * t - 1.25 * road_gap(3 - t), lambda t, v: 80 * t + 14 * np.sin(2 * np.pi * t / 3))]
-        moving = pl.seg(lambda v: tangent_ends(v.t, road(v.t), 140 - 60 * v.t + 10 * v.t**2, 0.95, pl), INK, 3.2, 0.2, t=0.12)
+        ghosts = [pl.graph(f, 0, 3, MUTED, 3.5, 0.0) for f in (lambda t, v: 80 * t - road_gap(3 - t), lambda t, v: 80 * t + 14 * np.sin(2 * np.pi * t / 3))]
+        moving = pl.seg(lambda v: tangent_ends(v.t, road(v.t), road_d(v.t), 0.95, pl), INK, 3.2, 0.2, t=0.12)
         self.layers(self.axes_, *ghosts, self.chord_, self.curve, moving, self.ends)
         self.beat("chord")
         self.go(on(self.axes_), {self.ends.op: win(1.0, 0.5, 1.0)}, t=1.0)
@@ -284,32 +289,32 @@ class MaLagrangeNarrated(LagrangeBase):
         base.points = dashes(pl.at(0, 0), pl.at(3, 0), 0.10, 0.08)
         rise = self.new(up, left_at(tex("240", 34), pl.x1 + 0.14, float(pl.Y(105))))
         run = self.new(base, tex("3", 34).move_to([float(pl.X(2.25)), float(pl.Y(0)) + 0.30, 0]))
-        quotient = self.new(col(parts((r"\frac{240}{3}", INK), ("= 80", ORANGE), size=44), 1.85))
-        head = self.new(col(words(W["slope_chord"], 26), 2.95))
-        note = self.new(col(words(W["coefficient"], 22, MUTED), 2.58))
+        quotient = self.new(col(parts((r"\frac{240}{3}", INK), ("= 80", ORANGE), size=44), 1.72))
+        head = self.new(col(words(W["slope_chord"], 26), 3.05))
+        note = self.new(col(words(W["coefficient"], 22, MUTED), 2.66))
         self.go(on(rise, run), {quotient.op: win(1.0, 0.4, 1.0)}, on(head, note), t=0.9)
         self.until_phrase("միջին արագությունն է")
-        avg = self.new(left_at(words(W["average"], 26), COL, 1.15), left_at(label(W["per_hour"], 24), quotient.get_right()[0] + 0.15, 1.83))
+        avg = self.new(left_at(words(W["average"], 26), COL, 0.90), left_at(label(W["per_hour"], 24), quotient.get_right()[0] + 0.15, 1.70))
         self.go(on(avg), t=0.6)
         self.until_phrase("ակնթարթային արագությունն")
-        inst = self.new(col(words(W["instant"], 26), 0.30))
+        inst = self.new(col(words(W["instant"], 26), -0.05))
         self.go(on(inst), off(rise, run), t=0.6)
         self.until_phrase("շոշափողի թեքությունը")
-        deriv = self.new(col(words("$s'(t)$՝ " + W["slope_tangent"], 25), -0.22))
+        deriv = self.new(col(words("$s'(t)$՝ " + W["slope_tangent"], 25), -0.55))
         self.go(on(moving, deriv), t=0.4)
-        assume = self.new(col(lines(W["assume"], 22, MUTED), -1.25))
+        assume = self.new(col(lines(W["assume"], 22, MUTED), -1.45))
         self.run_to("Գոյություն ունի՞", {moving.k.t: 2.88}, side=[("Ենթադրենք՝ այն", on(assume), 0.6)], rate=ease_in_out_sine)
         self.until_phrase("լարին զուգահեռ շոշափող")
-        ask = self.new(col(lines(W["exists"], 28), -2.55))
+        ask = self.new(col(lines(W["exists"], 28), -2.70))
         self.go(off(moving), on(ask), {self.chord_.k.lit: 1.2}, t=0.6)
         self.go({self.chord_.k.lit: 0.0}, t=0.6)
         self.finish_beat()
 
     def b_slide(self):
         pl, k = self.pl, self.line.k
-        tag = Shown(tex("k=80", 34, ORANGE), place=lambda: (pl.x1 + 0.95, float(pl.Y(80 * 3 + road_gap(k.t1.get_value()))) + 0.06))
+        tag = Shown(tex("k=80", 34, ORANGE), place=lambda: (float(pl.X(3)) + 0.95, float(pl.Y(80 * 3 + road_gap(k.t1.get_value()))) + 0.06))
         self.beat("slide")
-        self.go({m.op: 0.0 for m in self.shown() if m not in (self.axes_, self.curve, self.chord_, self.ends)}, t=0.6)
+        self.go({m.op: 0.0 for m in self.shown() if m not in (self.axes_, self.curve, self.chord_, self.ends)}, {pl.shift: win(2.0, 0.15, 1.0)}, t=1.3)
         self.layers(self.between, self.line, self.rings, self.c_dot)
         self.until_phrase("Երկարացնենք լարը")
         self.line.op.set_value(1.0)
@@ -324,21 +329,22 @@ class MaLagrangeNarrated(LagrangeBase):
     def b_touch(self):
         pl, k = self.pl, self.line.k
         self.beat("touch")
+        self.go({pl.shift: 0.0}, t=0.9)
         # the inset: what a crossing would look like
-        small = Plot((3.05, 6.15, 1.05, 3.05), (-1, 1), (0, 1))
-        f = lambda x: 0.52 + 0.55 * x - 0.35 * x**2 + 0.05 * x  # noqa: E731
-        box = frame(2.75, 6.45, 0.80, 3.30, MUTED, 2.2)
+        small = Plot((3.35, 6.25, 1.00, 3.10), (-1, 1), (0, 0.85))
+        f = lambda x: 0.45 + 0.34 * x - 0.14 * x**2  # noqa: E731
+        box = frame(3.05, 6.55, 0.80, 3.30, MUTED, 2.2)
         bump = VMobject(stroke_color=BLUE, stroke_width=4.5)
         x = np.linspace(-1, 1, 60)
         bump.points = corners(small.at(x, f(x)))
-        g = lambda x: f(0.0) + 0.22 * x  # noqa: E731
+        g = lambda x: f(0.0) + 0.06 * x  # noqa: E731
         cut = VMobject(stroke_color=ORANGE, stroke_width=4)
         cut.points = strokes([small.at(-1, g(-1))], [small.at(1, g(1))])
         inset = self.new(box, bump, cut)
-        over = np.linspace(0, 0.95, 40)
+        over = np.linspace(0, 1.0, 40)
         above = Drawn(lambda s, v: s["line"].put(corners(small.at(over, f(over))), BLUE, 6, v.a, glow=1.4), glows=("line",))
         go_up = VMobject(stroke_color=ORANGE, stroke_width=4)
-        go_up.points = arrow(small.at(-0.55, 0.62), small.at(-0.55, 0.95))
+        go_up.points = arrow(small.at(-0.55, 0.50), small.at(-0.55, 0.76))
         lift = self.new(go_up)
         self.until_phrase("Եթե այստեղ ուղիղը հատեր")
         self.go(on(inset), t=0.6)
@@ -350,12 +356,11 @@ class MaLagrangeNarrated(LagrangeBase):
         h = road_gap(C_ROAD)
 
         def empty(s, v):
-            poly = pl.at([-0.05, 3.02, 3.02, -0.05, -0.05], [h - 4, 80 * 3.02 + h, 292, 292, h - 4])
-            s["area"].put(corners(poly), fill=(MUTED, 0.20 * v.a))
+            poly = pl.at([0, 3, 3, 0, 0], [h, 240 + h, 290, 290, h])
+            s["area"].put(corners(poly), fill=(MUTED, 0.17 * v.a))
         free = Drawn(empty, shapes=("area",))
-        self.remove(self.line, self.curve, self.ends, self.c_dot)
-        self.add(free, self.curve, self.line, self.ends, self.c_dot)
-        no = self.new(cross_at(5.95, 1.25, 0.20))
+        self.mobjects.insert(0, free)                                         # under the axes and their names
+        no = self.new(cross_at(6.10, 1.25, 0.20))
         self.go(on(free, no), t=0.6)
         self.until_phrase("ուղիղը շոշափում է")
         self.go({k.short: 1.0, self.chord_.op: 1.0}, off(free, self.tag, inset, above, lift, no), t=1.0)
@@ -368,7 +373,7 @@ class MaLagrangeNarrated(LagrangeBase):
         self.layers(self.guide, self.c_name)
         self.go(on(self.guide, self.c_name), {dial.op: win(1.0, 0.0, 0.4), dial.k.v: win(80.0, 0.35, 1.0)}, t=1.3)
         self.until_phrase("ճիշտ ութսուն")
-        value[1].next_to(value[0], RIGHT, buff=0.18, aligned_edge=DOWN)
+        value[1].next_to(value[0], RIGHT, buff=0.18)
         self.go(on(value), {self.c_dot.k.big: 1.0}, t=0.5)
         self.go({self.c_dot.k.big: 0.0}, t=0.5)
         self.finish_beat()
@@ -390,7 +395,7 @@ class MaLagrangeNarrated(LagrangeBase):
             d = np.array([np.cos(a), np.sin(a)])
             s["needle"].put(strokes([[x, y] - 0.12 * r * d], [[x, y] + 0.50 * r * d]), ORANGE, 6, v.a, glow=0.6)
             s["pin"].put(discs(x, y, 0.09), fill=(INK, v.a))
-        out = Drawn(draw, shapes=("rim", "pin"), glows=("needle",), v=140.0)
+        out = Drawn(draw, shapes=("rim", "pin"), glows=("needle",), v=152.0)
         out.add(face)
         follow = out.draw_
 
@@ -482,13 +487,13 @@ class MaLagrangeNarrated(LagrangeBase):
     def b_theorem(self):
         self.clear_all()
         pl = self.road_plot(letters=True)
-        moving = pl.seg(lambda v: tangent_ends(v.t, road(v.t), 140 - 60 * v.t + 10 * v.t**2, 0.95, pl), INK, 3.2, 0.2, t=0.15)
+        moving = pl.seg(lambda v: tangent_ends(v.t, road(v.t), road_d(v.t), 0.95, pl), INK, 3.2, 0.2, t=0.15)
         h = road_gap(C_ROAD)
         self.line.k.t1.set_value(C_ROAD)
         self.line.k.short.set_value(1.0)
         self.layers(self.guide, self.axes_, self.chord_, self.curve, moving, self.line, self.ends, self.c_dot)
         self.beat("theorem")
-        head = self.new(col(words(W["lagrange"], 32), 3.15), left_at(words(W["book_43"], 20, MUTED), 5.42, 3.13))
+        head = self.new(col(words(W["lagrange"], 32), 3.15))
         self.go(on(self.axes_, self.curve, self.ends, self.chord_, head), t=0.9)
         one, two = self.conditions()
         self.until_phrase("անընդհատ է")
@@ -504,7 +509,7 @@ class MaLagrangeNarrated(LagrangeBase):
         col(formula, -1.20)
         left = lines(W["left_side"], 21, MUTED, 0.30)
         right = lines(W["right_side"], 21, MUTED, 0.30)
-        left.move_to([formula[0].get_center()[0] + 0.12, -2.15, 0])
+        left_at(left, COL, -2.15)
         right.move_to([formula[2].get_center()[0], -2.15, 0])
         self.go(on(self.line), {self.chord_.k.lit: 0.9}, t=0.5)
         self.go(on(f1 := self.new(formula)), {self.chord_.k.lit: 0.0}, t=0.6)
@@ -546,7 +551,7 @@ class MaLagrangeNarrated(LagrangeBase):
         self.k_ask = self.new(col(parts(("k", ORANGE), ("=", INK), ("\\ ?", INK), size=46), 0.85))
         self.go({self.chord_.op: win(1.0, 0.0, 0.1), self.chord_.k.u: 1.0}, on(self.k_ask), t=0.8)
         self.until_phrase("ցե կետը")
-        self.c_ask = self.new(col(parts(("c", INK), ("=", INK), ("\\ ?", INK), size=46), -0.05))
+        self.c_ask = self.new(col(parts(("c", INK), ("=", INK), ("\\ ?", INK), size=46), -0.20))
         self.d_name = self.new(col(tex("f'(x)=2x", 38), 1.95))
         self.go(on(self.c_ask, self.d_name), t=0.6)
         self.until_phrase("Դադար տվեք")
@@ -569,16 +574,16 @@ class MaLagrangeNarrated(LagrangeBase):
         self.go(on(rise), t=0.5)
         self.until_phrase("չորս է։")
         run = self.new(base, tex("4", 36).move_to([float(pl.X(3)), float(pl.Y(1)) + 0.28, 0]))
-        frac = self.new(col(tex(r"\frac{25-1}{5-1}=\frac{24}{4}=6", 40), 0.85))
+        frac = self.new(col(parts(("k", ORANGE), (r"=\frac{25-1}{5-1}=\frac{24}{4}=", INK), ("6", ORANGE), size=40), 0.90))
         self.go(on(run), {six.op: win(0.0, 0.2, 0.5), frac.op: win(1.0, 0.5, 1.0)}, t=0.9)
         self.until_phrase("Ով ստացավ քսանչորս")
         wrong = self.new(tex("k=24", 38, MUTED).move_to([4.1, -1.35, 0]), cross_at(5.15, -1.35))
         self.go(on(wrong), {frac.op: 0.35}, t=0.5)
         self.until_phrase("Ցե կետը երեքն է")
-        three = self.new(col(parts(("c", INK), ("=", INK), ("3", INK), size=46), -0.05))
+        three = self.new(col(parts(("c", INK), ("=", INK), ("3", INK), size=46), -0.20))
         self.go({self.c_ask.op: win(0.0, 0.0, 0.4), three.op: win(1.0, 0.4, 1.0), frac.op: 1.0}, off(wrong, rise, run), t=0.6)
         self.until_phrase("երկու ցեն պետք է")
-        eq = self.new(left_at(parts(("2c", INK), ("=", INK), ("6", ORANGE), size=42), COL + 2.0, -0.05))
+        eq = self.new(col(parts((r"f'(c)=2c", INK), ("=", INK), ("6", ORANGE), size=40), -1.00))
         self.line.op.set_value(1.0)
         self.guide = self.drop_line(pl, 3, 9, 0)
         self.c_name = self.new(tex("3", 34).move_to([float(pl.X(3)), float(pl.Y(0)) - 0.36, 0]))
@@ -597,7 +602,11 @@ class MaLagrangeNarrated(LagrangeBase):
     def b_cube(self):
         pl, (a, b) = self.pl, self.ab
         self.beat("cube")
-        self.go(off(self.halves, self.f_name, self.d_name, *self.kept, self.line, self.guide, self.c_name), t=0.5)
+        bare = pl.axes((), (), ("x", None))
+        bare.op.set_value(1.0)
+        bare.follow()
+        self.mobjects.insert(0, bare)
+        self.go(off(self.halves, self.f_name, self.d_name, *self.kept, self.line, self.guide, self.c_name, self.axes_), t=0.5)
         touch = pl.seg(lambda v: tangent_ends((a.get_value() + b.get_value()) / 2, ((a.get_value() + b.get_value()) / 2) ** 2, a.get_value() + b.get_value(), 0.95, pl))
         self.add(touch)
         self.remove(self.c_dot)
@@ -606,14 +615,17 @@ class MaLagrangeNarrated(LagrangeBase):
         first = self.new(col(words(W["any_parabola"], 26), 2.75))
         middle = parts(("p(a+b)+q", ORANGE), ("=", INK), ("2pc+q", INK), size=38)
         col(middle, 1.95)
-        tags = self.new(words(W["slope_chord"], 21, MUTED).move_to([middle[0].get_center()[0], 1.48, 0]), tex("f'(c)", 30, MUTED).move_to([middle[2].get_center()[0], 1.48, 0]))
+        tags = self.new(left_at(words(W["slope_chord"], 21, MUTED), COL, 1.46), tex("f'(c)", 30, MUTED).move_to([middle[2].get_center()[0], 1.48, 0]))
         result = self.new(col(tex(r"c=\frac{a+b}{2}", 42), 0.55))
         m2 = self.new(middle)
         names = [Shown(tex(s, 32), place=lambda t=t, dy=dy: (float(pl.X(t())), float(pl.Y(0)) - dy)) for s, t, dy in
-                 (("a", a.get_value, 0.82), ("b", b.get_value, 0.82), ("c", lambda: (a.get_value() + b.get_value()) / 2, 0.82))]
-        self.go(on(first, touch, *names), t=0.4)
-        self.go({a: 1.0, b: 3.4}, on(m2, tags), t=1.2)
-        self.go({a: 2.2, b: 4.8}, on(result), t=1.2)
+                 (("a", a.get_value, 0.38), ("b", b.get_value, 0.38), ("c", lambda: (a.get_value() + b.get_value()) / 2, 0.38))]
+        drops = Drawn(lambda s, v: s["d"].put(np.vstack([dashes(pl.at(x, x * x), pl.at(x, 0), 0.08, 0.08) for x in (a.get_value(), (a.get_value() + b.get_value()) / 2, b.get_value())]),
+                                              stroke=(MUTED, 2.4, 0.9 * v.a)), shapes=("d",))
+        self.mobjects.insert(1, drops)
+        self.go(on(first, touch, drops, *names), t=0.4)
+        self.go({a: 1.0, b: 3.8}, on(m2, tags), t=1.2)
+        self.go({a: 1.8, b: 5.0}, on(result), t=1.2)
         self.until_phrase("վերցնենք իքս խորանարդը")
         self.clear_all(t=0.4)
         self.cube_plot()
@@ -645,7 +657,7 @@ class MaLagrangeNarrated(LagrangeBase):
     def cube_plot(self, letters=False):
         """x^3 on [0, 3]; the knob `down` of the graph lowers everything by the height of the chord (0 to 1)."""
         self.pl = pl = Plot((-5.15, 0.85, -3.05, 3.05), (0, 3), (-12, 28))
-        ticks = ((0, "a", -0.2), (3, "b", 0.2)) if letters else ((0, "0", -0.2), 1, 2, (3, "3", 0.18))
+        ticks = ((0, "a", -0.2), (3, "b", 0.2)) if letters else ((0, "0", -0.2), (1, "1", 0.2), (2, "2", 0.2), (3, "3", 0.2))
         self.axes_ = pl.axes(ticks, () if letters else ((-10, "-10"), (10, "10"), (20, "20")), ("x", None), over=0.55)
         self.curve = pl.graph(lambda x, v: x**3 - 9 * v.down * x, 0, 3, down=0.0)
         down = self.curve.k.down
@@ -689,7 +701,7 @@ class MaLagrangeNarrated(LagrangeBase):
         self.beat("rolle_ask")
         self.go(on(self.axes_), t=0.8)
         self.until_phrase("ծայրերը նույն")
-        head = self.new(col(words(W["rolle"], 32), 3.15), left_at(words(W["book_42"], 20, MUTED), 4.75, 3.13))
+        head = self.new(col(words(W["rolle"], 32), 3.15))
         self.conds = self.new(col(words(W["cond_1"], 24), 2.50), col(words(W["cond_2r"], 24), 2.03), col(words(W["cond_3"], 24), 1.56))
         self.curve.k.u.set_value(0.0)
         self.go({self.curve.op: win(1.0, 0.0, 0.1), self.curve.k.u: win(1.0, 0.0, 0.8), self.ends.op: win(1.0, 0.0, 0.3), self.chord_.op: win(1.0, 0.6, 1.0)},
@@ -709,8 +721,7 @@ class MaLagrangeNarrated(LagrangeBase):
         who = self.new(words(W["weierstrass"], 22, MUTED).move_to([float(pl.X(C_ROAD)) + 1.7, float(pl.Y(top)) + 0.42, 0]))
         self.go(on(who), t=0.5)
         self.until_phrase("ձախից հատողների")
-        ratio = self.new(col(words(W["secant"], 22, MUTED), 0.36), left_at(tex(r"\frac{f(x)-f(x_0)}{x-x_0}", 32), 4.95, 0.36))
-        fit(ratio, WIDE)
+        ratio = self.new(col(tex(r"\frac{f(x)-f(x_0)}{x-x_0}", 34), 0.24, dx=0.15), left_at(lines(W["secant"], 21, MUTED, 0.30), COL + 2.45, 0.24))
         self.go(on(ratio, self.sec[0], self.sec_dots[0]), t=0.4)
         self.left_row = self.bound(W["from_left"], r"\ge 0", -0.50)
         self.right_row = self.bound(W["from_right"], r"\le 0", -1.15)
@@ -737,8 +748,8 @@ class MaLagrangeNarrated(LagrangeBase):
         return tangent_ends((x + C_ROAD) / 2, (y + y0) / 2, m, max(0.75, 0.5 * np.hypot((x - C_ROAD) * self.pl.sx, (y - y0) * self.pl.sy) + 0.35), self.pl)
 
     def bound(self, side, sign, y):
-        return self.new(left_at(words(side, 24, MUTED), COL + 0.15, y), left_at(tex(sign, 36), COL + 1.25, y),
-                        left_at(tex(r"\Rightarrow\ f'(x_0)" + sign, 36), COL + 2.0, y))
+        return self.new(left_at(words(side, 24, MUTED), COL + 0.15, y), left_at(tex(sign, 34), COL + 1.42, y),
+                        left_at(tex(r"\Rightarrow\ f'(x_0)" + sign, 34), COL + 2.15, y))
 
     def b_rolle_answer(self):
         pl, bend = self.pl, self.bend
@@ -766,7 +777,7 @@ class MaLagrangeNarrated(LagrangeBase):
                  zero.op: win(1.0, 0.7, 1.0), self.flat.op: win(1.0, 0.6, 1.0)}, t=1.3)
         self.until_phrase("եթե երկուսն էլ ծայրերում են")
         press = self.new(col(tex(r"m\le f(x)\le M,\quad m=M", 38), -0.55))
-        same = self.new(tex("m=M", 34).move_to([pl.x0 - 0.62, float(pl.Y(2)), 0]))
+        same = self.new(tex("m=M", 34).move_to([pl.x0 - 0.72, float(pl.Y(2)), 0]))
         self.go(off(self.c_dot, place, self.flat, *rows, zero, high), {bend: win(0.0, 0.1, 1.0), press.op: win(1.0, 0.5, 1.0), same.op: win(1.0, 0.7, 1.0)}, t=1.6)
         self.until_phrase("ֆունկցիան հաստատուն է")
         const = self.new(col(words(W["flat"], 27), -1.35), col(tex("f'(x)=0", 38), -1.98))
@@ -795,10 +806,10 @@ class MaLagrangeNarrated(LagrangeBase):
         self.until_phrase("հանենք լարի բարձրությունը")
         self.go({hang.k.low: 10.0}, {self.phi.op: win(1.0, 0.3, 1.0), new_dot.op: win(1.0, 0.85, 1.0)}, t=1.3)
         self.until_phrase("Ի՞նչ արժեքներ")
-        self.blank = [self.new(col(tex(r"\varphi(%d)=\ ?" % x, 42), y)) for x, y in ((0, 0.85), (3, 0.05))]
+        self.blank = [self.new(col(tex(r"\varphi(%d)=\ ?" % x, 42), y)) for x, y in ((0, 0.95), (3, 0.20))]
         self.go({self.blank[0].op: win(1.0, 0.0, 0.6), self.blank[1].op: win(1.0, 0.4, 1.0)}, t=0.8)
         self.until_phrase("ո՞ր թեորեմը")
-        self.question = self.new(col(lines(W["which"], 28), -1.35))
+        self.question = self.new(col(lines(W["which"], 28), -0.90))
         self.go(on(self.question), t=0.6)
         self.hung = [hang, size, new_dot]
         self.until_phrase("Դադար տվեք")
@@ -807,7 +818,7 @@ class MaLagrangeNarrated(LagrangeBase):
     def b_tilt(self):
         pl, down = self.pl, self.down
         self.beat("tilt")
-        fill = [self.new(col(tex(r"\varphi(0)=0", 42), 0.85)), self.new(col(tex(r"\varphi(3)=27-27=0", 42), 0.05))]
+        fill = [self.new(col(tex(r"\varphi(0)=0", 42), 0.95)), self.new(col(tex(r"\varphi(3)=27-27=0", 42), 0.20))]
         self.go({self.blank[0].op: win(0.0, 0.0, 0.4), fill[0].op: win(1.0, 0.4, 1.0)}, t=0.6)
         self.until_phrase("վերջում քսանյոթից")
         self.go({self.blank[1].op: win(0.0, 0.0, 0.4), fill[1].op: win(1.0, 0.4, 1.0)}, t=0.6)
@@ -821,8 +832,8 @@ class MaLagrangeNarrated(LagrangeBase):
         rails = Drawn(lambda s, v: s["rails"].put(strokes(pl.at(xs, xs**3), pl.at(xs, xs**3 - 9 * xs)), stroke=(MUTED, 1.8, 0.55 * v.a)), shapes=("rails",))
         riders = pl.bead(lambda v: (xs, xs**3 - 9 * down.get_value() * xs), BLUE, 0.075)
         self.go(off(*self.hung, rolle), on(self.touch_, self.c_dot, self.c_name, riders), t=0.7)
-        slope = self.live_slope(COL + 2.45, -1.42)
-        name = self.new(col(words(W["the_slope"], 27), -1.35))
+        slope = self.live_slope(COL + 2.42, -1.62)
+        name = self.new(col(lines(W["the_slope"], 26), -1.32))
         at = self.mobjects.index(self.axes_) + 1
         for i, m in enumerate((ghost, ghost_chord, rails)):
             m.stays = True
@@ -836,7 +847,8 @@ class MaLagrangeNarrated(LagrangeBase):
         self.until_phrase("հենց Ռոլի թեորեմի")
         self.go({self.c_dot.k.big: 1.0}, self.ripple(pl.at(R3, -6 * R3), size=1.0), t=0.7)
         self.go({self.c_dot.k.big: 0.0}, t=0.5)
-        self.leave = [*fill, name, slope, ghost, ghost_chord]
+        self.leave = [*fill, name, slope]
+        self.ghosts = [ghost, ghost_chord]
         self.finish_beat(hold=2.0)
 
     def live_slope(self, x, y):
@@ -856,17 +868,18 @@ class MaLagrangeNarrated(LagrangeBase):
         letters = pl.axes(((0, "a", -0.2), (3, "b", 0.2)), (), ("x", None), over=0.55)
         rows = [parts((r"\varphi(x)=f(x)-f(a)-", INK), ("k", ORANGE), ("(x-a)", INK), size=34),
                 parts(("k", ORANGE), (r"=\frac{f(b)-f(a)}{b-a}", INK), size=34),
-                words(W["keeps"], 21, MUTED),
+                lines(W["keeps"], 22, INK),
                 tex(r"\varphi(a)=0", 34),
                 tex(r"\varphi(b)=f(b)-f(a)-k(b-a)=0", 34),
                 words(W["by_rolle"] + " $c\\in(a,b)$,", 24),
                 parts((r"\varphi'(c)=f'(c)-", INK), ("k", ORANGE), ("=0", INK), size=36),
                 parts(("f'(c)=", INK), ("k", ORANGE), size=44)]
-        shown = [self.new(col(m, y)) for m, y in zip(rows, (3.15, 2.40, 1.62, 1.08, 0.55, -0.30, -0.90, -1.95))]
+        shown = [self.new(col(m, y)) for m, y in zip(rows, (3.20, 2.42, 1.42, 0.62, 0.08, -0.75, -1.35, -2.45))]
         self.go(off(*old), t=0.5)
         self.add(letters)
         self.mobjects.insert(0, self.mobjects.pop(self.mobjects.index(letters)))
-        self.go(on(letters), t=0.4)
+        f_, g_ = (self.new(tex(s, 34, BLUE).move_to([float(pl.X(x)), float(pl.Y(y)), 0])) for s, x, y in (("f", 2.72, 13.5), (r"\varphi", 2.72, -7.2)))
+        self.go(on(letters, f_, g_), {self.ghosts[0].op: 0.45, self.ghosts[1].op: 0.40}, t=0.4)
         self.until_phrase("հանում ենք լարի ուղիղը")
         self.go({shown[0].op: win(1.0, 0.0, 0.6), shown[1].op: win(1.0, 0.4, 1.0)}, t=0.9)
         self.until_phrase("Նոր ֆունկցիան էլ է անընդհատ")
@@ -894,10 +907,11 @@ class MaLagrangeNarrated(LagrangeBase):
         self.beat("break_ask")
         one, two = self.conds = self.conditions()
         head = self.new(col(words(W["lagrange"], 32), 3.15))
-        self.go(on(head), t=0.5)
+        self.pl = pl = Plot((-4.9, 0.3, -2.45, 2.65), (0, 1), (0, 1))
+        field = pl.axes(((0, "a"), (1, "b")), (), ("x", None), over=0.5)
+        self.go(on(head, field), t=0.5)
         self.until_phrase("խախտել թեորեմը")
         self.go({one.op: win(1.0, 0.0, 0.6), two.op: win(1.0, 0.4, 1.0)}, t=0.8)
-        self.pl = pl = Plot((-4.9, 0.3, -2.2, 2.4), (0, 1), (0, 1))
         chord = pl.seg(lambda v: ((0, 0.5), (1, 0.5)), ORANGE, 3.5, dashed=True)
         dots = pl.bead(lambda v: ([0, 1], [0.5, 0.5]), BLUE, 0.11)
         self.until_phrase("Ահա երկու կետ")
@@ -908,11 +922,11 @@ class MaLagrangeNarrated(LagrangeBase):
         self.until_phrase("Պահեք պայմաններից մեկը")
         self.go({one.op: 0.45}, t=0.4)
         self.go({one.op: 1.0, two.op: 0.45}, t=0.5)
-        ask = self.new(col(lines(W["gave_up"], 27), -1.20))
+        ask = self.new(col(lines(W["gave_up"], 27), -1.00))
         self.go({two.op: 1.0}, on(ask), t=0.5)
         self.until_phrase("Դադար տվեք")
         self.think(W["draw"], 8.0)
-        self.asked = [chord, dots, wish, ask]
+        self.asked = [chord, dots, wish, ask, field]
 
     def b_break_answer(self):
         one, two = self.conds
@@ -932,8 +946,8 @@ class MaLagrangeNarrated(LagrangeBase):
         curve.k.u.set_value(0.0)
         self.go(on(ax1, name), {curve.op: win(1.0, 0.2, 0.25), curve.k.u: win(1.0, 0.2, 1.0), e1.op: win(1.0, 0.7, 1.0), top.op: win(1.0, 0.7, 1.0)}, t=1.3)
         self.until_phrase("ձախ ածանցյալը մինուս մեկ է")
-        minus = self.new(tex("f'=-1", 30).move_to([float(p1.X(-0.98)) + 0.35, float(p1.Y(0.33)), 0]))
-        plus = self.new(tex("f'=1", 30).move_to([float(p1.X(0.98)) - 0.18, float(p1.Y(0.33)), 0]))
+        minus = self.new(tex("f'=-1", 30).move_to([float(p1.X(-0.80)), float(p1.Y(0.21)), 0]))
+        plus = self.new(tex("f'=1", 30).move_to([float(p1.X(0.76)), float(p1.Y(0.21)), 0]))
         self.go(on(minus), t=0.5)
         self.until_phrase("աջ՝ մեկ")
         self.go(on(plus), t=0.5)
@@ -941,9 +955,9 @@ class MaLagrangeNarrated(LagrangeBase):
         v1 = self.verdict(p1, True, False)
         self.go(on(corner, v1), self.ripple(p1.at(0, 0), RED), {two.op: 1.0}, t=0.7)
         self.until_phrase("Կլորացնենք անկյունը")
-        self.go({curve.k.soft: 0.2, corner.op: win(0.0, 0.0, 0.3), level.op: win(1.0, 0.6, 1.0), dot.op: win(1.0, 0.6, 1.0)}, off(minus, plus), t=1.5)
+        self.go({curve.k.soft: 0.2, corner.op: win(0.0, 0.0, 0.3), level.op: win(1.0, 0.6, 1.0), dot.op: win(1.0, 0.6, 1.0)}, off(minus, plus, name, v1), t=1.5)
         self.until_phrase("Երկրորդը թռիչքն է")
-        self.go({curve.k.soft: 0.0, level.op: win(0.0, 0.0, 0.3), dot.op: win(0.0, 0.0, 0.3), corner.op: win(1.0, 0.7, 1.0)}, on(minus, plus), t=0.8)
+        self.go({curve.k.soft: 0.0, level.op: win(0.0, 0.0, 0.3), dot.op: win(0.0, 0.0, 0.3), corner.op: win(1.0, 0.7, 1.0)}, on(minus, plus, name, v1), t=0.8)
 
         p2 = Plot((-1.75, 1.10, -0.75, 1.95), (0, 1), (0, 1.15))
         ax2 = p2.axes(((0, "0"), (1, "1")), (), (None, None), over=0.25)
@@ -953,7 +967,7 @@ class MaLagrangeNarrated(LagrangeBase):
         chord2 = p2.seg(lambda v: ((0, 0), (1, 0)))
         fall = p2.seg(lambda v: ((1, 0.94), (1, 0.06)), RED, 4.5, dashed=True)
         self.layers(ax2, chord2, rise, fall, end, e2)
-        name2 = self.new(tex(r"f(x)=x,\ f(1)=0", 34, BLUE).move_to([float(p2.X(0.5)), 2.65, 0]))
+        name2 = self.new(tex(r"f(x)=x,\ 0\le x<1", 32, BLUE).move_to([float(p2.X(0.5)), 2.92, 0]), tex("f(1)=0", 32, BLUE).move_to([float(p2.X(0.5)), 2.48, 0]))
         rise.k.u.set_value(0.0)
         self.go(on(ax2, name2), {rise.op: win(1.0, 0.1, 0.15), rise.k.u: win(1.0, 0.1, 0.9), end.op: win(1.0, 0.8, 1.0), e2.op: win(1.0, 0.8, 1.0), chord2.op: win(1.0, 0.8, 1.0)}, t=1.1)
         self.until_phrase("ածանցյալն ամենուր մեկ է")
@@ -997,7 +1011,7 @@ class MaLagrangeNarrated(LagrangeBase):
         self.until_phrase("ամենուր զրո է")
         zero = tex("=0", 40).next_to(eq[2], DOWN, buff=0.28)
         zero.shift([eq[2].get_center()[0] - zero.get_center()[0], 0, 0])
-        ring = self.new(around(eq[2], 0.09), zero)
+        ring = self.new(around(eq[2], 0.05), zero)
         self.go(on(ring, ax, dots), t=0.7)
         self.until_phrase("ցանկացած լար հորիզոնական է")
         for m in pairs:
@@ -1006,7 +1020,7 @@ class MaLagrangeNarrated(LagrangeBase):
                 {m.k.u: win(1.0, a, a + 0.4) for m, a in zip(pairs, (0.0, 0.3, 0.6))}, t=1.5)
         self.until_phrase("ֆունկցիան հաստատուն է")
         const.k.u.set_value(0.0)
-        so = self.new(col(tex("f(b)=f(a)", 40), 1.25), left_at(words(W["constant"], 26), COL + 2.5, 1.25))
+        so = self.new(col(tex("f(b)=f(a)", 40), 1.35), col(words(W["constant"], 26), 0.75))
         self.go({const.op: win(1.0, 0.0, 0.1), const.k.u: 1.0}, off(*pairs), on(so), t=0.9)
 
         low = Plot((-5.6, 0.9, -2.75, -0.45), (0, 3 * np.pi), (-1, 1))
@@ -1059,19 +1073,19 @@ class MaLagrangeNarrated(LagrangeBase):
     def b_task_answer(self):
         pl = self.pl
         self.beat("task_answer")
-        seven = self.new(left_at(tex("7", 46), pl.x1 + 0.18, float(pl.Y(7))), Drawnless(pl.at(3, 7)))
-        self.go(off(self.wall_q), on(seven), t=0.5)
+        seven = self.new(left_at(tex("7", 46), pl.x1 + 0.24, float(pl.Y(7)) + 0.04), Drawnless(pl.at(3, 7)))
+        self.go(off(self.wall_q), on(seven), t=0.35)
         self.until_phrase("Լարի թեքությունը")
-        own = pl.graph(lambda x, v: 1 + 2 * x - x**2 / 9, 0, 3)
-        chord = pl.seg(lambda v: ((0, 1), (3, 6)))
-        tip = pl.bead(lambda v: (3.0, 6.0), BLUE, 0.09)
+        own = pl.graph(lambda x, v: 1 + 2 * x - x**2 / 3, 0, 3)
+        chord = pl.seg(lambda v: ((0, 1), (3, 4)))
+        tip = pl.bead(lambda v: (3.0, 4.0), BLUE, 0.09)
         self.remove(self.start)
         self.layers(chord, own, self.start, tip)
         own.k.u.set_value(0.0)
         first = self.new(col(parts((r"\frac{f(3)-1}{3}", ORANGE), (r"=f'(c)\le 2", INK), size=40), 0.10))
         self.go(off(self.question), {own.op: win(1.0, 0.0, 0.05), own.k.u: win(1.0, 0.0, 0.7), tip.op: win(1.0, 0.65, 0.8), chord.op: win(1.0, 0.7, 1.0), first.op: win(1.0, 0.4, 0.8)}, t=1.5)
         self.until_phrase("ամենաշատը վեցով")
-        rise = self.bracket(pl, 1, 6, r"\le 6")
+        rise = self.bracket(pl, 1, 4, r"\le 6")
         self.go(on(rise), {seven.op: 0.35}, t=0.5)
         self.until_phrase("սկսում է մեկից")
         second = self.new(col(tex(r"f(3)\le 1+6=7", 42), -0.95))
@@ -1091,7 +1105,7 @@ class MaLagrangeNarrated(LagrangeBase):
         # the car: the same picture with the axes of the road
         self.until_phrase("Վարորդի խնդիրը")
         self.clear_all(t=0.5)
-        pl = Plot((-5.25, 1.05, -2.75, 3.05), (0, 3), (0, 280))
+        pl = Plot((-5.25, 1.05, -2.75, 3.05), (0, 3), (0, 290))
         self.pl = pl
         ax = pl.axes(((0, "0", -0.18), 1, 2, 3), (80, 160, 240), (words(W["t_name"], 24, MUTED), words(W["s_name"], 24, MUTED)))
         roof = pl.seg(lambda v: ((0, 0), (3, 210)))
@@ -1162,14 +1176,15 @@ class MaLagrangeNarrated(LagrangeBase):
 
     def small_picture(self, i, x, y):
         """The still pictures of the card, 2 units wide."""
-        p = Plot((x - 0.95, x + 0.95, y - 0.42, y + 0.42), (0, 3), (0, 240))
+        tall = 0.62 if i == 0 else 0.42
+        p = Plot((x - 0.95, x + 0.95, y - tall, y + tall), (0, 3), (0, 240))
         t = np.linspace(0, 3, 50)
         bow = VMobject(stroke_color=BLUE, stroke_width=4)
         chord = VMobject(stroke_color=ORANGE, stroke_width=3.5)
         out = [bow, chord]
         dot = VMobject(stroke_width=0, fill_color=INK, fill_opacity=1)
-        f = lambda s: 80 * s + 1.9 * road_gap(s)  # noqa: E731
-        h = 1.9 * road_gap(C_ROAD)
+        f = lambda s: 80 * s + 1.7 * road_gap(s)  # noqa: E731
+        h = 1.7 * road_gap(C_ROAD)
         if i in (0, 1):
             bow.points = corners(p.at(t, f(t)))
             chord.points = strokes([p.at(0, 0)], [p.at(3, 240)])
@@ -1208,22 +1223,21 @@ class MaLagrangeNarrated(LagrangeBase):
             s["dot"].put(*p, 0.12, BLUE, v.a, glow=0.9)
         ball = Drawn(draw, shapes=("path", "mark", "arrow"), dots=("dot",), turn=0.0, speed=0.0)
         self.beat("closing")
-        head = self.new(left_at(words(W["home"], 32), 0.10, 2.75))
+        head = self.new(left_at(fit(words(W["home"], 32), 6.6), 0.10, 2.75))
         text = [self.new(left_at(fit(words(s, 26), 6.7), 0.10, y)) for s, y in zip(W["home_q"], (1.45, 0.75, -0.35))]
-        foot = self.new(left_at(words(W["comments"], 25, MUTED), 0.10, -1.75))
-        self.go(on(head), {foot.op: win(1.0, 0.5, 1.0)}, t=0.8)
-        self.until_phrase("Կետը շրջանագծով")
-        self.go(on(ball), t=0.5)
-        # one steady turn, then on and on: never a stop
-        turn_time = 5.2
+        foot = self.new(left_at(fit(words(W["comments"], 24, MUTED), 6.7), 0.10, -1.75))
+        # one steady speed from the first frame to the last; the dot passes its mark at «Կետը» and, a turn later, at «նույն տեղում»
+        turn_time = self.due("նույն տեղում", 0) - self.due("Կետը շրջանագծով", 0)
         begin = self.renderer.time
+        ball.k.turn.set_value((begin - self.due("Կետը շրջանագծով", 0)) / turn_time)
         cues = [("Կետը շրջանագծով", text[0].op), ("Նրա արագությունը", text[1].op), ("Ինչո՞ւ սա", text[2].op)]
         stop = self._beat_end + 2.0
         total = stop - begin
         side = {k: win(1.0, max(0.0, (self.due(w) - begin) / total), min(1.0, max(0.0, (self.due(w) - begin) / total) + 0.6 / total)) for w, k in cues}
         a = (self.due("արագությունը ոչ մի") - begin) / total
         side[ball.k.speed] = win(1.0, a, a + 0.5 / total)
-        self.go({ball.k.turn: win(total / turn_time, 0.0, 1.0, linear)}, side, t=total)
+        side.update({head.op: win(1.0, 0.0, 0.8 / total), ball.op: win(1.0, 0.0, 0.8 / total), foot.op: win(1.0, 0.4 / total, 1.2 / total)})
+        self.go({ball.k.turn: win(ball.k.turn.get_value() + total / turn_time, 0.0, 1.0, linear)}, side, t=total)
 
 
 def smooth_start(u):
@@ -1234,7 +1248,7 @@ def smooth_start(u):
 
 
 def Drawnless(p):
-    """A small open mark on the wall."""
-    m = VMobject(stroke_color=INK, stroke_width=4)
-    m.points = strokes([[p[0] - 0.12, p[1]]], [[p[0] + 0.12, p[1]]])
+    """A small open ring on the wall."""
+    m = VMobject(stroke_color=INK, stroke_width=3.5, fill_color=BG, fill_opacity=1)
+    m.points = discs(p[0], p[1], 0.10)
     return m

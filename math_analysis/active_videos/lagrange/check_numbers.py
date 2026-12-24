@@ -59,7 +59,7 @@ def comma(v, n=2):
 
 
 # --------------------------------------------------------------------------------------------- 1. the mathematics
-road = 140 * x - 30 * x**2 + R(10, 3) * x**3
+road = 152 * x - 36 * x**2 + 4 * x**3
 hill = 2 + x * (3 - x) * (6 - x) / 6
 pit = 2 - x * (3 - x) * (6 - x) / 6
 cube = x**3
@@ -69,19 +69,19 @@ phi = cube - 9 * x
 def roads():
     check("road", "s(0) = 0, s(3) = 240", road.subs(x, 0) == 0 and road.subs(x, 3) == 240)
     check("road", "240 km in 3 h: the slope of the chord is 80", slope(road, 0, 3) == 80)
-    check("road", "the speed is 140 at the start, 50 at the end and falls all the way, so the car never goes back",
-          d(road, 0) == 140 and d(road, 3) == 50 and sp.solveset(sp.diff(road, x, 2) >= 0, x, sp.Interval.Ropen(0, 3)) == sp.S.EmptySet)
+    check("road", "the speed is 152 at the start, 44 at the end and falls all the way, so the car never goes back",
+          d(road, 0) == 152 and d(road, 3) == 44 and sp.solveset(sp.diff(road, x, 2) >= 0, x, sp.Interval.Ropen(0, 3)) == sp.S.EmptySet)
     check("road", "exactly one c, 3 - sqrt 3 = 1,27, not the middle 1,5",
           inner(road, 0, 3) == [3 - t3] and comma(3 - t3) == "1,27")
     gap = sp.expand(road - 80 * x)
-    check("road", "above the chord inside, so the line slides up; largest height 20 sqrt 3 = 34,6 km at c",
+    check("road", "above the chord inside, so the line slides up; largest height 24 sqrt 3 = 41,6 km at c",
           sp.solveset(gap <= 0, x, sp.Interval.open(0, 3)) == sp.S.EmptySet
-          and sp.simplify(gap.subs(x, 3 - t3) - 20 * t3) == 0 and comma(20 * t3, 1) == "34,6")
-    for height, n in ((10, 2), (30, 2), (R(346, 10), 2), (35, 0)):
+          and sp.simplify(gap.subs(x, 3 - t3) - 24 * t3) == 0 and comma(24 * t3, 1) == "41,6")
+    for height, n in ((10, 2), (30, 2), (R(415, 10), 2), (42, 0)):
         got = [z for z in sp.Poly(gap - height, x).nroots(n=20) if abs(sp.im(z)) < 1e-9 and 0 < sp.re(z) < 3]
         check("slide", f"{float(height):g} km higher the line meets the graph {n} times", len(got) == n)
-    top = road.subs(x, 3) + 20 * t3
-    check("slide", "at the touching position the line ends at 274,6 km, inside the axis of 280", comma(top, 1) == "274,6" and top < 280)
+    top = road.subs(x, 3) + 24 * t3
+    check("slide", "at the touching position the line ends at 281,6 km, inside the axis of 290", comma(top, 1) == "281,6" and top < 290)
     real = 60 * x + 20 * x**2 - R(40, 9) * x**3
     far = max(abs(sp.N((real - 80 * x).subs(x, z))) for z in inner(real, 0, 3))
     check("changes", "a road with 60 km/h at both cameras stays within 6 km of the chord",
@@ -159,10 +159,10 @@ def broken():
 def task():
     check("task_answer", "f(0) = 1, f' <= 2: at most 1 + 2 * 3 = 7, reached by 1 + 2x",
           (1 + 2 * x).subs(x, 3) == 7 and d(1 + 2 * x) == 2 and (1 + 2 * x).subs(x, 0) == 1)
-    f = 1 + 2 * x - x**2 / 9
+    f = 1 + 2 * x - x**2 / 3
     pts = [R(i, 50) for i in range(151)]
-    check("task_answer", "the blue graph 1 + 2x - x^2/9: starts at 1, derivative at most 2, under 1 + 2x, grows by 5, not by 6",
-          f.subs(x, 0) == 1 and all(d(f).subs(x, z) <= 2 and f.subs(x, z) <= 1 + 2 * z for z in pts) and f.subs(x, 3) - 1 == 5)
+    check("task_answer", "the blue graph 1 + 2x - x^2/3: starts at 1, derivative at most 2, under 1 + 2x, grows by 3, not by 6",
+          f.subs(x, 0) == 1 and all(d(f).subs(x, z) <= 2 and f.subs(x, z) <= 1 + 2 * z for z in pts) and f.subs(x, 3) - 1 == 3)
     check("task_ask", "without continuity at 3 the bound fails: f = 1 before 3 (derivative 0), f(3) = 100", d(sp.S.One) == 0 and 100 > 7)
     check("task_answer", "the driver: at most 70 km/h gives 210 km in 3 h, 30 less than 240", 70 * 3 == 210 and 240 - 210 == 30)
 
