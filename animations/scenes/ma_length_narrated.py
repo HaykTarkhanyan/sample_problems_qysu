@@ -35,13 +35,13 @@ W = {
     "distance": "հեռավորությունը",
     # stop 1
     "q1": "Ի՞նչ է լինում երկարության հետ, երբ $n=4,\\ 8,\\ 16,\\ \\dots,\\ 1024,\\ \\dots$",
-    "o1": ("ա) ձգտում է $\\sqrt2$-ի", "բ) մնում է ճիշտ $2$", "գ) ձգտում է մի թվի՝ $\\sqrt2<L<2$"),
+    "o1": ("ա) ձգտում է $\\sqrt2$-ի", "բ) մնում է ճիշտ $2$", "գ) ձգտում է $L$ թվի, $\\sqrt2<L<2$"),
     "pieces": "բոլոր կտորները միասին", "stairs_length": "սանդուղքի երկարությունը",
     # the paradox
     "tend_1": ("Սանդուղքները ձգտում են", "անկյունագծին"), "tend_2": ("Երկարություններն էլ ձգտում են", "անկյունագծի երկարությանը"),
     "greatest": "ամենամեծ հեռավորությունը",
     # stop 2
-    "q2": ("Ո՞ր պայմանին երբեք չի բավարարի", "մեր սանդուղքը, որքան էլ այն մանրացնենք"),
+    "q2": ("Ո՞ր պայմանին երբեք չի բավարարի", "մեր սանդուղքը,", "որքան էլ այն մանրացնենք"),
     "o2": ("ա) բոլոր կտորները կարճ են $0{,}001$-ից", "բ) կորից հեռավորությունը փոքր է $0{,}001$-ից", "գ) բոլոր գագաթները կորի վրա են"),
     "still_two": "երկարությունը՝ $2$",
     "chord": "լար",
@@ -55,7 +55,7 @@ W = {
     # the integral
     "riemann": "Ռիմանի գումար", "cont": "$f'$-ն անընդհատ է $[a,b]$-ում", "refine": "$P_k$՝ $P$-ի մանրացումներ", "graph_length": "գրաֆիկի երկարությունը",
     # stop 4
-    "claim_1": "«Մեկ աստիճանի սխալանքը ձգտում է զրոյի։", "claim_2": "Մակերեսի համար սա", "claim_enough": "բավական է,",
+    "claim_1": "«Մեկ աստիճանի սխալանքը ձգտում է զրոյի։", "claim_2": "Մակերեսի համար սա", "claim_enough": "բավական է,",      # three lines
     "claim_3": "ուրեմն բավական է նաև երկարության համար»",
     "one_step": "մեկ աստիճանի սխալանքը", "area": "մակերես", "size": "երկարություն",
     "q4": ("Ո՞րը կկիսվի, երբ $n\\to2n$,", "և ո՞րը չի փոխվի"),
@@ -64,11 +64,11 @@ W = {
     "task_cont": "$f'$-ն անընդհատ է այս հատվածում",
     # takeaway and closing
     "take_1": ("Իրար մոտ կորերը կարող են շատ", "տարբեր երկարություններ ունենալ"),
-    "take_2": ("Ներգծած բեկյալներ՝ գագաթները կորի", "վրա են, կորի կարգով, ծայրից ծայր"),
+    "take_2": ("Ներգծած բեկյալներ՝", "գագաթները կորի վրա են,", "կորի կարգով, ծայրից ծայր"),
     "take_if": "Եթե $\\sup p<+\\infty$,", "take_then": "ապա $l=\\sup p$",
-    "take_3": ("Բավական է, որ $f'$-ն անընդհատ լինի", "$[a,b]$-ում, և"),
+    "take_3": ("Եթե $f'$-ն անընդհատ է $[a,b]$-ում", "(սա բավական է), ապա"),
     "home": "Մի հարց տանը մտածելու համար", "home_q": "Այս կորն ունի՞ երկարություն", "comments": "Պատասխանը գրեք մեկնաբանություններում",
-    "source": "Ըստ Վ. Մուսոյանի «Մաթեմատիկական անալիզ» դասագրքի, մաս 1",
+    "source": ("Ըստ Վ. Մուսոյանի «Մաթեմատիկական", "անալիզ» դասագրքի, մաս 1"),
 }
 
 BEATS = ["hook", "stairs_ask", "stairs_answer", "paradox", "lens", "arc", "rule_ask", "rule_answer", "grow", "definition", "piece_ask",
@@ -109,6 +109,11 @@ def chevron(p, d, size=0.13, color=INK):
     side = np.array([-d[1], d[0]])
     return still(np.vstack([corners([q - size * d + 0.8 * size * side, q, q - size * d - 0.8 * size * side]) for q in (p, p + 0.13 * d)]),
                  stroke=(color, 4))
+
+
+def lit_arrow(a, b, color, width=8, head=0.26):
+    """A thick arrow; only the shaft has the soft light (a wide stroke round the sharp head makes spikes)."""
+    return lit_line(strokes([a], [b]), color, width, 0.9), still(arrow(a, b, head), stroke=(color, width))
 
 
 def rows(texts, x, y, size=25, color=INK, step=0.42, width=WIDE):
@@ -155,11 +160,19 @@ class MaLengthNarrated(LengthBase):
         """Every corner of the red staircase moves inside; the number of steps changes when the way is whole again."""
         self.go({self.red.k.h: 1.0, self.red.k.v: 1.0}, *what, t=t)
         self.red.finer()
+        self.sync()
+
+    def sync(self):
+        """Live numbers, marks and the lens read the staircase or the broken line: after a change without a play they are drawn anew."""
+        for m in self.mobjects:
+            if isinstance(m, (Drawn, Shown)):
+                m.follow()
 
     def pull(self, line, t, *what, rate=None):
         """The middles of the chords are pulled onto the curve; then they are vertices."""
         self.go({line.k.u: 1.0}, *what, t=t, rate=rate)
         line.more()
+        self.sync()
 
     def count(self, at, color=RED, size=40, value=None):
         """'n = ' with the live number of steps."""
@@ -277,6 +290,7 @@ class MaLengthNarrated(LengthBase):
         self.go(on(total), {self.red.k.lit: 0.0}, t=0.6)
         self.until_phrase("կրկնակի շատ")
         self.red.finer()
+        self.sync()
         self.go(self.ripple(self.n_live.get_center(), RED, 0.5), t=0.7)
         self.until_phrase("Նույնն անենք")
         self.go(off(halves, total, ghost), t=0.4)
@@ -301,26 +315,27 @@ class MaLengthNarrated(LengthBase):
         self.go(off(what), on(name), {self.red.k.lit: 1.2}, t=0.6)
         self.go({self.red.k.lit: 0.0}, t=0.6)
         self.until_phrase("արմատ երկուսը երկո՞ւ է")
-        eq = self.put(parts((r"\sqrt2", INK), ("=", INK), ("2", RED), (r"\ ?", INK), size=70), PANEL, 2.55)
+        x, tick = 1.70, 6.45
+        eq = self.put(parts((r"\sqrt2", INK), ("=", INK), ("2", RED), (r"\ ?", INK), size=70), x, 2.95)
         self.go(off(name, live, ring), on(eq), t=0.6)
         self.until_phrase("Իհարկե՝ ոչ")
         mid = eq[0][1].get_center()
         no = self.new(cross_at(mid[0], mid[1], 0.30, 7, INK))
         self.go(on(no), t=0.4)
         self.until_phrase("իրոք ձգտում են")
-        l1 = self.new(rows(W["tend_1"], PANEL, 1.50, 26))
-        ok = self.new(tex(r"\checkmark", 44).move_to([6.55, 1.30, 0]))
+        l1 = self.new(rows(W["tend_1"], x, 1.75, 27, width=4.5))
+        ok = self.new(tex(r"\checkmark", 46).move_to([tick, 1.55, 0]))
         self.go(on(l1, ok), t=0.6)
         self.until_phrase("հեռավորությունը ձգտում է")
-        big = self.put(words(W["greatest"], 22, MUTED), PANEL, 0.52)
-        dist = self.put(tex(r"\frac{1}{n\sqrt2}\to0\,,\quad n=1024:\ \approx0{,}0007", 32), PANEL, -0.05)
+        big = self.put(words(W["greatest"], 23, MUTED), x, 0.72, 4.8)
+        dist = self.put(tex(r"\frac{1}{n\sqrt2}\to0\,,\quad n=1024:\ \approx0{,}0007", 34), x, 0.12, 4.9)
         self.go(on(big, dist), t=0.6)
         self.until_phrase("լռելյայն ենթադրեցինք")
-        down = self.new(still(arrow([PANEL + 0.35, -0.55], [PANEL + 0.35, -1.25], 0.2), stroke=(INK, 4.5)))
-        l2 = self.new(rows(W["tend_2"], PANEL, -1.62, 26))
+        down = self.new(still(arrow([x + 0.35, -0.45], [x + 0.35, -1.20], 0.2), stroke=(INK, 4.5)))
+        l2 = self.new(rows(W["tend_2"], x, -1.62, 27, width=4.5))
         self.go(on(down, l2), t=0.7)
         self.until_phrase("Դա սխալ էր")
-        n1, n2 = self.new(cross_at(PANEL + 0.35, -0.90, 0.20, 6, INK)), self.new(cross_at(6.55, -2.30, 0.18, 6, INK))
+        n1, n2 = self.new(cross_at(x + 0.35, -0.80, 0.20, 6, INK)), self.new(cross_at(tick, -1.82, 0.19, 6, INK))
         self.go(on(n1, n2), {l2.op: 0.45}, t=0.5)
         self.finish_beat()
 
@@ -348,13 +363,13 @@ class MaLengthNarrated(LengthBase):
         self.until_phrase("խոշորացույցով")
         self.go(on(glass, diag, step, leg), t=0.8)
         self.until_phrase("գնում է աջ")
-        right = self.new(lit_line(arrow(a, c, 0.26), RED, 8, 1.0))
+        right = self.new(*lit_arrow(a, c, RED))
         self.go(on(right), t=0.4)
         self.until_phrase("հետո վեր")
-        up = self.new(lit_line(arrow(c, b, 0.26), RED, 8, 1.0))
+        up = self.new(*lit_arrow(c, b, RED))
         self.go(on(up), t=0.4)
         self.until_phrase("անկյունագծի ուղղությամբ")
-        along = self.new(lit_line(arrow(a, b, 0.26), INK, 7, 0.9))
+        along = self.new(*lit_arrow(a, b, INK))
         self.go(on(along), t=0.5)
         self.until_phrase("արմատ երկու անգամ")
         ratio = self.put(parts((r"\frac{2}{n}", RED), (":", INK), (r"\frac{\sqrt2}{n}", INK), ("=", INK), (r"\sqrt2", INK), size=52), PANEL, 0.72)
@@ -414,17 +429,18 @@ class MaLengthNarrated(LengthBase):
         self.go(on(about), t=0.5)
         self.finish_beat()
         self.arc_things = (two, size, about)
+        self.old_place = ghost
 
     def b_rule_ask(self):
         pl, ru = self.pl, self.ruler
         self.beat("rule_ask")
         dots = pl.bead(lambda v: self.red.vertices().T, INK, 0.09, hollow=True)
-        self.go(off(ru.line, self.m_red, self.m_arc, self.n_arc, *self.arc_things), {self.red.k.ph: 0.0, self.red.k.pv: 0.0}, t=0.9, rate=ease_in_out_sine)
+        self.go(off(ru.line, self.m_red, self.m_arc, self.n_arc, *self.arc_things), {self.red.k.ph: 0.0, self.red.k.pv: 0.0}, t=0.7, rate=ease_in_out_sine)
         self.until_phrase("բեկյալ է")
-        self.go(on(dots), t=0.5)
+        self.go(on(dots), off(self.old_place), t=0.5)
         self.until_phrase("Ո՞ր պայմանին")
         x = 0.05
-        q = self.new(rows(W["q2"], x, 2.95, 28, step=0.50, width=6.7))
+        q = self.new(rows(W["q2"], x, 3.25, 28, step=0.47, width=6.7))
         self.go(on(q), t=0.6)
         self.options = [self.put(words(s, 26), x, y, 6.7) for s, y in zip(W["o2"], (1.45, 0.60, -0.25))]
         self.until_phrase("Առաջին՝ բոլոր")
@@ -534,12 +550,12 @@ class MaLengthNarrated(LengthBase):
         self.go(on(pis, sup, self.m_arc), t=0.6)
         self.until_phrase("կորն ունի երկարություն")
         has = self.put(words(W["has"], 28), x, 2.20, 5.4)
-        rect = self.put(words(W["rectifiable"], 22, MUTED), has.get_right()[0] + 0.15, 2.18, 5.4)
-        self.go(on(has, rect), t=0.6)
+        rect = self.put(words(W["rectifiable"], 23, MUTED), x + 3.05, 1.58, 2.3)
+        self.go(on(has), t=0.6)
         self.until_phrase("հենց այդ եզրն է")
         val = self.put(tex(r"l=\sup p", 42), x, 1.58)
         ring = self.new(frame(x - 0.18, 6.80, 1.25, 3.13, INK, 2.4))
-        self.go(on(val, ring), t=0.6)
+        self.go(on(val, rect, ring), t=0.6)
 
         self.until_phrase("Մեր աղեղի համար")
         ts = UNEVEN * HALF_PI
@@ -558,9 +574,11 @@ class MaLengthNarrated(LengthBase):
         self.until_phrase("մանրացնելիս")
         self.blue = even = Broken(pl, arc, np.linspace(0, HALF_PI, 5))
         lim = self.put(tex(r"p_n=2n\,\sin\frac{\pi}{4n}\to\frac{\pi}{2}", 36), x, -0.75, 5.5)
+        so = self.put(tex(r"\Rightarrow\ \ l=\frac{\pi}{2}", 38), lim.get_right()[0] + 0.35, -0.75, 2.2)
         self.go(off(uneven, radii, bow), on(even, lim), t=0.5)
         for t in (0.7, 0.6, 0.6):
             self.pull(even, t)
+        self.go(on(so), t=0.4)
         self.until_phrase("Իսկ անկյունագծին")
         straight = pl.seg(lambda v: ((0, 0), (1, 1)), INK, 7.5, 0.0)
         cut = Broken(pl, diagonal, [0, 0.1, 0.3, 0.7, 1.0], width=4.0, dot=0.095)
@@ -625,23 +643,26 @@ class MaLengthNarrated(LengthBase):
         seven = self.put(tex(r"0{,}003+0{,}004=0{,}007", 38, RED), PANEL, 0.20)
         self.go(off(self.questions[1]), on(seven), t=0.5)
         self.until_phrase("Լարի բանաձևում")
-        f1 = self.put(tex(r"\sqrt{\Delta x^2+\Delta y^2}", 40), PANEL, 3.10)
-        self.go(off(seven, *self.val), on(f1), t=0.6)
+        top = self.put(tex(r"\sqrt{0{,}003^2+0{,}004^2}=0{,}005", 38, BLUE), PANEL, 3.30)
+        f1 = self.put(tex(r"\sqrt{\Delta x^2+\Delta y^2}", 40), PANEL, 2.40)
+        self.go(off(seven, five, *self.val), on(top), t=0.5)
+        five = top
+        self.go(on(f1), t=0.5)
         self.until_phrase("հանենք արմատի տակից")
-        f2 = self.put(tex(r"=\sqrt{1+\left(\frac{\Delta y}{\Delta x}\right)^2}\cdot\Delta x", 40), PANEL, 2.08)
-        pos = self.put(tex(r"(\Delta x>0)", 30, MUTED), f1.get_right()[0] + 0.40, 3.08)
+        f2 = self.put(tex(r"=\sqrt{1+\left(\frac{\Delta y}{\Delta x}\right)^2}\cdot\Delta x", 40), PANEL, 1.42)
+        pos = self.put(tex(r"(\Delta x>0)", 30, MUTED), f1.get_right()[0] + 0.40, 2.38)
         self.go(on(f2, pos), t=0.7)
         self.until_phrase("թեքության քառակուսին")
-        name = self.put(words(W["slope"], 25, ORANGE), PANEL, 0.10)
-        frac = self.put(tex(r"\frac{\Delta y}{\Delta x}=-\frac43", 40, ORANGE), PANEL, -0.62)
+        name = self.put(words(W["slope"], 25, ORANGE), PANEL, 0.48)
+        frac = self.put(tex(r"\frac{\Delta y}{\Delta x}=-\frac43", 40, ORANGE), PANEL, -0.25)
         self.go(on(name), t=0.6)
         self.until_phrase("Այստեղ թեքությունը")
         self.go(on(frac), t=0.6)
         self.until_phrase("արմատը՝")
-        r = self.put(tex(r"\sqrt{1+\tfrac{16}{9}}=\tfrac53", 40), PANEL, -1.62)
+        r = self.put(tex(r"\sqrt{1+\tfrac{16}{9}}=\tfrac53", 40), PANEL, -1.28)
         self.go(on(r), t=0.6)
         self.until_phrase("Արտադրյալը")
-        prod = self.put(tex(r"\tfrac53\cdot0{,}003=0{,}005", 40, BLUE), PANEL, -2.60)
+        prod = self.put(tex(r"\tfrac53\cdot0{,}003=0{,}005", 40, BLUE), PANEL, -2.35)
         self.go(on(prod), t=0.5)
         rings = self.new(around(five, 0.14, color=INK, width=2.4), around(prod, 0.14, color=INK, width=2.4))
         self.go(on(rings), t=0.5)
@@ -707,16 +728,17 @@ class MaLengthNarrated(LengthBase):
         pts = [hump(c) for c in cs]
         at_c = self.new(*[still(dashes(pl.at(c, 0), pl.at(*p)), stroke=(MUTED, 2.4)) for c, p in zip(cs, pts)],
                         *[tex(f"c_{i + 1}", 32).move_to([*(pl.at(c, 0) + [0, -0.34]), 0]) for i, c in enumerate(cs)])
-        name = self.put(words(W["riemann"], 24, MUTED), x + 4.55, 2.95, 2.1)
+        name = self.put(words(W["riemann"], 24, MUTED), x, 3.62, 3.0)
         self.go(on(at_c, name), t=0.6)
         self.until_phrase("ածանցյալն անընդհատ է")
         cond = self.put(words(W["cont"], 26), x, 2.12, 6.6)
+        lam = self.put(tex(r"\lambda=\max\Delta x_i", 32, MUTED), cond.get_right()[0] + 0.45, 2.10, 2.3)
         self.go(on(cond), t=0.5)
         self.until_phrase("տրոհումը մանրացնելիս")
         self.go(off(at_c), t=0.3)
         whole = self.put(parts(("I", INK), (r"=\int_a^b\sqrt{1+f'(x)^2}\,dx", INK), size=44), x + 1.35, 1.05, 5.3)
         way = self.new(still(arrow([x + 0.35, 1.72], [x + 0.35, 0.55], 0.2), stroke=(INK, 4)), tex(r"\lambda\to0", 30, MUTED).move_to([x + 0.88, 1.42, 0]))
-        self.go(on(way), t=0.3)
+        self.go(on(way, lam), t=0.3)
         self.pull(blue, 0.8, {whole.op: win(1.0, 0.4, 1.0)})
         self.pull(blue, 0.7)
         self.pull(blue, 0.7)
@@ -734,11 +756,11 @@ class MaLengthNarrated(LengthBase):
         self.go(on(l3), t=0.5)
         self.until_phrase("ճշգրիտ վերին եզրն է")
         end = self.put(tex(r"l=\sup p=I", 48), x + 0.2, -2.20, 6.0)
-        say = self.put(words(W["graph_length"], 26), end.get_right()[0] + 0.40, -2.20, 3.4)
+        say = self.put(words(W["graph_length"], 25), end.get_right()[0] + 0.35, -2.20, 6.60 - end.get_right()[0] - 0.35)
         ring = self.new(frame(x - 0.02, say.get_right()[0] + 0.22, -2.62, -1.78, INK, 2.6))
-        self.go(on(end, ring), t=0.6)
+        self.go(on(end), t=0.6)
         self.until_phrase("գրաֆիկի երկարությունը")
-        self.go(on(say), {curve.k.lit: 1.0}, t=0.5)
+        self.go(on(say, ring), {curve.k.lit: 1.0}, t=0.5)
         self.go({curve.k.lit: 0.0}, t=0.5)
         self.finish_beat(hold=1.5)
 
@@ -763,10 +785,10 @@ class MaLengthNarrated(LengthBase):
         self.n_name, self.n_live = self.count(pl.at(0.08, 0.84), size=38)
         self.beat("slip_ask")
         self.go(on(self.box, self.diag, self.red, self.n_name, self.n_live), t=0.6)
-        c1 = left_at(words(W["claim_1"], 26), -6.10, 3.42)
-        c2 = left_at(words(W["claim_2"], 26), -6.10, 2.88)
-        c3 = left_at(words(W["claim_enough"], 26), c2.get_right()[0] + 0.12, 2.88)
-        c4 = left_at(words(W["claim_3"], 26), c3.get_right()[0] + 0.12, 2.88)
+        c1 = left_at(words(W["claim_1"], 27), -6.10, 3.52)
+        c2 = left_at(words(W["claim_2"], 27), -6.10, 3.04)
+        c3 = left_at(words(W["claim_enough"], 27), c2.get_right()[0] + 0.13, 3.04)
+        c4 = left_at(words(W["claim_3"], 27), -6.10, 2.56)
         self.claim = [self.new(m) for m in (c1, c2, c3, c4)]
         self.until_phrase("մեկ աստիճանի սխալանքը")
         self.go(on(self.claim[0]), t=0.6)
@@ -781,16 +803,14 @@ class MaLengthNarrated(LengthBase):
         tri = self.new(still(corners([a, c, b, a]), fill=(MUTED, 0.75)))
         self.lens_things = (self.glass, tri, diag, step)
         x = PANEL
-        n1, n2 = self.put(words(W["area"], 24, MUTED), x, 2.12), self.put(words(W["size"], 24, MUTED), x, 0.92)
-        e1 = left_at(parts((r"n\,\cdot", INK), (r"\frac{1}{2n^2}", INK), (r"=\ ?", INK), size=40), x, 1.55)
-        e2 = left_at(parts((r"n\,\cdot", INK), (r"\frac{2-\sqrt2}{n}", INK), (r"=\ ?", INK), size=40), x, 0.32)
-        near = self.put(tex(r"\frac{2-\sqrt2}{n}\approx\frac{0{,}59}{n}", 32, MUTED), 0, 0)
-        near.move_to([x + 1.05, -0.45, 0], aligned_edge=LEFT)
+        n1, n2 = self.put(words(W["area"], 24, MUTED), x, 2.12), self.put(words(W["size"], 24, MUTED), x, 0.58)
+        e1 = left_at(parts((r"n\,\cdot", INK), (r"\frac{1}{2n^2}", INK), (r"=\ ?", INK), size=40), x, 1.42)
+        e2 = left_at(parts((r"n\,\cdot", INK), (r"\frac{2-\sqrt2}{n}", INK), (r"=\ ?", INK), size=40), x, -0.12)
         self.one = [self.new(e1[1]), self.new(e2[1])]
         self.times = [self.new(e1[0], e1[2]), self.new(e2[0], e2[2])]
         self.go(on(*self.lens_things), t=0.6)
         self.go(on(n1, self.one[0]), t=0.4)
-        self.go(on(n2, self.one[1], near), t=0.4)
+        self.go(on(n2, self.one[1]), t=0.4)
         self.until_phrase("Բազմապատկեք աստիճանների")
         self.go(on(*self.times), t=0.5)
         self.until_phrase("Ո՞ր ընդհանուր")
@@ -798,7 +818,7 @@ class MaLengthNarrated(LengthBase):
         self.go(on(q), t=0.5)
         self.until_phrase("Դադար տվեք")
         self.think(W["compute"], 8)
-        self.slip_things = (q, near)
+        self.slip_things = (q,)
         self.e_at = (e1, e2)
 
     def b_slip_answer(self):
@@ -813,10 +833,10 @@ class MaLengthNarrated(LengthBase):
                 s["bar"].put(corners([[cx - 0.36, base], [cx + 0.36, base], [cx + 0.36, base + h], [cx - 0.36, base + h], [cx - 0.36, base]]), fill=(color, 0.85 * v.a))
             return Drawn(draw, shapes=("bar",), up=0.0)
         share = lambda: 4.0 / 2.0 ** (self.red.level + self.red.k.h.get_value())  # noqa: E731
-        bars["area"] = bar(0.05, MUTED, lambda: (top - base) * share())
-        bars["size"] = bar(1.45, RED, lambda: top - base)
-        floor = self.new(still(strokes([[-0.55, base]], [[2.05, base]]), stroke=(MUTED, 3)))
-        names = self.new(words(W["area"], 23).move_to([0.05, base - 0.32, 0]), words(W["size"], 23).move_to([1.45, base - 0.32, 0]))
+        bars["area"] = bar(-0.05, MUTED, lambda: (top - base) * share())
+        bars["size"] = bar(1.55, RED, lambda: top - base)
+        floor = self.new(still(strokes([[-0.60, base]], [[2.15, base]]), stroke=(MUTED, 3)))
+        names = self.new(words(W["area"], 22).move_to([-0.05, base - 0.32, 0]), words(W["size"], 22).move_to([1.55, base - 0.32, 0]))
         r1 = left_at(tex(r"=\frac{1}{2n}", 40), e1[1].get_right()[0] + 0.14, e1.get_center()[1])
         r2 = left_at(tex(r"=2-\sqrt2\approx0{,}59", 40), e2[1].get_right()[0] + 0.14, e2.get_center()[1])
         r1, r2 = self.new(r1), self.new(left_at(fit(r2, 6.82 - r2.get_left()[0]), r2.get_left()[0], e2.get_center()[1]))
@@ -865,7 +885,7 @@ class MaLengthNarrated(LengthBase):
         band = self.new(still(clipped([a - 3 * d, b + 3 * d]), stroke=(INK, 17, 0.24)))
         legs = self.new(still(np.vstack([arrow(a, c, 0.17), arrow(c, b, 0.17)]), stroke=(ORANGE, 4.5)), tex("dx", 34, ORANGE).move_to([*((a + c) / 2 + [0, -0.27]), 0]),
                         tex(r"f'(x)\,dx", 32, ORANGE).move_to([*((c + b) / 2 + [0.68, -0.05]), 0]))
-        self.go(on(f3), t=0.4)
+        self.go(on(f3), off(seg), t=0.4)
         self.go(on(glass, band, legs), t=0.6)
         self.until_phrase("Տրված երկու")
         self.f_a = self.put(tex(r"1)\ \ 1+\tfrac32\sqrt x", 44), PANEL, 0.92)
@@ -898,7 +918,7 @@ class MaLengthNarrated(LengthBase):
         self.go(on(why), t=0.6)
         self.until_phrase("Իսկ առաջինը գումարում է")
         fa = self.put(tex(r"1)\ \ 1+\tfrac32\sqrt x", 44, RED), PANEL, 0.92)
-        no = self.put(words(W["is_stairs"], 29, RED), max(x, fa.get_right()[0] + 0.35), 0.92)
+        no = self.put(words(W["is_stairs"], 29, RED), fa.get_right()[0] + 0.30, 0.92, 6.82 - fa.get_right()[0] - 0.30)
         legs = self.new(lit_line(corners([a, c, b]), RED, 6.0, 0.7))
         self.go(off(self.f_a), on(fa, no, legs), t=0.7)
         self.finish_beat()
@@ -930,7 +950,7 @@ class MaLengthNarrated(LengthBase):
         l4 = self.put(tex(r"=\tfrac{8}{27}\,(8-1)=\tfrac{56}{27}", 44), x + 0.25, -1.45, 7.0)
         self.go(on(l4), t=0.6)
         self.until_phrase("մոտ երկու ամբողջ յոթ")
-        l5 = self.put(tex(r"\approx2{,}07", 50), l4.get_right()[0] + 0.25, -1.45, 3.0)
+        l5 = self.put(tex(r"\approx2{,}07", 50), l4.get_right()[0] + 0.50, -1.45, 3.0)
         ring = self.new(around(l5, 0.16, color=INK, width=2.6))
         self.go(on(l5, ring), t=0.5)
         self.finish_beat(hold=1.0)
@@ -990,7 +1010,7 @@ class MaLengthNarrated(LengthBase):
         r1.add(left_at(parts((r"2", RED), (r"\ne", INK), (r"\sqrt2", INK), size=32), text, 1.45))
         p = Plot((left, left + 1.05, -0.62, 0.43), (0, 1), (0, 1))
         t = np.linspace(0, HALF_PI, 40)
-        r2 = VGroup(rows(W["take_2"], text, 0.62, 22, step=0.38, width=4.62), left_at(words(W["take_if"], 23), text, -0.24), left_at(words(W["take_then"], 23), text, -0.68))
+        r2 = VGroup(rows(W["take_2"], text, 0.78, 22, step=0.36, width=4.62), left_at(words(W["take_if"], 23), text, -0.36), left_at(words(W["take_then"], 23), text, -0.76))
         v = p.at(*arc(np.linspace(0, HALF_PI, 4)).T)
         r2.add(still(corners(p.at(*arc(t).T)), stroke=(INK, 3)), lit_line(corners(v), BLUE, 3.4, 0.3), still(np.vstack([discs(*w, 0.05) for w in v]), fill=(BLUE, 1)))
         p = Plot((left, left + 1.05, -2.50, -1.55), (0, 3), (0, 2.6))
@@ -1020,13 +1040,12 @@ class MaLengthNarrated(LengthBase):
 
     def b_closing(self):
         self.beat("closing")
-        self.play(*[m.animate.scale(1 / self.BIG, about_point=np.zeros(3)).shift(self.SMALL_AT) for m in self.rows_], run_time=1.2)
         x = 0.35
         pl = Plot((x + 0.35, 6.35, -2.05, 1.75), (0, 1), (-1, 1))
         axes = pl.axes(((1, "1"),), ((1, "1"), (-1, "-1")), (None, None), over=0.25)
         head = self.put(words(W["home"], 27), x, 3.50, 6.5)
         self.until_phrase("Մի հարց տանը")
-        self.go(on(head), t=0.6)
+        self.go(*[m.animate.scale(1 / self.BIG, about_point=np.zeros(3)).shift(self.SMALL_AT) for m in self.rows_], {head.op: win(1.0, 0.5, 1.0)}, t=1.3)
         self.until_phrase("Ահա ֆունկցիա")
         f1 = self.put(tex(r"f(x)=x\,\sin\frac{\pi}{2x}\,,\ \ 0<x\le1", 36), x, 2.72, 4.6)
         f2 = self.put(tex("f(0)=0", 36), f1.get_right()[0] + 0.45, 2.72, 1.6)
@@ -1048,7 +1067,7 @@ class MaLengthNarrated(LengthBase):
         self.until_phrase("Այս կորն ունի՞")
         ask = self.put(words(W["home_q"], 31), x, -2.68, 6.4)
         foot = self.put(words(W["comments"], 23, MUTED), x, -3.25, 6.4)
-        src = self.put(words(W["source"], 22, MUTED), -6.67, -3.62, 6.3)
+        src = self.new(rows(W["source"], -6.67, -3.32, 20, MUTED, 0.34, 6.3))
         self.go(on(ask), t=0.5)
         self.go(on(foot, src), t=0.5)
         self.finish_beat(hold=2.0)

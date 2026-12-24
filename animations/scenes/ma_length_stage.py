@@ -539,7 +539,7 @@ class Broken(Drawn):
     def __init__(self, plot, curve, ts, width=5.0, color=BLUE, glow=0.5, dot=0.075):
         self.plot, self.curve, self.ts = plot, curve, np.asarray(ts, float)
         self.width_, self.color_, self.glow_, self.dot_ = width, color, glow, dot
-        super().__init__(self.picture, glows=("line",), shapes=("dots",), u=0.0, upto=1e9, dots=1.0, lit=0.0)
+        super().__init__(self.picture, glows=("line",), shapes=("dots",), u=0.0, upto=1e9, lit=0.0)
 
     def data(self, u=None):
         u = self.k.u.get_value() if u is None else u
@@ -573,7 +573,7 @@ class Broken(Drawn):
             q = np.vstack([q[:i + 1], q[i] + (v.upto - i) * (q[i + 1] - q[i])]) if v.upto > 1e-3 else q[:1]
         s["line"].put(corners(q) if len(q) > 1 else NOTHING, self.color_, self.width_, v.a, glow=self.glow_ + v.lit)
         small = self.dot_ * min(1.0, 3.0 / np.sqrt(len(p)))
-        s["dots"].put(discs(q[:, 0], q[:, 1], small), fill=(self.color_, v.a * v.dots))
+        s["dots"].put(discs(q[:, 0], q[:, 1], small), fill=(self.color_, v.a))
 
 
 # ---------------------------------------------------------------- the ruler of lengths

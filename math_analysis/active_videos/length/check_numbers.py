@@ -201,6 +201,7 @@ def the_arc():
     # n chords: p_n = 2n sin(π/(4n)); s - s³/6 < sin s < s bounds the difference to π/2
     show("definition", "2n·sin(π/(4n)) → π/2", all(
         2 * n * (s - s**3 / 6) < v < 2 * n * s and same(2 * n * s, PI / 2) for n, v in p.items() for s in [PI / (4 * n)]))
+    show("definition", "l = π/2")                                        # no p is greater, and p_n comes as close as we like
     cut = [F(0), F(1, 10), F(3, 10), F(7, 10), F(1)]
     show("definition", "p = √2", same(length([(t, t) for t in cut]), root(2)))
     show("definition", "l = √2")
@@ -254,6 +255,7 @@ def the_integral():
         sums.append((chords, riemann))
     ps = [p for p, _ in sums]
     show("integral", "p = Σ √(1 + f'(c_i)²)·Δx_i", all(same(p, r) for p, r in sums))
+    show("integral", "λ = max Δx_i → 0")
     show("integral", "I = ∫_a^b √(1 + f'(x)²) dx")
     show("integral", "p(P) ≤ p(P_k)", ps == sorted(ps))                  # refinements by halving, on the graph of x√x
     show("integral", "p(P_k) → I", all(0 < whole - p < D(1) / n**2 for p, n in zip(ps, (3, 6, 12, 24, 48))))
@@ -297,7 +299,7 @@ def the_slip():
     area = lambda n: sum(F(1, n) * F(i, n) for i in range(n))            # under the staircase
     ns = (1, 2, 3, 4, 8, 16, 32, 1024)
     show("slip_ask", "1/(2n²)", all((F(1, 2) - area(n)) / n == F(1, 2 * n * n) for n in ns))
-    show("slip_ask", "(2 - √2)/n ≈ 0,59/n", dec(gap, 2) == "0,59")
+    show("slip_ask", "(2 - √2)/n", all(same((2 - root(2)) / n, D(2) / n - root(2) / n) for n in ns))
     show("slip_answer", "n · 1/(2n²) = 1/(2n)", all(F(1, 2) - area(n) == F(1, 2 * n) for n in ns))
     show("slip_answer", "n · (2 - √2)/n = 2 - √2 ≈ 0,59", all(same(d(legs(stairs(n))) - length([(0, 0), (1, 1)]), gap) for n in ns))
     for n in (4, 8, 16, 32):
