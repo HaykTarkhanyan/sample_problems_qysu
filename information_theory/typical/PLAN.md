@@ -176,6 +176,11 @@ in `typical_stage.py`. The voice is as above; these things on screen are not as 
   row or a strip that is already there, two equal things light up together. Helpers `halo`, `walk`, `comet`, `flight`, `nod`, `moment` in
   `typical_stage.py`; nothing new stands on the screen afterwards. In `task_ask` each line of the second question comes with its words.
 
+**With the recorded voice (24 December 2026):** 578 s of speech. New silent holds, so that nothing is hurried: 1,5 s before `roof` (the two
+bells come back first), after the last word 0,6 s in `hook`, 0,5 s in `gap`, 1,0 s in `few`, and 0,8 s more after the last number of `average`. In
+`roof` the number of reports goes straight into its logarithm, without a step in between. The closer view of `band` starts in the silence before
+its first word. That every picture comes with its words is checked with `tools/non_essential/cue_check.py`.
+
 ## Notes for the build
 
 - **n = 30 is left out.** The brief names 10, 30, 100, 1000. The scene refines one grid of shares, 10, 20, 100, 200, 1000: old
