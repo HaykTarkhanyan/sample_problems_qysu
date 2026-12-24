@@ -271,7 +271,7 @@ class Cam(View):
 # ---------------------------------------------------------------- the picture
 
 RINGS = (0.2, 0.4, 0.6, 0.8, 1.0)                                    # circles of the net, shares of R
-FLOOR, TOP = range(2)
+FLOOR, TOP, LAST = range(3)
 
 
 class Picture:
@@ -350,7 +350,7 @@ class Picture:
         on = lambda band: [s for i in self.items if i.band == band and i.op.get_value() > 0.003
                            for s in i.build(i.op.get_value(), i.grown.get_value())]
         below, above = self.surface()
-        out = below + on(FLOOR) + above + self._plane() + on(TOP)
+        out = below + on(FLOOR) + above + self._plane() + on(TOP) + on(LAST)
         if self.weight != 1:
             for s in out:
                 s.stroke_width = s.stroke_width * self.weight
@@ -459,8 +459,7 @@ class Picture:
 
     def names(self, x="x", y="y"):
         """The names of the two axes."""
-        L = 1.27 * self.R
-        return [self.tag(tex(s, 34, MUTED), q, (0, 0)) for s, q in ((x, (L, 0, 0)), (y, (0, L, 0)))]
+        return [self.tag(tex(x, 34, MUTED), lambda: (1.27 * self.R, 0, 0), (0, 0)), self.tag(tex(y, 34, MUTED), lambda: (0, 1.27 * self.R, 0), (0, 0))]
 
     def ground_line(self, deg, color=MUTED, width=3.0, alpha=1.0):
         """The line through the origin at the angle deg, on the floor."""
@@ -508,9 +507,9 @@ class Picture:
         get = _call(deg)
         return Pair(self.arm(get, lambda: self.R, **kw), self.arm(lambda: get() + 180.0, lambda: self.R, **kw))
 
-    def dot(self, p, color=INK, r=0.085, glow=0.9):
-        gp = _call(p)
-        return self._add(lambda a, _: spark(self.at(gp()), color() if callable(color) else color, a, r, glow))
+    def dot(self, p, color=INK, r=0.085, glow=0.9, band=TOP):
+        gp, light = _call(p), _call(glow)
+        return self._add(lambda a, _: spark(self.at(gp()), color() if callable(color) else color, a, r, float(light())), band)
 
     def seg(self, p, q, color=INK, width=3.4, glow=0.0, alpha=1.0, band=TOP):
         gp, gq = _call(p), _call(q)
@@ -647,7 +646,7 @@ class Plot(InkPool):
 class Wave:
     """The graph of the coefficient k(φ) = 1 + (b/2) sin 2φ, φ from 0° to 180°: ORANGE above 0, RED below. b and upto are callables."""
 
-    def __init__(self, scene, b, upto=lambda: 180.0, x=1.95, y=-1.42, width=4.5, unit=0.5):
+    def __init__(self, scene, b, upto=lambda: 180.0, x=2.0, y=-1.6, width=4.35, unit=0.5):
         self.x, self.y, self.width, self.unit, self.b, self.upto = x, y, width, unit, b, upto
         self.curve = Plot(scene, self._draw, 40)
         self.spot = lambda deg: self.at(deg, coefficient(deg, self.b()))
@@ -657,8 +656,8 @@ class Wave:
         self.ticks = VGroup(*[line(self.at(d, -0.08), self.at(d, 0.08)) for d in (45, 90, 135, 180)],
                             *[line(self.at(-1.6, v), self.at(1.6, v)) for v in (1, 2)])
         self.words = VGroup(*[tex(rf"{d}^\circ", 24, MUTED).move_to(self.at(d, -1.32)) for d in (0, 45, 90, 135, 180)],
-                            *[tex(str(v), 26, MUTED).move_to(self.at(-8, v)) for v in (0, 1, 2)])
-        self.name = tex(r"k(\varphi)", 32).move_to(self.at(14, 2.75))
+                            *[tex(str(v), 26, MUTED).move_to(self.at(-11, v)) for v in (0, 1, 2)])
+        self.name = tex(r"k(\varphi)", 32).move_to(self.at(18, 2.75))
         self.flat = [self.axes, self.level, self.ticks, self.words, self.name]
 
     def at(self, deg, k):
@@ -682,7 +681,7 @@ class Wave:
     def dot(self, scene, deg, r=0.075, alive=None):
         """A point of the graph at the angle deg (number or callable), in the colour of its value."""
         get = _call(deg)
-        return Plot(scene, lambda: spark(self.spot(float(get())), tone(coefficient(float(get()), self.b())), 1.0, r, 0.7), 26)
+        return Plot(scene, lambda: spark(self.spot(float(get())), tone(coefficient(float(get()), self.b())), 1.0, r, 0.4), 26)
 
 
 class Front:
@@ -709,15 +708,16 @@ class Front:
 class Slider:
     """The number b on a line from 0 to 3, with a knob and the running number above it."""
 
-    def __init__(self, scene, get, x=2.05, width=4.4, y=1.9):
+    def __init__(self, scene, get, x=2.05, width=4.4, y=1.88):
         self.x, self.width, self.y = x, width, y
         self.at = lambda v: np.array([x + width * v / 3, y, 0.0])
         line = lambda p, q, w: VMobject(stroke_color=MUTED, stroke_width=w).set_points_as_corners([p, q])
         self.line = VGroup(line(self.at(0), self.at(3), 3.0), *[line(self.at(v) + [0, -0.09, 0], self.at(v) + [0, 0.09, 0], 2.4) for v in range(4)])
-        self.words = VGroup(*[tex(str(v), 28, MUTED).move_to(self.at(v) + [0, -0.32, 0]) for v in range(4)])
+        self.words = VGroup(*[tex(str(v), 28, MUTED).move_to(self.at(v) + [0, -0.4, 0]) for v in range(4)])
         self.name = tex("b", 38).move_to(self.at(0) + [-0.42, 0.0, 0])
-        self.knob = Plot(scene, lambda: spark(self.at(float(get())), INK, 1.0, 0.12, 0.6), 26)
-        self.number = LiveNumber(get, lambda: self.at(float(get())) + [0, 0.36, 0], size=34, digits=1)
+        self.knob = Plot(scene, lambda: spark(self.at(float(get())), INK, 1.0, 0.12, 0.35), 26)
+        self.knob.set_z_index(2)                                     # over the marks of the line
+        self.number = LiveNumber(lambda: round(float(get()), 1), lambda: self.at(float(get())) + [0, 0.44, 0], size=34, digits=1)
         scene.add(self.number)
         self.flat = [self.line, self.words, self.name]
 

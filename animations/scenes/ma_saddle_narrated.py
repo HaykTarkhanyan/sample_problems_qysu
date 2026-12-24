@@ -25,8 +25,8 @@ from manim import (  # noqa: E402
 
 from _discrete import pause_icon, tex_parts  # noqa: E402
 from ma_saddle_stage import (  # noqa: E402
-    BLUE, FLAT, FLOOR, INK, MUTED, ORANGE, RED, VIEWS, BG, Degrees, Film, Front, Picture, Slider, Track, Wave, around, circle, coefficient,
-    family, fit, label, quartic, ray, still, tex, Plot,
+    FLAT, INK, LAST, MUTED, ORANGE, RED, VIEWS, BG, Degrees, Film, Front, Picture, Slider, Track, Wave, around, circle, coefficient,
+    family, fit, label, quartic, ray, smooth, still, tex, Plot,
 )
 
 # ---------------------------------------------------------------- the words on the screen
@@ -37,27 +37,26 @@ W = {
     "lower": "Սկզբնակետից ցածր կետ կա՞",
     "yours": "ձեր կետի համար՝ նույնը",
     "is_min": "P₀-ն մինիմումի կետ է, եթե",
-    "fails": "Այստեղ ցանկացած շրջանում կան f < 0 կետեր",
+    "fails": "ցանկացած շրջանում կան կետեր, որտեղ",
     "section": "հատույթ", "front": "նույն հատույթը՝ դիմացից", "saddle_point": "թամբի կետ",
     "smallest": "ամենափոքրը",
     "until": "մինիմումի կետ է մինչև",
     "yes_min": "մինիմումի կետ է", "no_min": "մինիմումի կետ չէ",
     "inner": "P₀-ն ներքին կետ է, f-ը P₀-ի մոտ դիֆերենցելի է,", "twice": "իսկ P₀ կետում՝ երկու անգամ դիֆերենցելի",
-    "min_at": "մինիմում P₀-ում", "ours": "մեր թամբը՝", "not_enough": "բավարար չէ",
-    "sign": "Ի՞նչ նշան ունի f-ը", "sign_k": "նշանը՝ ?",
-    "any": "այս ուղղի ցանկացած կետում",
+    "min_at": "մինիմում P₀-ում", "ours": "մեր թամբը՝",
+    "sign": "Ի՞նչ նշան ունի f-ը",
     "general": "ընդհանուր դեպքում", "det": "որոշիչ", "alone": "երբ առաջին քառակուսին 0 է",
-    "theorem": "Թեորեմ 4.2", "all_dirs": "բոլոր ուղղություններով", "near": "P₀-ի մոտ",
+    "theorem": "Թեորեմ 4.2", "near": "P₀-ի մոտ",
     "min": "մինիմում", "max": "մաքսիմում", "none": "էքստրեմում չկա", "none_saddle": "էքստրեմում չկա՝ թամբի կետ",
     "small_t": "փոքր t", "our": "մեր օրինակում",
     "claim": "«D = 0, ուրեմն միշտ մինիմում է»", "right?": "Ճի՞շտ է ընկերս",
     "silent": "D = 0՝ կանոնը չի որոշում",
     "local": "լոկալ մինիմում", "far": "հեռվում՝",
-    "your_turn": "Ձեր հերթն է", "step": "s և y՝ փոքր քայլեր կետից", "what": "Ի՞նչ կա (−1, 0) կետում",
+    "your_turn": "Ձեր հերթն է", "step": "s և y՝ փոքր քայլեր կետից", "along_x": "x-ի ուղղությամբ՝", "along_y": "y-ի ուղղությամբ՝",
     "axes_no": "Երկու առանցքով վերելքը դեռ մինիմում չէ",
     "no_verdict": "կանոնը չի որոշում",
     "home": "Մի հարց տանը մտածելու համար", "every_line": ("Սկզբնակետով անցնող ցանկացած ուղղի վրա", "սկզբնակետը լոկալ մինիմումի կետ է"),
-    "ask": "Սկզբնակետը f-ի մինիմումի կե՞տ է", "justify": "Հիմնավորեք պատասխանը",
+    "ask": "Սկզբնակետը w-ի մինիմումի կե՞տ է", "justify": "Հիմնավորեք պատասխանը",
     "comments": "Պատասխանը գրեք մեկնաբանություններում",
 }
 CHOOSE, COMPUTE, SOLVE = "Դադար տվեք և ընտրեք", "Դադար տվեք և հաշվեք", "Դադար տվեք և լուծեք"
@@ -147,7 +146,7 @@ class MaSaddleNarrated(Film):
     def construct(self):
         self.b, self.c = Track(self, 3.0), Track(self, 0.0)
         self.fam = family(lambda: self.b())
-        self.p = Picture(self, self.fam, x=0.0, y=-0.35, zoom=1.12, **VIEWS["C"])
+        self.p = Picture(self, self.fam, x=0.0, y=-0.45, zoom=1.35, **VIEWS["C"])
         self.gone, self.items = [], []                                   # flat things and parts of the picture to clear later
         self.run_beats()
 
@@ -196,7 +195,7 @@ class MaSaddleNarrated(Film):
             end = 0.0 if i == len(speeds) - 1 else (speeds[i] + speeds[i + 1]) / 2
             track.go(v, t - s, delay=s, speed=end)
 
-    def switch(self, seconds=0.4, **surface):
+    def switch(self, seconds=0.4):
         """Take the picture away for a moment to change what it shows; the caller brings it back with self.back()."""
         self.play(self.p.master.animate.set_value(0.0), *self.clear(), run_time=seconds)
 
@@ -211,7 +210,8 @@ class MaSaddleNarrated(Film):
     def b_hook(self):
         self.beat("hook")
         p = self.p
-        self.me = p.dot((0, 0, 0), INK, 0.1, 1.2)
+        self.lamp = Track(self, 1.2)
+        self.me = p.dot((0, 0, 0), INK, 0.1, self.lamp, band=LAST)
         self.head = VGroup(label(TITLE, 34).move_to([0, 3.5, 0]), label(TITLE_2, 24, MUTED).move_to([0, 3.0, 0]))
         self.until_phrase("Գիշեր է")
         self.play(p.floor.to(0.75), self.me.show(), FadeIn(self.head), run_time=0.9)
@@ -240,6 +240,7 @@ class MaSaddleNarrated(Film):
         p = self.p
         self.until_phrase("Բարձրությունը գրենք")
         p.view.fly(1.6, **HOME, zoom=1.0)
+        self.lamp.go(0.5, 1.6)
         self.names = p.names()
         self.play(*self.clear(self.head), *self.subtitle(None), p.floor.show(), *[n.show() for n in self.names], run_time=0.8)
         fn = self.fn = self.function()
@@ -331,11 +332,11 @@ class MaSaddleNarrated(Film):
         self.play(*self.rows(gen, put(label(W["yours"], SMALL, MUTED), PX, -0.55)), run_time=0.7)
         self.until_phrase("ճիշտ է երրորդը")
         marks += [check_mark().next_to(o[2], RIGHT, buff=0.25), cross_mark().next_to(o[1], RIGHT, buff=0.25)]
-        d1 = put(label(W["is_min"], 24), PX, -1.25)
-        d2 = put(tex(r"\exists\delta>0:\ \ f(P)\ge f(P_0),\ \ \forall P\in B(P_0,\delta)", 36), PX, -1.78)
+        d1 = put(line(label(W["is_min"], 24), tex(r"\exists\delta>0:", 36)), PX, -1.25)
+        d2 = put(tex(r"f(P)\ge f(P_0)\quad\forall P\in B(P_0,\delta)", 38), PX, -1.8)
         self.play(FadeIn(marks[1], scale=1.4), FadeIn(marks[2], scale=1.4), FadeIn(d1), FadeIn(d2), run_time=0.6)
         self.until_phrase("մինիմումի կետ չէ")
-        d3 = put(label(W["fails"], SMALL), PX, -2.35)
+        d3 = put(line(label(W["fails"], 23), tex("f<0", 36, RED)), PX, -2.4)
         self.play(FadeIn(d3, shift=UP * 0.08), run_time=0.6)
         self.finish_beat()
         self.leave(*o, *marks)
@@ -357,7 +358,7 @@ class MaSaddleNarrated(Film):
         self.play(p.plane.show(), *cut.show(), *[a.hide() for a in self.arms], run_time=0.9)
         self.until_phrase("հատման կորն")
         front = self.front = Front(self, lambda: coefficient(angle()))
-        name = p.tag(label(W["section"], 26), lambda: np.array([*ray(angle(), 0.92 * p.R), coefficient(angle()) * (0.92 * p.R) ** 2]), (0.62, 0.12))
+        name = p.tag(label(W["section"], 26), lambda: np.array([*ray(angle(), 0.62 * p.R), coefficient(angle()) * (0.62 * p.R) ** 2]), (-0.25, 0.42))
         cap = put(label(W["front"], 24, MUTED), front.x - 1.07 * front.half, front.y - 0.75)
         self.play(*[FadeOut(m) for m in self.definition], *cut.light(2.4, rate_func=there_and_back), name.show(), run_time=0.9)
         self.play(*[FadeIn(m) for m in (*front.flat, cap)], front.curve.show(), run_time=0.7)
@@ -454,7 +455,7 @@ class MaSaddleNarrated(Film):
         self.play(ring.show(), FadeIn(self.k_row, shift=UP * 0.08), run_time=0.8)
         self.until_phrase("այս ուղղի վրա")
         low = put(line(tex(r"\varphi=135^\circ:\ \ \sin 2\varphi=-1", 34, MUTED), label(W["smallest"], SMALL, MUTED)), PX, 0.25)
-        name = p.tag(tex("y=-x", 34), np.array([*ray(-45.0, 1.5), 0.0]), (0.42, -0.2))
+        name = p.tag(tex("y=-x", 34), np.array([*ray(-45.0, 1.5), 0.0]), (0.55, 0.12))
         self.play(self.diag.grow(), name.show(), *self.rows(low), run_time=0.9)
         self.until_phrase("Տեղադրեք")
         q1 = put(tex(r"f(x,-x)=\ ?", 42), PX, -0.6)
@@ -469,7 +470,7 @@ class MaSaddleNarrated(Film):
         self.beat("bend")
         p, s = self.p, self.slider
         self.until_phrase("Երկուսից հետո")
-        two = Plot(self, lambda: [circle(s.at(2), 0.24, 4.0, INK, 1.0)], 4)
+        two = Plot(self, lambda: [circle(s.at(2), 0.22, 4.0, INK, 1.0)], 4)
         self.play(two.show(), *self.clear(), run_time=0.7)
         self.until_phrase("Այս ուղղի վրա")
         v = put(tex_parts(["f(x,-x)=x^2-bx^2+x^2=", "(2-b)", "x^2"], 36), PX, 0.95)
@@ -478,7 +479,7 @@ class MaSaddleNarrated(Film):
         low = wave.dot(self, 135.0, 0.085)
         self.play(FadeOut(self.k_row), *self.rows(v), *cut.show(), run_time=0.8)
         self.play(*[FadeIn(m) for m in wave.flat], wave.curve.show(), low.show(), run_time=0.7)
-        kk = put(tex(r"k(135^\circ)=1-\tfrac b2", 36), PX, 0.4)
+        kk = put(tex(r"k(135^\circ)=1-\tfrac b2", 36), PX, 0.34)
         self.play(*self.rows(kk), run_time=0.5)
         self.until_phrase("Նայեք՝ բե-ն աճում է", lead=0.1)
         self.b.go(1.0, self.cue("Մեկի դեպքում"))
@@ -490,7 +491,7 @@ class MaSaddleNarrated(Film):
         self.until_phrase("Երկուսի դեպքում", lead=0.0)
         self.play(*cut.light(2.2, rate_func=there_and_back), run_time=1.0)
         self.until_phrase("ավելի ցածր կետ դեռ չկա")
-        sq = put(tex(r"b=2:\quad f=(x+y)^2\ge 0", 36), PX, -2.65)
+        sq = put(tex(r"b=2:\quad f=(x+y)^2\ge 0", 36), PX, -2.8)
         self.play(*self.rows(sq), run_time=0.6)
         self.until_phrase("Իսկ հետո", lead=0.0)
         self.b.go(3.0, self.cue("դարձավ թամբ", lead=-0.4))
@@ -518,10 +519,8 @@ class MaSaddleNarrated(Film):
         p.flash((0, 0, 0), size=0.8)
         self.play(*self.rows(ours), run_time=0.7)
         self.until_phrase("բավարար չէ")
-        back = VGroup(tex(r"\Leftarrow", 38), cross_mark(0.13)).arrange(RIGHT, buff=-0.38)
-        self.allow_overlap(back)
-        note = line(back, label(W["not_enough"], 24)).move_to([need[1].get_x() + 0.95, 1.85 - 1.02, 0])
-        self.play(*self.rows(note), *pulse(need[1], s=1.3), run_time=0.7)
+        note = put(line(tex(r"f'_x=f'_y=0\ \nRightarrow", 36), label(W["min_at"], 24)), PX - 0.35, 0.85)
+        self.play(*self.rows(note), run_time=0.7)
         self.until_phrase("ֆունկցիայի աճը")
         q = np.array([*ray(18.0, 1.2), 0.0])
         top = p.up(q[:2])[0]
@@ -529,28 +528,28 @@ class MaSaddleNarrated(Film):
         post = p.seg(q, top, INK, 2.6, alpha=0.75)
         dots = [p.dot(q, INK, 0.06, 0.4), p.dot(top, INK, 0.08, 1.0)]
         tags = [p.tag(tex("r", 36), q * 0.55, (0.05, -0.28)), p.tag(tex("P_0", 34), (0, 0, 0), (-0.32, -0.28)), p.tag(tex("P", 34), top, (0.3, 0.12))]
-        inc = put(tex_parts([r"\Delta f=f(P)-f(P_0)=r^2\cdot(", r"k(\varphi)", "+", r"\varepsilon", ")"], 38), PX - 0.35, -0.1, 5.85)
+        inc = put(tex_parts([r"\Delta f=f(P)-f(P_0)=r^2\cdot(", r"k(\varphi)", "+", r"\,\varepsilon\,", ")"], 38), PX - 0.35, -0.02, 5.85)
         self.play(p.net.to(0.6), r.grow(), post.grow(), *[d.show() for d in dots], *[t.show() for t in tags], *self.rows(inc), run_time=0.9)
-        dist = put(tex(r"r=\sqrt{(\Delta x)^2+(\Delta y)^2}", 32, MUTED), PX - 0.35, -0.75)
+        dist = put(tex(r"r=\sqrt{(\Delta x)^2+(\Delta y)^2}", 32, MUTED), PX - 0.35, -0.7)
         self.play(*self.rows(dist), run_time=0.5)
         self.until_phrase("շատ փոքր մնացորդ")
-        around_ = framed(inc[3], 0.08)
+        around_ = framed(inc[3], 0.06)
         self.allow_overlap(around_)
         eps = tex(r"r\to 0:\ \varepsilon\to 0", 32, MUTED).next_to(dist, RIGHT, buff=0.55)
         self.play(*self.rows(around_, eps), run_time=0.7)
         self.until_phrase("երկրորդ ածանցյալներից")
-        xs = (PX + 0.45, PX + 2.4, PX + 4.35)
-        slots = [box(1.72, 1.16, MUTED).move_to([x, -1.95, 0]) for x in xs]
+        xs = (1.97, 3.98, 5.99)
+        slots = [box(1.9, 1.16, MUTED).move_to([x, -1.9, 0]) for x in xs]
         self.allow_overlap(*slots)
         self.play(*pulse(inc[1], s=1.2), *self.rows(*slots), run_time=0.7)
-        for x, s, n, phrase in zip(xs, ("a_{11}=f''_{xx}", "a_{12}=f''_{xy}", "a_{22}=f''_{yy}"), ("2", "3", "2"), ("ա մեկ մեկ", "ա մեկ երկու", "ա երկու երկու")):
+        for x, s, n, phrase in zip(xs, ("a_{11}=f''_{xx}(P_0)", "a_{12}=f''_{xy}(P_0)", "a_{22}=f''_{yy}(P_0)"), ("2", "3", "2"), ("ա մեկ մեկ", "ա մեկ երկու", "ա երկու երկու")):
             if phrase == "ա մեկ մեկ":
                 self.until_phrase("ա մեկ մեկ")
             elif phrase == "ա մեկ երկու":
                 self.until_phrase("ա մեկ երկու")
             else:
                 self.until_phrase("ա երկու երկու")
-            self.play(*self.rows(tex(s, 34).move_to([x, -1.68, 0]), tex(n, 34, MUTED).move_to([x, -2.24, 0])), run_time=0.5)
+            self.play(*self.rows(fit(tex(s, 32), 1.74).move_to([x, -1.62, 0]), tex(n, 34, MUTED).move_to([x, -2.18, 0])), run_time=0.5)
         self.finish_beat()
         self.wait(0.5)
         self.leave_items(r, post, *dots, *tags)
@@ -601,7 +600,7 @@ class MaSaddleNarrated(Film):
         low = np.array([1.5, -1.0, -1.25])
         dots = [p.dot(q, INK, 0.055, 0.0), p.dot(low, RED, 0.09, 1.1)]
         post = p.seg(q, low, INK, 2.4, alpha=0.7)
-        name = p.tag(tex(r"\left(\tfrac32,-1\right)", 32), q, (0.62, 0.22))
+        name = p.tag(tex(r"\left(\tfrac32,-1\right)", 32), q, (0.78, 0.2))
         zero = put(tex(r"\tfrac32+\tfrac32\cdot(-1)=0", 36), PX, 0.05)
         self.play(dots[0].show(), post.grow(), dots[1].show(), name.show(), *self.rows(zero), run_time=0.8)
         self.until_phrase("մնում է մինուս հինգ քառորդ")
@@ -612,32 +611,31 @@ class MaSaddleNarrated(Film):
         every = put(tex(r"x=-\tfrac32y,\ y\neq0:\quad f=-\tfrac54y^2<0", 36), PX, -1.45)
         self.play(*self.rows(every), *cut.light(2.0, rate_func=there_and_back), run_time=0.7)
         self.until_phrase("Ընդհանուր դեպքում")
-        k = put(tex(r"k(\varphi)=\tfrac12\left(a_{11}\cos^2\varphi+2a_{12}\cos\varphi\sin\varphi+a_{22}\sin^2\varphi\right)", 34), PX - 0.4, 2.35, 5.95)
+        k = put(tex(r"2k(\varphi)=a_{11}\cos^2\varphi+2a_{12}\cos\varphi\sin\varphi+a_{22}\sin^2\varphi", 34), PX - 0.4, 2.35, 5.95)
         head = put(label(W["general"], 24, MUTED), PX - 0.4, FN_Y)
         self.play(*self.clear(self.fn, self.sq, self.first, self.zero, keep=()), run_time=0.4)
         self.play(FadeIn(head), FadeIn(k), run_time=0.5)
         self.until_phrase("ստացվում է երկու քառակուսի")
-        two = tex_parts([r"2a_{11}\,k(\varphi)=", r"\left(a_{11}\cos\varphi+a_{12}\sin\varphi\right)^2", "+", r"D", r"\sin^2\varphi"], 38)
-        put(two, PX - 0.4, 1.4, 5.95)
-        hole = box(0.42, 0.5).move_to(two[3])
+        lead = put(line(tex(r"2a_{11}\,k(\varphi)=", 40), tex(r"(a_{11}\neq0)", 32, MUTED), buff=0.5), PX - 0.4, 1.6)
+        two = put(tex_parts([r"\left(a_{11}\cos\varphi+a_{12}\sin\varphi\right)^2", "+", r"\ D\ ", r"\sin^2\varphi"], 40), PX - 0.1, 0.92, 5.6)
+        hole = box(0.46, 0.52).move_to(two[2])
         self.allow_overlap(hole)
-        cond = put(tex(r"a_{11}\neq0", 30, MUTED), PX - 0.4, 0.85)
-        self.play(FadeIn(two[:3]), FadeIn(two[4]), FadeIn(hole), FadeIn(cond), run_time=0.7)
+        self.play(FadeIn(lead), FadeIn(two[:2]), FadeIn(two[3]), FadeIn(hole), run_time=0.7)
         self.until_phrase("երկրորդի նշանը")
         self.play(*pulse(hole, s=1.35), run_time=0.8)
         self.until_phrase("ա մեկ մեկ անգամ")
         d = tex_parts(["D", "=", "a_{11}a_{22}-a_{12}^2"], 46)
-        put(d, PX - 0.4, -0.05)
+        put(d, PX - 0.4, -0.15)
         self.play(FadeIn(d[2], shift=UP * 0.08), run_time=0.7)
         self.until_phrase("կոչվում է որոշիչ")
         name_d = label(W["det"], 28).next_to(d, RIGHT, buff=0.4)
-        self.play(FadeIn(d[:2]), FadeIn(two[3]), FadeIn(name_d), run_time=0.7)
+        self.play(FadeIn(d[:2]), FadeIn(two[2]), FadeIn(name_d), run_time=0.7)
         self.add(two, d)
         self.until_phrase("իսկապես որոշում է")
-        alone = put(line(label(W["alone"], SMALL, MUTED), tex(r"k(\varphi)=\frac{D}{2a_{11}}\sin^2\varphi", 36), buff=0.3), PX - 0.4, -1.2, 5.95)
+        alone = put(line(label(W["alone"], SMALL, MUTED), tex(r"k(\varphi)=\frac{D}{2a_{11}}\sin^2\varphi", 36), buff=0.3), PX - 0.4, -1.35, 5.95)
         self.play(FadeIn(alone, shift=UP * 0.08), run_time=0.7)
         self.finish_beat()
-        self.leave(head, k, two, hole, cond, d, name_d, alone)
+        self.leave(head, k, lead, two, hole, d, name_d, alone)
         self.leave_items(cut, *dots, post, name)
 
     # ================================================================ the rule
@@ -664,21 +662,21 @@ class MaSaddleNarrated(Film):
         r1 = put(tex("D>0", 40), x, 1.75)
         self.play(*self.rows(r1), run_time=0.5)
         self.until_phrase("ոչ մի ուղղությամբ զրո")
-        m1 = put(line(tex(r"m=\min_{\varphi}|k(\varphi)|>0", 34), label(W["all_dirs"], SMALL, MUTED), buff=0.25), x + 1.15, 1.72, w - 1.15)
+        m1 = put(tex(r"m=\min_{\varphi}|k(\varphi)|>0", 36), x + 1.4, 1.69, w - 1.4)
         self.play(*self.rows(m1), run_time=0.7)
         self.until_phrase("կետի մոտ փոքր")
-        m2 = put(line(tex(r"0<r<\delta\ \Rightarrow\ |\varepsilon|<m", 34), label(W["near"], SMALL, MUTED), buff=0.25), x + 1.15, 1.14, w - 1.15)
+        m2 = put(line(tex(r"0<r<\delta\ \Rightarrow\ |\varepsilon|<m", 36), label(W["near"], SMALL, MUTED), buff=0.25), x + 1.4, 1.08, w - 1.4)
         self.play(*self.rows(m2), run_time=0.7)
         self.until_phrase("Եթե ա մեկ մեկը դրական")
-        a1 = put(tex("a_{11}>0", 36), x + 1.15, 0.52)
+        a1 = put(tex("a_{11}>0", 36), x + 1.4, 0.48)
         self.play(*self.rows(a1), run_time=0.4)
         self.until_phrase("մինիմում է")
-        self.play(*self.rows(put(label(W["min"], 26), x + 2.75, 0.52)), run_time=0.5)
+        self.play(*self.rows(put(label(W["min"], 26), x + 3.0, 0.48)), run_time=0.5)
         self.until_phrase("եթե բացասական է")
         flip.go(-1.0, 1.5)
-        self.play(*self.rows(put(tex("a_{11}<0", 36), x + 1.15, -0.02)), run_time=0.5)
+        self.play(*self.rows(put(tex("a_{11}<0", 36), x + 1.4, -0.04)), run_time=0.5)
         self.until_phrase("մաքսիմում")
-        self.play(*self.rows(put(label(W["max"], 26), x + 2.75, -0.02)), run_time=0.5)
+        self.play(*self.rows(put(label(W["max"], 26), x + 3.0, -0.04)), run_time=0.5)
         self.until_phrase("որոշիչը բացասական է")
         flip.go(1.0, 1.0)
         self.b.go(3.0, 1.4)
@@ -686,7 +684,7 @@ class MaSaddleNarrated(Film):
         self.until_phrase("մի հատույթը գնում է վեր")
         deg = float(np.degrees(np.arctan2(-1.0, 1.5)))
         up, down = p.section(0.0, k=lambda: 1.0), p.section(deg, k=lambda: -0.5)
-        ks = put(tex_parts([r"k(0)=\tfrac{a_{11}}2", r",\qquad k=\tfrac{D}{2a_{11}}\sin^2\varphi"], 32), x + 1.15, -1.24, w - 1.15)
+        ks = put(tex_parts([r"k(0)=\tfrac{a_{11}}2", r",\quad k=\tfrac{D}{2a_{11}}\sin^2\varphi"], 34), x + 1.4, -1.22, w - 1.4)
         ks[0].set_color(ORANGE)
         ks[1][1:].set_color(RED)
         self.play(*up.show(), FadeIn(ks[0]), run_time=0.6)
@@ -695,13 +693,13 @@ class MaSaddleNarrated(Film):
         self.leave(ks)
         self.add(ks)
         self.until_phrase("էքստրեմում չկա")
-        self.play(*self.rows(put(label(W["none_saddle"], 26), x + 1.15, -0.72, w - 1.15)), run_time=0.5)
-        zero = put(line(tex(r"a_{11}=0:\ a_{12}\neq0,\ \ (1,\pm t)", 28, MUTED), label(W["small_t"], SMALL, MUTED), buff=0.22), x + 1.15, -1.72, w - 1.15)
+        self.play(*self.rows(put(label(W["none_saddle"], 26), x + 1.4, -0.72, w - 1.4)), run_time=0.5)
+        zero = put(line(tex(r"a_{11}=0:\ a_{12}\neq0,\ \ (1,\pm t)", 28, MUTED), label(W["small_t"], SMALL, MUTED), buff=0.22), x + 1.4, -1.68, w - 1.4)
         self.play(*self.rows(zero), run_time=0.5)
         self.until_phrase("Մեր օրինակում")
         self.b.go(2.0, 1.4)
-        ours = put(line(label(W["our"], 24), tex_parts([r"D=2\cdot2-b^2=4-b^2"], 36), buff=0.3), -5.4, -2.85, 5.6)
-        last = put(tex_parts(["D=0", r"\qquad ?"], 40), x, -2.32)
+        ours = put(line(label(W["our"], 24), tex_parts([r"D=2\cdot2-b^2=4-b^2,\quad b=2:\ D=0"], 36), buff=0.3), -6.6, -2.95, 7.0)
+        last = put(tex_parts(["D=0", r"\qquad ?"], 40), x, -2.25)
         self.play(*self.rows(ours, last), *up.hide(), *down.hide(), run_time=0.7)
         self.finish_beat()
         self.wait(0.5)
@@ -719,7 +717,7 @@ class MaSaddleNarrated(Film):
         self.diag = p.section(135.0, k=lambda: coefficient(135.0, self.b()) if self.c() == 0 else self.c(), width=6.4, glow=0.9)
         self.play(*self.clear(), *self.rows(square), *self.diag.show(), run_time=0.7)
         self.until_phrase("զրո որոշիչի դեպքում")
-        claim = self.claim = put(label(W["claim"], 27), PX, 2.25)
+        claim = self.claim = put(label(W["claim"], 27), PX, 2.25, 4.95)
         self.play(FadeIn(claim, shift=UP * 0.08), run_time=0.6)
         self.until_phrase("Այդ քառակուսուն գումարենք")
         g = self.g = put(tex_parts(["g=", "(x+y)^2", "+x^4"], 42), PX, 1.4)
@@ -731,7 +729,7 @@ class MaSaddleNarrated(Film):
         self.play(*self.rows(put(tex(r"(0,0):\ a_{11}=a_{12}=a_{22}=2,\ \ D=0", 34, MUTED), PX, 0.12)), run_time=0.6)
         self.until_phrase("Ի՞նչ կմնա")
         self.asked = [put(tex(r"g(x,-x)=\ ?", 40), PX, -0.62), put(tex(r"h(x,-x)=\ ?", 40), PX + 2.85, -0.62)]
-        name = p.tag(tex("y=-x", 34), np.array([*ray(-45.0, 1.5), 0.0]), (0.42, -0.2))
+        name = p.tag(tex("y=-x", 34), lambda: np.array([*ray(-45.0, p.R), 0.0]), (0.55, 0.12))
         self.play(*[FadeIn(m, shift=UP * 0.08) for m in self.asked], name.show(), run_time=0.6)
         self.until_phrase("ճի՞շտ է ընկերս")
         self.play(*self.rows(put(label(W["right?"], 27), PX, -1.35)), run_time=0.5)
@@ -743,14 +741,11 @@ class MaSaddleNarrated(Film):
         self.beat("slip_answer")
         p, g, h, ask = self.p, self.g, self.h, self.asked
         self.until_phrase("Ճիշտ չէ")
-        no = cross_mark(0.17).next_to(self.claim, RIGHT, buff=0.12)
-        if no.get_right()[0] > 6.95:
-            no.next_to(self.claim, DOWN, buff=0.1).align_to(self.claim, RIGHT)
+        no = cross_mark(0.15).next_to(self.claim, RIGHT, buff=0.2)
         self.play(FadeIn(no, scale=1.4), *self.clear(), run_time=0.6)
         self.until_phrase("Քառակուսին անհետանում է")
-        cuts = [Line(m.get_corner(DOWN + LEFT), m.get_corner(UP + RIGHT), color=INK, stroke_width=4) for m in (g[1], h[1])]
-        self.allow_overlap(*cuts)
-        self.play(*[Create(c) for c in cuts], run_time=0.7)
+        gone = put(tex(r"y=-x:\quad (x+y)^2=0", 38), PX, 0.12)
+        self.play(FadeIn(gone, shift=UP * 0.08), *pulse(g[1], h[1], s=1.12), run_time=0.8)
         # x⁴ needs its own size: the surface up to the distance 1,4; at c = 0 it is the same trough
         self.c = Track(self, 0.0)
         p.set_surface(quartic(lambda: self.c()), 1.4, 0.49 * 2.25 / 1.96)
@@ -758,26 +753,26 @@ class MaSaddleNarrated(Film):
         self.c.go(1.0, 2.6)
         v1 = put(tex_parts(["g(x,-x)=", "x^4"], 40), PX, -0.62)
         v1[1].set_color(ORANGE)
-        self.play(FadeOut(ask[0]), FadeIn(v1), run_time=0.6)
+        self.play(FadeOut(ask[0]), FadeOut(ask[1]), FadeIn(v1), run_time=0.6)
         self.until_phrase("ոչ մի տեղ բացասական չէ")
-        w1 = put(line(tex(r"g\ge0=g(0,0)", 36), label(W["yes_min"], 25), buff=0.35), PX, 0.1)
+        w1 = VGroup(put(tex(r"g\ge0=g(0,0)", 36), PX + 2.95, -0.62), put(label(W["yes_min"], 25), PX, -1.12))
         self.play(FadeIn(w1, shift=UP * 0.08), run_time=0.6)
         self.until_phrase("Երկրորդ դեպքում", lead=0.1)
         self.play(p.master.animate.set_value(0.0), self.diag_name.to(0.0), run_time=0.3)
         self.c = Track(self, -1.0)
         self.play(p.master.animate.set_value(1.0), self.diag_name.to(1.0), *pulse(h[2], s=1.3), run_time=0.5)
         self.until_phrase("մինուս իքսի չորրորդ աստիճանը")
-        v2 = put(tex_parts(["h(x,-x)=", "-x^4<0"], 40), PX, -1.25)
+        v2 = put(tex_parts(["h(x,-x)=", "-x^4<0"], 40), PX, -1.82)
         v2[1].set_color(RED)
         nz = tex(r"x\neq0", 30, MUTED).next_to(v2, RIGHT, buff=0.35)
-        self.play(FadeOut(ask[1]), FadeIn(v2), FadeIn(nz), *self.diag.light(2.0, rate_func=there_and_back), run_time=0.7)
+        self.play(FadeIn(v2), FadeIn(nz), *self.diag.light(2.0, rate_func=there_and_back), run_time=0.7)
         self.until_phrase("մինիմում չկա")
-        w2 = put(label(W["no_min"], 25), PX, -1.8)
+        w2 = put(label(W["no_min"], 25), PX, -2.32)
         self.play(FadeIn(w2, shift=UP * 0.08), run_time=0.5)
         self.until_phrase("առնվազն մի ուղղությամբ")
         wave = Wave(self, lambda: 2.0, y=-0.35)
         spot = wave.dot(self, 135.0, 0.09)
-        flat = [m for m in (self.claim, no, g, h, *cuts, w1, v1, v2, nz, w2)]
+        flat = [self.claim, no, g, h, gone, w1, v1, v2, nz, w2]
         self.play(*[FadeOut(m) for m in flat], run_time=0.4)
         k0 = put(tex(r"D=0:\quad k(135^\circ)=0", 40), PX, FN_Y - 0.1)
         self.play(*[FadeIn(m) for m in wave.flat], wave.curve.show(), spot.show(), *self.rows(k0), run_time=0.7)
@@ -797,65 +792,76 @@ class MaSaddleNarrated(Film):
         p = self.p
         self.until_phrase("վերցնենք իքս խորանարդ")
         u = self.u = put(tex_parts(["u(x,y)=", "x^3-3x", "+y^2"], 44), PX, FN_Y)
-        self.play(p.master.animate.set_value(0.0), *self.clear(), *[n.hide() for n in self.names], FadeIn(u), run_time=0.6)
+        self.play(p.master.animate.set_value(0.0), *self.clear(), FadeIn(u), run_time=0.5)
+        # first only the plane with the two points, up to the distance 2
+        p.set_surface(around(1), 2.0, 0.2)
+        p.net.now(0.0)
+        self.play(p.master.animate.set_value(1.0), self.me.hide(), run_time=0.5)
         self.until_phrase("Առաջին ածանցյալները")
         d1 = put(tex(r"u'_x=3x^2-3=0,\qquad u'_y=2y=0", 36), PX, 2.2)
         self.play(FadeIn(d1, shift=UP * 0.08), run_time=0.7)
         self.until_phrase("երկու կետում")
         pts = self.pts = put(tex_parts(["(1,0)", r"\qquad", "(-1,0)"], 42), PX, 1.5)
-        self.play(FadeIn(pts), run_time=0.6)
+        two = [p.dot((v, 0, 0), INK, 0.085, 0.6) for v in (1, -1)]
+        near = [p.tag(tex(s, 32), (v, 0, 0), (0.0, -0.38)) for v, s in ((1, "(1,0)"), (-1, "(-1,0)"))]
+        self.play(FadeIn(pts), *[d.show() for d in two], *[t.show() for t in near], run_time=0.7)
         self.until_phrase("Երբ իքսը մեկ է")
-        p.set_surface(around(1), 1.0, 0.6)
-        p.net.now(0.0)
-        here = self.here = p.tag(tex("(1,0)", 34), (0, 0, 0), (-0.15, -0.42))
-        here.op.set_value(1.0)
         ring = framed(pts[0], 0.1)
         self.allow_overlap(ring)
+        self.play(p.master.animate.set_value(0.0), Create(ring), run_time=0.4)
+        p.set_surface(around(1), 0.8, 0.9375)
+        for i in (*two, *near):
+            i.op.set_value(0.0)
+        for n in self.names:
+            n.op.set_value(0.0)
+        self.me.now()
+        self.steps = p.names("s", "y")
+        here = self.here = p.tag(tex("(1,0)", 34), (0, 0, 0), (-0.42, -0.36))
+        for n in (*self.steps, here):
+            n.op.set_value(1.0)
         second = put(tex("a_{11}=6x,\\quad a_{12}=0,\\quad a_{22}=2", 36), PX, 0.7)
-        self.play(p.master.animate.set_value(1.0), Create(ring), *self.rows(second), run_time=0.7)
+        self.play(p.master.animate.set_value(1.0), *self.rows(second), run_time=0.5)
         self.until_phrase("որոշիչը տասներկու է")
         self.play(*self.rows(put(tex(r"D=6\cdot2-0^2=12>0", 38), PX, 0.02)), run_time=0.6)
         self.until_phrase("ա մեկ մեկը՝ վեց")
-        self.play(*self.rows(put(tex("a_{11}=6>0", 38), PX, -0.55)), run_time=0.5)
+        self.play(*self.rows(put(tex("a_{11}=6>0", 38), PX, -0.58)), run_time=0.5)
         self.until_phrase("Սա լոկալ մինիմում է")
-        self.play(p.net.show(), *self.rows(put(line(label(W["local"], 27), tex("u(1,0)=-2", 36), buff=0.35), PX, -1.25)), run_time=0.7)
+        self.play(p.net.show(), *self.rows(put(line(label(W["local"], 27), tex("u(1,0)=-2", 36), buff=0.35), PX, -1.3)), run_time=0.7)
         self.until_phrase("միայն մոտ կետերի մեջ")
-        far = put(line(label(W["far"], 24, MUTED), tex("u(-3,0)=-18<-2", 36, MUTED), buff=0.3), PX, -1.85)
+        far = put(line(label(W["far"], 24, MUTED), tex("u(-3,0)=-18<-2", 36, MUTED), buff=0.3), PX, -1.95)
         self.play(*self.rows(far), run_time=0.6)
         self.finish_beat()
-        self.leave(ring)
-        self.keep_task = (u, d1)
+        self.leave(ring, d1, pts)
 
     def b_task_ask(self):
         self.beat("task_ask")
-        p, pts = self.p, self.pts
+        p = self.p
         self.until_phrase("Մյուս կետը ձերն է")
         head = put(label(W["your_turn"], 30), PX, 2.2)
-        self.play(p.master.animate.set_value(0.0), *self.clear(), FadeOut(self.keep_task[1]), FadeOut(pts), run_time=0.5)
-        p.set_surface(around(-1), 1.0, 0.6)
+        self.play(p.master.animate.set_value(0.0), *self.clear(), run_time=0.45)
+        p.set_surface(around(-1), 0.8, 0.9375)
         p.view.jump(y=0.4)
         p.net.now(0.0)
         self.here.op.set_value(0.0)
         self.remove(self.here)
-        here = self.here = p.tag(tex("(-1,0)", 34), (0, 0, 0), (-0.2, -0.42))
+        here = self.here = p.tag(tex("(-1,0)", 34), (0, 0, 0), (-0.52, -0.36))
         here.op.set_value(1.0)
-        steps = self.steps = p.names("s", "y")
-        for n in steps:
-            n.op.set_value(1.0)
-        self.play(p.master.animate.set_value(1.0), FadeIn(head), run_time=0.6)
+        self.play(p.master.animate.set_value(1.0), FadeIn(head), run_time=0.55)
         self.until_phrase("Էկրանին ֆունկցիայի")
-        i1 = tex_parts(["u(-1+s,0)-u(-1,0)=", "s^2(s-3)"], 36)
-        i2 = tex_parts(["u(-1,y)-u(-1,0)=", "y^2"], 36)
-        put(i1, PX, 1.45, 4.95), put(i2, PX, 0.85, 4.95)
-        self.play(FadeIn(i1, shift=UP * 0.08), run_time=0.6)
+        inc = put(tex(r"\Delta u=u(-1+s,\,y)-u(-1,0)", 36, MUTED), PX, 1.52)
+        i1 = put(line(label(W["along_x"], 25), tex(r"\Delta u=s^2(s-3)", 38), buff=0.3), PX, 0.88)
+        i2 = put(line(label(W["along_y"], 25), tex(r"\Delta u=y^2", 38), buff=0.3), PX, 0.28)
+        self.play(FadeIn(inc), run_time=0.4)
+        self.until_phrase("իքսերի և իգրեկների")
+        self.play(FadeIn(i1, shift=UP * 0.08), run_time=0.5)
         self.until_phrase("իգրեկների ուղղությամբ")
-        self.play(FadeIn(i2, shift=UP * 0.08), run_time=0.6)
+        self.play(FadeIn(i2, shift=UP * 0.08), run_time=0.5)
         self.until_phrase("Որոշեք դրանց նշանը")
-        marks = [tex(r"\ ?\ 0", 36, MUTED).next_to(m, RIGHT, buff=0.12) for m in (i1, i2)]
-        note = put(label(W["step"], SMALL, MUTED), PX, 0.38)
-        self.play(*[FadeIn(m) for m in marks], *self.rows(note), run_time=0.6)
+        marks = [tex(r"\square\ 0", 38, MUTED).next_to(m, RIGHT, buff=0.18) for m in (i1, i2)]
+        note = put(label(W["step"], SMALL, MUTED), PX, -0.22)
+        self.play(*[FadeIn(m) for m in marks], FadeIn(note), run_time=0.6)
         self.until_phrase("Ի՞նչ կա այնտեղ")
-        opts = self.opts = [put(label(f"{a}  {o}", 26), PX + 0.1, y) for a, o, y in zip(LETTERS, TASK, (-0.3, -0.83, -1.36))]
+        opts = self.opts = [put(label(f"{a}  {o}", 26), PX + 0.1, y) for a, o, y in zip(LETTERS, TASK, (-0.72, -1.14, -1.56))]
         self.play(FadeIn(opts[0]), run_time=0.4)
         self.until_phrase("մաքսիմո՞ւմ")
         self.play(FadeIn(opts[1]), run_time=0.4)
@@ -863,65 +869,57 @@ class MaSaddleNarrated(Film):
         self.play(FadeIn(opts[2]), run_time=0.4)
         self.until_phrase("Դադար տվեք")
         self.pause(SOLVE)
-        self.inc, self.signs, self.turn_head = (i1, i2), marks, head
+        self.inc, self.signs, self.task_words = (i1, i2), marks, (head, inc, note)
 
     def b_task_answer(self):
         self.beat("task_answer")
         p, o, (i1, i2), marks = self.p, self.opts, self.inc, self.signs
         self.until_phrase("Էքստրեմում չկա")
         ok = check_mark().next_to(o[2], RIGHT, buff=0.25)
-        around_ = framed(o[2], 0.1)
+        around_ = framed(o[2], 0.07)
         self.allow_overlap(around_)
         self.play(FadeIn(ok, scale=1.4), Create(around_), run_time=0.6)
-        self.until_phrase("աճը բացասական է")
-        s1 = tex("<0", 36, RED).next_to(i1, RIGHT, buff=0.14)
+        self.until_phrase("Իքսերի ուղղությամբ աճը")
         down, up = p.section(0.0, k=lambda: -1.0), p.section(90.0, k=lambda: 1.0)
-        self.play(FadeOut(marks[0]), FadeIn(s1), *down.show(), run_time=0.6)
+        self.play(*down.show(), run_time=0.6)
+        self.until_phrase("աճը բացասական է")
+        s1 = tex("<0", 38, RED).next_to(i1, RIGHT, buff=0.18)
+        self.play(FadeOut(marks[0]), FadeIn(s1), run_time=0.5)
         self.until_phrase("իգրեկների ուղղությամբ՝ դրական")
-        s2 = tex(">0", 36, ORANGE).next_to(i2, RIGHT, buff=0.14)
+        s2 = tex(">0", 38, ORANGE).next_to(i2, RIGHT, buff=0.18)
         self.play(FadeOut(marks[1]), FadeIn(s2), *up.show(), run_time=0.6)
         self.until_phrase("սա թամբի կետ է")
         self.play(p.net.show(), run_time=0.8)
         self.until_phrase("Որոշիչը հաստատում")
-        d = put(tex(r"a_{11}=-6:\quad D=-6\cdot2-0^2=-12<0", 36), PX, -2.1)
+        d = put(tex(r"a_{11}=-6:\quad D=-6\cdot2-0^2=-12<0", 37), PX, -2.3)
         self.play(*self.rows(d), run_time=0.7)
         self.until_phrase("Ով ասաց մաքսիմում")
         no = cross_mark().next_to(o[1], RIGHT, buff=0.25)
         self.play(FadeIn(no, scale=1.4), *down.light(2.4, rate_func=there_and_back), run_time=1.1)
         self.finish_beat()
         self.wait(0.5)
-        self.leave(self.u, self.turn_head, i1, i2, s1, s2, *o, ok, around_, no)
+        self.leave(self.u, *self.task_words, i1, i2, s1, s2, *o, ok, around_, no)
 
     # ================================================================ takeaway, the open question
-
-    def lines_of_card(self, size, x, ys, width, small=False):
-        """The four lines of the takeaway card, each a group of parts at its own height."""
-        k = 1.45 * size
-        return [
-            put(label(W["axes_no"], size), x, ys[0], width),
-            put(line(tex("D>0:", k), tex("a_{11}>0", k), label(W["min"], size), tex(",", k), tex("a_{11}<0", k), label(W["max"], size), buff=0.16), x, ys[1], width)
-            if not small else
-            VGroup(put(tex("D>0:", k), x, ys[1], width),
-                   put(line(tex("a_{11}>0", k), label(W["min"], size), buff=0.16), x + 1.0, ys[1] + 0.2, width - 1.0),
-                   put(line(tex("a_{11}<0", k), label(W["max"], size), buff=0.16), x + 1.0, ys[1] - 0.2, width - 1.0)),
-            put(line(tex("D<0:", k), label(W["none_saddle"], size), buff=0.22), x, ys[2], width),
-            put(line(tex("D=0:", k), label(W["no_verdict"], size), buff=0.22), x, ys[3], width),
-        ]
 
     def b_takeaway(self):
         self.beat("takeaway")
         p = self.p
-        frame = box(13.0, 6.5, MUTED).move_to([0, 0.15, 0])
+        frame = box(13.0, 6.7, MUTED).move_to([0, 0.1, 0])
         self.allow_overlap(frame)
-        top = put(line(label(W["inner"] + " " + W["twice"], SMALL, MUTED), buff=0.2), -6.2, 3.02, 12.4)
-        first = put(tex(r"f'_x(P_0)=f'_y(P_0)=0", 36), -6.2, 2.45)
-        ys = (1.55, 0.2, -1.05, -2.3)
-        rows = self.lines_of_card(28, -3.7, ys, 9.9)
-        pics = [still(self, family(3), (-5.05, ys[0] - 0.1), 0.82, sections=(0, 90)), still(self, family(0.6), (-5.75, ys[1] - 0.2), 0.62),
-                still(self, lambda x, y: -family(0.6)(x, y), (-4.4, ys[1] + 0.25), 0.62), still(self, family(3), (-5.05, ys[2] - 0.1), 0.82, sections=(0, 135)),
-                still(self, family(2), (-5.05, ys[3] - 0.1), 0.82, sections=(135,))]
-        det = tex(r"D=a_{11}a_{22}-a_{12}^2", 36)
-        put(det, 6.2 - det.width, 2.45)
+        top = put(label(W["inner"] + " " + W["twice"], 24, MUTED), -6.2, 3.05, 12.4)
+        first = put(tex(r"f'_x(P_0)=f'_y(P_0)=0", 38), -6.2, 2.45)
+        det = tex(r"D=a_{11}a_{22}-a_{12}^2", 38)
+        det.move_to([6.2 - det.width / 2, 2.45, 0])
+        ys, x, k = (1.35, 0.05, -1.2, -2.45), -3.35, 42
+        both = VGroup(line(tex("a_{11}>0:", k), label(W["min"], 28)), line(tex("a_{11}<0:", k), label(W["max"], 28))).arrange(RIGHT, buff=0.7)
+        rows = [put(label(W["axes_no"], 28), x, ys[0], 9.2), VGroup(put(tex("D>0", k), x, ys[1]), put(both, x + 1.65, ys[1])),
+                VGroup(put(tex("D<0", k), x, ys[2]), put(label(W["none_saddle"], 28), x + 1.65, ys[2])),
+                VGroup(put(tex("D=0", k), x, ys[3]), put(label(W["no_verdict"], 28), x + 1.65, ys[3]))]
+        bowl = family(0.6)
+        pics = [still(self, family(3), (-4.95, ys[0] - 0.25), 0.68, sections=(0, 90)), still(self, bowl, (-5.55, ys[1] - 0.12), 0.56),
+                still(self, lambda a, c: -bowl(a, c), (-4.25, ys[1] + 0.16), 0.56), still(self, family(3), (-4.95, ys[2] - 0.25), 0.68, sections=(0, 135)),
+                still(self, family(2), (-4.95, ys[3] - 0.2), 0.68, sections=(135,))]
         self.play(*self.clear(), p.master.animate.set_value(0.0), FadeIn(frame), FadeIn(top), FadeIn(first), run_time=0.6)
         self.until_phrase("Երկու առանցքով վերելքը")
         self.play(FadeIn(pics[0]), FadeIn(rows[0], shift=UP * 0.08), run_time=0.7)
@@ -938,38 +936,42 @@ class MaSaddleNarrated(Film):
     def b_closing(self):
         self.beat("closing")
         self.until_phrase("Մի հարց տանը")
-        # the takeaway stays, small, at the left
-        x0, x1 = -6.85, -0.35
-        frame = box(x1 - x0, 5.9, MUTED).move_to([(x0 + x1) / 2, 0.3, 0])
+        # the takeaway stays, small, at the left: words of size 22
+        x0, x1 = -6.85, -0.3
+        frame = box(x1 - x0, 6.3, MUTED).move_to([(x0 + x1) / 2, 0.2, 0])
         self.allow_overlap(frame)
-        x, w = x0 + 0.22, x1 - x0 - 0.44
-        cond = [put(label(W["inner"], SMALL, MUTED), x, 2.92, w), put(label(W["twice"], SMALL, MUTED), x, 2.54, w), put(tex(r"f'_x(P_0)=f'_y(P_0)=0", 32), x, 2.05)]
-        det = tex(r"D=a_{11}a_{22}-a_{12}^2", 32)
-        put(det, x1 - 0.22 - det.width, 2.05)
-        ys = (1.3, 0.3, -0.85, -1.95)
-        rows = [put(label(W["axes_no"], SMALL), x, ys[0], w), *self.lines_of_card(SMALL, x + 1.45, ys, w - 1.45, small=True)[1:]]
-        pics = [still(self, family(0.6), (x + 0.6, ys[1] - 0.15), 0.55, weight=0.5), still(self, family(3), (x + 0.6, ys[2] - 0.1), 0.6, sections=(0, 135), weight=0.5),
-                still(self, family(2), (x + 0.6, ys[3] - 0.1), 0.6, sections=(135,), weight=0.5)]
+        x, w, k = x0 + 0.2, x1 - x0 - 0.4, 33
+        cond = [put(label(W["inner"], SMALL, MUTED), x, 3.05, w), put(label(W["twice"], SMALL, MUTED), x, 2.68, w), put(tex(r"f'_x(P_0)=f'_y(P_0)=0", k), x, 2.18)]
+        det = tex(r"D=a_{11}a_{22}-a_{12}^2", k)
+        det.move_to([x1 - 0.2 - det.width / 2, 2.18, 0])
+        ys, xt = (1.5, 0.45, -0.85, -2.1), x + 1.42
+        rows = [put(label(W["axes_no"], SMALL + 1), x, ys[0], w),
+                VGroup(put(tex("D>0", k), xt, ys[1]), put(line(tex("a_{11}>0:", k), label(W["min"], SMALL)), xt + 1.15, ys[1] + 0.24),
+                       put(line(tex("a_{11}<0:", k), label(W["max"], SMALL)), xt + 1.15, ys[1] - 0.24)),
+                VGroup(put(tex("D<0", k), xt, ys[2]), put(label(W["none"], SMALL), xt + 1.15, ys[2] + 0.2), put(label(W["saddle_point"], SMALL), xt + 1.15, ys[2] - 0.2)),
+                VGroup(put(tex("D=0", k), xt, ys[3]), put(label(W["no_verdict"], SMALL), xt + 1.15, ys[3]))]
+        pics = [still(self, family(0.6), (x + 0.68, ys[1] - 0.15), 0.52, weight=0.5), still(self, family(3), (x + 0.68, ys[2] - 0.22), 0.6, sections=(0, 135), weight=0.5),
+                still(self, family(2), (x + 0.68, ys[3] - 0.2), 0.6, sections=(135,), weight=0.5)]
         small = [frame, *cond, det, *rows, *pics]
         x = 0.1
-        home = put(label(W["home"], 28), x, 2.92, 6.8)
+        home = put(label(W["home"], 29), x, 2.9, 6.8)
         self.play(*[FadeOut(m) for m in self.big], run_time=0.5)
         self.play(*[FadeIn(m) for m in small], FadeIn(home), run_time=0.7)
         self.until_phrase("Իգրեկ հանած իքս քառակուսին")
-        fn = put(tex_parts(["f(x,y)=", "(y-x^2)", "(y-2x^2)"], 44), x, 1.85, 6.8)
+        fn = put(tex_parts(["w(x,y)=", "(y-x^2)", "(y-2x^2)"], 46), x, 1.75, 6.8)
         self.play(FadeIn(fn[:2]), run_time=0.6)
         self.until_phrase("իգրեկ հանած երկու իքս")
         self.play(FadeIn(fn[2]), run_time=0.6)
         self.add(fn)
         self.until_phrase("ցանկացած ուղղի վրա")
-        every = put(words(W["every_line"], 26), x, 0.72, 6.8)
+        every = put(words(W["every_line"], 26), x, 0.55, 6.8)
         self.play(FadeIn(every, shift=UP * 0.08), run_time=0.7)
         self.until_phrase("Ուրեմն այն ամբողջ")
-        ask = put(label(W["ask"], 28), x, -0.55, 6.6)
+        ask = put(label(W["ask"], 28), x + 0.2, -0.75, 6.4)
         around_ = framed(ask, 0.2)
         self.allow_overlap(around_)
-        why = put(label(W["justify"], 26), x, -1.45, 6.8)
-        say = put(label(W["comments"], SMALL, MUTED), x, -2.05, 6.8)
+        why = put(label(W["justify"], 26), x, -1.7, 6.8)
+        say = put(label(W["comments"], SMALL, MUTED), x, -2.3, 6.8)
         self.play(FadeIn(ask), Create(around_), run_time=0.7)
         self.play(FadeIn(why), FadeIn(say), run_time=0.6)
         self.finish_beat()

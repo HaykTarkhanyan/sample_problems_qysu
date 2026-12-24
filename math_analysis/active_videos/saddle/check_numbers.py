@@ -136,7 +136,7 @@ def numbers():
         "square_answer": {
             "(3/2) + (3/2)·(-1) = 0": Q(3, 2) + Q(3, 2) * -1 == 0, "f(3/2, -1) = -5/4": at(f, Q(3, 2), -1) == -Q(5, 4),
             "x = -(3/2)y, y ≠ 0: f = -(5/4)y² < 0": same(f.subs(x, -Q(3, 2) * y), -Q(5, 4) * y**2),
-            "k(φ) = (a₁₁cos²φ + 2a₁₂cos φ sin φ + a₂₂sin²φ)/2": same(coef((a11 * x**2 + 2 * a12 * x * y + a22 * y**2) / 2), form)
+            "2k(φ) = a₁₁cos²φ + 2a₁₂cos φ sin φ + a₂₂sin²φ": same(coef((a11 * x**2 + 2 * a12 * x * y + a22 * y**2) / 2), form)
             and same(coef(fam), form.subs(dict(zip((a11, a12, a22), second(fam))))),
             "2a₁₁·k(φ) = (a₁₁cos φ + a₁₂sin φ)² + D·sin²φ":
                 same(2 * a11 * form, (a11 * sp.cos(p) + a12 * sp.sin(p))**2 + D * sp.sin(p)**2),
@@ -310,7 +310,7 @@ def inside_the_frame():
     fs = [(f"b = {n}", lambda a, c, n=n: a * a + n * a * c + c * c, 1.5, 0.49) for n in (0, 1, 2, 3)]
     fs += [("b = 3, up to 2", lambda a, c: a * a + 3 * a * c + c * c, 2.0, 0.49 * 2.25 / 4)]
     fs += [(f"(x + y)² {s}", lambda a, c, e=e: (a + c)**2 + e * a**4, 1.4, 0.49 * 2.25 / 1.96) for s, e in (("+ x⁴", 1), ("- x⁴", -1))]
-    fs += [(f"u around ({n}, 0)", lambda s, c, n=n: 3 * n * s * s + s**3 + c * c, 1.0, 0.6) for n in (1, -1)]
+    fs += [(f"u around ({n}, 0)", lambda s, c, n=n: 3 * n * s * s + s**3 + c * c, 0.8, 0.9375) for n in (1, -1)]
     for name, fn, R, V in fs:
         for cam, (phi, theta) in cams.items():
             if cam == "M" and name != "b = 3":
