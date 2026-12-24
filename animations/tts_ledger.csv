@@ -444,3 +444,13 @@ datetime,model,voice,chars,tokens_in,tokens_audio,audio_s,usd_est,out
 2026-12-24T12:54:47,gemini-3.8-flash-tts (batch),Sadaltager,245,130,486,19.4,0.00222,task_ask.wav
 2026-12-24T12:54:47,gemini-3.8-flash-tts (batch),Sadaltager,263,153,535,21.4,0.00245,task_answer.wav
 2026-12-24T12:54:47,gemini-3.8-flash-tts (batch),Sadaltager,330,164,661,26.4,0.00302,question.wav
+2026-12-24T13:12:03,gemini-3.8-flash-tts (batch),Sadaltager,273,158,596,23.8,0.00272,split.wav
+2026-12-24T13:12:03,gemini-3.8-flash-tts (batch),Sadaltager,484,257,845,33.8,0.00387,band.wav
+2026-12-24T13:19:39,gemini-3.8-flash-tts (batch),Sadaltager,484,257,841,33.6,0.00385,take_band_1.wav
+2026-12-24T13:19:39,gemini-3.8-flash-tts (batch),Sadaltager,484,257,882,35.3,0.00403,take_band_2.wav
+2026-12-24T13:19:39,gemini-3.8-flash-tts (batch),Sadaltager,484,257,911,36.4,0.00416,take_band_3.wav
+2026-12-24T13:19:39,gemini-3.8-flash-tts (batch),Sadaltager,273,158,638,25.5,0.00291,take_split_1.wav
+2026-12-24T13:19:39,gemini-3.8-flash-tts (batch),Sadaltager,273,158,578,23.1,0.00264,take_split_2.wav
+2026-12-24T13:19:40,gemini-3.8-flash-tts (batch),Sadaltager,273,158,670,26.8,0.00305,take_split_3.wav
+2026-12-24T13:19:40,gemini-3.8-flash-tts (batch),Sadaltager,484,257,871,34.8,0.00398,take_band_V.wav
+2026-12-24T13:19:40,gemini-3.8-flash-tts (batch),Sadaltager,279,162,630,25.2,0.00288,take_split_V.wav

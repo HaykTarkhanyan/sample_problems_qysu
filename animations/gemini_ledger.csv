@@ -182,3 +182,8 @@ datetime,model,what,tokens_in,tokens_out,usd_est
 2026-12-24T13:04:24,gemini-3.8-flash (batch),tts_check_column.wav,597,154,0.00051
 2026-12-24T13:04:24,gemini-3.8-flash (batch),tts_check_falls.wav,539,115,0.00042
 2026-12-24T13:04:28,gemini-3.8-flash (batch),tts_check_band.wav,891,256,0.00081
+2026-12-24T13:08:53,gemini-3.8-flash (batch),tts_check_pieces,,,0.00345
+2026-12-24T13:16:15,gemini-3.8-flash (batch),tts_check_pieces,,,0.00122
+2026-12-24T13:17:48,gemini-3.8-flash (batch),tts_check_pieces,,,0.00267
+2026-12-24T13:20:45,gemini-3.8-flash (batch),tts_check_spans,2560,244,0.00142
+2026-12-24T13:21:39,gemini-3.8-flash (batch),tts_check_takes,2808,505,0.00200
