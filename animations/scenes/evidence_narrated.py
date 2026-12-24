@@ -187,6 +187,11 @@ class PlayCard(VGroup):
         if prob:
             self.add(tex(r"\tfrac16", 32, MUTED).move_to([0, -h / 2 + 0.26, 0]))
 
+    def lit(self, v=0.45):
+        """The face lights up. Animate the card as a whole: an animated frame alone is drawn over its own digits."""
+        self[0].set_fill(INK, opacity=v)
+        return self
+
 
 class Joint:
     """The joint table. Every part is a mobject of its own: cells (row, column), numbers, heads, totals."""
@@ -800,7 +805,9 @@ class EvidenceNarrated(Film):
         self.paper = at(Slip(W["row_b"], 24, name="B"), RC, SLIP_Y, 4.0)
         t, show = self.small_table()
         self.until_phrase("վերջին երեքի՞ց է")
-        self.play(*self.clear(), *p.to(all=1), *self.furniture("0", "1", "one", "1/6", "A", "0,65", "0,92"), FadeIn(self.paper, shift=UP * 0.1), *[FadeIn(m) for m in show], run_time=0.8)
+        self.play(*self.clear(rate_func=first), p.k["all"].animate(rate_func=then).set_value(1), FadeIn(self.paper, shift=UP * 0.1, rate_func=then),
+                  *[FadeIn(m, rate_func=then) for m in show], run_time=0.9)
+        self.play(*self.furniture("0", "1", "one", "1/6", "A", "0,65", "0,92"), run_time=0.4)
         self.until_phrase("Բե տողում")
         a = self.row_bar(-0.45, ((1 / 2, INK, 0.12),))[0]
         n = tex(r"\tfrac12", 36).move_to(a)
@@ -818,8 +825,14 @@ class EvidenceNarrated(Film):
         value = at(tex(r"H(X\,|\,Y=B)=0", 40, BLUE), RC, -2.15)
         self.play(*p.to(b=1), *p.go(b=0.0), run_time=1.5)
         self.play(*self.furniture("B"), FadeIn(value, shift=UP * 0.08), run_time=0.6)
+        self.until_phrase("հին կետը")
+        self.play(*p.to(bump_old=1), rate_func=there_and_back, run_time=0.5)
         self.until_phrase("բաժանվեց երկուսի")
         self.play(*p.to(up=1, down=1), run_time=1.0)
+        self.until_phrase("մեկը բարձրացավ")
+        self.play(*p.to(bump_a=1), rate_func=there_and_back, run_time=1.0)
+        self.until_phrase("մյուսն ընկավ")
+        self.play(*p.to(bump_b=1), rate_func=there_and_back, run_time=0.9)
         self.finish_beat()
         self.leave(a, one, f, value, *show)
 
@@ -1358,7 +1371,7 @@ class EvidenceNarrated(Film):
         self.allow_overlap(frame_a, frame_b)
         self.play(Create(frame_a), run_time=0.5)
         self.until_phrase("ամեն կասկածյալի")                              # one card of each
-        self.play(LaggedStart(*[m.animate(rate_func=there_and_back).shift(UP * 0.13) for m in a], lag_ratio=0.5), run_time=1.7)
+        self.play(LaggedStart(*[m.animate(rate_func=there_and_back).lit() for m in a], lag_ratio=0.5), run_time=1.8)
         self.until_phrase("կետը բարձրանում է")
         p.set(a=0, b=0)
         ta = Tag(self, tex(r"\left(\tfrac13,\tfrac13,\tfrac13\right)", 34, BLUE), lambda: p.spot("a") + np.array([1.85, 0.25, 0]))
@@ -1369,7 +1382,7 @@ class EvidenceNarrated(Film):
         halves = [half.copy().move_to([xs[3] - 0.05, y, 0]) for y in (up, down)]
         self.play(Create(frame_b), *[FadeIn(m) for m in halves], run_time=0.7)
         self.until_phrase("երեք քարտ")                                    # three cards of one suspect, together
-        self.play(*[m.animate(rate_func=there_and_back).shift(UP * 0.13) for m in b], run_time=0.65)
+        self.play(*[m.animate(rate_func=there_and_back).lit() for m in b], run_time=0.8)
         self.until_phrase("կետն ընկնում է")
         tb = Tag(self, tex("(1,0,0)", 34, BLUE), lambda: p.spot("b") + np.array([0.75, -0.42, 0]))
         self.play(*p.to(b=1), self.sb.animate.set_value(1.0), run_time=1.6)
