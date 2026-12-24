@@ -1061,6 +1061,7 @@ class MaVolumeNarrated(Film):
         self.play(c.common.show(), c.one.to(0.0), c.two.to(0.0), c.strip1.hide(), c.strip2.hide(), run_time=0.7)
         self.until_phrase("մեկ շառավղով գունդ")
         self.play(c.ball.show(), run_time=0.7)
+        c.x.go(0.15, 1.4), c.x.go(0.6, 1.3, 1.45)                        # "at every height"
         self.until_phrase("ներգծված շրջանն է")
         circ = self.circ = b.add(lambda a, _: [stroke(home + size * c.half() * np.column_stack([np.cos(t), np.sin(t)]), INK, 3.6, a)
                                                for t in (np.linspace(0, 2 * np.pi, 73),)], TOP)

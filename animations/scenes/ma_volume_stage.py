@@ -777,6 +777,7 @@ class Area(Pool):
             if a < 0.003:
                 return m.draw([])
             v, sure, p = float(get()), exact(), where()
+            v = 0.0 if abs(v) < 0.005 else v                         # no minus sign in front of 0,00
             x, y = p[0], p[1] - base
             put = lambda rows, x: [_Raw(k + np.array([x, y, 0.0]), color, a) for k in rows]
             out = put(before, x)
