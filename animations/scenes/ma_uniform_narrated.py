@@ -466,7 +466,8 @@ class MaUniformNarrated(UniformBase):
                                  dashes([px[0], py[0] - 0.1], [px[0], yb], 0.14), dashes([px[1], py[1] - 0.1], [px[1], yb], 0.14)), stroke=(INK, 1.8, 0.7 * o))
             s["dist"].put(two_way([px[1], yb], [px[0], yb]), stroke=(color, 3.4, o))
             size = ux * v.d / gap
-            s["dbar"].put(two_way([px[1], yb - 0.27], [min(px[1] + size, c[0] + half[0] - 0.1), yb - 0.27]), stroke=(BLUE, 3.4, o * v.bar))
+            s["dbar"].put(two_way([px[1], yb - 0.27], [px[1] + size, yb - 0.27]), stroke=(BLUE, 3.4, o * v.bar))
+            dname.move_to([px[1] + size + 0.24, yb - 0.25, 0]).set_opacity(o * v.bar)
             xh = c[0] + half[0] - 0.55
             s["high"].put(join(two_way([xh, py[0]], [xh, py[1]]), dashes([px[0] + 0.1, py[0]], [xh, py[0]], 0.14), dashes([px[1] + 0.1, py[1]], [xh, py[1]], 0.14)),
                           stroke=(color, 2.6, o * v.diff))
@@ -479,8 +480,8 @@ class MaUniformNarrated(UniformBase):
             pool.draw(out)
         d = Drawn(draw, shapes=("ray", "box", "pts", "guides", "dist", "dbar", "high"), glows=("graph",), dots=("ldots", "ldots2"),
                   n=10.0, d=0.01, lens=0.0, bar=0.0, diff=0.0, lose=0.0)
-        pool = Pool(14)
-        d.add(pool)
+        pool, dname = Pool(14), tex(r"\delta", 32, BLUE).set_opacity(0)
+        d.add(pool, dname)
         d.pool = pool
         self.pair_lens = (cx, cy, hw, hh)
         return d
@@ -580,7 +581,9 @@ class MaUniformNarrated(UniformBase):
         return out
 
     def b_order_ask(self):
-        self.mini = m = Plot(INV, -5.95, 1.72, 6.2, 1.85, numbers_y=False, p=0.62, d=0.12, top=4.0, hole=1.0)
+        # some function on some set (not 1/x: for that one the lower definition fails); delta = 0,1 suits all its points for eps = 0,2
+        self.mini = m = Plot(SQUARE, -5.95, 1.72, 6.2, 1.80, numbers_y=False, lo_in=True, p=0.30, d=0.1, e=0.2, top=1.2)
+        name_f = self.new(at_mid(tex("f", 34, BLUE), 0.62, 3.30))
         k = m.k
         A = self.cards(self.ROW_A)
         self.A = A
@@ -594,16 +597,16 @@ class MaUniformNarrated(UniformBase):
         name_q = self.new(at_left(label(W["def_q"], 22, MUTED), -6.04, -0.40))
         q = self.new(at_left(label(W["ask3"], 26), -6.04, -3.20))
         self.beat("order_ask")
-        self.go(on(m), t=0.6)
+        self.go(on(m, name_f), t=0.6)
         self.go(on(name_a, X), t=0.5)
         self.until_phrase("Ցանկացած դրական էպսիլոնի")
         self.go(on(A[0]), t=0.6)
         self.until_phrase("ցանկացած առաջին կետի")
         self.go(on(A[1]), {k.dot: 1.0}, t=0.5)
-        self.go({k.p: 0.45}, t=0.8)
+        self.go({k.p: 0.60}, t=0.8)
         self.until_phrase("գոյություն ունի դրական դելտա")
         k.d.set_value(0.004)
-        self.go(on(A[2]), {k.win: win(1.0, 0.0, 0.3), k.d: 0.075}, t=1.0)
+        self.go(on(A[2]), {k.win: win(1.0, 0.0, 0.3), k.d: 0.1}, t=1.0)
         self.until_phrase("երկրորդ կետը")
         k.run.set_value(-0.9)
         self.go(on(A[3], near), {k.runa: 1.0}, t=0.6)
@@ -637,7 +640,8 @@ class MaUniformNarrated(UniformBase):
         ex2 = self.new(at_left(tex(r"x'=0,\ x''=\tfrac34:\quad \tfrac34<1,\ \ \tfrac34>\tfrac12", 32), PANEL - 0.6, 1.95))
         self.beat("order_answer")
         slots, name_q, q = self.leftover
-        self.go(off(*self.paused, q), {slots.op: win(0.0, 0.4, 1.0)}, on(*B), *[c.to(y=self.ROW_B) for c in B], t=1.0)
+        k = self.mini.k
+        self.go(off(*self.paused, q), {slots.op: win(0.0, 0.4, 1.0), k.runa: 0.0}, on(*B), *[c.to(y=self.ROW_B) for c in B], t=1.0)
         self.until_phrase("կտորը տեղափոխում ենք")
         self.go({B[2].cy: self.ROW_B + 0.62}, off(name_q), t=0.7)
         self.go({B[2].cx: s[1], B[1].cx: s[2]}, t=1.3)
@@ -646,8 +650,9 @@ class MaUniformNarrated(UniformBase):
         self.go(*self.pulse(B[0], s=1.06), t=0.8)
         self.until_phrase("գոյություն ունի դրական դելտա")
         self.go(*self.pulse(B[2], s=1.06), t=0.8)
-        self.until_phrase("ցանկացած երկու կետի")
-        self.go(*self.pulse(B[1], B[3], s=1.06), t=0.8)
+        self.until_phrase("որը հարմար է")
+        self.go({k.p: 0.0}, *self.pulse(B[1], B[3], s=1.06), t=1.0)      # one window of fixed width for all points
+        self.go({k.p: 1.0}, t=max(1.8, self.time_to("Սա հավասարաչափ") - 0.3), rate=ease_in_out_sine)
         self.until_phrase("Սա հավասարաչափ")
         self.go(on(name_b), {who.op: win(1.0, 0.5, 1.0)}, t=0.9)
         self.until_phrase("Եթե տանեինք ամենասկիզբ")
@@ -988,6 +993,7 @@ class MaUniformNarrated(UniformBase):
         self.go({k.band: 1.0, k.box: 1.0, m.red: 1.0}, on(half), t=0.8)
         self.until_phrase("Իսկ մեկ քառորդը հարմար է")
         self.go({k.d: 0.25, m.red: 0.0, r.tick(2): win(1.0, 0.5, 1.0), r.tick(3): 0.0}, on(yes), off(inside), t=1.0)
+        self.wait(0.3)
         self.go({k.p: 0.92, m.pair: win(0.0, 0.0, 0.25), r.tick(0): win(0.0, 0.0, 0.25), r.tick(2): win(0.0, 0.0, 0.25)}, {q.op: win(0.0, 0.0, 0.2) for q in (half, T["pair"], T["value"])}, t=2.4, rate=ease_in_out_sine)
         self.until_phrase("Արմատների տարբերությունը")
         self.go(on(root_, proof), t=0.7)
@@ -1140,18 +1146,18 @@ class MaUniformNarrated(UniformBase):
         self.summary = [head, one, two, implies, three, four]
 
     def b_closing(self):
-        about = np.array([-7.72, 1.5, 0])
+        about = np.array([-8.70, 1.5, 0])
         divider = VMobject(stroke_color=MUTED, stroke_width=2.0)
-        divider.points = strokes([[-0.35, -2.9]], [[-0.35, 3.1]])
+        divider.points = strokes([[0.12, -2.6]], [[0.12, 3.0]])
         divider = self.new(divider)
-        x = 0.25
+        x = 0.52
         head = self.new(at_left(label(W["home"], 28), x, 2.55))
         note = self.new(at_left(label(W["comments"], 22, MUTED), x, 1.98))
         f = self.new(at_left(tex(r"f(x)=\sin\left(x^2\right),\quad x\in\mathbb R", 42, BLUE), x, 0.85))
         lim = self.new(at_left(tex(r"-1\le f(x)\le 1", 38), x, -0.05))
         q = self.new(at_left(label(W["home_q"], 30), x, -1.15))
         self.beat("closing")
-        self.go(*[m.animate.scale(0.55, about_point=about) for m in self.summary], t=1.1)
+        self.go(*[m.animate.scale(0.61, about_point=about) for m in self.summary], t=1.1)
         self.go(on(divider, head, note), t=0.7)
         self.until_phrase("Իքսի քառակուսու սինուսը")
         self.go(on(f), t=0.7)
