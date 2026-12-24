@@ -156,7 +156,10 @@ removable discontinuity at every rational point, not a jump, so voice and screen
 - `slide`: the dashed levels run one after another from the words "each red rectangle" on, so that the picture does not stand still
   while the voice says why the pieces fit.
 - `jumps`: the whole staircase is there faintly from the first second, the steps light up as the voice reads them.
+  When we refine, the column itself narrows: every part is halved and the new rectangles start as exactly the old picture.
+- `slip_ask`: the two dotted levels of Dirichlet's function stay while the claim speaks about him, then the spike comes.
 - `third`: the sum of the squares and its limit are two lines.
+- `takeaway`: the pictures of lines 1 and 2 move while they are read (the marks close, four rectangles slide into a column).
 
 ## Words on screen (Armenian)
 
@@ -182,7 +185,8 @@ removable discontinuity at every rational point, not a jump, so voice and screen
 22 beats, 5720 characters, 8:58 with 47 s of pauses and holds and 7.7 s after the beats. That is 39 s in the six stops, 8 s of
 holds (`upper` 1,5, `slide` 3, `task_answer` 1,5, `closing` 2) and 0,35 s after every beat, all on top of the voice at 710
 characters a minute. The voiced cut settles it: the two finished standalone videos came out at 711 and 741 characters a
-minute with their pauses already included.
+minute with their pauses already included. The silent draft of 2026-12-24 runs 8:41 (its clips count 12,5 characters a second).
+Short subtitles, one entry per sentence: `subtitles.py` in this folder.
 
 Cut from version 1 to make room: the rectangle that tries to fit under the curve and the moving marks in `hook`; the gliding
 point with its numbers in `point_answer`; the last sentence of `any_two`; "nothing overlaps" and the two small pictures of the wrong
