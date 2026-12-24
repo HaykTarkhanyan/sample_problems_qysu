@@ -195,6 +195,15 @@ class MaSaddleNarrated(Film):
             end = 0.0 if i == len(speeds) - 1 else (speeds[i] + speeds[i + 1]) / 2
             track.go(v, t - s, delay=s, speed=end)
 
+    @staticmethod
+    def even(track, b, seconds, delay=0.0, ramp=0.7):
+        """Move a track to b at one steady speed, with a short soft start and end."""
+        a = track()
+        v = (b - a) / (seconds - ramp)
+        track.go(a + v * ramp / 2, ramp, delay=delay, speed=v)
+        track.go(b - v * ramp / 2, seconds - 2 * ramp, delay=delay + ramp, speed=v)
+        track.go(b, ramp, delay=delay + seconds - ramp)
+
     def switch(self, seconds=0.4):
         """Take the picture away for a moment to change what it shows; the caller brings it back with self.back()."""
         self.play(self.p.master.animate.set_value(0.0), *self.clear(), run_time=seconds)
@@ -421,7 +430,7 @@ class MaSaddleNarrated(Film):
         cut = p.section(angle, k=lambda: coefficient(angle()))
         wave = self.wave = Wave(self, lambda: self.b(), angle)
         spot2 = wave.dot(self, angle)
-        angle.go(180.0, self.cue("ահա թե ինչու"), delay=0.4)
+        self.even(angle, 180.0, self.cue("ահա թե ինչու"), delay=0.3)
         self.play(p.net.show(), p.plane.show(), *cut.show(), *[i.hide() for i in (r, arc, end, *tags)], *[FadeIn(m) for m in wave.flat], wave.curve.show(),
                   spot2.show(), run_time=0.7)
         self.until_phrase("Երկու առանցքի վրա")
@@ -530,7 +539,7 @@ class MaSaddleNarrated(Film):
         top = p.up(q[:2])[0]
         r = p.seg((0, 0, 0), q, INK, 4.4, glow=0.6)
         post = p.seg(q, top, INK, 2.6, alpha=0.75)
-        dots = [p.dot(q, INK, 0.06, 0.4), p.dot(top, INK, 0.08, 1.0)]
+        dots = [p.dot(q, INK, 0.06, 0.3), p.dot(top, INK, 0.08, 0.6)]
         tags = [p.tag(tex("r", 36), q * 0.55, (0.05, -0.28)), p.tag(tex("P_0", 34), (0, 0, 0), (-0.32, -0.28)), p.tag(tex("P", 34), top, (0.3, 0.12))]
         inc = put(tex_parts([r"\Delta f=f(P)-f(P_0)=r^2\cdot(", r"k(\varphi)", "+", r"\,\varepsilon\,", ")"], 38), PX - 0.35, -0.02, 5.85)
         self.play(p.net.to(0.6), r.grow(), post.grow(), *[d.show() for d in dots], *[t.show() for t in tags], *self.rows(inc), run_time=0.9)
@@ -542,8 +551,8 @@ class MaSaddleNarrated(Film):
         eps = tex(r"r\to 0:\ \varepsilon\to 0", 32, MUTED).next_to(dist, RIGHT, buff=0.55)
         self.play(*self.rows(around_, eps), run_time=0.7)
         self.until_phrase("երկրորդ ածանցյալներից")
-        xs = (1.97, 3.98, 5.99)
-        slots = [box(1.9, 1.16, MUTED).move_to([x, -1.9, 0]) for x in xs]
+        xs = (1.93, 3.87, 5.81)
+        slots = [box(1.84, 1.16, MUTED).move_to([x, -1.9, 0]) for x in xs]
         self.allow_overlap(*slots)
         self.play(*pulse(inc[1], s=1.2), *self.rows(*slots), run_time=0.7)
         for x, s, n, phrase in zip(xs, ("a_{11}=f''_{xx}(P_0)", "a_{12}=f''_{xy}(P_0)", "a_{22}=f''_{yy}(P_0)"), ("2", "3", "2"), ("ա մեկ մեկ", "ա մեկ երկու", "ա երկու երկու")):
@@ -553,7 +562,7 @@ class MaSaddleNarrated(Film):
                 self.until_phrase("ա մեկ երկու")
             else:
                 self.until_phrase("ա երկու երկու")
-            self.play(*self.rows(fit(tex(s, 32), 1.74).move_to([x, -1.62, 0]), tex(n, 34, MUTED).move_to([x, -2.18, 0])), run_time=0.5)
+            self.play(*self.rows(fit(tex(s, 32), 1.68).move_to([x, -1.62, 0]), tex(n, 34, MUTED).move_to([x, -2.18, 0])), run_time=0.5)
         self.finish_beat()
         self.wait(0.5)
         self.leave_items(r, post, *dots, *tags)
@@ -636,7 +645,7 @@ class MaSaddleNarrated(Film):
         self.play(FadeIn(d[:2]), FadeIn(two[2]), FadeIn(name_d), run_time=0.7)
         self.add(two, d)
         self.until_phrase("իսկապես որոշում է")
-        alone = put(line(label(W["alone"], SMALL, MUTED), tex(r"k(\varphi)=\frac{D}{2a_{11}}\sin^2\varphi", 36), buff=0.3), PX - 0.4, -1.35, 5.95)
+        alone = VGroup(put(label(W["alone"], 25, MUTED), PX - 0.4, -1.15), put(tex(r"k(\varphi)=\frac{D}{2a_{11}}\sin^2\varphi", 42), PX - 0.1, -1.85))
         self.play(FadeIn(alone, shift=UP * 0.08), run_time=0.7)
         self.finish_beat()
         self.leave(head, k, lead, two, hole, d, name_d, alone)
