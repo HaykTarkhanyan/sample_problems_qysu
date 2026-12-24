@@ -526,6 +526,15 @@ class Field:
             s["line"].put(np.vstack(pts) if pts else NOTHING, color, width, v.a, glow=glow + v.lit)
         return Drawn(draw, glows=("line",), watch=self.now, u=1.0, lit=0.0, **knobs)
 
+    def part(self, f, ends, color=ORANGE, width=4.0, glow=0.6, watch=None):
+        """The graph of f between two live places: ends() gives them (the ends of the open interval of convergence)."""
+        def draw(s, v):
+            _, _, _, _, xa, xb, ya, yb = self.now()
+            a, b = ends()
+            pts = [corners(self.at(p[:, 0], p[:, 1])) for p in cut(f, max(a, xa), min(b, xb), ya, yb) if len(p) > 1]
+            s["line"].put(np.vstack(pts) if pts else NOTHING, color, width, v.a, glow=glow)
+        return Drawn(draw, glows=("line",), watch=lambda: (*self.now(), *ends()))
+
     def running(self, polys, root=0.0, color=ORANGE, width=5.0, glow=0.55, d=0.0):
         """One curve for a whole list of polynomials: the knob d says which one, between two numbers the first grows into the second.
         The knob u draws it from the point of contact to both sides."""

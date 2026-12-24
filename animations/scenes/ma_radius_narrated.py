@@ -176,6 +176,7 @@ class MaRadiusNarrated(RadiusBase):
         self.other = [f.curve(lambda x, v: 1 / (1 - x), BLUE, 6.0, hi=0.9999)]      # its right branch lies below the picture
         self.moved = f.curve(lambda x, v: bell_at(self.plane.get("c"), 14)(x), ORANGE, 4.0, 0.5)
         self.moved.watch = lambda: (*f.now(), g.get("c"))
+        self.sum = f.part(bell, lambda: (g.get("c") - g.radius(), g.get("c") + g.radius()))
         self.hill = f.curve(lambda x, v: 1 / ((x - 1) ** 2 + 4), BLUE, 6.0)
         self.last = f.curve(lambda x, v: np.where(np.abs(x) < 1e-6, 1.0, x / np.where(np.abs(x) < 1e-6, 1.0, np.expm1(x))), BLUE, 6.0)
         self.walls = [f.seg(lambda v, q=q: ((q, f.now()[6]), (q, f.now()[7])), RED, 3.0, dashed=True) for q in (-1, 1)]
@@ -193,7 +194,7 @@ class MaRadiusNarrated(RadiusBase):
         self.bars, self.bar_x = bars(lambda: self.z.k.rad.get_value(), (2.65, 6.75, -2.70), one=1.20, cap=1.66)
         self.names = self.new(tex(r"\mathbb{C}", 40, MUTED), place=lambda: (g.now()[0] + 0.22, g.now()[3] - 0.20))
         self.layers(self.axes_, self.x_name, *self.ticks.values(), *self.ghosts, *self.sine_ghosts, *self.walls, self.wave, self.bell, *self.other, self.hill, self.last,
-                    self.sines, self.first, self.run, self.moved, self.grid, self.disc, self.outer, self.line, self.shadow, *self.legs, self.hyp, self.z_ray,
+                    self.sines, self.first, self.run, self.moved, self.sum, self.grid, self.disc, self.outer, self.line, self.shadow, *self.legs, self.hyp, self.z_ray,
                     *self.sing, self.centre, self.two, self.z)
         self.row = Row((0, 2, 4, 6), "(x)=", ("1", "-x^2", "+x^4", "-x^6"), **ROW)
 
@@ -548,7 +549,7 @@ class MaRadiusNarrated(RadiusBase):
         name = self.new(around(text, 0.08, color=BG, width=0, fill=0.9), text)
         self.allow_overlap(name)                                              # it lies on its own plate over the grid
         self.go(on(self.grid), t=0.2)
-        self.go(g.to(open=1.0), {self.names.op: win(1.0, 0.6, 1.0), name.op: win(1.0, 0.6, 1.0)}, t=2.0, rate=ease_in_out_sine)
+        self.go(g.to(open=1.0), {self.names.op: win(1.0, 0.6, 1.0), name.op: win(1.0, 0.7, 1.0)}, t=2.7, rate=ease_in_out_sine)
         self.until_phrase("Ահա ի կետը")
         steps = [g.seg(lambda v, q=q: ((0, 0), (0, q)), INK, 4.5, 0.4) for q in (1, -1)]
         for i, phrase in enumerate(("Ահա ի կետը", "մինուս ի կետը")):
@@ -797,23 +798,23 @@ class MaRadiusNarrated(RadiusBase):
         self.finish_beat(hold=1.0)
 
     def b_larger(self):
-        g, z, rho = self.plane, self.z, 1.70
+        g, z, rho = self.plane, self.z, 1.85
         self.beat("larger")
         keep = (*self.plane_parts, self.bell, *self.plot, self.ticks["low"], self.ticks["plane"], self.disc, self.shadow, self.centre)
         self.until_phrase("ավելի մեծ շրջա՞ն")
         self.outer.k.r.set_value(R2)
-        self.wipe(on(self.outer), off(self.sing_names[1]), keep=keep, t=0.5)      # the larger circle would run through the name of -i
+        self.wipe(on(self.outer), keep=keep, t=0.5)
         self.go({self.outer.k.r: rho}, t=0.9, rate=ease_in_out_sine)
         self.until_phrase("ավելի հեռու կետում")
         far = g.point(MUTED, 0.085, c=1.0, rad=rho, th=0.07)
         ray = g.ray(far, MUTED)
         name = self.new(tex(r"\rho", 36, MUTED), place=g.spot(1 + 0.62 * rho * math.cos(TAU * 0.07), 0.62 * rho * math.sin(TAU * 0.07), -0.05, 0.26))
-        head = self.new(col(lines(W["if_farther"], 25, step=0.46), 2.35))
-        terms = self.new(col(tex(r"|a_n|\,\rho^n\le M", 42), 1.42))
+        head = self.new(col(lines(W["if_farther"], 25, step=0.46), 2.50))
+        terms = self.new(col(tex(r"|a_n|\,\rho^n\le M", 42), 1.66))
         self.go(on(far, name, head), self.draw_in(ray), t=0.8)
         self.go(on(terms), t=0.6)
         self.until_phrase("կմնար սահմանափակ", 1.2)
-        bound = self.new(col(tex(r"|z-x_0|\le R:", 40), 0.76), col(tex(r"\sum|a_n|\,R^n\le\frac{M}{1-R/\rho}", 42), 0.02), col(lines(W["bounded"], 25, step=0.44), -0.86))
+        bound = self.new(col(tex(r"|z-x_0|\le R:", 40), 1.02), col(tex(r"\sum|a_n|\,R^n\le\frac{M}{1-R/\rho}", 42), 0.22), col(lines(W["bounded"], 25, step=0.44), -0.80))
         self.go(on(bound), t=0.7)
         self.until_phrase("անսահմանափակ աճում է", 1.9)
         for k, v in dict(c=1.0, rad=0.70, th=0.375).items():                  # straight towards i
@@ -834,7 +835,7 @@ class MaRadiusNarrated(RadiusBase):
         sure = self.new(core, around(core, 0.18, color=BLUE))
         self.go(on(no, sure), t=0.6)
         self.finish_beat(hold=1.0)
-        self.go(off(no, self.outer, far, ray, name, z), on(self.sing_names[1]), t=0.5)
+        self.go(off(no, self.outer, far, ray, name, z), t=0.5)
 
     def b_breathe(self):
         f, g = self.field, self.plane
@@ -863,7 +864,8 @@ class MaRadiusNarrated(RadiusBase):
         now = [self.new(col(tex("x_0=", 42), 0.55)), self.new(col(tex("R=", 42, BLUE), -0.20))]
         x = now[0].get_right()[0] + 0.15
         c, r = live(lambda: g.get("c"), x, 0.55, 2, 42), live(g.radius, x, -0.20, 2, 42, BLUE)
-        self.go({m.op: win(0.0, 0.0, 0.4) for m in (near, head, *table, line, true, value)}, {m.op: win(1.0, 0.4, 1.0) for m in (law, *now, c, r)}, t=0.7)
+        self.go({m.op: win(0.0, 0.0, 0.4) for m in (near, head, *table, line, true, value)}, {self.moved.op: win(0.0, 0.3, 1.0), self.sum.op: win(1.0, 0.0, 0.7)},
+                {m.op: win(1.0, 0.4, 1.0) for m in (law, *now, c, r)}, t=0.7)
         self.allow_overlap(*self.sing_names, self.ticks["plane"], beat=True)      # the edge of the disc passes over them
         total = self._beat_end - self.renderer.time + 0.9
         self.go({g.t.c: -0.75}, {m.k.big: win(0.7, 0.5, 0.9) for m in self.sing}, t=0.58 * total, rate=ease_in_out_sine)

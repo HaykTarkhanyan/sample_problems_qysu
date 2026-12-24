@@ -181,6 +181,8 @@ def centres():
     im = lambda c, k: sp.expand_complex((-1) ** k * sp.im(sp.expand_complex(1 / (c - sp.I) ** (k + 1))))
     check("breathe", "build note: a_k = (-1)^k Im 1/(x0 - i)^(k+1), for x0 = 1, 3/4, -3/4 and k = 0..8",
           all(sp.simplify(im(c, k) - about(c, 9)[k]) == 0 for c in (F(1), F(3, 4), F(-3, 4)) for k in range(9)))
+    signs = [math.copysign(1, ((-1) ** 14 * (1 / complex(1 - 0.0035 * j, -1)) ** 15).imag) for j in range(501)]
+    check("breathe", "build note: a_14 changes its sign seven times while the centre goes from 1 to -3/4", sum(u != v for u, v in zip(signs, signs[1:])) == 7)
     c = sp.symbols("c", real=True)
     check("breathe", "R = sqrt(1 + x0^2), smallest at 0 with value 1", sp.Abs(c - sp.I) == sp.sqrt(1 + c**2) and sp.solve(sp.diff(1 + c**2, c), c) == [0])
     check("breathe", "from the coefficients at 3/4: " + f"{root_test(about(F(3, 4), 400)):.4f}", abs(root_test(about(F(3, 4), 400)) - 1.25) < 0.005)
