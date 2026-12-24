@@ -18,14 +18,23 @@ about 25 figures; the proofs of chapters 4 and 5 have almost none, chapters 7 an
 | A4 | the integral, Darboux sums (5.2; 145-153) | columns from below and above close in | how many parts for 0,01; which functions never close | **in work:** `darboux/` |
 | A5 | limit in two variables (7.2-7.3; 194-208) | a ray turns, the surface rises and falls with it | chooses a path to the origin and computes the limit | **in work:** `two_vars/` |
 | A6 | derivative and differential (4.1, 4.2; 94-105) | zoom until the curve is straight | reads the slope from the zoom, finds where it fails | **in work:** `zoom/` |
-| A7 | intermediate value theorem (3.2.1; 76-78) | halving closes in on the zero | makes four halvings by hand | third batch: `bisect/` |
+| A7 | intermediate value theorem (3.2.1; 76-78) | halving closes in on the zero | makes four halvings by hand | **in work:** `bisect/` |
 | A8 | integral as a function of its upper end, Newton-Leibniz (5.5-5.6; 160-162) | the area sweeps and draws its own graph | sketches F from f before it appears | **in work:** `newton_leibniz/` |
 | A9 | rearranging a series (9.4.2; 290-292) | the sum is steered to any number | chooses the target and the first ten terms | **in work:** `rearrange/` |
 | A10 | extremum in two variables (8.4.2; 251-254) | a cut turns round the point: up, up, down | finds the direction that goes down in x^2 + 3xy + y^2 | **in work:** `saddle/` |
-| A11 | directional derivative, gradient (8.1.8; 234-235) | an arrow turns, the slope follows as a cosine | finds the direction of slope 0 | third batch: `gradient/` |
+| A11 | directional derivative, gradient (8.1.8; 234-235) | an arrow turns, the slope follows as a cosine | finds the direction of slope 0 | **in work:** `gradient/` |
 | A12 | length of a curve (6.3; 183-187) | a broken line against a staircase that stays at 2 | says which one is wrong and why | **in work:** `length/` |
-| A13 | upper and lower limit (2.3.2; 51-52) | the sup of the tail comes down like a lid | reads both limits off three sequences | third batch: `limsup/` |
-| A14 | Weierstrass theorems (3.2.3; 80-82) | the maximum escapes when a condition is dropped | builds a counterexample for each condition | third batch: `extremes/` |
+| A13 | upper and lower limit (2.3.2; 51-52) | the sup of the tail comes down like a lid | reads both limits off three sequences | **in work:** `limsup/` |
+| A14 | Weierstrass theorems (3.2.3; 80-82) | the maximum escapes when a condition is dropped | builds a counterexample for each condition | **in work:** `extremes/` |
+| A15 | volume by sections (6.2.3-6.2.4; 180-182) | one plane rises through half ball and cylinder without cone: disc and ring stay equal | guesses how many cones fill the bowl; finds the section of two crossed cylinders | **in work:** `volume/` |
+| A16 | convex functions, Jensen (4.8; 131-136) | beads on a bent wire, their centre of mass walks while the weights change | computes a centre, breaks convexity with x^3, finds the triangle with the largest sum of sines | **in work:** `convex/` |
+| A17 | harmonic series, integral test (9.1-9.2; 262, 267, 275-277) | a tower of bricks leans out, its shifts fold into blocks of 1/2 | guesses how far it can lean, computes shifts, compares with 1/k^2 | **in work:** `harmonic/` |
+| A18 | radius of convergence (9.5.1, 9.8; 297-299, 324-328) | the line opens into the complex plane, the disc grows until it touches i and -i | computes the polynomials at 2, the radius for other centres; sequel of A3's closing question | **in work:** `radius/` |
+| A19 | differentiable in two variables, tangent plane (8.1.2-8.1.4; 224-229) | two microscopes: one surface becomes flat, the other never changes | computes the error over the distance, decides for x^2 y^2/(x^2 + y^2) | **in work:** `plane/` |
+| A20 | area in polar coordinates (6.1.5; 174-177) | a fan of sectors fills the figure | says why it is half of r^2 and not r; one petal | later |
+| A21 | Euler's formula (9.8.3; 326-327) | (1 + i*phi/n)^n: a broken line winds itself onto the circle | computes the first corners for n = 2 and 4 | later |
+
+A15-A21 come from a second pass through the table of contents in the night of 24 Dec, by the same test.
 
 Left out on purpose, because a picture adds nothing to the calculation: arithmetic of limits and of continuous functions,
 Stolz, L'Hopital, differentiation rules, integration techniques, Hoelder and Minkowski, the tests of Raabe, Kummer,
