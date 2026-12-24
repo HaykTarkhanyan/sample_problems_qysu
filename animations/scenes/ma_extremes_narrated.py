@@ -50,7 +50,7 @@ W = {
     "chip_1": "$f$-ն անընդհատ է", "chip_2": "ծայրերը ներառված են", "chip_3": "սահմանափակ է", "segment": "հատված",
     # break it
     "wish": ("Ընտրեք $f(1)$-ն այնպես, որ", "մեծագույն արժեք չլինի"), "gave_up": ("Ո՞ր պայմանից", "հրաժարվեցիք"),
-    "case_0": "$f(1)<1$՝ մեծագույնը չկա", "case_1": "$f(1)=1$՝ մեծագույնը 1-ն է", "case_2": "$f(1)=2$՝ մեծագույնը 2-ն է",
+    "case_0": "$f(1)<1$՝ $\\max f$ չկա", "case_1": "$f(1)=1$՝ $\\max f=1$", "case_2": "$f(1)=2$՝ $\\max f=2$",
     # the proof
     "for_now": "Առայժմ՝ արժեքները վերևից սահմանափակ են", "example": "օրինակ", "is_value": "$M$-ն արժե՞ք է",
     "for_n": ("Ցանկացած $n$-ի համար", "գոյություն ունի $x_n$՝"),
@@ -265,11 +265,11 @@ class MaExtremesNarrated(ExtremesBase):
         plus = [self.new(tex(s, 34).move_to([self.far + i, -3.36, 0])) for i, s in ((1, "N{+}1"), (2, "N{+}2"))]
         self.go({r.k.n: win(self.far, 0.0, 0.4), r.k.hops: win(4.0, 0.35, 1.0, linear), plus[0].op: win(1.0, 0.5, 0.65), plus[1].op: win(1.0, 0.65, 0.8)}, t=1.9)
         self.until_phrase("միակ թեկնածուին")
-        box = self.new(frame(-5.45, -4.05, ys[3] - 0.36, ys[3] + 0.36, INK, 2.8))
-        cand = self.new(left_at(words(W["candidate"], 28), -3.80, ys[3]))
+        box = self.new(frame(-5.46, -3.74, ys[3] - 0.38, ys[3] + 0.38, INK, 2.8))
+        cand = self.new(left_at(words(W["candidate"], 28), -3.50, ys[3]))
         self.go(on(box, cand), t=0.5)
         self.until_phrase("չապացուցեց")
-        doubt = self.new(left_at(words(W["exists_q"], 28, RED), cand.get_right()[0] + 0.40, ys[3]))
+        doubt = self.new(left_at(words(W["exists_q"], 28, RED), cand.get_right()[0] + 0.32, ys[3]))
         self.go(on(doubt), t=0.5)
         self.until_phrase("արդեն պնդում է")
         claim = self.new(left_at(fit(words(W["claim"], 28, RED), 8.6), -5.30, ys[0]))
@@ -528,7 +528,7 @@ class MaExtremesNarrated(ExtremesBase):
         self.beat("break_answer")
         cases = [self.new(check_at(COL + 0.18, 1.20, 40), left_at(words(W["case_0"], 27), COL + 0.55, 1.20))]
         cases += [self.new(cross_at(COL + 0.18, y, 0.13, 5), left_at(words(W[k], 27), COL + 0.55, y)) for k, y in (("case_1", 0.55), ("case_2", -0.10))]
-        self.go({self.below.op: win(1.0, 0.0, 0.1), self.below.k.u: 1.0, cases[0].op: win(1.0, 0.5, 1.0)}, off(*self.asked), t=1.2)
+        self.go({self.below.op: win(1.0, 0.0, 0.1), self.below.k.u: 1.0, cases[0].op: win(1.0, 0.6, 1.0)}, {m.op: win(0.0, 0.0, 0.4) for m in self.asked}, t=1.2)
         self.until_phrase("Մեկը կլրացներ բացը")
         self.go({self.below.op: 0.35, self.last.op: 1.0, self.last.k.max: 1.0}, on(cases[1]), t=0.6)
         self.until_phrase("երկուսն ինքը կլիներ")
@@ -559,7 +559,7 @@ class MaExtremesNarrated(ExtremesBase):
                              tex("a", 38, MUTED).move_to([float(pl.X(A)), y0 - 0.36, 0]), tex("b", 38, MUTED).move_to([float(pl.X(B)), y0 - 0.38, 0]))
         self.curve = pl.graph(lambda x, v: hills(x), A, B, n=181)
         self.ends = pl.bead(lambda v: ([A, B], [hills(A), hills(B)]), BLUE, 0.085)
-        self.sample = self.new(label(W["example"], 23, MUTED).move_to([float(pl.X(2.0)), -1.15, 0]))
+        self.sample = self.new(label(W["example"], 23, MUTED).move_to([float(pl.X(2.0)), -0.95, 0]))
         self.top_line = pl.seg(lambda v: ((A - 0.12, 2), (B + 0.12, 2)), ORANGE, 4.2)
         self.m_name = self.new(tex("M", 40, ORANGE).move_to([-6.25, float(pl.Y(2)), 0]))
 
@@ -940,7 +940,7 @@ class MaExtremesNarrated(ExtremesBase):
         self.go(on(self.level, self.top, ring), {self.top.k.big: win(1.0, 0.3, 1.0)}, t=0.7)
         self.go({self.top.k.big: 0.0}, on(real), t=0.5)
         self.until_phrase("ոչ թե թեկնածու է")
-        final = col(words(W["answer"], 28), -3.05)
+        final = left_at(words(W["answer"], 26), COL + 0.10, -3.05)
         final = self.new(around(final, 0.16, width=2.6), final)
         self.curve.k.u.set_value(0.0)
         self.go({c.k.s: 0.02, edges[0].op: 0.0, edges[1].op: 0.0, edges[2].op: 0.0}, on(final), t=0.7, rate=smooth)
@@ -1017,7 +1017,7 @@ class MaExtremesNarrated(ExtremesBase):
         ruler = self.new(stroke(arrow([float(pl.X(0)), y0], [float(pl.X(0)), -0.10], 0.14), MUTED, 2.6, 0.9), tex("25", 32, MUTED).move_to([float(pl.X(0)) - 0.38, float(pl.Y(25)), 0]))
         zeros = self.new(tex("S(0)=S(10)=0", 36).move_to([-2.4, y0 - 0.98, 0]))
         self.go({self.ends.k.shut: 1.0, self.dom.op: win(0.0, 0.0, 0.4), shut.op: win(1.0, 0.5, 1.0)}, self.conditions()[1].to("ok"), t=0.7)
-        self.go(on(ruler, zeros), off(self.quote, no), t=0.5)
+        self.go(on(ruler, zeros), t=0.5)
         self.until_phrase("գոյություն ունի և դրական է")
         nine = pl.bead(lambda v: (1, 9), BLUE, 0.085)
         plus = self.new(col(tex("S(1)=9>0", 38), -2.30))

@@ -144,8 +144,9 @@ def jump():
     check("break_ask", "f(1) < 1 gives none: (x + 1)/2 lies above every value x, and above f(1) as soon as x > 2 f(1) - 1",
           all(g((p + 1) / 2, w) > g(p, w) for w in (-1, 0, F(1, 2), F(99, 100)) for p in grid[:-1]) and all(2 * F(w) - 1 < 1 for w in (-1, 0, F(1, 2), F(99, 100))))
     show("break_answer", "f(1) < 1", all(max(g(p, F(1, 2)) for p in grid[:k]) < max(g(p, F(1, 2)) for p in grid[:k + 1]) for k in (500, 700, 999)))
-    show("break_answer", "f(1) = 1", max(g(p, 1) for p in grid) == 1)
-    show("break_answer", "f(1) = 2", max(g(p, 2) for p in grid) == 2)
+    for w in (1, 2):
+        show("break_answer", f"f(1) = {w}", g(1, w) == w)
+        show("break_answer", f"max f = {w}", max(g(p, w) for p in grid) == w)
     show("break_answer", "f(1) = 0", g(1) == 0)
     show("break_answer", "f([0; 1]) = [0; 1)", all(0 <= g(p) < 1 for p in grid) and {g(p) for p in grid} == set(grid[:-1]))
     points = [F(n, n + 1) for n in range(1, 400)]
