@@ -189,27 +189,22 @@ and asks for the rest.
 
 ## Words on screen (Armenian)
 
-| where | text |
-|-------|------|
-| title | Ուլունքներ մետաղալարի վրա |
-| `predict_ask` | Կարո՞ղ է կենտրոնը մետաղալարից ներքև ընկնել / 1. այո, եթե ամենացածր ուլունքը շատ ծանր է / 2. այո, եթե տեղերը հարմար ընտրենք / 3. ոչ, երբեք / Դադար տվեք և ընտրեք |
-| `centre` | տեղը / բարձրությունը |
-| `compute_ask` | Գտեք կենտրոնը / Դադար տվեք և հաշվեք |
-| `chord` | λ՝ աջ ուլունքի բաժինը / լար |
-| `convex` | f-ն ուռուցիկ է X միջակայքում, եթե ցանկացած x, y ∈ X կետերի համար / ուռուցիկ |
-| `many` | բաժինները |
-| `line_ask` | ℓ՝ ուղիղ / Ո՞րն է ապացուցում, որ կենտրոնը գրաֆիկից ներքև չէ / Դադար տվեք և ընտրեք |
-| `line_answer` | ճիշտ է, բայց բավական չէ / շոշափող |
-| `jensen` | Յենսենի անհավասարություն / f-ն ուռուցիկ է X բաց միջակայքում / թեորեմ 8.4′, ապացույցը՝ Մուսոյանի գրքում |
-| `break_ask` | Կենտրոնը՝ գրաֆիկից ներքև / Դադար տվեք և գտեք |
-| `break_answer` | Ձեր զույգը ճիշտ է, եթե |
-| `second` | c-ն x̄-ի և x-ի միջև է / Երկու անգամ դիֆերենցելի ֆունկցիա՝ ուռուցիկ ⟺ |
-| `means_ask` | Ո՞ր գրաֆիկի վրա / Դադար տվեք և ընտրեք |
-| `means_answer` | միջին երկրաչափական ≤ միջին թվաբանական |
-| `task_ask` | Վերջին խնդիրը / ֆունկցիան / տեղերն ու կշիռները / կողմը / Դադար տվեք և լուծեք |
-| `task_answer` | գոգավոր / -f-ն ուռուցիկ է, ուրեմն նշանը շրջվում է / հավասարակողմ |
-| takeaway card | f-ն ուռուցիկ է X բաց միջակայքում / Կենտրոնը գրաֆիկից ներքև չէ / Կենտրոնի տակ՝ ուղիղ, որը գրաֆիկից վեր չի բարձրանում / ուռուցիկ ⟺ / գոգավոր ⟺ / Ընտրեք՝ ֆունկցիան, տեղերը, կշիռները |
-| closing card | Մի հարց տանը մտածելու համար / Երեք տարբեր տեղ, ուռուցիկ ֆունկցիա. կարո՞ղ է կենտրոնը գրաֆիկի վրա լինել / Ի՞նչ տեսք պետք է ունենա գրաֆիկը / Պատասխանը գրեք մեկնաբանություններում / Ըստ Վ. Մուսոյանի «Մաթեմատիկական անալիզ» դասագրքի, մաս 1 |
+They stand together at the top of `animations/scenes/ma_convex_narrated.py` (the dictionary `W`).
+
+## As built (silent draft of 2026-12-24)
+
+Scene `animations/scenes/ma_convex_narrated.py` (class `MaConvexNarrated`), drawing layer `ma_convex_stage.py`; both follow the scene of `ma_lagrange`. What differs from
+the table above or is decided there:
+
+- `hook`: the title stands from the first frame; at "many well-known inequalities" two of them appear, √(ab) ≤ (a + b)/2 and sin A + sin B + sin C ≤ ?, both come back later.
+- `predict_answer`, `centre`: the weight grows to 10. With 16 or 20 the dot of the centre would lie on the grown bead, and "above" could not be seen.
+- `compute_ask`: both rules stand on the card, the one for the height with f(x₁) and f(x₂).
+- `line_ask`, first part of `line_answer`: the shares stand on the card (αᵢ = 1/4), because the tangents would cross the percent signs at the beads.
+- `line_answer`: during the roll the heights above the tangent are plain lines from the tangent to the beads; the left bead has none at the end, its tangent height -5 is below the plot.
+- `concave`: f and -f stand in one picture, mirrored in the axis. They are not turned into each other: on the way the graph would be flat, a straight piece.
+- `means_ask`: the table shows the places of the two beads; the answer fills the middle and the height in all three rows.
+- `task_answer`: no single triangle is called wrong; the sum of the sines runs along to ≈ 2,598.
+- `closing`: x₁, x₂, x₃ on an axis and 'f ?', no beads and no graph (see "Closing question").
 
 ## Wordings for the owner
 

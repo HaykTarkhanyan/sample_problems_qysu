@@ -50,7 +50,7 @@ W = {
     "line": "ուղիղ՝", "line_mean": ("ուղղի բարձրությունների", "միջինը՝"), "from_line": ("կենտրոնի բարձրությունը", "ուղղից հաշված՝"),
     "which": ("Ո՞րն է ապացուցում, որ", "կենտրոնը գրաֆիկից", "ներքև չէ"),
     "not_enough": "ճիշտ է, բայց քիչ է", "second_heights": ("Երբ $\\bar x=1$, ուլունքների", "բարձրությունը $\\ell_2$ ուղղից՝"),
-    "tangent_at": "$x^2$-ու շոշափողը $\\bar x$ կետում՝",
+    "tangent_at": ("Գրաֆիկը շոշափողից", "ներքև չէ՝"),
     # Jensen
     "jensen": ("Յենսենի", "անհավասարություն"),
     "cond_x": ("$f$-ն ուռուցիկ է", "$X$ բաց միջակայքում, $x_i\\in X$"),
@@ -231,7 +231,7 @@ class MaConvexNarrated(ConvexBase):
         pl, load = self.pl, self.load
         self.beat("predict_ask")
         x = np.linspace(X0, np.sqrt(17.0), 120)
-        edge = np.vstack([pl.at(x, x**2), [[pl.x1, pl.y1], [pl.x1, pl.y0], [pl.x0, pl.y0]], pl.at(x[:1], x[:1] ** 2)])
+        edge = np.vstack([pl.at(x, x**2), [[pl.x1, pl.y1], [pl.x1, pl.y0], [float(pl.X(X0)), pl.y0]], pl.at(x[:1], x[:1] ** 2)])
         self.under = Drawn(lambda s, v: s["area"].put(corners(edge), fill=(MUTED, 0.17 * v.a)), shapes=("area",))
         self.under.stays = True
         self.mobjects.insert(0, self.under)
@@ -463,10 +463,11 @@ class MaConvexNarrated(ConvexBase):
         self.until_phrase("ցանկացած երկու կետի համար")
         pairs = [(-2.4, 0.6), (-1.6, 2.8), (0.9, 3.9)]
         more = [pl.seg(lambda v, a=a, b=b: ((a, a * a), (b, b * b)), ORANGE, 3.0, 0.0) for a, b in pairs]
-        tips = pl.bead(lambda v: ([q for p in pairs for q in p], [q * q for p in pairs for q in p]), INK, 0.06)
+        ends = [q for p in (*pairs, (0.0, 4.0)) for q in p]
+        tips = pl.bead(lambda v: (ends, [q * q for q in ends]), INK, 0.07)
         for m in more:
             m.k.u.set_value(0.0)
-        self.go({up.op: win(0.0, 0.0, 0.2), load.beads.op: 0.4, load.tags.op: 0.0, self.chord_word.op: 0.0},
+        self.go({up.op: win(0.0, 0.0, 0.2), load.beads.op: 0.0, load.tags.op: 0.0, self.chord_word.op: 0.0},
                 {k: win(1.0, a, a + 0.02) for k, a in zip((m.op for m in more), (0.0, 0.3, 0.6))},
                 {m.k.u: win(1.0, a, a + 0.4) for m, a in zip(more, (0.0, 0.3, 0.6))}, on(tips), t=1.8)
         self.until_phrase("կոչվում է ուռուցիկ")
@@ -582,13 +583,13 @@ class MaConvexNarrated(ConvexBase):
         self.go(on(few), {m1.op: 0.45, m3.op: 0.45}, t=0.5)
         self.until_phrase("Հիմա նորից փոխենք")
         gaps = self.new(col(lines(W["second_heights"], 25), 2.95), col(tex(r"9,\ \ 1,\ \ 1,\ \ 9", 38), 2.05), col(parts((r"\frac{9+1+1+9}{4}=", INK), ("5", ORANGE), ("=6-1", INK), size=38), 1.15))
-        load.tags_at[1] = (0.0, 0.36)                                          # the tangent passes under this bead
+        load.tags_at[:] = [(0.10, 0.46), (0.0, 0.36), (0.29, -0.30), (-0.29, 0.14)]                         # inside the bowl: the tangent passes under the beads
         self.go(off(m1, m3, zero, both, few, at_one, good, self.where, self.one, *self.plates, *self.rows), on(gaps, load.tags), {load.tags.k.big: 0.5}, t=0.7)
         self.go({load.tags.k.big: 0.0}, t=0.5)
 
         roll = pl.ray(lambda v: (2 * load.bar()[0], -load.bar()[0] ** 2), INK, 5.6)
         roll.low = True
-        text = self.new(col(words(W["tangent_at"], 25), -0.10), col(parts(("x^2", BLUE), (r"-(2\bar x x-\bar x^2)=(x-\bar x)^2\ge 0", INK), size=36), -0.78))
+        text = self.new(col(lines(W["tangent_at"], 26), -0.15), col(parts(("x^2", BLUE), (r"-(2\bar x x-\bar x^2)=(x-\bar x)^2\ge 0", INK), size=36), -1.05))
         self.until_phrase("Շոշափողը գլորվում է")
         roll.op.set_value(1.0)
         roll.follow()
@@ -865,7 +866,7 @@ class MaConvexNarrated(ConvexBase):
         sum_ = self.new(tex(r"\frac{2+8}{2}=5", 38, ORANGE).move_to([-2.35, 2.75, 0]))
         self.go(on(five, dot, sum_), t=0.7)
         self.until_phrase("Ո՞ր գրաֆիկի վրա")
-        self.question = self.new(left_at(fit(lines(W["graph_q"], 28), 5.6), 1.10, 2.95))
+        self.question = self.new(left_at(fit(lines(W["graph_q"], 28, step=0.56), 5.6), 1.10, 2.90))
         self.go(on(self.question), t=0.6)
         self.until_phrase("արտադրյալի արմատը")
         want = VMobject(stroke_color=BLUE, stroke_width=3.4)
@@ -949,7 +950,7 @@ class MaConvexNarrated(ConvexBase):
         self.until_phrase("միջին երկրաչափականը")
         fin = le(r"\sqrt[n]{a_1\cdots a_n}", r"\frac{a_1+\dots+a_n}{n}", 40)
         left_at(fit(fin, 3.70), COL + 0.50, -1.00)
-        g, le_, h = label(W["geometric"], 26, BLUE), tex(r"\le", 34), label(W["arithmetic"], 26, ORANGE)
+        g, le_, h = label(W["geometric"], 24, BLUE), tex(r"\le", 34), label(W["arithmetic"], 24, ORANGE)
         left_at(g, COL + 0.50, -1.92)
         left_at(le_, COL + 0.12, -2.42)
         left_at(h, COL + 0.50, -2.42)
@@ -1045,7 +1046,7 @@ class MaConvexNarrated(ConvexBase):
         axis60 = pl.guide(lambda v: ((60, 0), (60, 1.0)), MUTED, 2.6)
         self.layers(rul.mob, axis60, arch, load.beads, load.centre)
         keys = [self.new(left_at(words(W[k], 27), COL, y)) for k, (_, _, _, y) in zip(("l_f", "l_beads", "l_side"), rows)]
-        fill_f = self.new(left_at(tex(r"\sin x", 38, BLUE), rows[0][2], rows[0][3]))
+        fill_f = self.new(left_at(tex(r"\sin x", 38, BLUE), rows[0][2], rows[0][3] + 0.04))
         self.go(on(rul.mob, arch, small, *names, *keys, fill_f), t=0.6)
         self.go(on(load.beads), t=0.4)
         self.until_phrase("Անկյունների գումարը")
