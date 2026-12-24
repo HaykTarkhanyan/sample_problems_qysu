@@ -380,8 +380,8 @@ MOVES = [
     ("box", "տուփը ցածր է", "Ո՞ր տուփի", 2.4),                               # s down, then up
     ("climb", "միջնակետն", "Սկսենք զրո", 2.4),                               # two arrows, the inequality
     ("climb", "Սկսենք զրո", "Բարձրանանք միջնակետ", 2.4),                     # the point goes to 0,9, the picture comes closer
-    ("climb", "Բարձրանանք միջնակետ", "ամեն ինչ նույնն է", 0.8 + 1.4),        # the first pair, slow
-    ("climb", "Ավելի մոտ", "Բայց կետը երբեք", 2 * (0.4 + 0.55)),             # two pairs
+    ("climb", "Բարձրանանք միջնակետ", "ամեն ինչ նույնն է", 0.8 + 1.7),        # the first pair, slow
+    ("climb", "Էլ ավելի մոտ", "երբեք չի հասնում", 0.6 + 0.9 + 0.2),              # the third pair; the second one starts 0,3 s before its words
     ("climb", "Մեկն արժեքների", None, 3.5),                                  # the line and its formulas
     ("theorem", "Հիմա ներառենք ծայրերը", "Վայերշտրասի", 1.2 + 1.4 + 0.6),    # back to full size, the run, the landing
     ("theorem", "երեք պայման", None, 3.0),                                   # three chips, one by one
