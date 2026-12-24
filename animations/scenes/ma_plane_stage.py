@@ -513,6 +513,13 @@ class Lens:
             return [stroke(self.on([u + s[2 * i] * (v - u), u + s[2 * i + 1] * (v - u)]), color, width, a * alpha, soft=True) for i in range(dashes)]
         return self._add(build, band)
 
+    def section(self, deg, color=BLUE, width=4.5, glow=0.6):
+        """The line of the surface over the direction deg, from edge to edge of the piece."""
+        def build(a, _):
+            c = np.linspace(-self.rim, self.rim, 61)[:, None] * ray(deg)
+            return glowing(self.on(np.column_stack([c, self.fn(c[:, 0], c[:, 1], self.s())])), color, width, a, glow, BUTT)
+        return self._add(build)
+
     def post(self, u, v=None, color=RED, width=7.0, glow=0.8):
         """The error over the place (u, v), numbers or a callable that gives both: from the plane to the surface."""
         get = u if callable(u) else (lambda: (u, v))

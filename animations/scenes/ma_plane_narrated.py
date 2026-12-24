@@ -238,7 +238,7 @@ class MaPlaneNarrated(Film):
 
     def note_half(self):
         m = VGroup(*[label(s, SMALL, MUTED) for s in W["half"]]).arrange(DOWN, buff=0.08, aligned_edge=RIGHT)
-        return m.move_to([-1.86 - m.width / 2, -2.38, 0])
+        return m.move_to([-1.9 - m.width / 2, -2.3, 0])
 
     def second_function(self, y=2.8, size=40):
         """x²y/(x² + y²) with its value at the origin."""
@@ -282,7 +282,11 @@ class MaPlaneNarrated(Film):
         self.play(curve.hide(), FadeOut(note), FadeOut(head), run_time=0.4)
         lens.z = Track(self, 0.0)
         lens.net.op.set_value(1.0)
-        self.play(lens.net.grow(), run_time=1.3)
+        self.play(lens.net.grow(), run_time=1.0)
+        # a line of the surface and a straight ruler along it: without them the eye has nothing to compare the bend with
+        k = 1.06 * NEAR / np.sqrt(2)
+        line_, ruler = lens.section(45), lens.seg((-k, -k, -4 * k), (k, k, 4 * k), INK, 2.6, dashes=22, alpha=0.9)
+        self.play(line_.show(), ruler.show(), run_time=0.4)
         self.until_phrase("Խոշորացնենք")
         self.add(self.big_zoom)
         lens.z.go(1.0, 2.3)
@@ -293,6 +297,7 @@ class MaPlaneNarrated(Film):
         ask = put(label(W["which"], 34), PX + 0.45, -0.3)
         self.play(*self.rows(ask), run_time=0.7)
         self.finish_beat()
+        self.leave_items(line_, ruler)
 
     def b_candidate(self):
         self.beat("candidate")
