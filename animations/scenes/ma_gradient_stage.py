@@ -462,13 +462,12 @@ class Picture:
         words += [self.tag(tex(str(v), size, MUTED), self.low((0, v))[0], (-0.27, 0.0)) for v in ys]
         return Pair(item, *words)
 
-    def level_lines(self, heights, color=MUTED, width=2.2, gap=None, hush=()):
-        """Level lines f = const of the hill on the map; gap: the angle at which each line is open for its number."""
+    def level_lines(self, heights, color=MUTED, width=2.2, gaps=False):
+        """Level lines f = const of the hill on the map; gaps: each line is open where its number stands (number_at)."""
         def build(a, g):
             out = []
             for h in heights:
-                if h in hush:
-                    continue
+                gap = self.number_at(h) if gaps else None
                 r = np.sqrt((10 - h) / 8)
                 wide = 0.0 if gap is None else 0.24 / (self.U * r * self.half.mean()) * 57.3
                 t = np.radians(np.linspace((gap or 0) + wide, (gap or 0) + 360 - wide, 97))
@@ -476,6 +475,10 @@ class Picture:
                 out.append(stroke(xy, color, width, a, soft=True))
             return out
         return self._add(build, LOW)
+
+    @staticmethod
+    def number_at(h):
+        return 54.0 if h % 2 else 36.0                               # two rows of numbers: the outer lines are close to each other
 
     def level_at(self, h, deg):
         """The point of the level line f = h at the angle deg of the oval."""
@@ -555,7 +558,7 @@ class Picture:
             x, c, out = self.scene.renderer.time - t0, self.at(self.low((0, 0))[0]), []
             for i, (px, py, s) in enumerate(places):
                 q = c[:2] + [px + 0.22 * np.sin(0.23 * x + 1.7 * i) + 1.6 * (1 - g) * np.sign(px or 1), py + 0.1 * np.sin(0.31 * x + 2.3 * i)]
-                out += [disc(q, size * s * k, MUTED, 0.020 * a, soft=True) for k in (1.0, 0.86, 0.73, 0.61, 0.5, 0.4, 0.3)]
+                out += [disc(q, size * s * k, MUTED, 0.040 * a, soft=True) for k in (1.0, 0.88, 0.76, 0.63, 0.5, 0.36)]
             return out
         return self._add(build, band)
 
@@ -685,7 +688,7 @@ class Plot(InkPool):
 class Cosine:
     """The graph of the slope √20·cos θ, θ from 0° to 360°: ORANGE above 0, RED below; drawn up to the angle upto()."""
 
-    def __init__(self, scene, upto, x=1.95, y=0.05, width=4.6, unit=0.33):
+    def __init__(self, scene, upto, x=1.85, y=0.05, width=4.4, unit=0.33):
         self.x, self.y, self.width, self.unit, self.upto = x, y, width, unit, upto
         self.light = Track(scene, 1.0)
         self.curve = Plot(scene, self._draw, 60)
