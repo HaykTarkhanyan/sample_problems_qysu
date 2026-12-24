@@ -632,6 +632,7 @@ class MaUniformNarrated(UniformBase):
         s = self.SLOT
         name_b = self.new(at_left(label(W["def_b"], 24, INK), -6.04, -0.40))
         wrong = self.new(cross((6.55, self.ROW_B), 0.2, 7))
+        who = self.new(*[at_mid(label(W[w], 22, c), x, self.ROW_B - 0.76) for w, c, x in zip(("you", "we", "you", "you"), (MUTED, BLUE, MUTED, MUTED), s)])
         ex1 = self.new(at_left(tex(r"f(x)=x,\quad \delta=1,\ \ \varepsilon=\tfrac12", 32), PANEL - 0.6, 2.60))
         ex2 = self.new(at_left(tex(r"x'=0,\ x''=\tfrac34:\quad \tfrac34<1,\ \ \tfrac34>\tfrac12", 32), PANEL - 0.6, 1.95))
         self.beat("order_answer")
@@ -648,14 +649,14 @@ class MaUniformNarrated(UniformBase):
         self.until_phrase("ցանկացած երկու կետի")
         self.go(*self.pulse(B[1], B[3], s=1.06), t=0.8)
         self.until_phrase("Սա հավասարաչափ")
-        self.go(on(name_b), t=0.6)
+        self.go(on(name_b), {who.op: win(1.0, 0.5, 1.0)}, t=0.9)
         self.until_phrase("Եթե տանեինք ամենասկիզբ")
         self.go({B[2].cx: s[0], B[0].cx: s[1], B[2].cy: self.ROW_B, B[0].cy: self.ROW_B}, t=1.1)
-        self.go(on(wrong, ex1), {name_b.op: 0.0}, t=0.5)
+        self.go(on(wrong, ex1), {name_b.op: 0.0, who.op: 0.0}, t=0.5)
         self.until_phrase("պետք է հարմար լիներ")
         self.go(on(ex2), t=0.6)
         self.wait(1.2)
-        self.go({B[2].cx: s[1], B[0].cx: s[0]}, {wrong.op: win(0.0, 0.0, 0.4), name_b.op: win(1.0, 0.6, 1.0)}, t=1.0)
+        self.go({B[2].cx: s[1], B[0].cx: s[0]}, {wrong.op: win(0.0, 0.0, 0.4), name_b.op: win(1.0, 0.6, 1.0), who.op: win(1.0, 0.6, 1.0)}, t=1.0)
         self.finish_beat()
         self.clear_all()
 
@@ -1057,6 +1058,15 @@ class MaUniformNarrated(UniformBase):
                 s[f"leg{i}"].put(join(dashes(p0, corner, 0.12), strokes([corner], [p1])), stroke=(RED, 3.2, o))
                 s[f"dots{i}"].put(discs([p0[0], p1[0]], [p0[1], p1[1]], 0.085), fill=(RED, o))
         pairs = Drawn(draw, shapes=[f"{c}{i}" for i in range(3) for c in ("leg", "dots")], u=0.0)
+
+        def small(s, v):
+            """(0, 1) on the axis and the piece of the graph over it."""
+            z = np.linspace(0, 1, 40)
+            s["bar"].put(strokes([q.at(0, 0)[:2]], [q.at(1, 0)[:2]]), INK, 5.0, v.a, glow=0.7)
+            s["piece"].put(corners(np.stack([q.x(z), q.y(z**2)], 1)), INK, 5.0, v.a, glow=0.5)
+            s["holes"].put(discs([q.x(0), q.x(1)], [q.y0, q.y0], 0.085), fill=(BG, v.a), stroke=(INK, 3.0, v.a))
+        unit = Drawn(small, shapes=("holes",), glows=("piece", "bar"))
+        unit.add(unit.shapes["holes"])                               # on top of the bar
         names = []
         for i, (m, t) in enumerate(((1, "3"), (2, r"2{,}25"), (3, r"\approx 2{,}11"))):
             p0, p1 = q.at(m), q.at(m + 1 / m)
@@ -1066,11 +1076,11 @@ class MaUniformNarrated(UniformBase):
         self.until_phrase("Կանտորի թեորեմով")
         self.go(on(f9), t=0.6)
         self.until_phrase("Բաց միջակայքում՝ նույնպես")
-        self.go(on(marks[1]), t=0.5)
+        self.go(on(marks[1], unit), t=0.6)
         self.until_phrase("նույն հատվածի մասն է")
         self.go({f9.op: win(0.0, 0.0, 0.45), inside.op: win(1.0, 0.45, 1.0)}, t=0.8)
         self.until_phrase("Ամբողջ առանցքի վրա՝ ոչ")
-        self.go(on(marks[2]), t=0.5)
+        self.go(on(marks[2]), off(unit), t=0.6)
         self.until_phrase("Վերցնենք հաշը")
         self.go({T["h"].op: win(0.0, 0.0, 0.45), h.op: win(1.0, 0.45, 1.0)}, off(inside), on(pairs), t=0.7)
         for i in range(3):
@@ -1090,7 +1100,7 @@ class MaUniformNarrated(UniformBase):
     def takeaway_rows(self):
         def chip(t, c, x, y):
             return VGroup(frame(x - 0.42, x + 0.42, y - 0.33, y + 0.33, c, 2.2), at_mid(tex(t, 34, c), x, y))
-        x0 = -5.9
+        x0 = -5.15
         ys = (1.75, 0.45, -0.85, -2.25)
         r1 = [chip(r"\varepsilon", ORANGE, x0, ys[0]), chip("x'", INK, x0 + 1.05, ys[0]), chip(r"\delta", BLUE, x0 + 2.10, ys[0])]
         r2 = [chip(r"\varepsilon", ORANGE, x0, ys[1]), chip(r"\delta", BLUE, x0 + 1.05, ys[1]), chip("x'", INK, x0 + 2.10, ys[1]), chip("x''", INK, x0 + 3.15, ys[1])]
@@ -1130,7 +1140,7 @@ class MaUniformNarrated(UniformBase):
         self.summary = [head, one, two, implies, three, four]
 
     def b_closing(self):
-        about = np.array([-6.75, 3.0, 0])
+        about = np.array([-7.72, 1.5, 0])
         divider = VMobject(stroke_color=MUTED, stroke_width=2.0)
         divider.points = strokes([[-0.35, -2.9]], [[-0.35, 3.1]])
         divider = self.new(divider)
@@ -1141,7 +1151,7 @@ class MaUniformNarrated(UniformBase):
         lim = self.new(at_left(tex(r"-1\le f(x)\le 1", 38), x, -0.05))
         q = self.new(at_left(label(W["home_q"], 30), x, -1.15))
         self.beat("closing")
-        self.go(*[m.animate.scale(0.57, about_point=about) for m in self.summary], t=1.1)
+        self.go(*[m.animate.scale(0.55, about_point=about) for m in self.summary], t=1.1)
         self.go(on(divider, head, note), t=0.7)
         self.until_phrase("Իքսի քառակուսու սինուսը")
         self.go(on(f), t=0.7)
