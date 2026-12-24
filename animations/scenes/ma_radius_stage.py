@@ -504,7 +504,7 @@ class Field:
             s["axes"].put(np.vstack(pts) if pts else NOTHING, stroke=(MUTED, 2.4, 0.9 * v.a))
         return Drawn(draw, shapes=("axes",), watch=self.now)
 
-    side_x = 0.27                                                  # the letter x stands above the end of its axis, or below (negative)
+    side_x = -0.27                                                 # the letter x stands above the end of its axis, or below (negative)
 
     def name_x(self):
         return Shown(tex("x", 32, MUTED), place=lambda: (self.now()[1] + 0.12, float(self.Y(0)) + self.side_x))
@@ -1015,9 +1015,10 @@ class RadiusBase(NarratedScene, HouseScene):
             extra.update({k: win(v, a, b) for k, v in targets.items()})
         self.go(*what, extra, t=total, rate=rate)
 
-    def finish_beat(self, hold=0.0):
+    def finish_beat(self, hold=0.0, allow=0.0):
+        """`allow`: seconds without words that the last move of the beat takes on purpose."""
         over = self.renderer.time - self._beat_end
-        if over > 0.4:
+        if over > 0.4 + allow:
             logger.warning(f"LATE: {self._key} runs {over:.1f} s over its clip")
         super().finish_beat()
         if hold:
