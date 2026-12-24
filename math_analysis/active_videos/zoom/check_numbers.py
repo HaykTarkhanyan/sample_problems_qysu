@@ -93,7 +93,8 @@ def parabola():
     show("lens", "y = x^2")
     show("lens", "x_0 = 1")
     show("lens", "× 1")
-    show("lens", "1", STEPS[0] == 1)
+    for h, value in zip(STEPS, ("1", "0,1", "0,01")):
+        show("lens", value, exact(h) == value)
     for z, h in zip(ZOOMS[1:], STEPS[1:]):
         show("zoom", f"× {z}", h * z == 1)
         show("zoom", exact(h))
@@ -122,7 +123,7 @@ def parabola():
     for h, share in zip(STEPS[:3], ("1", "0,1", "0,01")):
         show("gap", share, exact((square(1 + h) - (1 + 2 * h)) / h) == share)
 
-    show("formula", "f(x_0 + h) - f(x_0) = A·h + α(h)·h")
+    show("formula", "f(x_0 + h) - f(x_0) = f'(x_0)·h + α(h)·h")
     show("formula", "α(h) → 0")
     show("formula", "A = f'(x_0)")
     show("formula", "df(x_0) = f'(x_0)·h")
@@ -170,6 +171,7 @@ def read_off():
     show("root", "√4,04 ≈ 2,009975", round(true, 6) == Decimal("2.009975"))
     error = Decimal("2.01") - true
     show("root", "0,000025", round(error, 6) == Decimal("0.000025") == Decimal("2.01") - Decimal("2.009975"))
+    show("gap", "0,000025/0,04 ≈ 0,0006", dec(F(str(error)) / F(4, 100), 4) == "0,0006" == dec(F(25, 10**6) / F(4, 100), 4))
     check("root", "the tangent is above the root for every h > 0: (2 + h/4)^2 = 4 + h + h^2/16", same(lambda h: (2 + h / 4) ** 2, lambda h: 4 + h + h * h / 16))
 
 
@@ -265,7 +267,7 @@ def voice(text):
         "read_ask": [1, 4, 2, F(1, 100)],                   # one more graph; x = 4; two directions; the cell
         "read_answer": [F(1, 4), 4, 1, 4, F(1, 4)],
         "root": [F(404, 100), 4, 4, 1, 2, 2 + F(1, 4) * F(4, 100), F(25, 10**6)],
-        "gap": [1, 1, 10, h1**2 / h1, 100, h2**2 / h2, 0],  # one step right; a whole step; shares of the step
+        "gap": [1, 10, h1**2 / h1, 100, h2**2 / h2, 0],     # one step right; shares of the step
         "line_ask": [3, 0, 100, 1],
         "line_answer": [1, 1 - h2, 0, 0, 1],
         "formula": [2, 0, 2, 0],
@@ -274,7 +276,7 @@ def voice(text):
         "task_ask": [F(102, 100), 1],
         "task_answer": [1 + 3 * F(2, 100), 1, 3, 3, 3 * F(2, 100), 3],
         "takeaway": [0, 0],
-        "closing": [1, 1, 0, 0, 0, 0],                      # one question; 1/x; at 0 take 0; near 0; at 0
+        "closing": [1, 0, 0, 0, 0],                         # 1/x; at 0 take 0; near 0; at 0
     }
     for beat, t in text.items():
         try:
