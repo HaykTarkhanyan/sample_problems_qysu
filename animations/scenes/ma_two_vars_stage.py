@@ -291,6 +291,7 @@ class Picture:
         self.scene, self.U, self.weight, self.items = scene, unit_, weight, []
         self.view = Cam(scene, **cam)
         self.master = ValueTracker(1.0)
+        self.tall = 1.0                                              # heights are true to scale; no_limit draws them taller, with an axis
         for name, v in dict(A=0.0, eps=0.2, delta=1.0, sweep=180.0, cone=0.0, only=0.0, broken=0.0, grown=1.0, shine=0.0).items():
             setattr(self, name, Track(scene, v))
         self.cone_at = 40.0                                          # the angle where the cones begin (the point P of the scene)
@@ -305,6 +306,9 @@ class Picture:
         self.mob = InkPool(pool)
         self.mob.add_updater(lambda m: m.draw(self.shapes()))
         scene.add(self.mob)
+        self.names = [self.tag(tex(s, 30 if unit_ > 1.5 else 26, MUTED), [*(1.27 * R * np.array(e)), 0.0], (0.0, 0.0), follow=self.floor.op,
+                               dim=lambda i=i: float(smooth((np.linalg.norm(self.view.rot()[:2, i]) - 0.44) / 0.14)))
+                      for i, (s, e) in enumerate((("x", (1.0, 0.0)), ("y", (0.0, 1.0))))]
 
     def set_surface(self, fn, slopes=()):
         """slopes: more rays near the x axis, for the narrow ridge of the second function."""
@@ -320,7 +324,7 @@ class Picture:
 
     # ---- places
     def w(self, p):
-        return np.asarray(p, float) * self.U
+        return np.asarray(p, float) * [self.U, self.U, self.U * self.tall]
 
     def on(self, X):
         """Screen points of an array of points."""
@@ -527,10 +531,13 @@ class Picture:
     def _plate(self, z, a):
         """One face of the eps layer."""
         xy = self._circle(1.10 * R, z)
-        return [polygon(xy, ORANGE, 0.10 * a), stroke(xy, ORANGE, 2.6, 0.9 * a, soft=True)]
+        return [polygon(xy, ORANGE, 0.055 * a), stroke(xy, ORANGE, 2.4, 0.85 * a, soft=True)]
 
     def _wall(self, z0, z1, a):
-        """The band between the two faces as one sees it: it makes the layer readable from the side."""
+        """The band between the two faces as one sees it from the side; from above it would only be a stripe across the picture."""
+        a = a * float(smooth((self.view.get("phi") - 62) / 20))
+        if a < 0.004:
+            return []
         lo, hi = self._circle(1.10 * R, z0)[:, :2], self._circle(1.10 * R, z1)[:, :2]
         i, j = np.argmin(lo[:, 0]), np.argmax(lo[:, 0])
         xy = np.array([lo[i], lo[j], hi[j], hi[i]])
@@ -578,15 +585,22 @@ class Picture:
         gp = _call(p)
         return self._add(lambda a, _: spark(self.at(gp()), color() if callable(color) else color, a, r, glow), band)
 
-    def curve(self, points, color=INK, width=4.5, glow=0.6, band=TOP, alpha=1.0, veil=False):
-        """A line through points() (n, 3); it is drawn from its first point (grow)."""
+    def curve(self, points, color=INK, width=4.5, glow=0.6, band=TOP, alpha=1.0, veil=False, head=0.0):
+        """A line through points() (n, 3); it is drawn from its first point (grow); head: length of an arrow head."""
         def build(a, g):
             X = points()
             if g < 1e-3 or len(X) < 2:
                 return []
             X = X[:max(2, int(round(g * (len(X) - 1))) + 1)]
             v = a * alpha * (self.veil(X) if veil else 1.0)
-            return glowing(self.on(X), color() if callable(color) else color, width, v, glow, soft=band == FLOOR)
+            xy, c = self.on(X), color() if callable(color) else color
+            out = glowing(xy, c, width, v, glow, soft=band == FLOOR)
+            if head > 0:
+                e = xy[-1, :2] - xy[-min(3, len(xy)), :2]
+                e = e / max(np.linalg.norm(e), 1e-9)
+                m, tip = np.array([-e[1], e[0]]), xy[-1, :2] + 0.6 * head * e
+                out.append(polygon([tip, tip - head * e + 0.42 * head * m, tip - head * e - 0.42 * head * m], c, a * alpha))
+            return out
         return self._add(build, band)
 
     def measure(self, p, q, color=INK, width=3.4, tip=0.16):
@@ -620,25 +634,26 @@ class Picture:
             return out
         return self._add(build).now()
 
-    def tag(self, mob, place, shift=(0.0, 0.32)):
-        """Flat words beside a point of space; shift is a screen offset or a callable. show(), hide(), to(0.4)."""
+    def tag(self, mob, place, shift=(0.0, 0.32), follow=None, dim=None):
+        """Flat words beside a point of space; shift is a screen offset or a callable. show(), hide(), to(0.4);
+        follow: a tracker whose opacity it shares; dim: a callable factor of the opacity."""
         get, off = _call(place), shift if callable(shift) else (lambda: shift)
-        op = ValueTracker(0.0)
+        op = ValueTracker(0.0) if follow is None else follow
         base = [(m, m.get_fill_opacity(), m.get_stroke_opacity()) for m in mob.get_family() if len(m.points)]
 
-        def follow(m):
-            a = op.get_value() * self.master.get_value()
+        def redo(m):
+            a = op.get_value() * self.master.get_value() * (1.0 if dim is None else dim())
             if a > 0.003:
                 m.move_to(self.at(get()) + np.array([*off(), 0.0]))
             for part, fill, line in base:
                 part.set_fill(opacity=fill * a)
                 part.set_stroke(opacity=line * a)
-        mob.add_updater(follow)
+        mob.add_updater(redo)
         mob.op = op
         mob.show = lambda **kw: op.animate(**kw).set_value(1.0)
         mob.hide = lambda **kw: op.animate(**kw).set_value(0.0)
         mob.to = lambda v, **kw: op.animate(**kw).set_value(v)
-        follow(mob)
+        redo(mob)
         self.scene.add(mob)
         return mob
 
@@ -723,10 +738,11 @@ class Way:
         return self
 
 
-def straight(deg, both=True):
-    """The line through the origin at the angle deg, walked from outside to the hole; deg may be a callable."""
+def straight(deg, both=True, dense=False):
+    """The line through the origin at the angle deg, walked from outside to the hole; deg may be a callable. dense: more
+    points near the hole, for a line whose height changes fast there."""
     get = deg if callable(deg) else (lambda: deg)
-    rad = lambda s: R + s * (R0 - R)
+    rad = (lambda s: R * (R0 / R) ** s) if dense else (lambda s: R + s * (R0 - R))
     one = lambda s: ray(get(), rad(s))
     return [one, lambda s: -ray(get(), rad(s))] if both else [one]
 

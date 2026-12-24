@@ -334,10 +334,10 @@ MOVES = [
     ("definition", "մակերևույթը պետք է", "միայն կենտրոնը", 2.5),                    # the disc shrinks for the first time
     ("definition", "ցանկացած էպսիլոնի", "սահմանն է", 5.0),                           # layer thinner, old disc fails, new disc
     ("choose_answer", "Ամեն ուղղի երկայնքով", None, 2.5),
-    ("no_limit", "երկու ճանապարհ տանում են", "զրոյի և", 2.5),                       # camera M to S
+    ("no_limit", "երկու ճանապարհ տանում են", "զրոյի և", 1.2),                       # the side view dissolves in
     ("no_limit", "Ցանկացած շրջանի մեջ", "Ինչ Ա թիվ էլ", 4.0),                       # the disc shrinks with its two points
     ("no_limit", "Ինչ Ա թիվ էլ", "չեն տեղավորվում", 3.5),                           # the layer slides up and back to the middle
-    ("turn", "պտտենք ուղիղը", "Սկսենք իքսերի", 2.5),                                # camera S to M, nothing turns
+    ("turn", "պտտենք ուղիղը", "Սկսենք իքսերի", 1.9),                                # back to the true heights, nothing turns
     ("crest", "Ուղիղը մոտեցնենք", "Ամեն ուղիղ", 5.0),                               # k from 0,8 to 0,15
     ("crest", "ցանկացած շրջանի մեջ", None, 3.0),                                     # the disc and k down to 0,05
     ("cones", "Ամեն կետից", "երկու կոն", 4.0),                                       # camera M to S, r up and down

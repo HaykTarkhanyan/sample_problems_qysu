@@ -22,12 +22,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from manim import (  # noqa: E402
     DOWN, LEFT, RIGHT, UP, Create, Ellipse, FadeIn, FadeOut, Line, Rectangle, RoundedRectangle, TransformFromCopy, ValueTracker,
-    VGroup, VMobject, there_and_back,
+    VGroup, VMobject, config, there_and_back,
 )
 
 from _discrete import pause_icon, tex_parts  # noqa: E402
 from ma_two_vars_stage import (  # noqa: E402
-    BG, BLUE, FLOOR, INK, MUTED, ORANGE, R0, RED, SLOPES, VIEWS, Film, LiveNumber, Picture, Track, bent, f1, f2, f3, f_p,
+    BG, BLUE, FLOOR, INK, MUTED, ORANGE, R, RED, SLOPES, VIEWS, Film, LiveNumber, Picture, Track, bent, f1, f2, f3, f_p,
     f_q, fit, label, parabola, ray, sheet, smooth, spiral, straight, tex,
 )
 
@@ -41,7 +41,7 @@ W = {
     "every": "Եթե սահմանը գոյություն ունի, ցանկացած ճանապարհ տանում է դրան",
     "limit": "Սահմանը սկզբնակետում՝",
     "yours": "Ձեր թիվը՝",
-    "two_ways": "Երկու ճանապարհ, տարբեր թվեր՝ սահմանը գոյություն չունի",
+    "two_ways": "Բավական է երկու ճանապարհ, որոնք տանում են տարբեր թվերի",
     "fixed": "ֆիքսված",
     "claim": ("«Բոլոր ուղիղները տանում են 0-ի,", "ուրեմն սահմանը 0 է»"), "agree": "Համաձա՞յն եք",
     "most": "ամենաշատը՝",
@@ -108,7 +108,7 @@ def framed(mob, pad=0.12, color=INK):
 class Frac(VGroup):
     """lead num/den: the pieces of the numerator and of the denominator can be shown and framed one by one."""
 
-    def __init__(self, num, den, lead=None, size=42, color=INK, tail=None):
+    def __init__(self, num, den, lead=None, size=42, color=INK, tail=None, gap=0.14):
         super().__init__()
         self.num, self.den = tex_parts(num, size, color), tex_parts(den, size, color)
         wide = max(self.num.width, self.den.width) + 0.16
@@ -118,7 +118,7 @@ class Frac(VGroup):
         self.lead = self.tail = None
         self.add(self.num, self.bar, self.den)
         if lead is not None:
-            self.lead = tex_parts(lead if isinstance(lead, (list, tuple)) else [lead], size, color).next_to(self.bar, LEFT, buff=0.14)
+            self.lead = tex_parts(lead if isinstance(lead, (list, tuple)) else [lead], size, color).next_to(self.bar, LEFT, buff=gap)
             self.add(self.lead)
         if tail is not None:
             self.tail = tex(tail, size, color).next_to(self.bar, RIGHT, buff=0.16)
@@ -161,7 +161,7 @@ class Ways:
 
     def frame(self, i):
         r = self.rows[i]
-        return box(r.width + 0.3, 0.44).move_to([r.get_left()[0] + r.width / 2, self.at(i), 0])
+        return box(r.width + 0.3, 0.46).move_to([r.get_left()[0] + r.width / 2, self.at(i), 0])
 
     def mobs(self):
         return [self.head, *self.rows]
@@ -175,6 +175,7 @@ class Card:
         self.frame = box(x1 - x0, top - low).move_to([(x0 + x1) / 2, (top + low) / 2, 0])
         self.question = put(question, PX, 0, PW - 0.1)
         self.rows = VGroup(*[label(f"{a}  {o}", size) for a, o in zip(LETTERS, options)])      # one text: one baseline
+        self.rows.scale(min(1.0, (PW - 0.7) / max(r.width for r in self.rows)))      # all three in one size
         room = top - 0.18 - (Film.STOP[1] + 0.36)                         # between the upper edge and the pause sign
         heights = [self.question.height, *[r.height for r in self.rows]]
         gap = (room - sum(heights)) / len(heights)
@@ -215,7 +216,7 @@ class MaTwoVarsNarrated(Film):
              "task_answer", "takeaway", "closing")
 
     def construct(self):
-        self.p = Picture(self, fn=sheet, x=0.0, y=0.1, zoom=0.83)
+        self.p = Picture(self, fn=sheet, x=0.0, y=0.08, zoom=0.78)
         self.gone, self.items = [], []                                   # flat things and parts of the picture to clear later
         self.run_beats()
 
@@ -240,6 +241,11 @@ class MaTwoVarsNarrated(Film):
         """Bring flat things in and remember them."""
         self.leave(*mobs)
         return [FadeIn(m, shift=UP * 0.08) for m in mobs]
+
+    def rest(self, until):
+        """Wait until this time of the scene, if it is at least a frame away."""
+        if until - self.renderer.time > 1 / config.frame_rate:
+            self.wait(until - self.renderer.time)
 
     def stop(self, text):
         """The pause sign, at its fixed place."""
@@ -289,7 +295,7 @@ class MaTwoVarsNarrated(Film):
         self.until_phrase("պարուրաձև")
         self.play(*self.walk(self.trails[2], 3.2), run_time=0.3)
         self.until_phrase("նույն թվին")
-        a = p.tag(tex("A", 46), (0, 0, 0), (0.42, 0.36))
+        a = p.tag(tex("A", 46), (0, 0, 0), (-0.24, 0.42))
         p.flash((0, 0, 0), size=1.4)
         self.play(a.show(), *[w.glow.animate(rate_func=there_and_back).set_value(1.7) for w in self.trails], run_time=1.4)
         self.until_phrase("ինչպե՞ս ստուգել")
@@ -311,7 +317,7 @@ class MaTwoVarsNarrated(Film):
         self.until_phrase("Ֆունկցիայի արժեքը")
         p.view.fly(2.5, **VIEWS["M"], **HOME, zoom=1.0)
         self.play(*self.clear(self.head), *self.subtitle(None), run_time=0.8)
-        spots = [np.array([*ray(a, r), 0.0]) for a, r in ((-35, 0.85), (20, 0.95), (75, 0.8), (130, 0.9), (185, 0.75), (240, 0.95), (290, 0.55), (60, 0.4))]
+        spots = [np.array([*ray(a, r), 0.0]) for a, r in ((14, 1.0), (-35, 0.85), (75, 0.8), (130, 0.9), (185, 0.75), (240, 0.95), (290, 0.55), (60, 0.4))]
         tops = [p.up(q[:2])[0] for q in spots]
         posts = [p.seg(a, b, INK, 2.6, alpha=0.75) for a, b in zip(spots, tops)]
         feet, heads = [p.dot(q, INK, 0.055, glow=0) for q in spots], [p.dot(q, INK, 0.07) for q in tops]
@@ -323,7 +329,7 @@ class MaTwoVarsNarrated(Film):
         self.until_phrase("կստացվի մակերևույթ")
         p.grown = Track(self, 0.02)
         p.grown.go(1.0, 1.7)
-        p0 = p.tag(tex("P_0", 34), (0, 0, 0), (-0.32, -0.26))
+        p0 = p.tag(tex("P_0", 34), (0, 0, 0), (-0.46, -0.17))
         setup = put(tex(r"f\colon E\to\mathbb{R},\quad P_0\in E'", 32, MUTED), PX, 3.3)
         self.play(p.net.show(), *self.rows(setup), p0.show(), run_time=0.8)
         self.play(*[i.hide() for i in (*posts, *feet, *heads, name)], run_time=0.8)
@@ -333,7 +339,8 @@ class MaTwoVarsNarrated(Film):
         axis = p.seg((0, 0, 0), (0, 0, 1.15), MUTED, 2.2)
         tags = [p.tag(tex(s, 32, c), (lambda k=k: p.side(p.A() + k * p.eps(), -1)), sh) for s, c, k, sh in
                 (("A", INK, 0, (-0.28, 0.0)), (r"A+\varepsilon", ORANGE, 1, (-0.52, 0.14)), (r"A-\varepsilon", ORANGE, -1, (-0.52, -0.14)))]
-        arrows = [p.measure(lambda: p.side(p.A(), 1), lambda s=s: p.side(p.A() + s * p.eps(), 1), ORANGE, 3.0) for s in (1, -1)]
+        arrows = [p.measure(lambda: p.side(p.A(), 1, 1.15 * R), lambda s=s: p.side(p.A() + s * p.eps(), 1, 1.15 * R), ORANGE, 3.0, tip=0.13) for s in (1, -1)]
+        tags += [p.tag(tex(r"\varepsilon", 32, ORANGE), lambda s=s: p.side(p.A() + s * p.eps() / 2, 1, 1.15 * R), (0.22, 0.02 * s)) for s in (1, -1)]
         q1 = put(tex(r"\forall\varepsilon>0", 40, ORANGE), PX, 2.3)
         g1 = label(W["all"], 22, MUTED).next_to(q1, DOWN, buff=0.12)
         self.play(axis.show(), p.layer.show(), *[t.show() for t in tags], *[a.show() for a in arrows], *self.rows(q1, g1), run_time=1.0)
@@ -349,7 +356,7 @@ class MaTwoVarsNarrated(Film):
         p.delta.go(0.5, 1.7, delay=1.0)                                  # the largest disc of this picture that fits
         self.until_phrase("միայն կենտրոնը")
         self.play(p.hole.op.animate(rate_func=there_and_back).set_value(0.2), run_time=0.8)
-        rule = put(tex_parts([r"P\in E,\ 0<|P-P_0|<\delta", r"\ \Rightarrow\ ", r"|f(P)-A|<\varepsilon"], 34), PX, 0.95)
+        rule = put(tex_parts([r"P\in E,\ 0<|P-P_0|<\delta", r"\ \Rightarrow\ ", r"|f(P)-A|<\varepsilon"], 34), 0.75, 0.95, 6.1)
         g3, g4 = label(W["if"], 22, MUTED).next_to(rule[0], DOWN, buff=0.14), label(W["then"], 22, MUTED).next_to(rule[2], DOWN, buff=0.14)
         self.play(*self.rows(rule, g3, g4), run_time=0.9)
         self.until_phrase("ցանկացած էպսիլոնի")
@@ -506,11 +513,11 @@ class MaTwoVarsNarrated(Film):
         p, t = self.p, self.t
         self.until_phrase("երկու հինգերորդ")
         self.w2.lift.go(1.0, 1.3)
-        self.play(*t.value(2, r"\tfrac25"), *self.clear(), run_time=0.8)
+        self.play(*t.value(2, tex(r"\tfrac25", 31)), *self.clear(), run_time=0.8)
         self.until_phrase("երկու իքս քառակուսի")
         a = Frac([r"x\cdot 2x"], ["x^2", "+", "4x^2"], size=40)
         b = Frac(["2", "x^2"], ["5", "x^2"], lead="=", size=40, tail=r"=\tfrac25")
-        calc = put(VGroup(a, b).arrange(RIGHT, buff=0.16), PX, -1.05)
+        calc = put(VGroup(a, b).arrange(RIGHT, buff=0.16), PX, -1.13)
         b.shift(UP * (a.bar.get_y() - b.bar.get_y()))
         self.play(FadeIn(a.num), FadeIn(a.bar), FadeIn(b.lead), FadeIn(b.num), FadeIn(b.bar), run_time=0.7)
         self.until_phrase("հինգ իքս քառակուսի")
@@ -521,7 +528,7 @@ class MaTwoVarsNarrated(Film):
         note = tex(r"x\neq 0", 32, MUTED).next_to(calc, RIGHT, buff=0.35)
         self.play(*[Create(c) for c in cuts], FadeIn(b.tail), FadeIn(note), run_time=0.8)
         self.until_phrase("հայտարարը՝ նույնպես")
-        small, y1, y2 = ValueTracker(1.0), -1.9, -2.24
+        small, y1, y2 = ValueTracker(1.0), -1.96, -2.3
         bars = [Bars(lambda n=n: (0.0, 0.72 * n * small.get_value() + 0.01), PX + 0.75, y) for n, y in ((2, y1), (5, y2))]
         names = [tex(s, 30).move_to([PX + 0.3, y, 0]) for s, y in (("2x^2", y1), ("5x^2", y2))]
         self.play(*[FadeIn(m) for m in (*bars, *names)], run_time=0.5)
@@ -547,8 +554,25 @@ class MaTwoVarsNarrated(Film):
         self.beat("no_limit")
         p, t = self.p, self.t
         self.until_phrase("երկու ճանապարհ տանում են")
-        p.view.fly(2.5, **VIEWS["S"], zoom=1.12)
-        self.play(*self.clear(), FadeOut(t.rows[3]), *self.wy.hide(), run_time=0.7)
+        # another picture of the same two ways: from the side and with taller heights, so it comes with an axis of heights
+        self.play(p.master.animate.set_value(0.0), *self.clear(), FadeOut(t.rows[3]), run_time=0.5)
+        for i in (self.wy.line, self.wy.shadow):
+            i.now(0.0)
+        p.view.jump(**VIEWS["S"], y=-0.75)
+        p.tall = 2.3
+        foot = lambda z: p.side(z, -1, 1.25 * R)
+        axis = [p.seg(lambda: foot(-0.05), lambda: foot(0.53), MUTED, 2.6)]
+        for z in (0.0, 0.2, 0.4):
+            axis.append(p.seg(lambda z=z: p.side(z, -1, 1.23 * R), lambda z=z: p.side(z, -1, 1.27 * R), MUTED, 2.6))
+        marks = [p.tag(tex(s, 32, MUTED), (lambda z=z: foot(z)), (-0.3, 0.0)) for s, z in (("0", 0.0), (r"\tfrac15", 0.2), (r"\tfrac25", 0.4))]
+        marks.append(p.tag(label(W["height"], 22, MUTED), lambda: foot(0.53), (0.42, 0.24)))
+        marks += [p.tag(tex(s, 32), np.array([*-ray(a, 0.86), z]), (0.0, 0.27)) for s, a, z in (("y=2x", SLOPE2, 0.4),)]
+        marks.append(p.tag(tex("y=0", 32), np.array([*-ray(0.0, 0.86), 0.0]), (0.0, -0.27)))
+        for i in axis:
+            i.now()
+        for m in marks:
+            m.op.set_value(1.0)
+        self.play(p.master.animate.set_value(1.0), run_time=0.6)
         self.until_phrase("զրոյի և")
         f0 = t.frame(0)
         self.play(Create(f0), run_time=0.5)
@@ -558,13 +582,13 @@ class MaTwoVarsNarrated(Film):
 
         self.until_phrase("էպսիլոնը մեկ տասներորդ")
         p.A, p.eps, p.delta = Track(self, 0.0), Track(self, 0.1), Track(self, 1.0)
-        a_tag = p.tag(tex("A", 34), lambda: p.side(p.A(), 1), (0.72, 0.0))
-        e1 = put(tex(r"\varepsilon=\tfrac1{10}", 40, ORANGE), PX, -0.24)
-        own = put(VGroup(label(W["yours"], 22, MUTED), tex(r"c\neq 0,\ \ \varepsilon=\tfrac{|c|}{4}", 32, MUTED)).arrange(RIGHT, buff=0.18), PX, -1.58)
+        a_tag = p.tag(VGroup(Line([0, 0, 0], [0.2, 0, 0], color=INK, stroke_width=3), tex("A", 34)).arrange(RIGHT, buff=0.1), lambda: p.side(p.A(), 1), (0.38, 0.0))
+        e1 = put(tex(r"\varepsilon=\tfrac1{10}", 40, ORANGE), PX, -0.34)
+        own = put(VGroup(label(W["yours"], 22, MUTED), tex(r"c\neq 0,\ \ \varepsilon=\tfrac{|c|}{4}", 32, MUTED)).arrange(RIGHT, buff=0.18), PX, -1.6)
         self.play(p.layer.show(), a_tag.show(), *self.rows(e1, own), run_time=0.8)
         self.until_phrase("լայնությունը մեկ հինգերորդ է")
         wide = p.measure(lambda: p.side(p.A() - p.eps(), 1), lambda: p.side(p.A() + p.eps(), 1), ORANGE)
-        w_tag = p.tag(tex(r"\tfrac15", 36, ORANGE), lambda: p.side(p.A(), 1), (0.34, 0.0))
+        w_tag = p.tag(tex(r"\tfrac15", 34, ORANGE), lambda: p.side(p.A() + 0.48 * p.eps(), 1), (-0.26, 0.0))
         e2 = tex(r"2\varepsilon=\tfrac15", 40, ORANGE).next_to(e1, RIGHT, buff=0.7)
         self.play(wide.show(), w_tag.show(), *self.rows(e2), run_time=0.7)
 
@@ -579,10 +603,9 @@ class MaTwoVarsNarrated(Film):
         p.delta.go(0.2, 3.4)
         self.until_phrase("երկու հինգերորդ բարձրության")
         gap = p.measure(lambda: p.side(0.0, -1), lambda: p.side(0.4, -1))
-        g_tag = p.tag(tex(r"\tfrac25", 38), lambda: p.side(0.2, -1), (-0.32, 0.0))
-        e3 = put(tex_parts([r"\tfrac25-0=\tfrac25", ">", r"\tfrac15"], 40), PX, -0.93)
+        e3 = put(tex_parts([r"\tfrac25-0=\tfrac25", ">", r"\tfrac15"], 40), PX, -1.0)
         e3[2].set_color(ORANGE)
-        self.play(gap.show(), g_tag.show(), *self.rows(e3), run_time=0.7)
+        self.play(gap.show(), *self.rows(e3), run_time=0.7)
         self.until_phrase("Ինչ Ա թիվ էլ")
         p.A.go(0.4, 1.7)
         p.A.go(0.2, 1.2, delay=2.0)
@@ -595,7 +618,7 @@ class MaTwoVarsNarrated(Film):
         self.play(*self.subtitle(W["two_ways"]), *pulse(f0, f2_, s=1.1), run_time=0.8)
         self.finish_beat()
         self.leave(f0, f2_, *t.mobs()[:4])
-        self.leave_items(p.layer, p.round, a_tag, w_tag, wide, gap, g_tag, post, *dots, self.wx, self.w2)
+        self.leave_items(p.layer, p.round, a_tag, w_tag, wide, gap, post, *dots, *axis, *marks, self.wx, self.w2)
 
     # ================================================================ all lines at once
 
@@ -603,11 +626,12 @@ class MaTwoVarsNarrated(Film):
         self.beat("turn")
         p = self.p
         self.until_phrase("պտտենք ուղիղը")
-        p.view.fly(2.5, **VIEWS["M"], zoom=1.0)
-        p.sweep = Track(self, 0.0)
+        self.play(p.master.animate.set_value(0.0), *self.clear(), *self.subtitle(None), run_time=0.5)
+        p.view.jump(**VIEWS["M"], **HOME)                                # back to the picture in which heights are true
+        p.tall, p.sweep = 1.0, Track(self, 0.0)
         p.net.now()
-        arc = p.curve(lambda: np.column_stack([ray(np.linspace(6, 62, 30), 1.42), np.zeros(30)]), MUTED, 3.0, glow=0, band=FLOOR)
-        self.play(*self.clear(), *self.subtitle(None), run_time=0.8)
+        arc = p.curve(lambda: np.column_stack([ray(np.linspace(14, 62, 30), 1.36), np.zeros(30)]), MUTED, 3.2, glow=0, band=FLOOR, head=0.2)
+        self.play(p.master.animate.set_value(1.0), run_time=0.6)
         self.play(arc.grow(), run_time=0.8)
         self.until_phrase("Սկսենք իքսերի առանցքից")
         angle = lambda: p.sweep()
@@ -617,7 +641,7 @@ class MaTwoVarsNarrated(Film):
         posts = [p.seg(lambda k=k: end(k) * [1, 1, 0], lambda k=k: end(k), INK, 2.4, alpha=0.6) for k in (1, -1)]
         tips = [p.dot(lambda k=k: end(k), INK, 0.075) for k in (1, -1)]
         word = put(label(W["height"], 28), PX, 0.85)
-        num = LiveNumber(lambda: end(1)[2], [PX + 2.75, 0.85, 0], size=60, left=True)
+        num = LiveNumber(lambda: round(float(end(1)[2]), 2), [PX + 2.75, 0.85, 0], size=60, left=True)
         self.add(num)
         self.play(*bar.show(), *[i.show() for i in (*posts, *tips)], FadeIn(word), num.show(), run_time=0.8)
 
@@ -671,7 +695,7 @@ class MaTwoVarsNarrated(Film):
         axes = [p.way(straight(a), f2) for a in (0.0, 90.0)]
         self.play(*[a for w in axes for a in self.walk(w, 1.5)], FadeIn(t.head), *t.row("y=0", "0"), *t.row("x=0", "0"), run_time=0.7)
         self.until_phrase("կրճատելուց հետո")
-        fr = put(Frac(["k", "x"], ["x^2", "+", "k^2"], lead="y=kx:\\ \\ ", size=42), PX, -0.95)
+        fr = put(Frac(["k", "x"], ["x^2", "+", "k^2"], lead="y=kx:", size=42, gap=0.35), PX, -0.95)
         fixed = VGroup(tex(r"k\neq 0", 32, MUTED), label(W["fixed"], 22, MUTED)).arrange(RIGHT, buff=0.15)
         put(fixed, PX, -1.72)
         self.play(*[w.walker.hide() for w in axes], *self.rows(fr, fixed), run_time=0.8)
@@ -755,7 +779,7 @@ class MaTwoVarsNarrated(Film):
         self.until_phrase("Մեկ երկրորդ")
         self.par.lift.go(1.0, 1.3)
         self.par.red.go(1.0, 1.3)
-        self.play(*t.value(3, r"\tfrac12", RED), *self.clear(), run_time=0.8)
+        self.play(*t.value(3, tex(r"\tfrac12", 31, RED), RED), *self.clear(), run_time=0.8)
         t.rows[3][0].set_color(RED)
         self.until_phrase("ամբողջ ճանապարհին")
         run = p.way([parabola(1), parabola(-1)], f2)
@@ -797,7 +821,7 @@ class MaTwoVarsNarrated(Film):
         self.until_phrase("Ցանկացած թեք ուղիղ")
         lk = Track(self, np.log(0.8))                                    # ln k: the crossing moves evenly on its way to the hole
         k = lambda: float(np.exp(lk()))
-        line = p.way(straight(lambda: float(np.degrees(np.arctan(k())))), f2, start=1.0, n=90)
+        line = p.way(straight(lambda: float(np.degrees(np.arctan(k()))), dense=True), f2, start=1.0, n=140)
         line.lift = Track(self, 1.0)
         self.play(*line.show(), run_time=0.8)
         self.until_phrase("ևս մեկ կետում")
@@ -814,7 +838,7 @@ class MaTwoVarsNarrated(Film):
         self.until_phrase("բարձրությունը չի փոխվում")
         self.play(*self.rows(keep), run_time=0.7)
         self.until_phrase("Ամեն ուղիղ առանձին")
-        self.wait(max(0.05, lk.arrives - self.renderer.time))
+        self.rest(lk.arrives)
         p.flash((0, 0, 0), size=0.7)
         self.play(*pulse(self.t.rows[2], s=1.12), run_time=0.9)
         self.until_phrase("ցանկացած շրջանի մեջ")
@@ -823,7 +847,7 @@ class MaTwoVarsNarrated(Film):
         lk.go(np.log(0.05), 2.6, delay=0.3)                              # ahead of the disc, always inside
         self.play(p.round.show(), name.hide(), run_time=0.4)
         self.finish_beat()
-        self.wait(max(0.05, p.delta.arrives - self.renderer.time))
+        self.rest(p.delta.arrives)
         self.leave(*self.t.mobs())
         self.leave_items(line, post, low, high, half, p.round, self.par, p.net)
 
@@ -848,13 +872,13 @@ class MaTwoVarsNarrated(Film):
         guess = tex(r"A=0\ ?", 38).move_to([PX + 4.75, t.at(0) - 0.23, 0])
         self.play(FadeIn(t.head), *t.row("y=0", "0"), *t.row("x=0", "0"), *[a for w in axes for a in w.show()], FadeIn(guess), run_time=0.8)
         self.until_phrase("Իգրեկը դուրս բերենք")
-        fr = self.fr = put(Frac(["x^2"], ["x^2", "+", "y^2"], lead=["h=", "y", r"\cdot"], size=42), PX, -0.55)
+        fr = self.fr = put(Frac(["x^2"], ["x^2", "+", "y^2"], lead=["h=", "y", r"\cdot"], size=42, gap=0.3), PX, -0.45)
         self.play(TransformFromCopy(fn.num[1], fr.lead[1]), FadeIn(fr.lead[0]), FadeIn(fr.lead[2]), run_time=0.8)
         self.play(FadeIn(fr.num), FadeIn(fr.bar), FadeIn(fr.den), run_time=0.5)
         self.until_phrase("Ամենաշատը որքա՞ն")
         around = self.around = box(fr.den.width + 0.36, fr.num.height + fr.den.height + 0.5).move_to([fr.bar.get_x(), (fr.num.get_top()[1] + fr.den.get_bottom()[1]) / 2, 0])
         self.allow_overlap(around)
-        most = self.most = VGroup(label(W["most"], 26), tex("?", 44)).arrange(RIGHT, buff=0.18).next_to(around, RIGHT, buff=0.3)
+        most = self.most = VGroup(label(W["most"], 25), tex("?", 40)).arrange(RIGHT, buff=0.18).next_to(around, DOWN, buff=0.14)
         self.play(Create(around), FadeIn(most), run_time=0.8)
         self.until_phrase("Դադար տվեք")
         s = self.stop(THINK)
@@ -868,13 +892,13 @@ class MaTwoVarsNarrated(Film):
     def b_bound_answer(self):
         self.beat("bound_answer")
         p = self.p
-        one = tex("1", 46).move_to(self.most[1])
-        at_x = put(tex(r"y=0,\ x\neq 0:\quad \frac{x^2}{x^2+y^2}=1", 34, MUTED), PX, -1.65)
+        one = tex("1", 42).move_to(self.most[1])
+        at_x = put(tex(r"y=0,\ x\neq 0:\quad \frac{x^2}{x^2+y^2}=1", 31, MUTED), PX, -2.27)
         self.until_phrase("Մեկ")
         self.play(FadeOut(self.most[1]), FadeIn(one, scale=1.4), *self.clear(), run_time=0.6)
         self.play(FadeIn(at_x, shift=UP * 0.08), run_time=0.6)
         self.until_phrase("դրա մի մասն է")
-        size, y = ValueTracker(1.0), 1.0
+        size, y = ValueTracker(1.0), 1.17
         part = Bars(lambda: (0.0, 2.5 * size.get_value() + 0.01), PX + 0.1, y, 0.34, INK, 0.6)
         rest = Bars(lambda: (2.5 * size.get_value() + 0.01, 4.3 * size.get_value() + 0.02), PX + 0.1, y, 0.34, MUTED, 0.2)
         n1 = tex("x^2", 32).add_updater(lambda m: m.move_to([PX + 0.1 + max(0.25, 1.25 * size.get_value()), y + 0.42, 0]))
@@ -885,11 +909,11 @@ class MaTwoVarsNarrated(Film):
         self.play(*[FadeIn(m) for m in (part, rest, n1, n2, whole)], run_time=0.6)
         self.play(size.animate.set_value(0.18), run_time=2.0)
         self.until_phrase("մեկից մեծ չի լինում")
-        ineq = put(tex(r"0\le\frac{x^2}{x^2+y^2}\le 1", 40), PX, 0.85)
+        ineq = put(tex(r"0\le\frac{x^2}{x^2+y^2}\le 1", 40), PX, 1.02)
         self.play(*[FadeOut(m) for m in (part, rest, n1, n2, whole)], run_time=0.4)
         self.play(FadeIn(ineq, shift=UP * 0.08), run_time=0.6)
         self.until_phrase("իգրեկի մոդուլից")
-        chain = self.chain = put(tex_parts([r"|h|\le|y|", r"\le r"], 48), PX, -1.75)
+        chain = self.chain = put(tex_parts([r"|h|\le|y|", r"\le r"], 48), PX, -2.05)
         self.play(FadeOut(at_x), FadeIn(chain[0]), run_time=0.7)
         legs = [p.seg((0, 0, 0), FOOT, INK, 3.4, glow=0.3), p.seg(FOOT, P, INK, 4.6, glow=0.8), p.seg((0, 0, 0), P, INK, 4.6, glow=0.8)]
         tags = [p.tag(tex(s, 34), q, sh) for s, q, sh in (("|x|", FOOT / 2, (0.0, -0.3)), ("|y|", (FOOT + P) / 2, (0.34, -0.1)), ("r", P / 2, (-0.2, 0.22)))]
@@ -917,15 +941,14 @@ class MaTwoVarsNarrated(Film):
         p.view.fly(2.5, delay=0.5, **VIEWS["S"], zoom=0.95)
         up, down = (p.seg(P, P + [0, 0, s * 0.9], INK, 4.6, glow=0.8) for s in (1, -1))
         r_tags = [p.tag(tex("r", 34), P + [0, 0, s * 0.45], (0.24, 0.0)) for s in (1, -1)]
-        self.play(*self.clear(), *[i.hide() for i in self.triangle], up.grow(), down.grow(), *[t.show() for t in r_tags], run_time=1.1)
+        self.play(*self.clear(), self.chain.animate.move_to([PX + self.chain.width / 2, 1.35, 0]), *[i.hide() for i in self.triangle], up.grow(), down.grow(), *[t.show() for t in r_tags], run_time=1.1)
         self.play(p.net.show(), run_time=0.8)
         self.until_phrase("երկու կոն")
         p.cones.now()
         p.cone.go(180.0, 2.6)                                            # from P half round: both ends of both generators
-        self.play(self.chain.animate.move_to([PX + self.chain.width / 2, 1.35, 0]), run_time=0.8)
         self.until_phrase("դրանց միջև է")
         between = put(tex(r"-r\le h\le r", 42), PX, 0.65)
-        self.wait(max(0.05, p.cone.arrives - self.renderer.time - 0.5))
+        self.rest(p.cone.arrives - 0.5)
         p.shine.go(1.0, 0.6)
         p.shine.go(0.0, 0.9, delay=0.65)
         self.play(*self.rows(between), *[i.hide() for i in (up, down, self.hyp, self.spot, *r_tags, self.r_tag)], run_time=0.8)
@@ -964,7 +987,7 @@ class MaTwoVarsNarrated(Film):
         self.beat("task_ask")
         old = self.p
         views = dict(VIEWS["M"])
-        self.two = [Picture(self, fn=f, unit_=0.95, pool=700, weight=0.8, x=x, y=0.72, **views) for f, x in ((f_p, -3.45), (f_q, 3.45))]
+        self.two = [Picture(self, fn=f, unit_=0.9, pool=700, weight=0.8, x=x, y=0.76, **views) for f, x in ((f_p, -3.45), (f_q, 3.45))]
         for q in self.two:
             q.master.set_value(0.0)
             q.floor.now(), q.hole.now()
@@ -1029,10 +1052,11 @@ class MaTwoVarsNarrated(Film):
         m2 = names[1][1]
         self.play(m2[0].animate.set_stroke(INK, 4.5), FadeOut(names[1][0]), run_time=0.6)
         self.until_phrase("իքսն է՝ բազմապատկած")
-        out = Frac(["x^2"], ["x^2", "+", "y^2"], lead=["=", "x", r"\cdot"], size=40)
+        out = Frac(["x^2"], ["x^2", "+", "y^2"], lead=["=", "x", r"\cdot"], size=40, gap=0.27)
         first = fr[1]
         goal = VGroup(first.copy(), out).arrange(RIGHT, buff=0.16).move_to([3.45, 2.55, 0])
-        fit(goal, 6.3)
+        fit(goal, 5.5)
+        goal.move_to([3.3, 2.55, 0])
         out.shift(UP * (goal[0].bar.get_y() - out.bar.get_y()))
         self.play(first.animate.become(goal[0]), FadeIn(out, shift=LEFT * 0.1), run_time=0.9)
         self.until_phrase("մեկից մեծ չէ")
@@ -1108,7 +1132,8 @@ class MaTwoVarsNarrated(Film):
         for i, (t, y) in enumerate(zip(texts, ys)):
             pics[i].move_to([-6.1, y, 0])
             put(t, -5.42, y, 4.8)
-        rest = [frame, pics[0], pics[2], *texts]
+        pics[1].remove(pics[1][-1])
+        rest = [frame, *pics, *texts]
         x = 0.35
         home = put(label(W["home"], 30), x, 2.75, 6.4)
         self.play(*[FadeOut(m) for m in self.big], run_time=0.5)
