@@ -245,14 +245,14 @@ def parts(*items, size=36):
     return m
 
 
-def series(*fractions, size=40, tail=r"+\cdots", signs=True):
-    """The sum of the fractions (strings with a sign: "1", "-1/2", "+1/3"), each term in the colour of its sign."""
+def series(*fractions, size=40, tail=r"+\cdots"):
+    """The sum of the fractions (strings with their signs: "1", "-1/2", "+1/3"), each term in the colour of its sign."""
     items = []
-    for i, s in enumerate(fractions):
+    for s in fractions:
         neg = s[0] == "-"
         body = s.lstrip("+-")
         body = rf"\tfrac{{{body.split('/')[0]}}}{{{body.split('/')[1]}}}" if "/" in body else body
-        items.append((("-" if neg else "" if i == 0 else "+") + body, ORANGE if neg else BLUE))
+        items.append((("-" if neg else "+" if s[0] == "+" else "") + body, ORANGE if neg else BLUE))
     if tail:
         items.append((tail, INK))
     return parts(*items, size=size)
@@ -403,19 +403,20 @@ class Walk(VGroup):
     f0, f1 (rows outside turn dim), fly (1: a step is a tile that comes from its supply)."""
 
     def __init__(self, terms, cx=-5.5, c=0.0, unit=7.0, y=2.35, goal=None, goal_tex=None, ticks=(), left=-6.0, right=2.15, floor=-3.6, dy=0.45,
-                 names=0, name_x=-6.55, tall=0.20, eps=0.1, eps_from=33, axis=(0.0, None), fmt=None, first_gap=0.45, name_size=30, goal_size=42,
+                 names=0, name_x=-6.35, tall=0.20, name_from=0.27, eps=0.1, eps_from=33, axis=(0.0, None), fmt=None, first_gap=0.45, name_size=30, goal_size=42,
                  goal_low=None, r=0.095, **start):
         super().__init__()
         self.terms = np.array([float(t) for t in terms])
         self.s_ = np.concatenate([[0.0], np.cumsum(self.terms)])
         self.cx, self.y, self.goal, self.box = cx, y, goal, (left, right, floor)
-        self.tall, self.eps, self.eps_from, self.axis, self.gap, self.r = tall, eps, eps_from, axis, first_gap, r
+        self.name_from = name_from
+        self.eps, self.eps_from, self.axis, self.gap, self.r = eps, eps_from, axis, first_gap, r
         self.goal_low, self.name_x = goal_low, name_x
         self.supply = None
         self.op = ValueTracker(0.0)
         self.op.owner = self
         knobs = dict(n=0.0, unit=unit, c=c, first=1.0, last=1e6, dy=dy, rows=1.0, names=1.0, point=1.0, plumb=1.0, goal=0.0, far=0.0, env=0.0, envl=0.0,
-                     rings=0.0, eps=0.0, focus=0.0, f0=1.0, f1=1.0, fly=0.0, big=0.0, line=1.0)
+                     rings=0.0, eps=0.0, focus=0.0, f0=1.0, f1=1.0, fly=0.0, big=0.0, line=1.0, tall=tall)
         self.k = SimpleNamespace(**{name: ValueTracker(float(start.get(name, v))) for name, v in knobs.items()})
         self.s = {}
         for name, kind in (("strip", Shape), ("edge", Shape), ("links", Shape), ("outB", Shape), ("outO", Shape), ("halfB", Shape), ("halfO", Shape),
@@ -490,7 +491,7 @@ class Walk(VGroup):
         m, fly, w = self.shares()
         here = float(self.X(self.now()))
         dy = self.pitch()
-        h = min(self.tall, 0.62 * dy)
+        h = min(v.tall, 0.62 * dy)
 
         # the line with its ticks
         x0 = float(np.clip(self.X(self.axis[0]), left, right))
@@ -500,7 +501,7 @@ class Walk(VGroup):
         for q, mob in self.ticks:
             x = float(self.X(q))
             inside = clip01((x - left) / 0.3 + 1) * clip01((right - 0.15 - x) / 0.2)
-            mob.move_to([x, y + 0.36, 0])
+            mob.move_to([float(np.clip(x, left, right)), y + 0.38, 0])
             mob.set_opacity(a * inside * v.line)
 
         # rows
@@ -543,13 +544,13 @@ class Walk(VGroup):
             s["tile"].clear()
 
         # the names of the terms at the left end of the rows
-        room = clip01((dy - 0.27) / 0.06)
+        room = clip01((dy - self.name_from) / 0.05)
         for q, mob in enumerate(self.names):
             r = q + 1
             seen = r <= m or (r == m + 1 and fly > 0.5)
             fade = float(np.clip(1 - (v.first - r), 0, 1) * np.clip(v.last + 1 - r, 0, 1))
             mob.set_opacity(a * v.names * room * fade * seen * (1 - 0.76 * v.focus * (r < v.f0 - 0.5 or r > v.f1 + 0.5)))
-            if seen:
+            if seen and fade > 0.01:                                             # rows out of view keep their names where they were
                 mob.move_to([self.name_x, float(self.row(r)), 0])
 
         # the wanted number or the limit
@@ -671,7 +672,7 @@ class Supplies(VGroup):
                 else:
                     mob.set_opacity(0.0)
             if strength > 0.3:
-                dots += [[self.x + 0.10, self.ys[side] - self.rows * self.pitch + 0.10 - 0.13 * q] for q in range(3)]
+                dots += [[self.x + 0.10, self.ys[side] - self.rows * self.pitch + 0.14 - 0.10 * q] for q in range(3)]
         dots = np.array(dots)
         self.s["more"].put(discs(dots[:, 0], dots[:, 1], 0.026) if len(dots) else NOTHING, fill=(MUTED, a))
 

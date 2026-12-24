@@ -37,6 +37,7 @@ W = {
     "what_sum": "Ի՞նչ կլինի գումարի հետ",
     "opt_sum": ("ա) կմնա նույնը", "բ) կփոքրանա", "գ) այլևս գոյություն չի ունենա"),
     "rearrangement": "շարքի տեղափոխություն՝ ամեն անդամը ճիշտ մեկ անգամ",
+    "a_new": "$A'_n$՝ նոր շարքի մասնակի գումարները",
     "groups": "$n$ ամբողջական խումբ՝", "extra": "դրանից հետո՝ ամենաշատը ևս երկու անդամ",
     "new": "նոր հերթականություն", "step_no": "քայլի համարը", "end": "վերջ",
     # steering
@@ -44,19 +45,19 @@ W = {
     "step": "քայլը", "distance": "հեռավորությունը", "last_cross": ("$c_n$՝ վերջին քայլը,", "որով կետն անցավ $\\tfrac32$-ից"),
     "pass_100": "Կանցնի՞ գումարը $100$-ից",
     "opt_100": ("ա) այո", "բ) ոչ, անդամները չափազանց փոքր են", "գ) միայն եթե հրաժարվենք բացասականներից"),
-    "hint": "Հուշում՝",
+    "hint": "Հուշում՝", "p_k": "$p_k$՝ $k$-րդ դրական անդամը", "until_100": "մինչև $100$՝",
     "r_terms": "$r$ անդամ, յուրաքանչյուրը մեծ է $\\tfrac1{4r}$-ից", "endless": "անսպառ պաշար", "endless_1": "անսպառ", "steps": "քայլ",
     # Riemann
     "conditional": "պայմանական զուգամետ", "riemann": "Թեորեմ 4.3 (Ռիման)", "if_cond": "Եթե շարքը պայմանական զուգամետ է,",
     "for_any": "ցանկացած թվի համար", "exists": "գոյություն ունի տեղափոխություն", "whose": "որի գումարը՝",
-    "zeros": "Զրո անդամները հերթով ավելացնում ենք, գումարը չի փոխվում",
+    "zeros": ("Զրոյի հավասար անդամները, եթե կան,", "ավելացնում ենք հերթով. գումարը չի փոխվում"),
     # the slip
     "slip": "Գտեք սխալը", "claim": "«Դրականները միասին 1-ից մեծ են, ուրեմն շարքի գումարը կդարձնեմ 1»",
     "all_plus": "բոլոր դրականները՝", "taken": "արդեն վերցրել ենք՝", "point": "կետը՝", "rest": "մնացել է՝", "missing": "պակասում է՝",
     "no_rearr": "տեղափոխություն չէ",
     # Dirichlet
     "same_q": "նույնը՝ $Q$-ի համար", "absolute": "բացարձակ զուգամետ", "dirichlet": "Թեորեմ 4.2 (Դիրիխլե)",
-    "if_abs": "Եթե շարքը բացարձակ զուգամետ է, ցանկացած տեղափոխություն էլ է այդպիսին, և",
+    "if_abs": ("Բացարձակ զուգամետ շարքի ցանկացած տեղափոխություն", "նույնպես բացարձակ զուգամետ է, և $A'=A$"),
     # the task
     "last": "Վերջին խնդիրը", "col_p": "դրականները՝ $P$", "col_q": "բացասականների մոդուլները՝ $Q$",
     "which": "Որո՞նց գումարը կարող է լինել $\\tfrac32$",
@@ -143,6 +144,12 @@ class MaRearrangeNarrated(RearrangeBase):
     def math(self, s, x, y, size=38, color=INK, width=None):
         return self.new(left_at(tex(s, size, color) if isinstance(s, str) else s, x, y, width))
 
+    def pair(self, key, s, x, y, size=24, fsize=40, color=INK, fcolor=None, gap=0.22, width=None):
+        """Words and right after them a formula, as one plain group."""
+        a = left_at(words(W[key], size, color), x, y)
+        b = left_at(tex(s, fsize, fcolor or color), a.get_right()[0] + gap, y)
+        return left_at(VGroup(a, b), x, y, width)
+
     # ================================================================ ten numbers
 
     def b_hook(self):
@@ -155,7 +162,7 @@ class MaRearrangeNarrated(RearrangeBase):
         places.follow()
         self.add(places, c)                                                   # something is there from the first frame
         for i in range(16):
-            c.put(i, x=xs[i] if i < n else xs[-1] + pitch, y=y)
+            c.put(i, x=xs[min(i, n - 1)], y=y)
         self.beat("hook")
         self.until_phrase("տասը թիվ")
         self.go(c.to(0, a=1.0), t=0.45)
@@ -197,7 +204,7 @@ class MaRearrangeNarrated(RearrangeBase):
 
     def b_walker(self):
         self.clear_all()
-        self.w = w = Walk(USUAL, cx=-5.45, c=0.0, unit=6.9, goal=LN2, goal_tex="A", ticks=((0, "0"), (0.5, "0{,}5"), (1, "1")), right=2.0, names=12)
+        self.w = w = Walk(USUAL, cx=-5.45, c=0.0, unit=6.9, goal=LN2, goal_tex="A", ticks=((0, "0"), (0.5, "0{,}5"), (1, "1")), right=2.0, names=20)
         read = Live(w.now, PANEL + 0.15, 3.25, name="A", count=w.count)
         self.layers(w, read)
         self.beat("walker")
@@ -257,22 +264,24 @@ class MaRearrangeNarrated(RearrangeBase):
         self.add(a, b)
         self.beat("reorder_ask")
         self.go({k: v for i in range(12) for k, v in a.to(i, a=1.0, when=(i / 24, i / 24 + 0.4)).items()}, {self.more_a.op: win(1.0, 0.7, 1.0)}, t=1.3)
-        head = self.text("usual", -6.45, 2.17, 22, MUTED)
         self.until_phrase("այլ հերթականությամբ")
-        self.go(on(head), t=0.4)
+        self.go(off(), t=0.0)
+        pattern = [self.new(frame(px[j] - 0.47, px[j] + 0.47, 1.05, 1.85, BLUE if j % 3 == 0 else ORANGE, 2.0, 0.13).set_stroke(opacity=0.55)) for j in range(9)]
+        self.until_phrase("յուրաքանչյուր դրականից")
+        self.go({m.op: win(1.0, 0.08 * j, 0.08 * j + 0.3) for j, m in enumerate(pattern)}, t=1.6)
 
         def fly(js, t):
             what = {}
             for n, j in enumerate(js):
                 q = self.order[j]
-                b.put(j, a=1.0)
+                what[pattern[j].op] = win(0.0, min(0.8, n / (len(js) + 1.2) + 0.45), min(1.0, n / (len(js) + 1.2) + 0.7))
                 s0, s1 = n / (len(js) + 1.2), min(1.0, n / (len(js) + 1.2) + 0.62)
                 what.update(b.to(j, x=px[j], y=self.yb, when=(s0, s1)))
+                what.update(b.to(j, a=1.0, when=(s0, s0 + 0.03)))
                 what.update(a.to(q - 1, a=0.30, when=(s0, s0 + 0.2)))
                 what[self.ticks_[q].op] = win(1.0, min(0.9, s0 + 0.3), min(1.0, s0 + 0.6))
             self.go(what, t=t)
         self.until_phrase("Մեկ, մինուս մեկ երկրորդ")
-        self.go(off(head), t=0.2)
         fly((0, 1, 2), 2.8)
         self.until_phrase("Հետո մեկ երրորդ")
         fly((3, 4, 5), 2.8)
@@ -340,7 +349,8 @@ class MaRearrangeNarrated(RearrangeBase):
         self.until_phrase("բաժանած երկուսի")
         g1 = self.text("groups", -6.45, -0.85, 26, MUTED)
         f1 = self.math(r"A'_{3n}=\tfrac12\,A_{2n}", g1.get_right()[0] + 0.3, -0.85, 44)
-        self.go(on(g1, f1), t=0.6)
+        g0 = self.text("a_new", -6.45, -3.35, 22, MUTED)
+        self.go(on(g1, f1, g0), t=0.6)
         self.finish_beat()
         g2 = self.text("extra", -6.45, -1.70, 26, MUTED)
         f2 = self.math(r"A'_{3n+1}-A'_{3n}=\tfrac{1}{2n+1}\to0,\qquad A'_{3n+2}-A'_{3n}=\tfrac{1}{4n+2}\to0", -6.45, -2.42, 38, width=9.6)
@@ -421,16 +431,18 @@ class MaRearrangeNarrated(RearrangeBase):
 
     # ================================================================ the student steers
 
-    def steer_set(self, n=0, **kw):
+    def steer_set(self, **knobs):
         """The number line with the wanted number 3/2, the two supplies on the right, the running sum."""
-        self.w = w = Walk(TO_15, cx=0.75, c=1.5, unit=4.2, goal=1.5, goal_tex=r"\tfrac32", ticks=((0, "0"), (0.5, "0{,}5"), (1, "1")), left=-6.0, right=2.05,
-                          names=20, name_x=-6.52, n=n, **kw)
+        self.w = w = Walk(TO_15, cx=0.75, c=1.5, unit=4.2, goal=1.5, goal_tex=r"\tfrac32", ticks=((0, "0"), (0.5, "0{,}5"), (1, "1")), left=-5.75, right=2.05,
+                          names=20)
+        for k, v in knobs.items():
+            getattr(w.k, k).set_value(v)
         names = {(0, 2): r"1/5=0{,}2", (0, 3): r"1/7\approx0{,}143", (1, 0): r"1/2=0{,}5", (1, 1): r"1/4=0{,}25"}
-        self.sp = Supplies(w, [odd(k) for k in range(1, 90)], [even(k) for k in range(1, 40)], ys=(1.40, -0.40), pitch=0.39, names=names)
-        self.read = Live(w.now, PANEL + 0.10, 3.35, count=w.count)
-        self.heads = [self.new(left_at(label(W[k], 22, c), PANEL + 0.10, y)) for k, c, y in (("plus", BLUE, 1.80), ("minus", ORANGE, 0.00))]
-        self.rule = [self.new(left_at(parts((r"A'_n\le\tfrac32:", INK), (r"\ +", BLUE), size=38), PANEL + 0.10, 2.80)),
-                     self.new(left_at(parts((r"A'_n>\tfrac32:", INK), (r"\ -", ORANGE), size=38), PANEL + 2.45, 2.80))]
+        self.sp = Supplies(w, [odd(k) for k in range(1, 90)], [even(k) for k in range(1, 40)], ys=(1.38, -0.42), pitch=0.37, unit=4.2, names=names)
+        self.read = Live(w.now, PANEL + 0.10, 3.50, count=w.count)
+        self.heads = [self.new(left_at(label(W[k], 22, c), PANEL + 0.10, y)) for k, c, y in (("plus", BLUE, 1.76), ("minus", ORANGE, -0.04))]
+        self.rule = [self.new(left_at(parts((r"A'_n\le\tfrac32:", INK), (r"\ +", BLUE), size=38), PANEL + 0.10, 2.90)),
+                     self.new(left_at(parts((r"A'_n>\tfrac32:", INK), (r"\ -", ORANGE), size=38), PANEL + 0.10, 2.32))]
         self.layers(w, self.sp, self.read)
         return w
 
@@ -438,8 +450,9 @@ class MaRearrangeNarrated(RearrangeBase):
         self.clear_all()
         w = self.steer_set()
         self.beat("steer_ask")
-        self.until_phrase("ինքներս ընտրել")
         self.go(on(w), t=0.7)
+        self.until_phrase("ինքներս ընտրել")
+        self.pulse(w.k.big, t=0.8)
         self.until_phrase("մեկուկես")
         self.go({w.k.goal: 1.0}, t=0.7)
         self.until_phrase("երկու պաշար")
@@ -453,7 +466,7 @@ class MaRearrangeNarrated(RearrangeBase):
         self.until_phrase("Առաջին երկու քայլն")
         w.k.fly.set_value(1.0)
         self.go({w.k.n: 2, self.read.op: win(1.0, 0.0, 0.2)}, t=max(2.2, self.left("Հաջորդ երեք քայլից", cut=0.1)), rate=linear)
-        exact = self.math(r"=\tfrac43", 5.45, 3.35, 40)
+        exact = self.math(r"=\tfrac43", 4.98, 3.50, 40)
         self.until_phrase("Հաջորդ երեք քայլից")
         self.q = [self.new(tex(rf"{i}.\ ?", 34).move_to([1.60, float(w.row(i)), 0])) for i in (3, 4, 5)]
         self.ask = self.text("left_steps", -6.45, -0.95, 30)
@@ -526,25 +539,25 @@ class MaRearrangeNarrated(RearrangeBase):
         self.beat("overshoot")
         w.k.last.set_value(41)
         self.until_phrase("Ինչո՞ւ է փոքրանում")
-        self.go({w.k.last: 16, w.k.first: 8, w.k.unit: 11.0, w.k.point: 0.0, w.k.plumb: 0.0, w.k.far: 0.0}, off(self.sp, self.read, *self.heads, *self.rule), t=2.0)
+        self.go({w.k.last: 16, w.k.first: 8, w.k.unit: 11.0, w.k.point: 0.0, w.k.plumb: 0.0, w.k.far: 0.0, w.k.dy: 0.56, w.k.tall: 0.25}, off(self.sp, self.read, *self.heads, *self.rule), t=1.7)
 
         def brackets(i):
             y = float(w.row(i))
             a, b, g = float(w.X(w.s_[i - 1])), float(w.X(w.s_[i])), float(w.X(1.5))
-            step = path(span(min(a, b), max(a, b), y + 0.225, 0.07), INK, 3.2)
-            far = path(span(min(b, g), max(b, g), y - 0.225, 0.07), RED, 4)
+            step = path(span(min(a, b), max(a, b), y + 0.245, 0.08), INK, 3.6)
+            far = path(span(min(b, g), max(b, g), y - 0.245, 0.08), RED, 4.6)
             m = self.new(step, far)
             self.allow_overlap(m)
             return m
         x = PANEL + 0.10
-        self.until_phrase("ամենաշատն իր վերջին քայլի")
+        self.until_phrase("անցնելիս կետը")
         k1, k2 = brackets(9), brackets(10)
         f1 = self.math(parts((r"\tfrac{1}{15}", INK), (">", INK), (r"A'_9-\tfrac32\approx0{,}022", RED), size=40), x, 2.55, width=4.2)
         f2 = self.math(parts((r"\tfrac14", INK), (">", INK), (r"\tfrac32-A'_{10}\approx0{,}228", RED), size=40), x, 1.70, width=4.2)
         key = self.new(left_at(label(W["step"], 24), x, 3.25), left_at(label(W["distance"], 24, RED), x + 1.35, 3.25))
         self.go({w.k.f0: 9, w.k.f1: 9}, t=0.0)
         self.go({w.k.focus: 1.0}, on(k1, f1, key), t=0.7)
-        self.wait(max(0.3, 0.45 * (self.due("Հետո շրջվում է") - self.renderer.time)))
+        self.until_phrase("ամենաշատն իր վերջին քայլի")
         self.go({w.k.f0: 10, w.k.f1: 10}, off(k1), on(k2, f2), t=0.6)
         self.until_phrase("Հետո շրջվում է")
         self.go({w.k.f0: 11, w.k.f1: 11}, off(k2), t=0.4)
@@ -555,7 +568,7 @@ class MaRearrangeNarrated(RearrangeBase):
         zero = self.math(r"a_n\to0", x, -1.45, 42)
         self.go(on(zero), {w.k.focus: 0.0}, t=0.6)
         self.until_phrase("միշտ նորից կանցնի՞")
-        ask = self.new(tex("?", 80).move_to([1.45, -2.75, 0]))
+        ask = self.new(tex("?", 80).move_to([1.45, -3.20, 0]))
         self.go(on(ask), t=0.6)
         self.finish_beat()
 
@@ -578,7 +591,8 @@ class MaRearrangeNarrated(RearrangeBase):
         self.until_phrase("գնալով փոքրանում են")
         ps = [self.new(tex(s, 42, BLUE).move_to([x, 1.35, 0])) for x, s in zip((-5.2, -2.0, 1.4, 5.0), (
             "p_1=1", r"p_{10}=\tfrac{1}{19}", r"p_{100}=\tfrac{1}{199}", r"p_{1000}=\tfrac{1}{1999}"))]
-        self.go({m.op: win(1.0, 0.18 * i, 0.18 * i + 0.4) for i, m in enumerate(ps)}, on(step), t=1.5)
+        what_p = self.new(left_at(words(W["p_k"], 22, MUTED), 1.15, 2.02, 4.0))
+        self.go({m.op: win(1.0, 0.18 * i, 0.18 * i + 0.4) for i, m in enumerate(ps)}, on(step, what_p), t=1.5)
         self.until_phrase("գումարը կանցնի՞ հարյուրից")
         ask = self.text("pass_100", -6.45, 0.40, 32)
         self.go(on(ask), t=0.6)
@@ -616,7 +630,8 @@ class MaRearrangeNarrated(RearrangeBase):
             y = 2.30 - 0.82 * r
             tiles = path(boxes(e[:-1] + 0.012, e[1:] - 0.012, y - h / 2, y + h / 2), BLUE, 0, fill=(BLUE, 0.94))
             quarter = frame(x0, x0 + u / 4, y - h / 2 - 0.07, y + h / 2 + 0.07, INK, 3.2, 0.04)
-            rows[r] = (self.new(tiles), self.new(quarter, tex(r"\tfrac14", 36).move_to([x0 + u / 8, y - 0.02, 0]).set_color("#1b2430")))
+            at = (u / 8, u / 10, u / 18, None)[r]                              # inside one tile, so that no edge cuts the number
+            rows[r] = (self.new(tiles), self.new(quarter, *([tex("1/4", 30, "#1b2430").move_to([x0 + at, y, 0])] if at else [])))
             self.allow_overlap(*rows[r])
         one = self.new(path(boxes(x0, x0 + u, 3.15 - h / 2, 3.15 + h / 2), BLUE, 0, fill=(BLUE, 0.94)), tex("1", 34, "#1b2430").move_to([x0 + u / 2, 3.15, 0]))
         self.go(on(one), t=0.4)
@@ -647,7 +662,8 @@ class MaRearrangeNarrated(RearrangeBase):
             s["fill"].put(boxes(e0, e1, yb - 0.13, yb + 0.13), fill=(BLUE, 0.32 * v.a))
             s["box"].put(boxes(e0, e1, yb - 0.13, yb + 0.13), stroke=(INK, 2.2 if unit > 0.3 else 1.4, v.a))
         ch = Drawn(chain, shapes=("fill", "box"), q=0.2)
-        self.go({ch.op: win(1.0, 0.0, 0.1), ch.k.q: 44}, t=max(2.0, self.left("կանցնի ցանկացած թվից")), rate=lambda q: 0.25 * q + 0.75 * q**3)
+        quarters = self.math(r"\tfrac14+\tfrac14+\tfrac14+\cdots", 3.70, -0.52, 38)
+        self.go({ch.op: win(1.0, 0.0, 0.1), ch.k.q: 44, quarters.op: win(1.0, 0.1, 0.35)}, t=max(2.0, self.left("կանցնի ցանկացած թվից")), rate=lambda q: 0.25 * q + 0.75 * q**3)
         self.until_phrase("կանցնի ցանկացած թվից")
         pk = self.math(r"P_k=1+\tfrac13+\dots+\tfrac{1}{2k-1}\ \to\ +\infty", -6.4, -2.05, 44)
         self.go(on(pk), {ch.k.q: 70}, t=0.9)
@@ -657,10 +673,10 @@ class MaRearrangeNarrated(RearrangeBase):
         self.allow_overlap(named)
         self.go(on(named), {ch.k.q: 80}, t=0.7)
         self.until_phrase("հարյուրից անցնելու")
-        big = self.new(tex(r"\approx10^{86}", 66).move_to([4.65, 2.45, 0]), label(W["steps"], 30).move_to([4.65, 1.75, 0]))
+        big = self.new(words(W["until_100"], 26, MUTED).move_to([4.95, 2.95, 0]), tex(r"\approx10^{86}", 66).move_to([4.95, 2.25, 0]), label(W["steps"], 30).move_to([4.95, 1.55, 0]))
         self.go(on(big), t=0.7)
         self.until_phrase("բացասականների հերթը")
-        half = self.new(path(boxes(3.1, 3.1 + 3.4, -3.25, -2.95), ORANGE, 0, fill=(ORANGE, 0.94)), tex(r"-\tfrac12", 34, "#1b2430").move_to([4.8, -3.10, 0]))
+        half = self.new(path(boxes(3.1, 3.1 + 3.4, -3.25, -2.95), ORANGE, 0, fill=(ORANGE, 0.94)), tex("-1/2", 30, "#1b2430").move_to([4.8, -3.10, 0]))
         no = self.new(cross_at(c.get_right()[0] + 0.45, -3.10, 0.18))
         self.go(on(half), {c.op: 1.0}, t=0.5)
         self.go(on(no), t=0.4)
@@ -671,10 +687,12 @@ class MaRearrangeNarrated(RearrangeBase):
     def b_why_all(self):
         self.clear_all()
         w = self.steer_set(n=16, first=8, unit=11.0, goal=1.0)
-        self.sp.unit = 4.2
-        ends = [self.new(left_at(label("· " + W["endless_1"], 22, INK), self.heads[k].get_right()[0] + 0.12, self.heads[k].get_center()[1])) for k in (0, 1)]
+        ends = []
+        for y in (1.01, -0.79):
+            m = left_at(label(W["endless_1"], 26), 5.05, y)
+            ends.append(self.new(m, around(m, 0.14)))
+        self.allow_overlap(*ends)
         self.beat("why_all")
-        self.go(on(self.sp, *self.heads, ends[0]), t=0.6)
         self.until_phrase("Բացասականների պաշարն")
         u, x0, pairs, texts = 5.2, -6.4, [], []
         for i, q in enumerate((2, 4, 6)):
@@ -683,7 +701,8 @@ class MaRearrangeNarrated(RearrangeBase):
                                   path(boxes(x0, x0 + u / (q + 1), y - 0.27, y - 0.03), BLUE, 0, fill=(BLUE, 0.94))))
             texts.append(self.math(parts((rf"\tfrac1{q}", ORANGE), (">", INK), (rf"\tfrac1{q + 1}", BLUE), size=44), -3.2, y))
         qm = self.math(parts((r"Q_m=\tfrac12+\tfrac14+\dots+\tfrac{1}{2m}", ORANGE), (r">", INK), (r"P_{m+1}-1", BLUE), (r"\to+\infty", INK), size=42), x0, -0.35, width=8.4)
-        self.go({m.op: win(1.0, 0.2 * (i % 3), 0.2 * (i % 3) + 0.4) for i, m in enumerate(pairs + texts)}, {qm.op: win(1.0, 0.6, 1.0), ends[1].op: win(1.0, 0.7, 1.0)}, t=1.8)
+        self.go(on(self.sp, *self.heads, ends[0]), t=0.4)
+        self.go({m.op: win(1.0, 0.2 * (i % 3), 0.2 * (i % 3) + 0.4) for i, m in enumerate(pairs + texts)}, {qm.op: win(1.0, 0.6, 1.0), ends[1].op: win(1.0, 0.7, 1.0)}, t=1.7)
         self.until_phrase("որքան էլ վերցնենք")
         self.go({w.k.n: 34}, t=self.left("մեկուկեսից անցնում է", least=1.5, cut=0.7), rate=smooth)
         self.go(off(*pairs, *texts, qm), t=0.5)
@@ -736,14 +755,15 @@ class MaRearrangeNarrated(RearrangeBase):
         self.go(on(l3), t=0.6)
         self.until_phrase("հենց այդ թիվն է")
         l4 = self.new(left_at(label(W["whose"], 24), bx, 1.12), left_at(tex(r"A'=\alpha", 48), bx + 2.35, 1.12))
-        zeros = self.text("zeros", -6.5, -3.62, 22, MUTED)
+        zeros = self.text("zeros", 0.72, 0.22, 22, MUTED, width=6.05)
         self.go(on(l4), t=0.6)
+        self.go(on(zeros), t=0.5)
         self.until_phrase("զրոյի դեպքում")
         w = Walk(TO_0, cx=-4.55, c=0.0, unit=4.6, y=0.02, goal=0.0, goal_tex="0", ticks=((0.5, "0{,}5"), (1, "1")), left=-5.15, right=0.55, floor=-3.40, dy=0.31,
-                 names=10, name_x=-6.10, tall=0.17, axis=(-0.13, None), first_gap=0.36, name_size=28)
+                 names=10, name_x=-6.10, tall=0.17, axis=(-0.13, None), first_gap=0.36, name_size=28, name_from=0.20)
         self.layers(w)
         w.k.goal.set_value(1.0)
-        self.go(on(w, zeros), t=0.5)
+        self.go(on(w), off(zeros), t=0.5)
         self.go({w.k.n: 5}, t=1.9, rate=linear)
         low = self.new(tex(r"-\tfrac{1}{24}", 34).move_to([-5.32, float(w.row(5)) - 0.02, 0]))
         self.allow_overlap(low)
@@ -752,7 +772,6 @@ class MaRearrangeNarrated(RearrangeBase):
         gx = 1.05
         g1 = self.new(left_at(series("1", "-1/2", "-1/4", "-1/6", "-1/8", size=44, tail=None), gx, -0.45))
         g2 = self.new(left_at(series("+1/3", "-1/10", "-1/12", "-1/14", "-1/16", size=44, tail=None), gx, -1.25))
-        g2[0][0].set_opacity(1)
         self.until_phrase("չորս բացասական", lead=0.5)
         self.go(on(g1), {w.k.n: 10}, {g2.op: win(1.0, 0.6, 1.0)}, t=1.7, rate=linear)
         self.until_phrase("գումարը զրո է")
@@ -769,18 +788,26 @@ class MaRearrangeNarrated(RearrangeBase):
         self.beat("slip_ask")
         head = self.new(left_at(label(W["slip"], 34), -6.45, 3.45))
         self.go(on(head), t=0.5)
+        # the terms as chips: large in the middle while they are read, then small along the lower edge
+        self.terms = chips = Chips([(("-" if k % 2 else "") + ("1" if k == 0 else rf"\tfrac{{1}}{{{(k + 1) ** 2}}}"), ORANGE if k % 2 else BLUE) for k in range(7)], w=0.94, h=0.80)
+        for k in range(7):
+            chips.put(k, x=-4.35 + 1.32 * k, y=0.75, s=1.25)
+        more = self.new(tex(r"\cdots", 52, MUTED).move_to([4.95, 0.75, 0]))
+        self.add(chips)
         self.until_phrase("ուրիշ շարք")
-        row = self.new(left_at(series("1", "-1/4", "+1/9", "-1/16", size=46), -2.0, 3.45))
-        self.go(on(row), t=0.6)
+        self.go({q: v for k in range(7) for q, v in chips.to(k, a=1.0, when=(0.13 * k, 0.13 * k + 0.2)).items()}, {more.op: win(1.0, 0.85, 1.0)},
+                t=self.left("Ընկերս ասում է", cut=0.4))
         self.until_phrase("Ընկերս ասում է")
-        claim = fit(words(W["claim"], 26), 12.3)
-        claim.move_to([0.05, 2.62, 0])
+        claim = fit(words(W["claim"], 26), 11.7)
+        claim.move_to([-0.20, 2.62, 0])
         self.claim = self.new(claim, around(claim, 0.20, color=MUTED))
         self.allow_overlap(self.claim)
-        self.go(on(self.claim), t=0.6)
+        cx = -4.95 + 1.04 * np.arange(7)
+        self.cx = cx
+        self.go({q: v for k in range(7) for q, v in chips.to(k, x=cx[k], y=-3.00, s=0.92).items()}, off(more), {self.claim.op: win(1.0, 0.4, 1.0)}, t=1.0)
         # the positive supply as one bar in the scale of the number line
         self.w = w = Walk(TO_1, cx=-0.9, c=1.0, unit=4.5, y=1.40, goal=1.0, goal_tex="1", ticks=((0, "0"), (0.5, "0{,}5")), left=-5.75, right=0.75, floor=-0.75, dy=0.40,
-                          names=8, name_x=-6.35, goal_size=36, goal_low=0.10)
+                          names=8, goal_size=36, goal_low=0.10)
         bar_y, x0 = -1.35, float(w.X(0))
         sizes = np.array([odd(k) ** 2 for k in range(1, 40)])
         e = x0 + 4.5 * np.concatenate([[0], np.cumsum(sizes)])
@@ -793,72 +820,64 @@ class MaRearrangeNarrated(RearrangeBase):
         self.bar = Drawn(supply, shapes=("used", "left", "frame"), used=0.0)
         self.until_phrase("մոտ մեկ ամբողջ քսաներեք")
         tx = 1.55
-        all_ = self.new(left_at(label(W["all_plus"], 24, BLUE), x0, -0.82), left_at(tex(r"P\approx1{,}23", 40, BLUE), x0 + 3.0, -0.82))
+        all_ = self.new(self.pair("all_plus", r"P\approx1{,}23", x0, -0.82, color=BLUE))
         self.go(on(self.bar, all_), t=0.7)
         self.until_phrase("գումարը կդարձնեմ մեկ")
         self.layers(w)
         w.k.goal.set_value(1.0)
         self.go(on(w), t=0.6)
         self.until_phrase("Երեք քայլ")
-        self.go({w.k.n: 3, self.bar.k.used: win(2, 0.0, 0.66, lambda u: 1.0 * (u > 0.02) * 0.5 + 0.5 * (u > 0.5))}, t=2.0, rate=linear)
+        self.used_ = {k: self.new(check_at(cx[k], -3.60, 26)) for k in (0, 1, 2, 4, 6)}
+        self.go({w.k.n: 3, self.bar.k.used: win(2, 0.0, 0.66, lambda u: 0.5 * (u > 0.02) + 0.5 * (u > 0.5))},
+                {self.used_[0].op: win(1.0, 0.1, 0.33), self.used_[2].op: win(1.0, 0.4, 0.66), self.used_[1].op: win(1.0, 0.75, 1.0)}, t=1.5, rate=linear)
         taken = self.new(left_at(label(W["taken"], 24, MUTED), tx, 1.05), left_at(tex(r"1+\tfrac19\approx1{,}11", 42), tx, 0.45))
         point = self.new(left_at(label(W["point"], 24), tx, -0.25), left_at(tex(r"1+\tfrac19-\tfrac14\approx0{,}86", 42), tx, -0.85))
-        self.go(on(taken, point), {w.k.far: 1.0}, t=0.5)
+        self.go(on(taken, point), {w.k.far: 1.0}, t=0.4)
         self.until_phrase("Որքա՞ն է մնացել")
         ru, rp = x0 + 4.5 * 10 / 9, x0 + 4.5 * P
         rest = self.new(path(span(ru, rp, bar_y - 0.38, 0.08), BLUE, 3.4), left_at(label(W["rest"], 26, BLUE), ru - 1.55, bar_y - 0.80), tex("?", 48, BLUE).move_to([(ru + rp) / 2, bar_y - 0.80, 0]))
         used = self.new(path(span(x0, ru, bar_y - 0.38, 0.08), MUTED, 3.0), tex(r"\approx1{,}11", 34, MUTED).move_to([x0 + 1.4, bar_y - 0.78, 0]))
         self.go(on(rest, used), t=0.6)
         self.until_phrase("կբավականացնի՞ դա")
-        gap = self.new(tex("?", 44, RED).move_to([float(w.X(0.93)), 1.80, 0]))
+        gap = self.new(tex("?", 44, RED).move_to([float(w.X(0.93)), 1.82, 0]))
         self.go(on(gap), t=0.5)
         self.until_phrase("Դադար տվեք")
         self.think(W["compute"], 8)
-        self.slip = dict(head=head, row=row, all_=all_, taken=taken, point=point, rest=rest, used=used, gap=gap)
+        self.slip = dict(all_=all_, taken=taken, point=point, rest=rest, used=used, gap=gap)
 
     def b_slip_answer(self):
-        w, s = self.w, self.slip
+        w, s, chips = self.w, self.slip, self.terms
         self.beat("slip_answer")
         c = self.claim.get_right()
-        no = self.new(cross_at(c[0] - 0.05, c[1], 0.24, 7))
-        self.allow_overlap(no)
+        no = self.new(cross_at(c[0] + 0.42, c[1], 0.24, 7))
         self.go(on(no), t=0.5)
         self.until_phrase("մոտ տասներկու հարյուրերորդական")
         tx, u = 1.55, 13.5
         self.go(off(s["taken"], s["point"], s["rest"], s["used"], s["gap"]), t=0.3)
-        left = self.new(left_at(label(W["rest"], 26, BLUE), tx, 1.15), left_at(tex(r"P-1-\tfrac19\approx0{,}12", 42, BLUE), tx + 1.75, 1.15),
-                        path(boxes(tx, tx + u * (P - 10 / 9), 0.42, 0.72), BLUE, 0, fill=(BLUE, 0.94)))
+        left = self.new(self.pair("rest", r"P-1-\tfrac19\approx0{,}12", tx, 1.15, 26, 42, BLUE), path(boxes(tx, tx + u * (P - 10 / 9), 0.42, 0.72), BLUE, 0, fill=(BLUE, 0.94)))
         self.go(on(left), t=0.6)
         self.until_phrase("մոտ տասնչորս հարյուրերորդական")
-        need = self.new(path(boxes(tx, tx + u * 5 / 36, 0.02, 0.32), RED, 0, fill=(RED, 0.94)), left_at(label(W["missing"], 26, RED), tx, -0.40),
-                        left_at(tex(r"1-\tfrac{31}{36}=\tfrac{5}{36}\approx0{,}14", 42, RED), tx + 1.95, -0.40, 3.25))
+        need = self.new(path(boxes(tx, tx + u * 5 / 36, 0.02, 0.32), RED, 0, fill=(RED, 0.94)),
+                        self.pair("missing", r"1-\tfrac{31}{36}=\tfrac{5}{36}\approx0{,}14", tx, -0.42, 26, 42, RED, width=5.25))
         self.go(on(need), t=0.6)
         self.until_phrase("մեկից այլևս չի անցնի")
-        self.go({w.k.unit: 17.0, w.k.n: win(6, 0.35, 1.0, linear)}, off(self.bar, s["all_"]), t=1.6)
+        self.go({w.k.unit: 17.0, w.k.n: win(6, 0.35, 1.0, linear), self.used_[4].op: win(1.0, 0.4, 0.6), self.used_[6].op: win(1.0, 0.65, 0.85)}, off(self.bar, s["all_"]), t=1.6)
         g = float(w.X(31 / 36 + P - 10 / 9))
-        y3 = float(w.row(6))
-        lim = self.new(path(dashes([g, 1.52], [g, -0.55], 0.10, 0.09), MUTED, 2.6), tex(r"\approx0{,}98", 34).move_to([g - 0.25, 1.80, 0]),
-                       tex(r"\cdots", 40, BLUE).move_to([float(w.X(w.s_[6])) + 0.30, y3 - 0.33, 0]))
+        lim = self.new(path(dashes([g, 1.52], [g, -0.72], 0.10, 0.09), MUTED, 2.8), tex(r"\approx0{,}98", 34).move_to([g - 0.05, -1.02, 0]),
+                       tex(r"\cdots", 40, BLUE).move_to([float(w.X(w.s_[6])) + 0.32, float(w.row(6)) - 0.24, 0]))
         self.allow_overlap(lim)
         self.go(on(lim), t=0.5)
         self.until_phrase("հաջորդ բացասականի հերթը")
-        chips = Chips([(("" if k % 2 == 0 else "-") + ("1" if k == 0 else rf"\tfrac{{1}}{{{(k + 1) ** 2}}}"), ORANGE if k % 2 else BLUE) for k in range(7)], w=0.94, h=0.80)
-        for k in range(7):
-            chips.put(k, x=-5.95 + 1.08 * k, y=-1.75, a=1.0)
-        chips.op.set_value(0.0)
-        self.add(chips)
-        self.go(on(chips), t=0.4)
-        self.go({chips.z[3]: 1.25}, t=0.35)
-        self.go({chips.z[3]: 1.0, chips.a[3]: 0.30, chips.a[5]: 0.30}, t=0.5)
+        self.go({chips.z[3]: 1.20}, t=0.4)
+        self.go({chips.z[3]: 0.92, chips.a[3]: 0.30, chips.a[5]: 0.30}, t=0.5)
         self.until_phrase("տեղափոխություն չէ")
-        ticks = self.new(*[check_at(-5.95 + 1.08 * k, -2.42, 34) for k in (0, 1, 2, 4, 6)])
-        word = self.new(left_at(label(W["no_rearr"], 28), 1.75, -1.75))
-        self.go(on(ticks, word), t=0.6)
+        word = self.new(left_at(label(W["no_rearr"], 28), self.cx[6] + 0.85, -3.00))
+        self.go(on(word), t=0.6)
         self.until_phrase("պաշարը մեկից մեծ է")
-        big = self.new(left_at(tex(r"P>1", 46, BLUE), -6.35, -3.20), check_at(-4.75, -3.20, 46))
+        big = self.new(left_at(tex(r"P>1", 46, BLUE), tx, -1.65), check_at(tx + 1.62, -1.65, 46))
         self.go(on(big), t=0.5)
         self.until_phrase("անսպառ չէ")
-        fin = left_at(tex(r"P<+\infty", 46, BLUE), -3.6, -3.20)
+        fin = left_at(tex(r"P<+\infty", 46, BLUE), tx + 2.75, -1.65)
         fin_ = self.new(fin, around(fin, 0.18))
         self.allow_overlap(fin_)
         self.go(on(fin_), t=0.5)
@@ -922,11 +941,10 @@ class MaRearrangeNarrated(RearrangeBase):
         self.allow_overlap(named)
         self.go(on(named), t=0.5)
         self.until_phrase("Դիրիխլեի թեորեմն")
-        card = self.new(frame(-6.6, 6.6, -3.60, -1.95, INK, 2.4), left_at(label(W["dirichlet"], 28), -6.3, -2.32))
-        body = self.text("if_abs", -6.3, -3.05, 25, width=10.6)
-        eqn = self.math(r"A'=A", body.get_right()[0] + 0.3, -3.05, 46)
+        card = self.new(frame(-6.6, 6.6, -3.68, -1.95, INK, 2.4), left_at(label(W["dirichlet"], 28), -6.3, -2.27))
+        body = self.text("if_abs", -6.3, -2.82, 27)
         self.allow_overlap(card)
-        self.go(on(card), {body.op: win(1.0, 0.3, 0.8), eqn.op: win(1.0, 0.6, 1.0)}, t=1.2)
+        self.go(on(card), {body.op: win(1.0, 0.3, 0.9)}, t=1.2)
         self.finish_beat()
 
     # ================================================================ three series
@@ -959,56 +977,54 @@ class MaRearrangeNarrated(RearrangeBase):
 
     def b_task_answer(self):
         self.beat("task_answer")
-        y = self.task[0].get_center()[1]
-        ok = self.new(check_at(-1.15, y, 52))
-        self.go(on(ok), t=0.5)
-        tops = (2.75, 0.35, -2.05)
-        self.go({m.op: 0.0 for m in self.shown()}, t=0.5)
-        self.clear_all(0.0)
-        rows = [self.new(left_at(series(*r, size=42), -6.6, t + 0.35)) for r, t in zip(self.ROWS, tops)]
-        seps = self.new(path(strokes([[-6.7, 1.18], [-6.7, -1.22]], [[6.8, 1.18], [6.8, -1.22]]), MUTED, 1.8, 0.6))
-        t1 = steer(1.5, lambda n: 1 / (4 * n - 3), lambda n: 1 / (4 * n - 1), 40)
+        ok = self.new(check_at(-1.15, self.task[0].get_center()[1], 52))
+        self.go(on(ok), t=0.35)
+        self.clear_all(0.3)
+        ys = (2.90, 0.50, -1.90)                                              # the three number lines
+        rows = [self.new(left_at(series(*r, size=38), -6.75, y)) for r, y in zip(self.ROWS, ys)]
+        seps = self.new(path(strokes([[-6.75, 1.29], [-6.75, -1.11]], [[6.8, 1.29], [6.8, -1.11]]), MUTED, 1.8, 0.6))
+        t1 = steer(1.5, lambda n: 1 / (4 * n - 3), lambda n: 1 / (4 * n - 1), 44)
         t2 = steer(1.5, lambda n: 0.25 ** (n - 1), lambda n: 0.5 * 0.25 ** (n - 1), 12)
         t3 = steer(1.5, lambda n: 1.0, lambda n: 1.0, 12)
         kw = dict(cx=0.85, c=1.5, unit=1.95, goal=1.5, goal_tex=r"\tfrac32", left=-2.20, right=2.25, dy=0.17, tall=0.11, first_gap=0.24, goal_size=34, r=0.08)
-        ws = [Walk(t, y=top + 0.35, floor=top - 1.38, ticks=((0, "0"), (1, "1")) + (((2, "2"),) if i == 2 else ()), **kw) for i, (t, top) in enumerate(zip((t1, t2, t3), tops))]
+        ws = [Walk(t, y=y, floor=y - 1.46, ticks=((0, "0"), (1, "1")) + (((2, "2"),) if i == 2 else ()), **kw) for i, (t, y) in enumerate(zip((t1, t2, t3), ys))]
         for w in ws:
             w.k.goal.set_value(1.0)
         self.layers(*ws)
-        check = self.new(check_at(-2.75, tops[0] + 0.35, 50))
-        self.go(on(*rows, seps, ws[0], check), t=0.6)
-        rx = 2.75
+        mx = -2.62                                                            # check marks and crosses
+        check = self.new(check_at(mx, ys[0], 46))
+        self.go(on(*rows, seps, ws[0], check), t=0.4)
+        rx = 2.70
         self.until_phrase("երկու պաշարն էլ անսպառ են")
-        inf = self.math(parts(("P=+\\infty", BLUE), (r",\ ", INK), ("Q=+\\infty", ORANGE), size=38), rx, tops[0] + 0.30, width=4.0)
-        self.go(on(inf), {ws[0].k.n: win(7, 0.1, 1.0, linear)}, t=self.left("անդամները ձգտում են զրոյի", least=1.6, cut=0.1))
+        both = lambda y: self.math(parts((r"P=+\infty", BLUE), (r",\ ", INK), (r"Q=+\infty", ORANGE), size=38), rx, y, width=4.0)  # noqa: E731
+        inf = both(ys[0])
+        self.go(on(inf), {ws[0].k.n: win(7, 0.1, 1.0, linear)}, t=self.left("անդամները ձգտում են զրոյի", least=1.4, cut=0.05))
         self.until_phrase("անդամները ձգտում են զրոյի")
-        ze = self.math(r"\tfrac{1}{2n-1}\to0", rx, tops[0] - 0.55, 42)
-        self.go(on(ze), {ws[0].k.n: 24}, t=self.left("Երկրորդում", least=1.0, cut=0.2), rate=linear)
+        ze = self.math(r"\tfrac{1}{2n-1}\to0", rx, ys[0] - 0.80, 42)
+        self.go(on(ze), {ws[0].k.n: 34}, t=self.left("Երկրորդում", least=1.0, cut=0.1), rate=linear)
         self.until_phrase("Երկրորդում")
-        w = ws[1]
+        w, y = ws[1], ys[1]
         self.go(on(w), {w.k.n: win(3, 0.25, 1.0, linear)}, t=1.6)
         g43, g23 = float(w.X(4 / 3)), float(w.X(2 / 3))
-        yl = tops[1] + 0.35
-        lim = self.new(path(dashes([g43, yl + 0.10], [g43, tops[1] - 0.72], 0.08, 0.07), BLUE, 2.6), tex(r"\cdots", 34, BLUE).move_to([g43 - 0.10, tops[1] - 0.62, 0]))
-        red = self.new(path(strokes([[g43, yl]], [[float(w.X(1.5)), yl]]), RED, 7))
-        why = self.new(left_at(tex(r"P=\tfrac43<\tfrac32", 42, BLUE), rx, tops[1] + 0.30), cross_at(-2.75, tops[1] + 0.35, 0.19))
+        lim = self.new(path(dashes([g43, y + 0.10], [g43, y - 1.05], 0.08, 0.07), BLUE, 2.6), tex(r"\cdots", 34, BLUE).move_to([g43 - 0.32, y - 0.80, 0]))
+        red = self.new(path(strokes([[g43, y]], [[float(w.X(1.5)), y]]), RED, 7))
+        why = self.new(left_at(label(W["only_plus"], 22, MUTED), rx, y + 0.30), left_at(tex(r"P=\tfrac43<\tfrac32", 42, BLUE), rx, y - 0.15), cross_at(mx, y, 0.17))
         self.allow_overlap(lim, red)
         self.go(on(lim, red, why), t=0.6)
         self.until_phrase("միշտ երկու երրորդ է")
-        m23 = self.new(path(dashes([g23, yl + 0.10], [g23, tops[1] - 1.15], 0.08, 0.07), INK, 2.6), tex(r"\tfrac23", 34).move_to([g23, yl + 0.36, 0]))
-        two = self.new(left_at(tex(r"P-Q=\tfrac43-\tfrac23=\tfrac23", 42), rx, tops[1] - 0.45, 4.0), left_at(label(W["all_terms"], 22, MUTED), rx, tops[1] - 0.98))
+        m23 = self.new(path(dashes([g23, y + 0.10], [g23, y - 1.35], 0.08, 0.07), INK, 2.6), tex(r"\tfrac23", 34).move_to([g23, y + 0.42, 0]))
+        two = self.new(left_at(label(W["all_terms"], 22, MUTED), rx, y - 0.72), left_at(tex(r"P-Q=\tfrac43-\tfrac23=\tfrac23", 42), rx, y - 1.17, 4.0))
         self.allow_overlap(m23)
         self.go(on(m23, two), t=0.6)
         self.until_phrase("Երրորդը թակարդ է")
-        w = ws[2]
-        inf3 = self.math(parts(("P=+\\infty", BLUE), (r",\ ", INK), ("Q=+\\infty", ORANGE), size=38), rx, tops[2] + 0.35, width=4.0)
-        self.go(on(w, inf3), {w.k.n: win(6, 0.12, 1.0, linear)}, t=self.left("չեն կարճանում", least=2.4, cut=0.1))
+        w, y = ws[2], ys[2]
+        self.go(on(w, both(y)), {w.k.n: win(6, 0.12, 1.0, linear)}, t=self.left("չեն կարճանում", least=2.4, cut=0.1))
         self.until_phrase("չեն կարճանում")
         self.go({w.k.n: 8, w.k.big: 1.0}, t=0.8, rate=linear)
         self.go({w.k.big: 0.0}, t=0.3)
         self.until_phrase("ամբողջ թվեր են")
-        whole = self.new(left_at(label(W["any_order"], 22, MUTED), rx, tops[2] - 0.22), left_at(tex(r"A'_n\in\mathbb{Z}\ \Rightarrow\ \left|A'_n-\tfrac32\right|\ge\tfrac12", 40), rx, tops[2] - 0.85, 4.05),
-                         cross_at(-2.75, tops[2] + 0.35, 0.19))
+        whole = self.new(left_at(label(W["any_order"], 22, MUTED), rx, y - 0.62, 4.1), left_at(tex(r"A'_n\in\mathbb{Z}\ \Rightarrow\ \left|A'_n-\tfrac32\right|\ge\tfrac12", 40), rx, y - 1.20, 4.05),
+                         cross_at(mx, y, 0.17))
         self.go(on(whole), t=0.6)
         self.finish_beat()
 
@@ -1057,7 +1073,7 @@ class MaRearrangeNarrated(RearrangeBase):
         self.allow_overlap(every)
         k = 0.72
         self.play(every.animate.scale(k).move_to([-6.75 + every.width * k / 2, 0.15, 0]), run_time=1.1)
-        x0 = 0.75
+        x0 = 0.60
         head = self.new(left_at(label(W["home"], 28), x0, 3.35, 6.1))
         self.go(on(head), t=0.6)
         self.until_phrase("Ի՞նչ հերթականությամբ")
@@ -1067,10 +1083,10 @@ class MaRearrangeNarrated(RearrangeBase):
             chips.put(i, x=xs[i], y=2.20, a=1.0)
         chips.op.set_value(0.0)
         self.add(chips)
-        dots = self.new(*[tex(r"\cdots", 40, MUTED).move_to([xs[5] + 0.75, y, 0]) for y in (2.20, 0.85)])
+        dots = self.new(*[tex(r"\cdots", 40, MUTED).move_to([xs[5] + 0.76, y, 0]) for y in (2.20, 0.85)])
         empty = path(join(*[join(dashes([a, 0.85 + s * 0.38], [a + 0.86, 0.85 + s * 0.38], 0.09, 0.07), ) for a in xs - 0.43 for s in (-1, 1)],
                           *[dashes([a + e, 0.47], [a + e, 1.23], 0.09, 0.07) for a in xs - 0.43 for e in (0.0, 0.86)]), MUTED, 2.4)
-        places = self.new(empty, tex("?", 56).move_to([(xs[2] + xs[3]) / 2, 0.85, 0]))
+        places = self.new(empty, *[tex("?", 40).move_to([q, 0.85, 0]) for q in xs])
         self.allow_overlap(places)
         self.go(on(chips, dots), {places.op: win(1.0, 0.4, 1.0)}, t=1.0)
         self.until_phrase("ձգտեն պլյուս անվերջության")
