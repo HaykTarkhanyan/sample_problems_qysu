@@ -67,7 +67,7 @@ W = {
     "friend": "Ընկերոջս լուծումը",
     "q5": "Ո՞ր քայլն է սխալ",
     "steps": ("ածանցումը", "հանումը", "բանաձևի կիրառումը"),
-    "unbounded": "սահմանափակ չէ", "no_int": "գոյություն չունի", "two_parts": "երկու առանձին կտոր",
+    "unbounded": ("սահմանափակ", "չէ"), "no_int": "գոյություն չունի", "two_parts": "երկու առանձին կտոր",
     "enough": ("Մեր բանաձևի համար բավական է", "անընդհատությունն ամբողջ", "հատվածում"),
     # stop 6
     "last": "Վերջին խնդիրը",
@@ -441,6 +441,7 @@ class MaNewtonLeibnizNarrated(AreaBase):
         d.k.strip.set_value(1.0), d.k.rise.set_value(1.0)
         self.go(on(d, fname, Fname, xn), t=0.6)
         self.go({d.k.h: h, d.k.to: x + h, xh.op: win(1.0, 0.5, 1.0), growth.op: win(1.0, 0.2, 0.8)}, t=0.9)
+        self.go({d.k.strip: (0.3, 0.0, 1.0, there_and_back), d.k.rise: (0.3, 0.0, 1.0, there_and_back)}, t=0.9)
         self.go({lens.op: win(1.0, 0.0, 0.1), lens.k.g: 1.0}, on(where), t=0.9)
         self.go(on(edges), t=0.3)
         self.until_phrase("ճշգրիտ ստորին և վերին եզրերի")
@@ -498,6 +499,8 @@ class MaNewtonLeibnizNarrated(AreaBase):
         one = self.new(at_mid(tex("1", 34, BLUE), float(d.X(0.55)) - 0.05, float(d.Z(0.55)) + 0.36))
         three = self.new(at_mid(tex("3", 34, BLUE), float(d.X(1.45)) - 0.36, float(d.Z(STEP.F(1.45))) + 0.22))
         slopes = self.new(at_left(tex(r"F'_-(1)=1,\qquad F'_+(1)=3", 34), PANEL, -1.75))
+        p, q = d.on_F(1.0)[:2], np.array([float(d.X(1.5)), float(d.Z(1.5))])
+        bend = self.new(still(dashes(p, q, 0.15), stroke=(MUTED, 2.6)), still(discs(p[0], p[1], 0.075), fill=(INK, 1.0)), z=3.0)
         # the general statement
         s1 = self.panel((label(W["f_int"], 26), 3.30), (row(tex(r"\Rightarrow", 34), label(W["F_cont"], 26), buff=0.2), 2.80),
                         (tex(r"|F(x+h)-F(x)|\ \le\ K\,|h|", 36), 2.10), (tex(r"K=\sup_{[a,\,b]}|f|", 34), 1.38), (label(W["t51"], 22, MUTED), 0.80))
@@ -519,9 +522,9 @@ class MaNewtonLeibnizNarrated(AreaBase):
         self.go({d.k.x: 0.9999, one.op: win(1.0, 0.6, 0.9)}, t=self.time_to("աջից՝ երեք", 1.4), rate=calm)
         d.k.x.set_value(1.0)
         self.go({d.k.x: 1.9999, three.op: win(1.0, 0.55, 0.85)}, t=self.time_to("Ինտեգրելի", 1.6, 2.4), rate=calm)
-        self.go({d.k.tan: 0.0}, on(slopes, no_c), t=0.4)
+        self.go({d.k.tan: 0.0}, on(slopes, no_c, bend), self.ripple(p, size=0.6), t=0.6)
         self.until_phrase("Ինտեգրելի ֆունկցիայի")
-        self.go(off(head, *rows, yes, no_a, no_c, bound), {m.op: win(1.0, 0.4, 1.0) for m in s1}, t=0.9)
+        self.go({m.op: win(0.0, 0.0, 0.4) for m in (head, *rows, yes, no_a, no_c, bound)}, {m.op: win(1.0, 0.45, 1.0) for m in s1}, t=1.0)
         self.until_phrase("իսկ ածանցյալը")
         self.go(on(*s2), t=0.7)
         self.finish_beat()
@@ -773,7 +776,7 @@ class MaNewtonLeibnizNarrated(AreaBase):
             short.append(self.new(mark, words))
         p = poles()
         up = self.new(at_mid(tex(r"\frac1{t^2}", 34), float(p.X(-0.62)), LOW1 + 1.55))
-        un = self.new(at_mid(label(W["unbounded"], 23), float(p.X(0.0)) + 1.52, LOW1 + 0.36))
+        un = self.new(at_left(lines(W["unbounded"], 24, INK, 0.10), float(p.X(0.0)) + 0.14, LOW1 + 0.56))
         low = self.new(at_mid(tex(r"-\frac1t", 36), float(p.X(-0.80)), p.base2 + 1.05))
         integral = tex(r"\int_{-1}^{1}\frac{dt}{t^2}", 42)
         at_left(integral, PANEL + 0.1, 1.15)
@@ -850,6 +853,8 @@ class MaNewtonLeibnizNarrated(AreaBase):
         w1 = self.new(cross((q + 0.14, -2.05), 0.13, 5), at_left(tex("2", 38), q + 0.45, -2.05), at_left(label(W["no_start"], 23, MUTED), q + 0.90, -2.05, 3.2))
         w2 = self.new(cross((q + 0.14, -2.65), 0.13, 5), at_left(tex("3+2+1=6", 38), q + 0.45, -2.65), at_left(label(W["added_too"], 23, MUTED), q + 0.45, -3.15, 3.8))
         self.allow_overlap(a2, a1)                                   # they stand in the coloured triangles
+        top = d.on_F(2.0)
+        most = self.new(still(dashes((top[0] + 0.12, top[1]), (self.tank.x0 - 0.06, top[1]), 0.15), stroke=(INK, 1.8)), check((top[0] - 0.46, top[1] + 0.20), 44), z=2.2)
         self.beat("task_answer")
         self.go(off(*self.paused), on(five), t=0.4)
         self.until_phrase("Քանի դեռ")
@@ -857,9 +862,9 @@ class MaNewtonLeibnizNarrated(AreaBase):
         self.go({d.k.wall: 1.0, d.k.guide: 1.0, d.k.new: 1.0}, on(Vn), t=0.5)
         self.go({d.k.x: 2.0}, t=self.time_to("Առաջին եռանկյան", 2.5), rate=calm)
         self.until_phrase("Առաջին եռանկյան")
-        self.go(off(five, ask, cont, peaks), on(a2), {r1[0].op: win(1.0, 0.4, 1.0)}, t=0.7)
+        self.go({m.op: win(0.0, 0.0, 0.4) for m in (five, ask, cont, peaks)}, on(a2), {r1[0].op: win(1.0, 0.45, 1.0)}, t=0.8)
         self.until_phrase("երեք գումարած երկու")
-        self.go(on(r1[1]), self.ripple(d.on_F(2.0)), t=0.7)
+        self.go(on(r1[1], most), self.ripple(top), t=0.7)
         self.until_phrase("Հետո մեկ լիտր")
         self.go({d.k.x: 4.0, a1.op: win(1.0, 0.5, 0.8), r1[2].op: win(1.0, 0.5, 0.8)}, off(out), t=self.time_to("վերջում մնում է", 1.6), rate=calm)
         self.go(on(r1[3]), {d.k.new: 0.0}, t=0.6)
@@ -942,9 +947,9 @@ class MaNewtonLeibnizNarrated(AreaBase):
         names = self.new(*[at_mid(tex(t, 30, MUTED), float(X(v)), ay - 0.34) for t, v in (("a", 0), ("c", cq), ("b", 1))])
         inside = self.new(at_left(tex("a<c<b", 28, MUTED), ax + wide - 1.0, ay - 0.80))
         gname = self.new(at_left(row(tex("g", 36), label(W["changed"], 24, MUTED), buff=0.2), x, ay - 0.80, 3.6))
-        q1 = self.new(at_left(row(label(W["h1"], 25), tex(r"G=F\,?", 32), buff=0.25), x, -2.20, 5.9))
+        q1 = self.new(at_left(row(label(W["h1"], 24), tex(r"G=F\,?", 32), buff=0.2), x, -2.20, 5.9))
         G = self.new(at_left(tex(r"G(x)=\int_a^x g(t)\,dt", 34), x, -1.42))
-        q2 = self.new(at_left(label(W["h2"], 25), x, -2.75, 5.9))
+        q2 = self.new(at_left(label(W["h2"], 24), x, -2.75, 5.9))
         q3 = self.new(at_left(tex(r"G'(c)=g(c)\ ?", 40), x + 0.42, -3.30))
         comments = self.new(at_left(label(W["comments"], 22, MUTED), x, 2.98, 5.9))
         credit = self.new(at_left(label(W["credit"], 21, MUTED), -6.70, -3.72, 8.4))
