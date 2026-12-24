@@ -472,6 +472,7 @@ class TypicalNarrated(TypicalBase):
         self.until_phrase("ինը տասներորդի փոխարեն")
         self.go(on(products[1][1]), t=0.6)
         box = self.new(around(products[1][1].submobjects[0][0][1:4], 0.07, color=BLUE, width=2.2))
+        box.layout_ok = True                                          # this frame belongs to its formula
         self.go(on(box), t=0.4)
         self.until_phrase("մեկ տասներորդով")
         self.go(self.halo(box, color=BLUE), self.halo(strip.plain[2]), t=1.1)
