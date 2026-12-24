@@ -24,7 +24,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from ma_radius_stage import (  # noqa: E402
-    BLUE, INK, MUTED, ORANGE, RED, RIGHT, TAU, Field, Plane, RadiusBase, Row, VGroup, around, arrow, bars, bracket, check_at, corners, cross_at,
+    BG, BLUE, INK, MUTED, ORANGE, RED, RIGHT, TAU, Field, Plane, RadiusBase, Row, VGroup, around, arrow, bars, bracket, check_at, corners, cross_at,
     ease_in_out_sine, fit, flag_sign, flags, frame, glass, label, left_at, linear, lines, live, off, on, parts, path_mob, plate, strokes, tex, win, words,
 )
 
@@ -43,7 +43,7 @@ W = {
     "said_3": ("Ուրեմն ինչ-որ կետում", "$f$-ը ողորկ չէ"),
     "smooth": "Ողորկ՝ ունի բոլոր կարգի ածանցյալները",
     "slip_q": ("Ո՞ր նախադասությունից", "է սկսվում սխալը"),
-    "is_smooth": "ողորկ է", "exist": "$P_n$-երը գոյություն ունեն",
+    "exist": "$P_n$-երը գոյություն ունեն",
     # the remainder
     "remainder": "մնացորդային անդամ", "is_taylor": "ուրեմն $P_{2n}$-ը Թեյլորի բազմանդամն է",
     # the plane
@@ -115,6 +115,7 @@ CALM = (-6.6, 6.6, -2.6, 1.45, -3.2, 3.2, -0.35, 1.45)
 MAIN = (*LEFT_BOX, -2.6, 2.6, -0.75, 1.55)
 TALL = (*LEFT_BOX, -2.6, 2.6, -58, 22)
 WIDE = (-6.6, 6.6, -3.1, 2.75, -2.6, 2.6, -0.95, 1.75)
+BESIDE = (2.2, 6.6, -1.55, 1.75, -2.6, 2.6, -1.1, 1.4)
 END = (-0.6, 6.5, -2.70, 0.30, -9, 9, -0.8, 9.6)
 # the complex plane above the graph: 0 at (ox, oy), u units for 1
 STACK = dict(ox=-2.90, oy=1.55, u=1.20, xa=-3.10, xb=3.55, h=1.70)
@@ -156,6 +157,7 @@ class MaRadiusNarrated(RadiusBase):
         self.ticks = {
             "calm": f.ticks((o,), (one,)),
             "main": f.ticks((-2, -1, o, (0.5, r"\tfrac12", 0.0, -0.06), 1, 2), (one,)),
+            "beside": f.ticks(((-2, "-2"), o, (2, "2", 0.0, 0.0)), (one,)),
             "tall": f.ticks((-2, -1, (0, "0", 0.18, 0.02), 1, (2, "2", 0.24, 0.0)), ((-50, "-50"), (-25, "-25"), (13, "13"))),
             "wide": f.ticks((-2, (-1, "-1", 0.27, 0.0), o, (1, "1", -0.19, 0.0), 2), (one,)),
             "low": f.ticks((-3, -2, (-1, "-1", 0.27, 0.0), o, (1, "1", -0.19, 0.0), 2, 3), (one,)),
@@ -181,7 +183,7 @@ class MaRadiusNarrated(RadiusBase):
         self.grid, self.line, self.disc, self.shadow = g.grid(), g.line(), g.disc(), g.shadow(f)
         self.outer = g.outer(R2)
         self.sing = [g.dot(lambda v, q=q: (0, q), RED, 0.10) for q in (1, -1)]
-        self.sing_names = [self.new(tex(s, 38, RED), place=g.spot(0, q, dx, 0.20 * q)) for s, q, dx in (("i", 1, -0.26), ("-i", -1, -0.36))]
+        self.sing_names = [self.new(tex(s, 36, RED), place=g.spot(0, q, dx, 0.25 * q)) for s, q, dx in (("i", 1, -0.22), ("-i", -1, -0.26))]
         self.legs = [g.seg(lambda v, ends=ends: ends, INK, 4.0, 0.3) for ends in (((1, 0), (0, 0)), ((0, 0), (0, 1)))]
         self.hyp = g.seg(lambda v: ((1, 0), (0, 1)), INK, 4.5, 0.4)
         self.centre = g.dot(lambda v: (g.get("c"), 0), INK, 0.085, watch=(g.t.c,))
@@ -415,6 +417,12 @@ class MaRadiusNarrated(RadiusBase):
         bubble = self.new(frame(-6.5, 1.3, -2.30, 2.15, MUTED, 2.6, 0.3), path_mob(strokes([[-5.9, -2.30], [-5.3, -2.30]], [[-6.25, -2.70], [-6.25, -2.70]]), MUTED, 2.6))
         nums = self.new(*[plate(i + 1, -6.02, y) for i, y in enumerate((y1, y2, y3))])
         self.wipe(on(law, bubble, nums), t=0.8)
+        f = self.field
+        f.jump(BESIDE)
+        self.first.k.d.set_value(3.0)
+        two = f.dot(lambda v: (2, 0.2), BLUE, 0.085)
+        low = f.dot(lambda v: (2, 0), INK, 0.075, glow=0.4)
+        self.go(on(*self.plot, self.ticks["beside"], self.bell), {self.first.op: 0.9}, t=0.6)
         x = -5.5
         said = [self.new(left_at(fit(lines(W["said_1"], 27, step=0.58), 5.5), x, y1)), self.new(left_at(words(W["said_2"], 27), x, y2)), self.new(left_at(lines(W["said_3"], 27, step=0.58), x, y3))]
         self.until_phrase("Առաջին՝ եթե")
@@ -422,7 +430,7 @@ class MaRadiusNarrated(RadiusBase):
         smooth = self.new(left_at(label(W["smooth"], 23, MUTED), -5.0, -2.95))
         self.go(on(smooth), t=0.6)
         self.until_phrase("Երկրորդ՝ երկուսում")
-        self.go(on(said[1]), t=0.6)
+        self.go(on(said[1], two, low), self.ripple(f.at(2, 0)), t=0.6)
         self.until_phrase("Երրորդ՝ ուրեմն")
         q = 0.62
         link = self.new(path_mob(np.vstack([corners([[q - 0.2, y1], [q, y1], [q, y3 + 0.02]]), strokes([[q - 0.2, y2]], [[q, y2]]), arrow([q, y3], [q - 0.75, y3], 0.18)]), INK, 3.4))
@@ -431,7 +439,8 @@ class MaRadiusNarrated(RadiusBase):
         self.card = self.new(bracket(*CARD))
         ask = self.new(left_at(fit(lines(W["slip_q"], 29), 4.25), COL + 0.1, 1.42))
         plates = self.new(*[plate(i + 1, COL + 0.55 + 1.35 * i, 0.02, r=0.34, size=46) for i in range(3)])
-        self.go(on(self.card, ask, plates), t=0.7)
+        self.go(off(*self.plot, self.ticks["beside"], self.bell, self.first, two, low), t=0.4)
+        self.go(on(self.card, ask, plates), t=0.6)
         self.go(*self.swell(plates, s=1.12), t=0.9)
         self.until_phrase("Դադար տվեք")
         stop = self.stop_sign(W["find"])
@@ -457,7 +466,7 @@ class MaRadiusNarrated(RadiusBase):
         four = self.new(left_at(fit(parts(("r_{2n+2}(2)", RED), (r"=-4\cdot", INK), ("r_{2n}(2)", RED), size=42), 4.5), x, y2), check_at(at, y2, 46))
         self.go(on(four), t=0.6)
         self.until_phrase("տալիս է բազմանդամները")
-        gives = self.new(left_at(fit(words(W["is_smooth"] + r" $\Rightarrow$ " + W["exist"], 27), 4.65), x, y1 + 0.46))
+        gives = self.new(left_at(fit(words(W["exist"], 28), 4.6), x, y1 + 0.46))
         self.go(on(gives), t=0.6)
         self.until_phrase("սխալանքը կձգտի զրոյի")
         core = left_at(fit(parts(("r_n(x)", RED), (r"=f(x)-P_n(x)\to0", INK), (r"\ ?", INK), size=40), 4.35), x + 0.05, y1 - 0.42)
@@ -602,8 +611,8 @@ class MaRadiusNarrated(RadiusBase):
         z.k.th.set_value(0.25)
         self.bars.k.m.set_value(0.0)
         factor = self.new(left_at(parts(("-i^2", ORANGE), ("=1", INK), size=42), COL + 0.1, -1.02))
-        word = left_at(label(W["sums"], 21), 4.02, -1.02)
-        sums = self.new(word, left_at(tex("1,2,3,4", 34, ORANGE), word.get_right()[0] + 0.13, -1.04))
+        word = left_at(label(W["sums"], 20), 3.86, -1.02)
+        sums = self.new(word, left_at(tex("1,2,3,4", 32, ORANGE), word.get_right()[0] + 0.12, -1.04))
         self.go({put.op: win(0.0, 0.0, 0.4), factor.op: win(1.0, 0.4, 1.0)}, t=0.7)
         self.go(on(self.bars), {self.bars.k.m: 4.0}, {sums.op: win(1.0, 0.5, 1.0)}, t=1.5, rate=linear)
         self.until_phrase("Ով երկրորդ տեղում")
@@ -670,7 +679,7 @@ class MaRadiusNarrated(RadiusBase):
         keep = (*self.plane_parts, self.bell, *self.plot, self.ticks["low"], self.disc, self.shadow, self.centre)
         self.until_phrase("անվերջ շարունակենք")
         series = self.new(col(tex(r"1-x^2+x^4-x^6+\dots", 42, ORANGE), 2.35), col(label(W["series"], 25), 1.82))
-        self.wipe(on(series), keep=keep, t=0.8)
+        self.wipe(on(series), {self.shadow.k.fall: 1.0}, keep=keep, t=0.8)
         self.until_phrase("զուգամիտության շառավիղն է")
         core = col(tex("R=1", 48, BLUE), 0.95, dx=0.14)
         radius = self.new(core, around(core, 0.16, color=BLUE), left_at(lines(W["radius"], 25, step=0.42), core.get_right()[0] + 0.45, 0.95))
@@ -686,14 +695,14 @@ class MaRadiusNarrated(RadiusBase):
         self.until_phrase("մեկ հանած իքս")
         one = g.dot(lambda v: (1, 0), RED, 0.10)
         self.pole = one
-        formula = self.new(col(parts((r"\frac{1}{1-x}", BLUE), size=46), 1.95), left_at(fit(tex(r"P_n(x)=1+x+\dots+x^n", 34, ORANGE), 3.1), COL + 1.38, 1.95))
+        formula = self.new(col(tex(r"\frac{1}{1-x}", 46, BLUE), 2.25), col(tex(r"P_n(x)=1+x+\dots+x^n", 38, ORANGE), 1.38))
         self.go(off(*self.sing, *self.sing_names, self.bell, series, radius, *law, spoke, other), t=0.5)
         self.go({m.op: win(1.0, 0.0, 0.2) for m in self.other}, on(formula, one), self.ripple(g.at(1, 0), RED, 0.6), t=0.8)
         self.until_phrase("մինուս երեքում էլ")
         far = f.dot(lambda v: (-3, 0.25), INK, 0.085)
         guide = f.guide(-3, 0.25)
-        values = [self.new(left_at(parts((rf"P_{n}(-3)", ORANGE), (f"={v}", ORANGE), size=36), COL + 2.25 * (n % 2), 0.98 - 0.62 * (n // 2))) for n, v in enumerate((1, -2, 7, -20))]
-        true = self.new(col(tex(r"\frac{1}{1-(-3)}=\frac14", 38, BLUE), -0.62))
+        values = [self.new(left_at(parts((rf"P_{n}(-3)", ORANGE), (f"={v}", ORANGE), size=36), COL + 2.25 * (n % 2), 0.72 - 0.60 * (n // 2))) for n, v in enumerate((1, -2, 7, -20))]
+        true = self.new(col(tex(r"\frac{1}{1-(-3)}=\frac14", 38, BLUE), -0.68))
         self.go(on(far, guide, true), self.ripple(f.at(-3, 0.25), size=0.42), t=0.7)
         self.go({m.op: win(1.0, 0.2 * i, 0.2 * i + 0.4) for i, m in enumerate(values)}, t=1.4)
         self.until_phrase("Իսկ ծայրերում")
@@ -774,12 +783,12 @@ class MaRadiusNarrated(RadiusBase):
         quot = self.new(col(parts((r"q=\frac{z-x_0}{a-x_0}", INK), (r",\ \ a=\pm i", RED), size=40), 0.92))
         self.go(on(z, self.z_name, quot), self.draw_in(self.z_ray), t=0.8)
         self.until_phrase("անվերջ երկրաչափական")
-        sum_ = self.new(col(tex(r"|q|<1:\quad\frac{1}{z-a}=-\frac{1+q+q^2+\dots}{a-x_0}", 40), -0.38))
+        sum_ = self.new(col(tex("|q|<1:", 40), 0.12), col(tex(r"\frac{1}{z-a}=-\frac{1+q+q^2+\dots}{a-x_0}", 42), -0.64))
         self.go(on(sum_), t=0.8)
         self.go({z.k.th: 0.30, z.k.rad: 0.70}, t=1.4, rate=ease_in_out_sine)
         self.until_phrase("շրջանի ներսում", 0.6)
-        core = col(parts((r"|q|<1\iff", INK), (r"|z-x_0|<\sqrt2", BLUE), size=42), -1.62, dx=0.14)
-        good = self.new(core, around(core, 0.16, color=BLUE), col(label(W["it_converges"], 27), -2.45))
+        core = col(parts((r"|q|<1\iff", INK), (r"|z-x_0|<\sqrt2", BLUE), size=42), -1.74, dx=0.14)
+        good = self.new(core, around(core, 0.16, color=BLUE), col(label(W["it_converges"], 27), -2.52))
         self.shadow.k.hollow.set_value(1.0)
         self.shadow.k.fall.set_value(0.0)
         self.shadow.k.low.set_value(0.0)
@@ -793,7 +802,7 @@ class MaRadiusNarrated(RadiusBase):
         keep = (*self.plane_parts, self.bell, *self.plot, self.ticks["low"], self.ticks["plane"], self.disc, self.shadow, self.centre)
         self.until_phrase("ավելի մեծ շրջա՞ն")
         self.outer.k.r.set_value(R2)
-        self.wipe(on(self.outer), keep=keep, t=0.5)
+        self.wipe(on(self.outer), off(self.sing_names[1]), keep=keep, t=0.5)      # the larger circle would run through the name of -i
         self.go({self.outer.k.r: rho}, t=0.9, rate=ease_in_out_sine)
         self.until_phrase("ավելի հեռու կետում")
         far = g.point(MUTED, 0.085, c=1.0, rad=rho, th=0.07)
@@ -804,7 +813,7 @@ class MaRadiusNarrated(RadiusBase):
         self.go(on(far, name, head), self.draw_in(ray), t=0.8)
         self.go(on(terms), t=0.6)
         self.until_phrase("կմնար սահմանափակ", 1.2)
-        bound = self.new(col(tex(r"|z-x_0|\le R:\ \ \sum|a_n|\,R^n\le\frac{M}{1-R/\rho}", 38), 0.55), col(lines(W["bounded"], 25, step=0.44), -0.42))
+        bound = self.new(col(tex(r"|z-x_0|\le R:", 40), 0.76), col(tex(r"\sum|a_n|\,R^n\le\frac{M}{1-R/\rho}", 42), 0.02), col(lines(W["bounded"], 25, step=0.44), -0.86))
         self.go(on(bound), t=0.7)
         self.until_phrase("անսահմանափակ աճում է", 1.9)
         for k, v in dict(c=1.0, rad=0.70, th=0.375).items():                  # straight towards i
@@ -813,19 +822,19 @@ class MaRadiusNarrated(RadiusBase):
         def size():
             x, y = g.place(z)
             return 1 / abs(1 + complex(x, y) ** 2)
-        left = self.new(col(tex("|f(z)|=", 46, RED), -1.55))
-        number = live(size, left.get_right()[0] + 0.15, -1.55, 1, 46, RED)
+        left = self.new(col(tex("|f(z)|=", 46, RED), -1.72))
+        number = live(size, left.get_right()[0] + 0.15, -1.72, 1, 46, RED)
         self.go(on(z, self.z_name, left, number), t=0.4)
         self.go({z.k.rad: R2 - 0.0012}, {self.z_name.op: win(0.0, 0.5, 0.7), self.sing[0].k.big: win(1.0, 0.6, 1.0)}, t=2.2, rate=ease_in_out_sine)
-        grows = self.new(left_at(tex(r"\to\infty", 46, RED), left.get_right()[0] + 1.80, -1.55))
+        grows = self.new(left_at(tex(r"\to\infty", 46, RED), left.get_right()[0] + 1.80, -1.72))
         self.go(on(grows), {self.sing[0].k.big: 0.0}, t=0.5)
         self.until_phrase("Ուրեմն շառավիղը")
         no = self.new(cross_at(*g.at(1 + rho * math.cos(TAU * 0.09), -rho * math.sin(TAU * 0.09)), 0.22))
-        core = col(tex(r"R=\sqrt2", 54, BLUE), -2.48, dx=0.16)
+        core = col(tex(r"R=\sqrt2", 52, BLUE), -2.60, dx=0.16)
         sure = self.new(core, around(core, 0.18, color=BLUE))
         self.go(on(no, sure), t=0.6)
         self.finish_beat(hold=1.0)
-        self.go(off(no, self.outer, far, ray, name, z), t=0.5)
+        self.go(off(no, self.outer, far, ray, name, z), on(self.sing_names[1]), t=0.5)
 
     def b_breathe(self):
         f, g = self.field, self.plane
@@ -855,6 +864,7 @@ class MaRadiusNarrated(RadiusBase):
         x = now[0].get_right()[0] + 0.15
         c, r = live(lambda: g.get("c"), x, 0.55, 2, 42), live(g.radius, x, -0.20, 2, 42, BLUE)
         self.go({m.op: win(0.0, 0.0, 0.4) for m in (near, head, *table, line, true, value)}, {m.op: win(1.0, 0.4, 1.0) for m in (law, *now, c, r)}, t=0.7)
+        self.allow_overlap(*self.sing_names, self.ticks["plane"], beat=True)      # the edge of the disc passes over them
         total = self._beat_end - self.renderer.time + 0.9
         self.go({g.t.c: -0.75}, {m.k.big: win(0.7, 0.5, 0.9) for m in self.sing}, t=0.58 * total, rate=ease_in_out_sine)
         self.go({g.t.c: 0.0}, {m.k.big: 0.0 for m in self.sing}, t=0.42 * total, rate=ease_in_out_sine)
@@ -913,7 +923,7 @@ class MaRadiusNarrated(RadiusBase):
         self.go(f.to(g.graph_view(TASK_LOW, *TASK_UP)), {self.ticks["task"].op: win(1.0, 0.6, 1.0)}, t=0.9, rate=ease_in_out_sine)
         self.go(on(self.grid, self.names), g.to(open=1.0), t=1.0, rate=ease_in_out_sine)
         poles = [g.dot(lambda v, q=q: (1, q), RED, 0.10) for q in (2, -2)]
-        names = [self.new(tex(s, 34, RED), place=g.spot(1, q, 0.72, 0.04 * q)) for s, q in (("1+2i", 2), ("1-2i", -2))]
+        names = [self.new(tex(s, 34, RED), place=g.spot(1, q, 0.44, 0.15 * q)) for s, q in (("1+2i", 2), ("1-2i", -2))]
         across = g.seg(lambda v: ((0, 0), (1, 0)), INK, 4.5, 0.4)
         ups = [g.seg(lambda v, q=q: ((1, 0), (1, q)), INK, 4.5, 0.4) for q in (2, -2)]
         self.until_time(self.due("մեկ քայլ աջ են", 0.1))
@@ -980,10 +990,10 @@ class MaRadiusNarrated(RadiusBase):
                 left_at(tex("|x-x_0|<R", 30, BLUE), x, 0.62), left_at(label(W["converges"], 20), x + 1.86, 0.62),
                 left_at(tex("|x-x_0|>R", 30), x, 0.12), left_at(label(W["diverges"], 20), x + 1.86, 0.12), left_at(label(W["take_ends"], 20, MUTED), x, -0.36),
                 left_at(tex(r"f=\frac{p}{q},\ \ q(x_0)\ne0:", 30), x, -1.14), left_at(parts((r"R=\min\{|a-x_0|:\ ", INK), ("q(a)=0", RED), (r"\}", INK), size=30), x, -1.76))
-        small = self.new(frame(x0, -1.15, -2.20, 1.86), *rows)
+        small = self.new(frame(x0, -1.05, -2.20, 1.86), *rows)
         gone = [m for m in self.shown() if m not in self.takeaway]
         self.go(off(*gone), t=0.4)
-        s, middle, to = 0.53, np.array([-1.85, 0.05, 0]), np.array([0.5 * (x0 - 1.15), -0.17, 0])
+        s, middle, to = 0.53, np.array([-1.85, 0.05, 0]), np.array([0.5 * (x0 - 1.05), -0.17, 0])
         for m in self.takeaway:
             m.clear_updaters()
         self.play(*[m.animate.scale(s, about_point=middle).shift(to - middle).set_opacity(0) for m in self.takeaway], run_time=0.9)
