@@ -24,7 +24,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from ma_taylor_stage import (  # noqa: E402
     BLUE, INK, MUTED, ORANGE, RED, RIGHT, Field, Row, TaylorBase, VGroup, around, arrow, bracket, calculator, check_at, corners, cross_at, discs,
-    ease_in_out_sine, fit, frame, growing_bars, label, left_at, linear, lines, live, off, on, parts, path_mob, plate, strokes, tex, win, words,
+    ease_in_out_sine, fit, frame, growing_bars, label, left_at, linear, lines, live, off, on, parts, path_mob, plate, pulse, squish_rate_func,
+    strokes, tex, there_and_back, win, words,
 )
 
 # ---------------------------------------------------------------- every Armenian word on the screen
@@ -171,6 +172,7 @@ class MaTaylorNarrated(TaylorBase):
         # the functions, BLUE and thick; a polynomial lies on them as a thinner ORANGE line, so that both are seen
         self.wave = f.curve(lambda x, v: np.cos(x - v.phase), BLUE, 7.0, phase=PI / 2)       # phase 0: cosine, pi/2: sine
         self.whole = f.curve(lambda x, v: np.sin(x), BLUE, 8.0, 1.3, lo=-PI, hi=PI)           # one whole wave, lit
+        self.slide = f.curve(lambda x, v: np.cos(x - v.phase), BLUE, 3.4, 0.25, lo=0.0, phase=PI / 2)      # the derivatives of the sine, one after the other
         self.log = f.curve(lambda x, v: np.log1p(x), BLUE, 7.0, lo=-0.9995)
         self.flat = f.curve(lambda x, v: flat_f(x), BLUE, 7.0)
         self.bell = f.curve(lambda x, v: 1 / (1 + x**2), BLUE, 6.0)
@@ -186,7 +188,7 @@ class MaTaylorNarrated(TaylorBase):
         self.flag, self.places = f.flag(FLAGS[0]), f.places(FLAGS[:-1])
         self.start = f.dot(lambda v: (v.x, 0), INK, 0.075, glow=0.5, x=0.0)                   # the start point x0
         self.lens = f.lens(1.0, np.sin, SIN[1], LENS_AT)
-        self.layers(self.axes_, self.x_name, *self.ticks.values(), self.places, *self.ghosts, *self.log_ghosts, self.wave, self.whole, self.log,
+        self.layers(self.axes_, self.x_name, *self.ticks.values(), self.places, *self.ghosts, *self.log_ghosts, self.slide, self.wave, self.whole, self.log,
                     self.flat, self.bell, self.first, self.third, self.second, self.any, self.poly, self.logs, self.tangent, self.zero, self.flag,
                     self.start, self.lens)
         # the running polynomial as a formula, always at the same place
@@ -273,6 +275,10 @@ class MaTaylorNarrated(TaylorBase):
         what = self.new(tex("?", 56, RED), place=f.spot(1, math.sin(1), 0.0, 0.50))
         self.go(on(guide, dot, what), t=0.6)
         self.go(*self.swell(what, s=1.25), t=1.0)
+        self.until_phrase("սխալանքը փոքր է")
+        self.go(*self.swell(need, s=1.16), t=1.1)
+        self.until_phrase("ճիշտ պատասխանը")
+        self.go({dot.k.big: pulse(), self.wave.k.lit: pulse(0.6)}, *self.swell(shows, what, s=1.2), t=1.3)
         self.finish_beat()
 
     # ================================================================ which parabola
@@ -329,16 +335,22 @@ class MaTaylorNarrated(TaylorBase):
 
         self.until_phrase("Երբ իքսը մեկ երկրորդ է")
         self.go(off(gap_1, gap_3, tag_1, tag_3, self.ticks["near"], self.question), on(self.ticks["close"]), f.to(CLOSE), t=1.5)
-        half, dot = f.guide(0.5, 1.12), f.dot(lambda v: (0.5, math.cos(0.5)), INK)
+        half, dot = f.guide(0.5, 1.12), f.dot(lambda v: (v.x, math.cos(v.x)), INK, x=0.0)
         value = self.new(left_at(tex(r"\cos\tfrac12\approx0{,}8776", 40, BLUE), COL + 0.1, 2.0))
-        self.go(on(half, dot, value), t=0.7)
+        self.go({dot.op: win(1.0, 0.0, 0.2), dot.k.x: win(0.5, 0.1, 0.8), half.op: win(1.0, 0.6, 1.0)}, t=0.8)      # the point walks to 1/2
+        self.until_phrase("կոսինուսը մոտ")
+        self.go({value.op: win(1.0, 0.0, 0.5), self.wave.k.lit: pulse(0.9)}, t=1.2)
+        self.until_phrase("հարյուրերորդական")
+        self.go(*self.swell(value, s=1.14, left=True), t=0.9)
         numbers = [self.new(left_at(tex(s, 40, k), COL + 2.75, q)) for s, k, q in ((r"0{,}75", INK, y[0]), (r"0{,}875", ORANGE, y[1]), (r"0{,}9375", INK, y[2]))]
         self.until_phrase("Երկրորդ պարաբոլը տալիս է")
-        self.go(on(numbers[1]), t=0.6)
-        self.go(*self.swell(numbers[1], s=1.2), t=0.8)
+        self.go({numbers[1].op: win(1.0, 0.0, 0.5), self.second.k.lit: pulse(0.9)}, t=1.1)
+        self.until_phrase("գրեթե նույն թիվը")
+        self.go(*self.swell(numbers[1], s=1.15), *self.swell(value, s=1.15, left=True), t=1.0)      # the two numbers together
         self.until_phrase("մյուսները՝ ոչ")
         gaps = f.gap(np.cos, a, 0.5), f.gap(np.cos, c, 0.5)
         self.go(on(numbers[0], numbers[2], *gaps), {dot.op: 0.0}, t=0.6)
+        self.go({g.k.lit: pulse(0.8) for g in gaps}, *self.swell(numbers[0], numbers[2], s=1.15), t=0.9)
         self.finish_beat()
 
     def b_why(self):
@@ -366,15 +378,18 @@ class MaTaylorNarrated(TaylorBase):
         self.until_phrase("երկրորդ ածանցյալը")
         self.go(on(names[2]), t=0.4)
         self.go(*self.swell(names[2], s=1.2), t=0.8)
+        self.until_phrase("թե որքան կտրուկ")                                  # sharply, as the cosine, flat: one after the other
+        self.go({self.first.op: pulse(1.0, 0.0, 0.45), self.first.k.lit: pulse(1.0, 0.0, 0.45), self.wave.k.lit: pulse(1.0, 0.27, 0.72),
+                 self.third.op: pulse(1.0, 0.55, 1.0), self.third.k.lit: pulse(1.0, 0.55, 1.0)}, t=2.4)
         self.until_phrase("Կոսինուսինը")
-        self.go(on(cells[2][0]), t=0.5)
+        self.go({cells[2][0].op: win(1.0, 0.0, 0.4), self.wave.k.lit: pulse(0.9)}, t=1.2)
         self.until_phrase("իսկ իքս քառակուսունը")
         twice = self.new(col(tex("(x^2)''=2", 40), -1.85))
-        self.go(on(twice), t=0.6)
+        self.go({twice.op: win(1.0, 0.0, 0.4), self.first.op: pulse(), self.first.k.lit: pulse()}, t=1.2)
         self.until_phrase("բաժանել երկուսի")
         a2 = self.new(col(tex(r"\Rightarrow\ a_2=-\frac{1}{2}", 40, ORANGE), -1.85, dx=2.05))
         yes = self.new(check_at(xs[2], ys[4] + 0.03, 34))
-        self.go(on(*cells[2][1:], a2, yes), t=0.7)
+        self.go({m.op: win(1.0, 0.0, 0.5) for m in (*cells[2][1:], a2, yes)}, {self.second.k.lit: pulse(0.9)}, *self.swell(half, s=1.25), t=1.3)
         self.until_phrase("ընտրել էիք առաջինը")
         no = self.new(cross_at(xs[1], ys[4] + 0.03, 0.13, 5))
         self.go(on(no), {self.first.op: 1.0, self.first.k.lit: 0.5}, *self.swell(cells[2][1], s=1.3), t=0.9)
@@ -466,11 +481,22 @@ class MaTaylorNarrated(TaylorBase):
         self.until_phrase("Պեանոյի թեորեմն է")
         head = self.new(col(label(W["peano"], 32), 2.15))
         formula = col(tex(r"\frac{r_n(x)}{x^n}\to0", 52), 1.05, dx=0.2)
-        law = self.new(formula, around(formula, 0.2), left_at(tex(r"x\to0", 40), formula.get_right()[0] + 0.5, 1.05))
+        upper, lower = self.new(VGroup(*formula[0][:5])), self.new(VGroup(*formula[0][6:8]))
+        law = self.new(VGroup(formula[0][5], *formula[0][8:]), around(formula, 0.2), left_at(tex(r"x\to0", 40), formula.get_right()[0] + 0.5, 1.05))
         fixed = self.new(col(words(W["n_fixed"], 26), -0.20))
         cond = self.new(col(lines(W["peano_if"], 22, MUTED), -0.95))
-        self.go(off(rest, ratio, number, place, x_now, to_zero, *others, probe, guide), on(head, law), t=0.8)
-        self.go({fixed.op: win(1.0, 0.0, 0.5), cond.op: win(1.0, 0.5, 1.0)}, t=1.0)
+        self.go(off(rest, ratio, number, place, x_now, to_zero, *others, probe, guide), on(head, law, upper, lower), t=0.8)
+        self.go({fixed.op: win(1.0, 0.0, 0.5), cond.op: win(1.0, 0.5, 1.0)}, t=0.7)
+        self.until_phrase("աստիճանի դեպքում")
+        self.go(*self.swell(fixed, s=1.18), t=0.9)
+        self.until_phrase("սխալանքը զրոյի մոտ")                               # the error, while x goes to 0
+        q.set_value(1.15)
+        error = f.gap(np.cos, parabola(0.5), 1.15)
+        self.run_to("քան իքսի էներորդ", {q: 0.12, error.k.x: 0.12, guide.op: win(1.0, 0.0, 0.12), error.op: win(1.0, 0.0, 0.12), error.k.lit: win(0.8, 0.0, 0.12),
+                                         self.second.k.lit: pulse(0.8, 0.1, 0.9)},
+                    upper.animate(rate_func=squish_rate_func(there_and_back, 0.0, 0.4)).scale(1.25), rate=ease_in_out_sine)
+        self.until_phrase("քան իքսի էներորդ")
+        self.go({guide.op: win(0.0, 0.0, 0.3), error.op: win(0.0, 0.0, 0.3)}, *self.swell(lower, s=1.35), t=1.1)
         self.until_phrase("կոնկրետ իքսի")
         ask = self.new(col(tex(r"r_n(1)=\ ?", 50, RED), -2.20, dx=0.2))
         gap = f.gap(np.cos, parabola(0.5), 1.0)
@@ -494,16 +520,21 @@ class MaTaylorNarrated(TaylorBase):
         values = [self.new(tex(s, 40).move_to([5.75, y, 0])) for s, y in zip(("0", "1", "0", "-1"), ys)]
         self.go(on(self.card, at_zero, *left), t=0.7)
         self.until_phrase("արժեքը զրո է")
-        self.go(on(values[0]), t=0.4)
+        self.start.k.x.set_value(0.0)
+        self.go(on(values[0], self.start), self.ripple(f.at(0, 0)), t=0.7)
         self.until_phrase("առաջին ածանցյալը")
-        self.go(on(values[1]), t=0.4)
+        slope = f.seg(lambda v: ((-0.32, -0.32), (1.2, 1.2)), INK, 3.0, dashed=True)          # slope 1 at 0
+        self.go(on(values[1]), self.draw_in(slope), t=0.9)
         self.until_phrase("երկրորդը՝ զրո")
         self.go(on(values[2]), t=0.4)
         self.until_phrase("երրորդը՝ մինուս")
         self.go(on(values[3]), t=0.4)
         self.until_phrase("սկսվում է իքսով")
-        hole = self.new(left_at(parts(("P_3(x)=x+{}", ORANGE), ("?", INK), (r"{}\cdot x^3", ORANGE), size=42), COL + 0.1, -0.52))
-        self.go(on(hole), t=0.6)
+        eq = left_at(parts(("P_3(x)=x+{}", ORANGE), ("?", INK), (r"{}\cdot x^3", ORANGE), size=42), COL + 0.1, -0.52)
+        hole, unknown = self.new(eq[0], eq[2]), self.new(eq[1])
+        self.go(on(hole, unknown), t=0.6)
+        self.until_phrase("Գտեք իքս խորանարդի")
+        self.go(off(slope), *self.swell(unknown, s=1.6), t=1.0)
         self.until_phrase("բազմանդամի արժեքը, երբ")
         ask = self.new(left_at(tex(r"P_3(1)=\ ?", 42), COL + 0.1, -1.33))
         self.go(on(ask), t=0.6)
@@ -511,7 +542,7 @@ class MaTaylorNarrated(TaylorBase):
         stop = self.stop_sign(W["compute"])
         self.go(on(stop), t=0.5)
         self.think(THINK["sin_ask"])
-        self.ask3 = (hole, ask, stop, (at_zero, *left, *values))
+        self.ask3 = ((hole, unknown), ask, stop, (at_zero, *left, *values))
 
     def b_sin_answer(self):
         hole, ask, stop, table = self.ask3
@@ -525,7 +556,7 @@ class MaTaylorNarrated(TaylorBase):
         self.go({m.op: win(0.0, 0.0, 0.5) for m in table}, {rule.op: win(1.0, 0.45, 1.0)}, t=1.0)
         filled = self.new(left_at(tex(r"P_3(x)=x-\frac{1}{6}\,x^3", 42, ORANGE), x, -0.52))
         self.poly.k.d.set_value(1.0)
-        self.go(off(hole), on(filled, self.start), self.row_sin.to(3, 2), self.draw_in(self.poly), t=1.4)
+        self.go(off(*hole), on(filled, self.start), self.row_sin.to(3, 2), self.draw_in(self.poly), t=1.4)
         self.go(on(self.dot_56, self.name_56), t=0.5)
         self.open_lens(1.3)
         self.until_phrase("Եթե ստացաք զրո")
@@ -561,14 +592,20 @@ class MaTaylorNarrated(TaylorBase):
         self.until_phrase("Առաջին աստիճանը", lead=0.0)
         self.beat_of(p.k.lit, 1.2)
         self.until_phrase("Դրոշակը ցույց է տալիս")
-        flag.k.x.set_value(FLAGS[0])
+        flag.k.x.set_value(0.0)                                               # it starts at 0 and walks as far as the error is small
+        flag.k.num.set_value(0.0)
         flag.k.say.set_value(FLAGS[0])
+        gaps[0].k.x.set_value(0.0)
         self.places.k.k.set_value(0.0)
         cloth = path_mob(strokes([[4.17, 2.80]], [[4.17, 3.32]]), INK, 3.4)
         meaning = self.new(cloth, path_mob(corners([[4.17, 3.32], [4.51, 3.19], [4.17, 3.06]]), INK, 3.4), left_at(tex(r"|r_n(x)|<0{,}1", 34), 4.70, 3.07))
         self.go(on(self.places, meaning), {flag.op: win(1.0, 0.0, 0.15), flag.k.up: 1.0}, t=1.1)
+        self.until_phrase("մինչև որտեղ է")
+        self.run_to("սխալանքը փոքր", {flag.k.x: FLAGS[0], gaps[0].k.x: FLAGS[0], gaps[0].op: win(1.0, 0.0, 0.2)}, rate=ease_in_out_sine)
         self.until_phrase("սխալանքը փոքր")
-        self.go(on(gaps[0]), self.ripple(f.at(FLAGS[0], 0.5 * (FLAGS[0] + math.sin(FLAGS[0]))), RED, 0.6), t=0.8)
+        self.go({flag.k.num: 1.0}, self.ripple(f.at(FLAGS[0], 0.5 * (FLAGS[0] + math.sin(FLAGS[0]))), RED, 0.6), t=0.8)
+        self.until_phrase("մեկ տասներորդից")
+        self.go(*self.swell(meaning, s=1.12), t=0.9)
         self.until_phrase("մեկից ձախ է")
         self.beat_of(flag.k.big, 0.9)
         self.until_phrase("Երրորդ աստիճանն արդեն")
@@ -637,22 +674,34 @@ class MaTaylorNarrated(TaylorBase):
         all_ = self.new(col(tex(r"f^{(k)}(x)=\pm\sin x,\ \pm\cos x", 38, BLUE), 2.20))
         self.wipe(on(all_, self.start, strip), row.to(3, 2), keep=(self.wave, self.poly, *self.plot, self.ticks["half"], self.dot_56, self.name_56, self.lens,
                                                                       self.in_lens, self.unknown), t=0.8)
-        self.until_phrase("մեկից մեծ չեն")
         one = self.new(col(tex(r"|f^{(k)}(t)|\le1,\qquad M=1", 38), 1.55))
-        self.go(on(one), t=0.6)
+        self.run_to("Չորրորդ աստիճանի անդամը", {self.slide.op: win(0.75, 0.0, 0.1), self.slide.k.phase: -PI}, side=[("մեկից մեծ չեն", on(one), 0.6)],
+                    rate=ease_in_out_sine)                                    # sin, cos, -sin, -cos: never out of the strip
         self.until_phrase("Չորրորդ աստիճանի անդամը")
         fourth = self.new(left_at(tex(r"+\,0\cdot x^4", 36, ORANGE), row.t[2].get_left()[0], row.equals.get_center()[1] + 0.02))
-        self.go(on(fourth), t=0.6)
+        self.go(off(self.slide), on(fourth), t=0.6)
+        self.until_phrase("զրո է, այսինքն")
+        self.go(*self.swell(fourth, s=1.25, left=True), t=0.8)
+        self.until_phrase("մեր բազմանդամը")
+        self.go({self.poly.k.lit: pulse(0.9)}, t=1.0)
         self.until_phrase("նաև չորրորդ աստիճանինն")
         same = self.new(col(tex(r"P_3=P_4\ \Rightarrow\ r_3=r_4", 40), 0.84))
         self.go({fourth.op: 0.25}, on(same), t=0.7)
+        self.until_phrase("Ուրեմն սխալանքում")
+        self.go({self.lens.k.lit: pulse()}, *self.swell(self.unknown, s=1.4), t=1.1)
         self.until_phrase("հինգերորդ աստիճանն է")
         fifth = self.new(col(tex(r"|r_4(x)|\le\frac{|x|^5}{5!}", 44), -0.06))
         self.go(off(fourth), on(fifth), t=0.7)
         self.until_phrase("Երբ իքսը մեկ է")
-        formula = col(tex(r"|r_4(1)|\le\frac{1}{5!}=\frac{1}{120}", 44), -1.38, dx=0.15)
-        bound = self.new(formula, around(formula, 0.14))
-        self.go(on(bound), t=0.7)
+        formula = col(parts((r"|r_4(1)|\le", INK), (r"\frac{1}{5!}", INK), ("=", INK), (r"\frac{1}{120}", INK), size=44), -1.38, dx=0.15)
+        bound, by_5, by_120 = self.new(formula[0], formula[2], around(formula, 0.14)), self.new(formula[1]), self.new(formula[3])
+        self.go({m.op: win(1.0, 0.0, 0.6) for m in (bound, by_5, by_120)}, {self.dot_56.k.big: pulse()}, t=1.0)
+        self.until_phrase("սխալանքը մեծ չէ")
+        self.go({self.lens.k.lit: pulse()}, *self.swell(self.unknown, s=1.4), t=1.2)
+        self.until_phrase("հինգ ֆակտորիալից")
+        self.go(*self.swell(by_5, s=1.16), {self.lens.k.lit: pulse(0.5)}, t=0.9)
+        self.until_phrase("մեկ հարյուր քսաներորդից")
+        self.go(*self.swell(by_120, s=1.16), {self.lens.k.lit: pulse()}, t=1.1)
         self.finish_beat()
         true = self.new(col(tex(r"\sin1-5/6\approx0{,}0081", 38, RED), -2.34, dx=0.15))                 # only now, after the bound
         size = self.new(col(tex(r"1/120\approx0{,}0083", 38), -2.88, dx=0.15))
@@ -669,8 +718,8 @@ class MaTaylorNarrated(TaylorBase):
         self.display = (cx, cy)
         x = COL + 0.1
         self.card = self.new(bracket(*CARD))
-        bound = self.new(left_at(tex(r"|r_n(1)|\le\frac{1}{(n+2)!}", 44), x, 1.92), left_at(words(W["odd"], 26), x, 1.08))      # together, always
-        self.wipe(on(case, *two, self.shows, self.card, bound), {keys.op: 0.18}, t=0.8)
+        self.bound_n, odd = self.new(left_at(tex(r"|r_n(1)|\le\frac{1}{(n+2)!}", 44), x, 1.92)), self.new(left_at(words(W["odd"], 26), x, 1.08))
+        self.wipe(on(case, *two, self.shows, self.card, self.bound_n, odd), {keys.op: 0.18}, t=0.8)      # the bound and "n is odd" always together
         self.until_phrase("մեկ միլիոներորդից")
         need = self.new(left_at(tex(r"\frac{1}{(n+2)!}<\frac{1}{1\,000\,000}", 42), x, 0.12))
         self.go(on(need), t=0.6)
@@ -696,15 +745,21 @@ class MaTaylorNarrated(TaylorBase):
         nine = self.new(left_at(tex("n=9", 52, ORANGE), x, -1.0))
         self.go(off(self.stop, self.n_ask), on(nine), t=0.5)
         self.go(*self.swell(nine, s=1.2), t=0.9)
+        self.until_phrase("սինուսի ֆակտորիալներից")
+        self.go(*self.cascade(*self.facts, s=1.16), t=1.6)
         self.until_phrase("միլիոնից մեծ առաջինը")
         box_11, box_9 = (self.new(around(self.facts[i], 0.12, width=3)) for i in (4, 3))
         self.go(on(box_11), t=0.5)
+        self.until_phrase("հաջորդ անդամինն է")
+        self.go(*self.swell(self.bound_n, s=1.12, left=True), t=1.1)
         self.until_phrase("երկուսով փոքր է")
         two = self.new(left_at(tex(r"\Leftarrow\ n+2=11", 42), nine.get_right()[0] + 0.3, -1.0))
-        self.go(on(two), t=0.6)
+        self.go({two.op: win(1.0, 0.0, 0.5)}, *self.swell(nine, s=1.2), t=1.0)
         self.until_phrase("Յոթերորդը դա չի")
         seven = self.new(left_at(fit(tex(r"P_7=P_8:\quad\frac{1}{9!}>\frac{1}{1\,000\,000}", 38), 4.35), x, -1.80), left_at(label(W["no_guarantee"], 24, MUTED), x, -2.52))
         self.go(off(box_11), on(box_9, seven), t=0.7)
+        self.until_phrase("ինը ֆակտորիալը")
+        self.go(*self.swell(self.facts[3], box_9, s=1.16), t=1.0)
         self.until_phrase("Հինգ գումարելի")
         row = self.row_nine
         result = self.new(tex(r"0{,}8414710", 42).move_to([*self.display, 0]))
@@ -772,9 +827,18 @@ class MaTaylorNarrated(TaylorBase):
         self.until_phrase("ֆակտորիալներ չկան")
         sine = self.new(left_at(tex(r"\sin x:\quad x-\frac{x^3}{3!}+\frac{x^5}{5!}-\dots", 40, MUTED), -6.5, -0.15))
         self.go(on(sine), t=0.7)
-        self.until_phrase("հայտարարներն են մեկ")
         under = [self.new(around(self.row_log.t[i].submobjects[0][-1], 0.09, width=3)) for i in (1, 2, 3)]
-        self.go({m.op: win(1.0, 0.25 + 0.22 * i, 0.5 + 0.22 * i) for i, m in enumerate(under)}, t=1.7)
+        eq = fit(parts(*[(s, ORANGE) for s in (r"\frac{x}{1}", r"-\frac{x^2}{2}", r"+\frac{x^3}{3}", r"-\frac{x^4}{4}")], size=66), 4.35).move_to([4.42, 0.10, 0])
+        below = [self.new(m[-1].set_color(INK)) for m in eq]                  # the denominators
+        above = [self.new(VGroup(*m[:-1])) for m in eq]
+        self.until_phrase("մեկ, երկու")
+        self.go(on(above[0], below[0]), t=0.45)
+        self.until_phrase("երկու, երեք")
+        self.go(on(above[1], below[1], under[0]), t=0.45)
+        self.until_phrase("երեք, չորս")
+        self.go(on(above[2], below[2], under[1]), t=0.45)
+        self.until_phrase("չորս։")
+        self.go(on(above[3], below[3], under[2]), t=0.45)
         self.until_phrase("Ընկերս ասում է")
         bubble = self.new(frame(-6.5, 1.3, -2.75, 0.62, MUTED, 2.6, 0.3), path_mob(strokes([[-5.9, -2.75], [-5.3, -2.75]], [[-6.25, -3.15], [-6.25, -3.15]]), MUTED, 2.6))
         said = [self.new(left_at(label(W["claim_1"], 29), -6.1, 0.05)), self.new(left_at(label(W["claim_2"], 29), -6.1, -0.80)),
@@ -782,7 +846,8 @@ class MaTaylorNarrated(TaylorBase):
         where = self.new(left_at(tex(r"x=\frac32", 42), -6.1, -1.85))
         self.go({m.op: win(0.0, 0.0, 0.4) for m in (sine, *under)}, {bubble.op: win(1.0, 0.4, 1.0)}, t=0.7)
         self.until_phrase("հայտարարներն աճում են")
-        self.go(on(said[0]), t=0.5)
+        self.go(on(said[0]), t=0.4)
+        self.go(*self.cascade(*below, s=1.5), t=1.2)
         self.until_phrase("անդամները՝ փոքրանում")
         self.go(on(said[1]), t=0.5)
         self.until_phrase("մեկուկես կետում էլ")
@@ -794,7 +859,9 @@ class MaTaylorNarrated(TaylorBase):
         pair = self.new(tex(r"\frac{(3/2)^4}{4}", 50).move_to([3.25, 1.05, 0]), tex(r"\frac{(3/2)^3}{3}", 50).move_to([5.70, 1.05, 0]),
                         tex("|T_4|", 34, MUTED).move_to([3.25, 0.02, 0]), tex("|T_3|", 34, MUTED).move_to([5.70, 0.02, 0]))
         what = self.new(tex("?", 58).move_to([4.48, 1.05, 0]))
-        self.go(on(self.card, pair, what), t=0.7)
+        grown = [m.animate(rate_func=there_and_back).scale(1.18, about_point=eq[i].get_center()) for i in (2, 3) for m in (above[i], below[i])]
+        self.go(off(*above[:2], *below[:2]), *grown, t=0.9)                   # the third and the fourth stay
+        self.go({m.op: win(0.0, 0.0, 0.4) for m in (*above[2:], *below[2:])}, {m.op: win(1.0, 0.4, 1.0) for m in (self.card, pair, what)}, t=0.9)
         self.until_phrase("Դադար տվեք")
         stop = self.stop_sign(W["think"])
         self.go(on(stop), t=0.5)
@@ -881,13 +948,17 @@ class MaTaylorNarrated(TaylorBase):
         self.go(self.draw_in(self.zero), self.row_zero.to("n", 1), t=1.0)
         self.until_phrase("զրոյից դուրս")
         gap = f.gap(flat_f, lambda x: 0.0, 1.0, 7.0)
+        gap.k.x.set_value(0.3)
         dots = [f.dot(lambda v, y=y: (1, y), INK) for y in (0.0, math.exp(-1))]
         two = self.new(col(tex(r"P_n(1)=0,\qquad f(1)=\tfrac{1}{e}\approx0{,}368", 36), -1.28))
-        self.go(on(gap, *dots), {two.op: win(1.0, 0.3, 1.0)}, t=0.9)
+        self.go({gap.op: win(1.0, 0.0, 0.1), gap.k.x: win(1.0, 0.0, 0.6), self.flat.k.lit: pulse(0.8)}, {m.op: win(1.0, 0.55, 0.8) for m in dots},
+                {two.op: win(1.0, 0.5, 1.0)}, t=1.6)
+        self.until_phrase("Անդամները զրո են")
+        self.go({self.zero.k.lit: pulse()}, *self.swell(*self.row_zero.t, s=1.4), t=1.2)
         self.until_phrase("սխալանքը չի փոխվում")
-        for n in (1, 10, 100):
-            self.go(self.row_zero.to(n, 1), {gap.k.lit: 0.9}, t=0.45)
-            self.go({gap.k.lit: 0.0}, t=0.35)
+        for n in (1, 10, 100):                                                # a new degree, the same line, the same gap
+            self.go(self.row_zero.to(n, 1), {gap.k.lit: 1.0, self.zero.k.lit: 1.0}, t=0.45)
+            self.go({gap.k.lit: 0.0, self.zero.k.lit: 0.0}, t=0.35)
         self.until_phrase("հենց սխալանքը")
         formula = col(tex(r"P_n(x)\to f(x)\iff r_n(x)\to0", 38), -2.12, dx=0.14, width=4.35)
         end = self.new(formula, around(formula, 0.14), col(words(W["x_fixed"], 22, MUTED), -2.76, dx=0.12))
@@ -973,36 +1044,59 @@ class MaTaylorNarrated(TaylorBase):
         self.beat("takeaway")
         self.wipe(t=0.5)
         card = self.new(frame(-4.65, 4.65, -3.10, 3.35))
-        one = self.new(left_at(words(W["take_1"], 25), x, 2.90), left_at(tex(r"P_n^{(k)}(x_0)=f^{(k)}(x_0),\ k\le n;\qquad a_k=\frac{f^{(k)}(x_0)}{k!}", 36, ORANGE), x, 2.12))
-        two = self.new(left_at(words(W["take_2"], 25), x, 1.05), left_at(tex(r"\frac{r_n(x)}{(x-x_0)^n}\to0,\quad x\to x_0", 36), -0.75, 1.05))
-        three = self.new(left_at(words(W["take_3"], 25), x, 0.12), left_at(tex(r"|r_n(x)|\le\frac{M\,|x-x_0|^{n+1}}{(n+1)!}", 36, RED), x, -0.65),
-                         left_at(tex(r"|f^{(n+1)}(t)|\le M", 30, MUTED), 0.35, -0.65))
+        one = [self.new(left_at(words(W["take_1"], 25), x, 2.90)),
+               self.new(left_at(tex(r"P_n^{(k)}(x_0)=f^{(k)}(x_0),\ k\le n;\qquad a_k=\frac{f^{(k)}(x_0)}{k!}", 36, ORANGE), x, 2.12))]
+        two = [self.new(left_at(words(W["take_2"], 25), x, 1.05)), self.new(left_at(tex(r"\frac{r_n(x)}{(x-x_0)^n}\to0,\quad x\to x_0", 36), -0.75, 1.05))]
+        three = [self.new(left_at(words(W["take_3"], 25), x, 0.12)), self.new(left_at(tex(r"|r_n(x)|\le\frac{M\,|x-x_0|^{n+1}}{(n+1)!}", 36, RED), x, -0.65)),
+                 self.new(left_at(tex(r"|f^{(n+1)}(t)|\le M", 30, MUTED), 0.35, -0.65))]
         ask = self.new(left_at(tex(r"n=\ ?", 40, ORANGE), 3.05, -0.65))
-        final = left_at(tex(r"P_n(x)\to f(x)\iff r_n(x)\to0", 40), x + 0.1, -2.42)
-        four = self.new(left_at(words(W["take_4"], 25), x + 0.1, -1.78), final, frame(x - 0.12, 4.37, -2.88, -1.42))
+        final = [self.new(m) for m in left_at(parts((r"P_n(x)\to f(x)", INK), (r"\iff", INK), (r"r_n(x)\to0", INK), size=40), x + 0.1, -2.42)]
+        head, box = self.new(left_at(words(W["take_4"], 25), x + 0.1, -1.78)), self.new(frame(x - 0.12, 4.37, -2.88, -1.42))
+        quiet = 0.5                                                           # the lines that are not spoken about
         self.until_phrase("Գործակիցն ածանցյալն է")
-        self.go(on(card, one), t=0.7)
+        self.go(on(card, *one), t=0.7)
         self.until_phrase("Պեանոն ասում է")
-        self.go(on(two), t=0.6)
+        self.go(on(*one, a=quiet), on(*two), t=0.7)
         self.until_phrase("Լագրանժը տալիս է")
-        self.go(on(three), t=0.6)
+        self.go(on(*two, a=quiet), on(*three), t=0.7)
         self.until_phrase("ընտրում ենք աստիճանը")
         self.go(on(ask), t=0.5)
         self.go(*self.swell(ask, s=1.25), t=0.8)
         self.until_phrase("ֆիքսված իքսի համար")
-        self.go(on(four), t=0.7)
+        self.go(on(*three, ask, a=quiet), on(head, box, *final), t=0.8)
+        self.until_phrase("բազմանդամները ձգտում են")
+        self.go(*self.swell(final[0], s=1.08), t=1.2)
+        self.until_phrase("այն և միայն այն")
+        self.go(*self.swell(final[1], s=1.2), t=1.1)
+        self.until_phrase("մնացորդային անդամը")
+        self.go(*self.swell(final[2], s=1.12, left=True), t=1.2)
+        self.go(on(*one, *two, *three, ask), t=0.7)
         self.finish_beat()
-        self.takeaway = (card, one, two, three, ask, four)
+        self.takeaway = (card, one, two, three, ask, head, final, box)
 
     def b_closing(self):
         f = self.field
         self.beat("closing")
         self.until_phrase("Մի հարց տանը մտածելու համար")
-        s, middle, to = 0.66, np.array([0.0, 0.125, 0]), np.array([-3.78, 0.10, 0])          # the card stays, small, until the last frame
-        self.play(*[m.animate.scale(s, about_point=middle).shift(to - middle) for m in self.takeaway], run_time=1.2)
+        card, one, two, three, best, head, final, box = self.takeaway         # the card stays until the last frame: narrow, but as tall as it can be
+        edge = -6.66
+
+        def move(m, s, y, x=edge):
+            return m.animate.scale(s).move_to([x + 0.5 * s * m.width, y, 0])
+
+        def reframe(m, x0, x1, y0, y1):
+            return m.animate.stretch_to_fit_width(x1 - x0).stretch_to_fit_height(y1 - y0).move_to([(x0 + x1) / 2, (y0 + y1) / 2, 0])
+
+        line = VGroup(*final)
+        old, new = np.array([line.get_left()[0], line.get_center()[1], 0]), np.array([edge + 0.12, -2.62, 0])
+        self.go(off(three[2]), t=0.2)
+        self.play(reframe(card, -6.90, -0.60, -3.20, 3.35), move(one[0], 0.73, 2.95), move(one[1], 0.77, 2.15), move(two[0], 0.73, 1.15), move(two[1], 0.80, 1.15, -4.25),
+                  move(three[0], 0.73, 0.28), move(three[1], 0.88, -0.56), move(best, 0.95, -0.56, -2.45), move(head, 0.76, -2.05, edge + 0.12),
+                  *[m.animate.scale(0.95, about_point=old).shift(new - old) for m in final], reframe(box, -6.76, -0.74, -3.04, -1.76), run_time=1.2)
+        three[2].move_to([edge + 0.5 * three[2].width, -1.36, 0])             # it does not cross the fraction on its way
         x = -0.35
         home = self.new(left_at(fit(label(W["home"], 31), 7.0), x, 3.05))
-        self.go(on(home), t=0.6)
+        self.go(on(home, three[2]), t=0.6)
         self.until_phrase("Ահա կոտորակ")
         law = self.new(left_at(tex(r"f(x)=\frac{1}{1+x^2}", 48, BLUE), x, 2.05))
         self.go(on(law), t=0.6)
