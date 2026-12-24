@@ -160,6 +160,9 @@ fallen, the tower has not" in `tower`, "Whoever said one half forgot the upper b
 6. reciprocals of the squares = «քառակուսիների հակադարձները» (as «կենտ թվերի հակադարձները» in `ma_rearrange`).
 7. the area under the graph = «գրաֆիկի տակի մակերեսը»; `ma_darboux` once says «գրաֆիկի տակ գտնվող մակերեսը».
 8. Cauchy's integral test = «Կոշիի ինտեգրալային հայտանիշ», the heading of the book (PDF page 275); not in the glossary.
+9. support (what a brick rests on) = «հենարան»; other way: «հպման մակերեսը» (heard as an area).
+10. "for how many bricks do the groups guarantee" = «քանի՞ աղյուսի դեպքում են խմբերը երաշխավորում».
+11. the race of the two points = «մրցավազք», on the screen «Ո՞վ կլինի առջևում».
 
 ## Changes against the brief
 
