@@ -411,6 +411,13 @@ class MaLimsupNarrated(LimsupBase):
         zs = self.panel((tex(r"z_1=-2", 42, ORANGE), 0.35), (tex(r"z_2=-\frac43", 42, ORANGE), 0.35), (tex(r"z_3=-\frac43", 42, ORANGE), 0.35))
         inf, inf_words = self.panel((tex(Z_DEF, 36), -0.95), (label(W["inf"], 26, MUTED), -1.55))
         k.sink.set_value(float(p.y(-2)) - LOW + 0.02)
+        names = [label(W["ceiling"], 28, ORANGE), label(W["floor"], 28, ORANGE)]
+
+        def beside(s, v):
+            """In the run the two words stand at the ends of their lines and move with them."""
+            for m, y in zip(names, (p.ceiling_y(), p.floor_y())):
+                m.move_to([END + 0.45 + m.width / 2, y, 0]).set_opacity(v.a)
+        signs = Drawn(beside, [], extra=names)
         self.beat("curtain")
         self.go(old, {p.op: win(1.0, 0.35, 1.0)}, {m.op: win(1.0, 0.5, 1.0) for m in (words[0], ys[0])}, t=0.8)
         self.until_phrase("բարձրացնենք հատակը")
@@ -427,7 +434,7 @@ class MaLimsupNarrated(LimsupBase):
         self.go({k.e: 2.5}, {zs[1].op: win(0.0, 0.55, 0.75), zs[2].op: win(1.0, 0.75, 1.0), ys[1].op: win(0.0, 0.55, 0.75), ys[2].op: win(1.0, 0.75, 1.0)}, t=2.6, rate=linear)
         self.go(*self.pulse(ys[2], s=1.18), t=0.7)
         self.until_phrase("Անցյալը ջնջվում է", lead=0.6)
-        self.go({m.op: win(0.0, 0.0, 0.12) for m in (ys[2], zs[2], inf, inf_words)}, {k.e: (16.5, 0.0, 1.0, linear)}, t=5.2)
+        self.go({m.op: win(0.0, 0.0, 0.12) for m in (ys[2], zs[2], inf, inf_words, *words)}, {signs.op: win(1.0, 0.12, 0.24), k.e: (16.5, 0.0, 1.0, linear)}, t=5.2)
         self.finish_beat(HOLD["curtain"])
 
     # ================================================================ stop 3: can a ceiling rise
@@ -442,13 +449,15 @@ class MaLimsupNarrated(LimsupBase):
         if old is not None:
             y = old.ceiling_y()
             up = self.new(still(arrow((0.95, y + 0.14), (0.95, y + 1.05), 0.20), stroke=(ORANGE, 6.0)), at_mid(tex("?", 60, ORANGE), 1.42, y + 0.60))
-            self.go(self.leave(old), self.late(q), t=0.7)
-            self.until_phrase("կարո՞ղ է առաստաղը")
-            self.go(on(up), t=0.6)
+            self.go(self.leave(old, share=0.6), self.late(q, up), t=0.8)
+            self.until_phrase("կարո՞ղ է առաստաղը", lead=-0.4)
+            self.go(self.ripple((0.95, y), ORANGE, 0.6), t=0.7)
         else:
             self.go(on(q), t=0.7)
         self.until_phrase("աճող հաջորդականություն", lead=0.8)
-        self.go(self.leave(q, share=0.5), self.late(p, formula), t=0.9)
+        self.go(self.leave(q, share=0.5), self.late(p), t=0.9)
+        self.until_phrase("մեկ հանած մեկ")
+        self.go(on(formula), t=0.6)
         self.until_phrase("զրո, մեկ")
         self.go({p.k.shown: 1.0}, on(vals[0]), t=0.5)
         self.until_phrase("մեկ երկրորդ, երկու")
@@ -526,7 +535,7 @@ class MaLimsupNarrated(LimsupBase):
         up = self.new(at_mid(m := label(W["upper"], 25), END - m.width / 2 - 0.05, float(p.y(1.0)) - 0.36))
         low = self.new(at_mid(m := label(W["lower"], 25), END - m.width / 2 - 0.05, float(p.y(-1.0)) + 0.36))
         self.beat("limit")
-        self.go(old, self.late(g), t=0.8)
+        self.go(old, self.late(g), t=0.6)
         self.until_phrase("ցանկացած սահմանափակ")
         self.go(on(head, bound), t=0.6)
         self.until_phrase("չի բարձրանում", lead=1.0)
@@ -709,7 +718,7 @@ class MaLimsupNarrated(LimsupBase):
         mid = Level(g, (C_UP + 1.68) / 2, tex(r"\frac{c+d}2", 28), dashed=True)
         t33 = self.panel((label(W["t33"], 22, MUTED), -0.82), (tex(r"\varlimsup x_n=\lim y_n", 42), -1.40), x=right)
         box = self.new(around(t33[1], 0.16, color=INK, width=2.4))
-        turned = self.panel((tex(r"z_n(x)=-y_n(-x)", 36, ORANGE), -2.35), (tex(r"\varliminf x_n=\lim z_n", 38), -3.00), x=right)
+        turned = self.panel((tex(r"\inf\{x_n,\,\dots\}=-\sup\{-x_n,\,\dots\}", 34, ORANGE), -2.35), (tex(r"\varliminf x_n=\lim z_n", 38), -3.00), x=right)
         no = self.new(cross((END + 0.62, float(g.y(1.68))), 0.12))
         few = self.new(at_mid(m_ := label(W["finitely"], 25), END - m_.width / 2 - 0.05, float(g.y(1.34)) + 0.34))
         self.beat("largest")

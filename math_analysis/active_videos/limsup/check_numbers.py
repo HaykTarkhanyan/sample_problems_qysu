@@ -209,7 +209,7 @@ def second_part():
     show("largest", "d > c")
     show("largest", "(c + d)/2", all(
         not [n for n in range(200, 400) if s.f(n) > s.upper() + F(1, q)] for s in ALL for q in (2, 5, 20)))
-    show("largest", "z_n(x) = -y_n(-x)", all(
+    show("largest", "inf{x_n, ...} = -sup{-x_n, ...}", all(
         min(s.f(k) for k in range(n, n + 60)) == -max(-s.f(k) for k in range(n, n + 60)) for s in ALL for n in range(1, 40)))
 
     show("meet", "x_n = (-1)ⁿ/n")

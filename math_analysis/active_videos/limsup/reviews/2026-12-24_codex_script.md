@@ -9,7 +9,7 @@
 | F3 | critical | accepted: the curtain covers x_3 while y_4 appears; the wrong first answer stands under the table, the plot does not go back |
 | F4 | major | accepted in sense, own wording: which number do the upper terms approach when the number of the term grows |
 | F5 | major | accepted: the hook only says "it seems"; growing indices in voice and picture; two different partial limits first, then the limit is crossed out; the reason why there is no third one stands in the bottom line |
-| F6 | major | accepted: z_{n+1} ≥ z_n in `rise_answer` (voice and screen), y_n ≥ z_n ≥ z_1 in `limit`, the reflection z_n(x) = -y_n(-x) as the last line of `largest` |
+| F6 | major | accepted: z_{n+1} ≥ z_n in `rise_answer` (voice and screen), y_n ≥ z_n ≥ z_1 in `limit`, the reflection inf{x_n, ...} = -sup{-x_n, ...} near the end of `largest` |
 | F7 | major | accepted: both directions as one line each, the second one also in the voice, with theorem 3.1 |
 | F8 | major | changed: the stop stays and decides something new. Two students, "nothing above 1 from some number on" and "nothing above 1,1 from some number on"; the answer leads to the sentence with ε |
 | F9 | major | accepted: 'n is even' stands beside n < 10 before the dots come |

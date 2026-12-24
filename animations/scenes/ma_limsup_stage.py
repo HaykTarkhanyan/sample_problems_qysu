@@ -382,9 +382,11 @@ class Plot(Drawn):
     `group`   n -> 0, 1 or 2, by default even and odd numbers
     """
     R = 0.075
+    SHINE = [(3.2 - 0.24 * i, 0.045) for i in range(9)]              # the light round a lit term: (size, strength) of each layer
 
     def __init__(self, seq, unit=1.4, mid=0.0, ticks=(), later=(), numbers=(5, 10, 15, 20), low_numbers=False, count=N, group=None, **start):
         self.seq, self.count, self.low_numbers = seq, count, low_numbers
+        self.shining = [False] * count
         self.group = np.array([(group or (lambda n: n % 2))(n) for n in range(1, count + 1)])
         self.xs = np.array([seq(n) for n in range(1, count + 1)], float)
         self.tops = np.array([seq.sup(n) for n in range(1, count + 1)] + [seq.sup(count)], float)
@@ -396,7 +398,8 @@ class Plot(Drawn):
                      e=NOTHING_COVERED, cloth=0.0, top=0.0, bot=0.0, lift=0.0, sink=0.0, room=0.0, stairs=0.0, share=1.0, only=1.0, axes=1.0, ones=0.0, named=1.0)
         layers = [("shapes", "room", 0.4), ("shapes", "axes", 1.0), ("shapes", "folda", 2.0), ("shapes", "foldb", 2.01), ("shapes", "hem", 2.02),
                   ("glows", "stairt", 2.8), ("glows", "stairb", 2.81), ("glows", "floor", 3.5), ("glows", "ceiling", 3.6)]
-        layers += [("shapes", f"{kind}{n}", z) for kind, z in (("g", 3.7), ("h", 3.75), ("d", 3.8)) for n in range(1, count + 1)]
+        layers += [("shapes", f"g{n}_{i}", 3.7 + 0.005 * i) for i in range(len(self.SHINE)) for n in range(1, count + 1)]
+        layers += [("shapes", f"d{n}", 3.8) for n in range(1, count + 1)]
         super().__init__(self.picture, layers, extra=[m for _, m, _ in self.ticks] + [m for _, m in self.numbers] + [self.n_name], **{**knobs, **start})
 
     # ---- places
@@ -470,8 +473,10 @@ class Plot(Drawn):
             a, r = float(dots[i] * strength[i]), self.R * (0.4 + 0.6 * float(there[i])) * (1 + 0.32 * float(lit[i]))
             color, shine = blend(blend(BLUE, RED, red[i]), MUTED, covered[i]), max(float(lit[i]), 0.9 * float(red[i])) * (1 - float(covered[i]))
             p = (x[i], y[i])
-            s[f"g{i + 1}"].put(discs(*p, 2.7 * r), fill=(color, 0.13 * shine * a))
-            s[f"h{i + 1}"].put(discs(*p, 1.8 * r), fill=(color, 0.22 * shine * a))
+            if shine * a > 0.02 or self.shining[i]:                    # most terms do not shine; nothing to do for them
+                self.shining[i] = shine * a > 0.02
+                for q, (size, light) in enumerate(self.SHINE):
+                    s[f"g{i + 1}_{q}"].put(discs(*p, size * r) if self.shining[i] else NOTHING, fill=(color, light * shine * a))
             s[f"d{i + 1}"].put(discs(*p, r), fill=(color, a * mix(1.0, 0.40, float(covered[i]))))
 
     def staircase(self, shape, v, opacity, share, dashed):
