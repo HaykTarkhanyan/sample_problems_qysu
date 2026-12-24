@@ -24,7 +24,7 @@ from manim import (  # noqa: E402
 
 from _discrete import pause_icon, tex_parts  # noqa: E402
 from ma_plane_stage import (  # noqa: E402
-    BG, BUTT, FAR, HOME, INK, MUTED, NEAR, ORANGE, RED, UNIT, VIEWS, Film, Lens, LiveText, Track, bowl, fit, label, second, tex, third,
+    BG, BLUE, BUTT, FAR, HOME, INK, MUTED, NEAR, ORANGE, RED, UNIT, VIEWS, Film, Lens, LiveText, Track, bowl, fit, label, second, tex, third,
     two_digits, words,
 )
 
@@ -32,7 +32,7 @@ from ma_plane_stage import (  # noqa: E402
 TITLE = ("Մակերևույթը", "մանրադիտակի տակ")
 TITLE_2 = ("Դիֆերենցելիություն", "և շոշափող հարթություն")
 W = {
-    "step": "քայլ", "half": "բարձրությունները՝ 1 : 2",
+    "step": "քայլ", "half": ("բարձրությունները՝", "1 : 2"),
     "finite": "եթե ածանցյալը վերջավոր է", "which": "Ո՞ր հարթությունն է սա",
     "surface": "մակերևույթի բարձրությունը", "plane": "հարթության բարձրությունը",
     "distance": "հեռավորություն", "error": "սխալանք", "height": "բարձրություն",
@@ -123,19 +123,19 @@ def framed(mob, pad=0.12, color=INK):
 class Card:
     """A question with three lettered options in the right column."""
 
-    def __init__(self, question, options, top, size=27, low=-2.55):
+    def __init__(self, question, options, top, size=27, low=-1.62):
         x0, x1 = PX - 0.18, PX + PW + 0.05
         self.frame = box(x1 - x0, top - low).move_to([(x0 + x1) / 2, (top + low) / 2, 0])
         self.question = put(question, PX + 0.05, 0, PW - 0.2)
         self.rows = VGroup(*[label(f"{a}  {o}", size) for a, o in zip(LETTERS, options)])
         self.rows.scale(min(1.0, (PW - 0.9) / max(r.width for r in self.rows)))
-        room = top - 0.22 - (Film.STOP[1] + 0.4)
+        room = top - 0.22 - (low + 0.25)
         heights = [self.question.height, *[r.height for r in self.rows]]
         gap = (room - sum(heights)) / len(heights)
         y = top - 0.22
         for m, h in zip((self.question, *self.rows), heights):
             put(m, PX + (0.05 if m is self.question else 0.2), y - h / 2, PW - 0.9)
-            y -= h + gap
+            y -= h + gap * len(heights) / (len(heights) - 1)
         self.marks = []
 
     def mark(self, i, good):
@@ -237,8 +237,8 @@ class MaPlaneNarrated(Film):
             i.grown.set_value(1.0)
 
     def note_half(self):
-        m = label(W["half"], SMALL, MUTED)
-        return m.move_to([-1.88 - m.width / 2, -2.52, 0])
+        m = VGroup(*[label(s, SMALL, MUTED) for s in W["half"]]).arrange(DOWN, buff=0.08, aligned_edge=RIGHT)
+        return m.move_to([-1.86 - m.width / 2, -2.38, 0])
 
     def second_function(self, y=2.8, size=40):
         """x²y/(x² + y²) with its value at the origin."""
@@ -362,7 +362,7 @@ class MaPlaneNarrated(Film):
         lens, (u, v) = self.l, NEIGHBOUR
         self.until_phrase("Երկու ամբողջ վեց")
         c1 = put(tex_parts(["Z=", r"2+0{,}2+0{,}4=2{,}6"], 46, ORANGE), PX, -0.85)
-        spot = lens.dot(lambda: lens.Z(u, v), ORANGE, 0.075)
+        spot = lens.dot(lambda: lens.Z(u, v), ORANGE, 0.06, glow=0.35)
         self.play(FadeOut(self.a1[1]), FadeIn(c1[1]), spot.show(), run_time=0.6)
         self.whole(self.a1, c1)
         self.until_phrase("ոչ թե կոորդինատները")
@@ -375,8 +375,16 @@ class MaPlaneNarrated(Film):
         self.until_phrase("Սխալանքը հինգ")
         c2 = put(tex_parts(["z-Z=", r"2{,}65-2{,}6=0{,}05"], 46, RED), PX, -1.6)
         self.red, self.spot = lens.post(u, v), spot
-        self.play(self.red.grow(), FadeOut(self.a2[1]), FadeIn(c2[1]), run_time=0.8)
+        # the two heights at P as a flat picture: 0,05 is only a few pixels in the lens
+        y0, y1 = -1.25, 0.1
+        low, high = (Line([4.75, y, 0], [5.95, y, 0], color=c, stroke_width=6) for y, c in ((y0, ORANGE), (y1, BLUE)))
+        gap = Line([5.35, y0, 0], [5.35, y1, 0], color=RED, stroke_width=8)
+        nums = VGroup(tex(r"2{,}6", 34, ORANGE).next_to(low, RIGHT, buff=0.14), tex(r"2{,}65", 34, BLUE).next_to(high, RIGHT, buff=0.14),
+                      tex(r"0{,}05", 34, RED).next_to(gap, RIGHT, buff=0.12))
+        flat2 = VGroup(low, high, nums[:2])
+        self.play(self.red.grow(), FadeOut(self.a2[1]), FadeIn(c2[1]), FadeIn(flat2), run_time=0.7)
         self.whole(self.a2, c2)
+        self.play(Create(gap), FadeIn(nums[2]), run_time=0.6)
         self.until_phrase("աճերի քառակուսիների")
         gen = put(tex_parts(["z-Z=", r"\Delta x^2+\Delta y^2", r"=\rho^2"], 46), PX, -2.4)
         gen[0].set_color(RED)
@@ -389,7 +397,8 @@ class MaPlaneNarrated(Film):
         hyp = Line(o, b, color=INK, stroke_width=6)
         flat = VGroup(tex("P_0", 32).next_to(o, LEFT, buff=0.12), tex("P", 32).next_to(b, UP, buff=0.1), tex(r"\Delta x", 32).next_to(legs[0], DOWN, buff=0.1),
                       tex(r"\Delta y", 32).next_to(legs[1], RIGHT, buff=0.1), tex(r"\rho", 38).move_to((o + b) / 2 + LEFT * 0.28 + UP * 0.08))
-        self.play(Create(legs), FadeIn(flat), run_time=0.6)
+        self.play(*[FadeOut(m) for m in (flat2, gap, nums[2])], run_time=0.3)
+        self.play(Create(legs), FadeIn(flat), run_time=0.5)
         self.play(Create(hyp), FadeIn(gen[2]), run_time=0.7)
         self.add(gen)
         self.finish_beat()
@@ -444,7 +453,7 @@ class MaPlaneNarrated(Film):
         self.until_phrase("Երևում են միայն")
         for deg in (0, 90):
             lens.slit(deg, 1.0)
-        self.axis = [lens.seg((-FAR * a, -FAR * b, 0), (FAR * a, FAR * b, 0), INK, 4.6, glow=0.5) for a, b in ((1, 0), (0, 1))]
+        self.axis = [lens.seg((0, 0, 0), (FAR * a, FAR * b, 0), INK, 4.6, glow=0.5) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))]
         self.play(*[m.grow() for m in self.axis], run_time=1.1)
         self.until_phrase("բարձրությունը զրո է")
         z = put(tex(r"f(x;\,0)=0,\qquad f(0;\,y)=0", 40), PX, FN_Y)
@@ -923,7 +932,9 @@ class MaPlaneNarrated(Film):
         self.until_phrase("թեկնածուն նույնն է")
         z = tex_parts(["Z=", "0"], 44, ORANGE).move_to(t1[1], aligned_edge=LEFT)
         ax = put(tex(r"p(x;\,0)=p(0;\,y)=0", 36, MUTED), t1.get_right()[0] + 0.7, self.ty[0], 3.0)
-        self.play(FadeOut(t1[1][1]), FadeIn(z[1], scale=1.3), FadeIn(ax), run_time=0.7)
+        q1, q2 = t1[1][1], t2[1][1]
+        self.play(FadeOut(q1), FadeIn(z[1], scale=1.3), FadeIn(ax), run_time=0.7)
+        t1[1].remove(q1)
         self.until_phrase("Կոտորակը մեկից մեծ չէ")
         fr = self.pf[3]
         ring = framed(fr, 0.09)
@@ -932,7 +943,8 @@ class MaPlaneNarrated(Film):
         self.play(Create(ring), FadeIn(le), run_time=0.7)
         self.until_phrase("մեծ չէ իգրեկի քառակուսուց")
         c = tex_parts([r"0\le p\le", "y^2", r"\le\rho^2"], 44).move_to(t2[1], aligned_edge=LEFT)
-        self.play(FadeOut(t2[1][1]), FadeIn(c[1], scale=1.3), run_time=0.6)
+        self.play(FadeOut(q2), FadeIn(c[1], scale=1.3), run_time=0.6)
+        t2[1].remove(q2)
         self.until_phrase("հեռավորության քառակուսուց")
         self.play(FadeIn(c[2], shift=LEFT * 0.1), run_time=0.6)
         self.until_phrase("Բաժանենք հեռավորության")
