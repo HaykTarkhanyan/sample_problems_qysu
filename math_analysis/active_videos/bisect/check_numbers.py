@@ -26,7 +26,7 @@ NARRATION = ROOT / "animations" / "narration" / "ma_bisect.hy.json"
 RATE = 710                                                                     # characters a minute
 PAD = 0.35                                                                     # s after every beat (scenes/narration.py)
 STOPS = {"hook": 6, "halve_ask": 8, "count_ask": 8, "limit_ask": 6, "break_ask": 8, "hiker_ask": 8, "task_ask": 8}
-HOLDS = {"zoom": 2, "count_answer": 2, "hiker_answer": 2, "closing": 2}        # s held after the big moves and at the end
+HOLDS = {"zoom": 1, "count_answer": 1, "hiker_answer": 2, "closing": 2}        # s held after the big moves and at the end
 fails, done = [], [0]
 
 
@@ -87,6 +87,9 @@ def on(line, t):
 
 def halvings():
     check("equation", "f(0) = -1, f(1) = 1; f increases, so exactly one root in (0, 1)", f(0) == -1 and f(1) == 1)
+    check("equation", "f increases: f(y) - f(x) = (y - x)(x^2 + xy + y^2 + 1), and the last factor is at least 1 (grid of 41 x 41 points)",
+          all(f(y) - f(x) == (y - x) * (x * x + x * y + y * y + 1) and x * x + x * y + y * y >= 0
+              for x in (F(i, 20) for i in range(-20, 21)) for y in (F(i, 20) for i in range(-20, 21))))
     check("equation", "the root is not rational: only 1 and -1 could be, and f(1) = 1, f(-1) = -3; so no midpoint hits it",
           f(1) == 1 and f(-1) == -3)
     check("first_half", "left half: minus and minus; right half: minus and plus", f(0) < 0 and f(F(1, 2)) < 0 < f(1))
@@ -139,6 +142,11 @@ def other_graphs():
         count.append(sum(p != q for p, q in zip(up, up[1:])))
     runs = [z for i, z in enumerate(count) if i == 0 or z != count[i - 1]]
     check("between", f"99 heights between the ends: every one is reached, the number of crossings goes {runs}", min(count) >= 1 and runs == [1, 3, 1])
+    dg = lambda x: 1.98 * cos(2.2 * x) + 0.5
+    turn = [halve(lambda x: s * dg(x), a, b, 50)[50][0] for s, a, b in ((-1, 0.2, 1.4), (1, 1.4, 2.6), (-1, 2.8, 3.95))]
+    heights = [g(x) for x in turn]
+    check("between", f"the graph turns at the heights {', '.join(comma(z) for z in heights)}; the first two lie between the ends, there it only touches the axis",
+          [comma(z) for z in heights] == ["0,29", "-0,86", "1,71"] and ends[0] < heights[1] < heights[0] < ends[1] < heights[2])
     low, up = (lambda x: (x - F(1, 2))**2 - F(1, 16)), (lambda x: (x - F(1, 2))**2 + F(1, 16))
     check("theorem", "parabola: 3/16 at both ends and the zeros 1/4, 3/4; 1/8 higher it is at least 1/16, so no zero",
           low(0) == low(1) == F(3, 16) and low(F(1, 4)) == low(F(3, 4)) == 0 and up(0) == up(1) > 0 and up(F(1, 2)) == F(1, 16)
@@ -176,12 +184,14 @@ def hiker():
 
 def cosine():
     h = lambda x: cos(x) - x
-    check("task_ask", "cos 0 = 1, cos 1/2 = 0,88, cos 1 = 0,54", (cos(0), comma(cos(0.5)), comma(cos(1))) == (1, "0,88", "0,54"))
-    check("task_answer", "the difference: 1, 0,38, -0,46, and the shown decimals fit: 0,88 - 0,5 and 0,54 - 1",
-          (h(0), comma(h(0.5)), comma(h(1))) == (1, "0,38", "-0,46") and F(88, 100) - F(1, 2) == F(38, 100) and F(54, 100) - 1 == F(-46, 100))
+    check("task_ask", "the bounds hold: cos 0 = 1, cos 1/2 = 0,88 > 0,8, cos 1 = 0,54 < 0,6",
+          (cos(0), comma(cos(0.5)), comma(cos(1))) == (1, "0,88", "0,54") and cos(0.5) > 0.8 and cos(1) < 0.6)
+    check("task_ask", "and without a calculator: cos x >= 1 - x^2/2 gives 7/8 > 0,8, cos x <= 1 - x^2/2 + x^4/24 gives 13/24 < 0,6",
+          1 - F(1, 8) == F(7, 8) > F(8, 10) and 1 - F(1, 2) + F(1, 24) == F(13, 24) < F(6, 10))
+    check("task_answer", "from the bounds: 1 - 0 > 0, 0,8 - 1/2 = 0,3 > 0, 0,6 - 1 = -0,4 < 0",
+          h(0) == 1 and F(8, 10) - F(1, 2) == F(3, 10) and F(6, 10) - 1 == F(-4, 10))
     seg = halve(lambda x: -h(x), 0.0, 1.0, 40)
-    check("task_answer", "halving keeps the right half first and ends at 0,739, rounded 0,74", seg[1] == (0.5, 1) and comma(seg[40][0], 3) == "0,739"
-          and comma(seg[40][0]) == "0,74")
+    check("task_answer", "halving keeps the right half first and ends at 0,739 (not shown)", seg[1] == (0.5, 1) and comma(seg[40][0], 3) == "0,739")
     check("task_answer", "in degrees the values would be different: cos 1 degree = 0,9998, so 'x in radians' is needed", cos(pi / 180) > 0.9998)
 
 
@@ -193,46 +203,45 @@ def formulas():
     j = halve(jump, F(-1), F(1), 4)
     two_seg = halve(two, F(1), F(2), 4)
     return {
-        "equation": {"f(x) = x^3 + x - 1": given, "x^3 + x = 1": all(f(F(i, 7)) + 1 == F(i, 7)**3 + F(i, 7) for i in range(9)),
-                     "f(0) = -1": f(0) == -1, "f(1) = 1": f(1) == 1},
+        "equation": {"f(x) = x^3 + x - 1": given, "f(x) = 0": given, "f(0) = -1": f(0) == -1, "f(1) = 1": f(1) == 1},
         "first_half": {"(0 + 1) / 2 = 1/2": F(0 + 1, 2) == F(1, 2),
                        "f(1/2) = 1/8 + 1/2 - 1 = -3/8": f(F(1, 2)) == F(1, 8) + F(1, 2) - 1 == F(-3, 8)},
         "halve_ask": {"f(5/8) = -67/512": f(F(5, 8)) == F(-67, 512), "f(3/4) = 11/64": f(F(3, 4)) == F(11, 64),
                       "f(7/8) = 279/512": f(F(7, 8)) == F(279, 512)},
         "zoom": {"f(1/2) < 0": f(F(1, 2)) < 0, "f(3/4) > 0": f(F(3, 4)) > 0, "f(5/8) < 0": f(F(5, 8)) < 0,
                  "f(11/16) = 51/4096 > 0": f(F(11, 16)) == F(51, 4096) > 0},
-        "count_ask": {**{f"1/{2**n}": SEG[n][1] - SEG[n][0] == F(1, 2**n) for n in (1, 2, 3, 4)}, "1/1000": given},
-        "count_answer": {"1/2^n": all(b - a == F(1, 2**n) for n, (a, b) in enumerate(SEG)), "2^10 = 1024": 2**10 == 1024,
+        "count_ask": {"l_n = 1/2^n": all(b - a == F(1, 2**n) for n, (a, b) in enumerate(SEG)), "l_8 = 1/256": SEG[8][1] - SEG[8][0] == F(1, 256),
+                      "l_n < 1/1000": given},
+        "count_answer": {"2^10 = 1024": 2**10 == 1024,
                          "1/1024 < 1/1000": F(1, 1024) < F(1, 1000), "2^9 = 512": 2**9 == 512, "1/512 > 1/1000": F(1, 512) > F(1, 1000),
                          "698/1024 ≈ 0,68164": ten[0] == F(698, 1024) and comma(ten[0], 5) == "0,68164",
                          "699/1024 ≈ 0,68262": ten[1] == F(699, 1024) and comma(ten[1], 5) == "0,68262",
                          "x ≈ 0,682": comma(ROOT_F, 3) == "0,682"},
-        "nested": {"f(a) < 0 < f(b)": f(0) < 0 < f(1), "b_n - a_n = (b - a) / 2^n": all(b - a == F(1, 2**n) for n, (a, b) in enumerate(SEG)),
+        "nested": {"f(a) < 0 < f(b)": f(0) < 0 < f(1), "m = (a_n + b_n) / 2": given, "f(m) = 0 ⇒ c = m": given,
+                   "f(m) < 0 ⇒ a_(n+1) = m": all(q[0] == (a + b) / 2 for (a, b), q in zip(SEG, SEG[1:]) if f((a + b) / 2) < 0),
+                   "f(m) > 0 ⇒ b_(n+1) = m": all(q[1] == (a + b) / 2 for (a, b), q in zip(SEG, SEG[1:]) if f((a + b) / 2) > 0),
+                   "f(a_n) < 0 < f(b_n)": all(f(a) < 0 < f(b) for a, b in SEG),
+                   "b_n - a_n = (b - a) / 2^n": all(b - a == F(1, 2**n) for n, (a, b) in enumerate(SEG)),
                    "a_n → c": abs(float(SEG[50][0]) - ROOT_F) < 1e-14, "b_n → c": abs(float(SEG[50][1]) - ROOT_F) < 1e-14},
         "limit_ask": {"f(a_n) < 0": all(f(a) < 0 for a, _ in SEG), "f(a_n) → f(c)": given, "f(c) < 0": given, "f(c) <= 0": given},
-        "limit_answer": {"-1/n < 0": F(-1, 1000) < 0, "-1/n → 0": abs(F(-1, 10**9)) < F(1, 10**8), "f(b_n) > 0": all(f(b) > 0 for _, b in SEG),
+        "limit_answer": {"f(c) > 0 ⇒ f(a_n) > 0": given, "-1/n → 0": abs(F(-1, 10**9)) < F(1, 10**8), "f(b_n) > 0": all(f(b) > 0 for _, b in SEG),
+                         "f(b_n) → f(c)": given,
                          "f(c) >= 0": given, "f(c) <= 0": given, "f(c) = 0": root["f(c) = 0"]},
-        "theorem": {**root, "(x - 1/2)^2 - 1/16": given, "(x - 1/2)^2 + 1/16": given},
+        "theorem": root,
         "break_ask": {"f(-1) = -1": jump(-1) == -1 == F(1, -1), "f(1) = 1": jump(1) == 1 == F(1, 1), "f(x) ≠ 0": given},
-        "break_answer": {"[-1, 1]": j[0] == (-1, 1), "[0, 1]": j[1] == (0, 1), "[0, 1/2]": j[2] == (0, F(1, 2)),
-                         "[1/4, 1/2]": j[3] == (F(1, 4), F(1, 2)), "[1/4, 3/8]": j[4] == (F(1, 4), F(3, 8)),
-                         "f(a_n) = -1": all(jump(a) == -1 for a, _ in j), "f(b_n) = 1": all(jump(b) == 1 for _, b in j), "f(x) = 1/x": given},
+        "break_answer": {"f(c) = 0": given, "x ≠ 0": given, "f(a_n) = -1": all(jump(a) == -1 for a, _ in j), "f(b_n) = 1": all(jump(b) == 1 for _, b in j), "f(x) = 1/x": given},
         "rational": {"f(x) = x^2 - 2": given, "f(1) = -1": two(1) == -1, "f(2) = 2": two(2) == 2,
                      **{f"{z.numerator}/{z.denominator}": z in two_seg[i] for i, z in enumerate((F(3, 2), F(5, 4), F(11, 8), F(23, 16)), 1)},
-                     "√2 ≈ 1,414": comma(sqrt(2), 3) == "1,414"},
+                     "∩ ([a_n, b_n] ∩ Q) = ∅": all(p * p != 2 * q * q for q in range(1, 99) for p in range(1, 150)), "√2": given},
         "between": {"f(a) < C < f(b)": given, "φ(x) = f(x) - C": given, "φ(a) < 0 < φ(b)": g(0) - 0.5 < 0 < g(4) - 0.5,
-                    "φ(c) = 0": given, "f(c) = C": given},
-        "hiker_ask": {"L > 0": given, "s₁(8) = 0": on(DAY1, 8) == 0, "s₁(18) = L": on(DAY1, 18) == 1, "s₂(8) = L": on(DAY2, 8) == 1,
+                    "φ(c) = 0 ⇒ f(c) = C": given},
+        "hiker_ask": {"s₁(8) = 0": on(DAY1, 8) == 0, "s₁(18) = L": on(DAY1, 18) == 1, "s₂(8) = L": on(DAY2, 8) == 1,
                       "s₂(18) = 0": on(DAY2, 18) == 0},
         "hiker_answer": {"d(t) = s₁(t) - s₂(t)": given, "d(8) = 0 - L < 0": on(DAY1, 8) - on(DAY2, 8) == 0 - 1 < 0,
-                         "d(18) = L - 0 > 0": on(DAY1, 18) - on(DAY2, 18) == 1 - 0 > 0, "d(t₀) = 0": on(DAY1, F(23, 2)) - on(DAY2, F(23, 2)) == 0,
-                         "s₁(t₀) = s₂(t₀)": on(DAY1, F(23, 2)) == on(DAY2, F(23, 2))},
-        "task_ask": {"cos x = x": given, "0 <= x <= 1": given, "cos 0 = 1": cos(0) == 1, "cos(1/2) ≈ 0,88": comma(cos(0.5)) == "0,88",
-                     "cos 1 ≈ 0,54": comma(cos(1)) == "0,54"},
-        "task_answer": {"f(x) = cos x - x": given, "f(0) = 1": cos(0) - 0 == 1, "f(1/2) ≈ 0,38": comma(cos(0.5) - 0.5) == "0,38",
-                        "f(1) ≈ -0,46": comma(cos(1) - 1) == "-0,46",
-                        "x ≈ 0,74": comma(halve(lambda x: x - cos(x), 0.0, 1.0, 40)[40][0]) == "0,74"},
-        "takeaway": {**root, "(b - a) / 2^n": SEG[7][1] - SEG[7][0] == F(1, 2**7)},
+                         "d(18) = L - 0 > 0": on(DAY1, 18) - on(DAY2, 18) == 1 - 0 > 0, "d(t₀) = 0 ⇒ s₁(t₀) = s₂(t₀)": on(DAY1, F(23, 2)) == on(DAY2, F(23, 2))},
+        "task_ask": {"cos x = x": given, "cos 0 = 1": cos(0) == 1, "cos(1/2) > 0,8": cos(0.5) > 0.8, "cos 1 < 0,6": cos(1) < 0.6},
+        "task_answer": {"f(x) = cos x - x": given, "f(0) = 1 > 0": cos(0) - 0 == 1, "f(1/2) > 0,3": cos(0.5) - 0.5 > 0.3, "f(1) < -0,4": cos(1) - 1 < -0.4},
+        "takeaway": {**root, "f(m) = 0": given, "(b - a) / 2^n": SEG[7][1] - SEG[7][0] == F(1, 2**7)},
     }
 
 
@@ -264,19 +273,19 @@ SPOKEN = [                                                  # (beat, words that 
     ("first_half", "Միջնակետը մեկ երկրորդն է", F(1, 2), F(0 + 1, 2)), ("first_half", "մինուս երեք ութերորդ", F(-3, 8), f(F(1, 2))),
     ("zoom", "Մեկ երկրորդում մինուս է", -1, -1 if f(F(1, 2)) < 0 else 1), ("zoom", "Երեք քառորդում պլյուս է", 1, 1 if f(F(3, 4)) > 0 else -1),
     ("zoom", "Հինգ ութերորդում մինուս է", -1, -1 if f(F(5, 8)) < 0 else 1),
-    ("count_ask", "դարձավ մեկ երկրորդ, հետո՝ մեկ քառորդ", F(1, 4), SEG[2][1] - SEG[2][0]),
-    ("count_ask", "մեկ հազարերորդից կարճ", F(1, 1000), F(1, 1000)), ("count_answer", "Տասը։", 10, min(n for n in range(99) if 2**n > 1000)),
+    ("zoom", "Եվ ևս մեկ անգամ. պլյուս է", 1, 1 if f(F(11, 16)) > 0 else -1),
+    ("count_ask", "մեկ բաժանած երկուսի էներորդ աստիճան", F(1, 2**7), SEG[7][1] - SEG[7][0]),
+    ("count_ask", "մեկ հազարերորդից փոքր", F(1, 1000), F(1, 1000)), ("count_answer", "Տասը։", 10, min(n for n in range(99) if 2**n > 1000)),
     ("count_answer", "տասներորդ աստիճանը հազար քսանչորս", 1024, 2**10), ("count_answer", "իններորդը՝ միայն հինգ հարյուր տասներկու", 512, 2**9),
-    ("count_answer", "Հինգ հարյուր քայլ", 500, 1000 // 2),
     ("count_answer", "զրո ամբողջ վեց հարյուր ութսուներկու հազարերորդական", F(682, 1000), F(round(ROOT_F * 1000), 1000)),
     ("break_ask", "Մինուս մեկից մեկ", -1, -1), ("break_answer", "միշտ մինուս մեկ է, աջում՝ մեկ", -1, jump(F(1, 4))),
     ("rational", "մեկից երկու", 2, 2), ("rational", "արմատ երկուսը", 2, 2),
-    ("hiker_ask", "Առաջին օրն ութին այն զրո է", 0, on(DAY1, 8)), ("task_ask", "երեք արժեքն", 3, 3),
+    ("hiker_ask", "Առաջին օրն ութին այն զրո է", 0, on(DAY1, 8)), ("task_ask", "Զրոյից մեկ հատվածի", 1, 1),
 ]
 FOR_LATER = [                                               # (the answer, in either text, not before this beat)
-    ("zoom", r"պլյուս է, պահում|there is a plus, we keep"), ("count_answer", r"[Տտ]ասը|տասներորդ|1024|2\^10|1/2\^n|1/2ⁿ"),
-    ("limit_answer", r"զրո լինել|can also be zero|f\(c\) = 0(?!`, `\()"), ("break_answer", r"թռիչք|խզ|jump|discontinu"),
-    ("hiker_answer", r"[Տտ]արբերությ|[Dd]ifference|s₁\(t\) - s₂|11:30"), ("task_answer", r"0,74|cos x - x|կոսինուս իքս հանած"),
+    ("zoom", r"պլյուս է, պահում|there is a plus, we keep"), ("count_answer", r"[Տտ]ասը|տասներորդ|1024|2\^10|= 512|2\^9"),
+    ("limit_answer", r"[Զզ]րո լինել|can be zero|f\(c\) = 0"), ("break_answer", r"թռիչք|խզ|jump|discontinu"),
+    ("hiker_answer", r"[Տտ]արբերությ|[Dd]ifference|s₁\(t\) - s₂|11:30"), ("task_answer", r"0,7|cos x - x|կոսինուս իքս հանած"),
 ]
 
 
@@ -286,8 +295,8 @@ def voice(spoken):
     whole = " ".join(spoken.values())
     check("voice", "no Latin letters, no digits", not re.search(r"[A-Za-z0-9]", whole))
     check("voice", "no article «-ն» right before the spoken letter ա", not re.search(r"ն ա[ ,։]", whole))
-    check("voice", "«անընդհատ» only as a property of a function: always before «է» or «ֆունկցիա»",
-          all(re.match(r" (է|ֆունկցիա)", whole[z.end():]) for z in re.finditer("անընդհատ", whole)))
+    check("voice", "«անընդհատ» only as a property of a function: always before «է», «լիներ» or «ֆունկցիա»",
+          all(re.match(r" (է|լիներ|ֆունկցիա)|ությունն", whole[z.end():]) for z in re.finditer("անընդհատ", whole)))
     check("voice", "c is named only from the proof on", not any(re.search(r"(?<!\w)ցե", spoken[z]) for z in list(spoken)[:8]))
     rows = plan_beats()
     order = [z[0] for z in rows]
@@ -329,15 +338,15 @@ def clock(s):
 
 MOVES = [                                                   # from this phrase, to the end of that one, least seconds
     ("pen", "սկսվում է առանցքից", "չի կտրվում", 5),
-    ("zoom", "Մեկ երկրորդում", "նմանվում ուղղի", 13),
+    ("zoom", "Մեկ երկրորդում", "Եվ ևս մեկ անգամ. պլյուս է, պահում ենք ձախը", 13),
     ("zoom", "Մեկ երկրորդում", "ամբողջ լայնությամբ", 3), ("zoom", "Երեք քառորդում", "պահում ենք ձախը", 3),
-    ("zoom", "Հինգ ութերորդում", "պահում ենք աջը", 3), ("zoom", "Եվ ևս մեկ անգամ", "նմանվում ուղղի", 3),
-    ("count_answer", "Շարունակենք", "բռնված է", 7),
+    ("zoom", "Հինգ ութերորդում", "պահում ենք աջը", 3), ("zoom", "Եվ ևս մեկ անգամ", "պահում ենք ձախը", 3),
+    ("count_answer", "Շարունակենք", "բռնված է", 6),
     ("nested", "երկու ծայրն էլ", "այդ կետին", 2.5),
-    ("break_answer", "Կիսենք", "թռիչքի կետի շուրջ", 8),
-    ("rational", "Կիսելիս", "դատարկ տեղի շուրջ", 5),
+    ("break_answer", "Կիսենք", "զրո կլիներ", 5), ("break_answer", "օրինակ՝ այս թռիչքը", "աջում՝ մեկ", 4),
+    ("rational", "Կիսելիս", "ռացիոնալ կետ չունենք", 5),
     ("between", "երկրորդ թեորեմն է", "բոլոր արժեքները", 7),
-    ("hiker_answer", "երեկվա ճամփորդն", "անպայման կհանդիպեն", 9),
+    ("hiker_answer", "մեկը բարձրանում է", "անպայման կհանդիպեն", 6),
 ]
 
 
