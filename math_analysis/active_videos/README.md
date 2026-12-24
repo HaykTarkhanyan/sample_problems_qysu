@@ -32,7 +32,7 @@ about 25 figures; the proofs of chapters 4 and 5 have almost none, chapters 7 an
 | A18 | radius of convergence (9.5.1, 9.8; 297-299, 324-328) | the line opens into the complex plane, the disc grows until it touches i and -i | computes the polynomials at 2, the radius for other centres; sequel of A3's closing question | silent draft: `radius/` |
 | A19 | differentiable in two variables, tangent plane (8.1.2-8.1.4; 224-229) | two microscopes: one surface becomes flat, the other never changes | computes the error over the distance, decides for x^2 y^2/(x^2 + y^2) | silent draft: `plane/` |
 | A20 | area in polar coordinates (6.1.5; 175-177) | a turning ray leaves a fan of sectors; the spiral's sectors match the columns under x^2 | says why it is half of r^2 and not r; finds the slip of a formula that is right for one circle; the lemniscate | silent draft: `polar/` |
-| A21 | Euler's formula (9.8.3; 327-328) | the series of e^(i*phi) as a walk that turns left at every step and always ends on the circle | walks the first four steps for phi = 1; computes (1 + i)^10 | **in work:** `euler/` |
+| A21 | Euler's formula (9.8.3; 327-328) | the series of e^(i*phi) as a walk that turns left at every step and always ends on the circle | walks the first four steps for phi = 1; computes (1 + i)^10 | silent draft: `euler/` |
 
 A15-A21 come from a second pass through the table of contents in the night of 24 Dec, by the same test.
 
