@@ -83,6 +83,16 @@ def slope(fn, p, v):
     return sp.limit(sp.expand((at(fn, (p[0] + t * v[0], p[1] + t * v[1])) - at(fn, p)) / t), t, 0)
 
 
+def path_on_the_line():
+    """The walker's level line as a path: γ(s) with γ(0) = P₀; its height is 7 for every s, and its velocity at 0 is a multiple of (2, -1)."""
+    k = root(3)
+    s0 = sp.pi + sp.atan(root(2))                                                                   # cos s0 = -1/√3, sin s0 = -√2/√3
+    way = (k * sp.cos(s0 + s), k / root(2) * sp.sin(s0 + s))
+    start = tuple(sp.simplify(c.subs(s, 0)) for c in way)
+    speed = tuple(sp.simplify(sp.diff(c, s).subs(s, 0)) for c in way)
+    return start == P0 and sp.simplify(at(f, way)) == 7, dot(grad(f, P0), speed) == 0 and speed != (0, 0) and same(speed[0], -2 * speed[1])
+
+
 def rounds(value, shown, digits=2):
     return round(float(value), digits) == shown
 
@@ -99,41 +109,35 @@ def numbers():
     moved = {x: -1 + a, y: -1 + b}
     quotient = (at(f, (-1 + t * v1, -1 + t * v2)) - 7) / t
     general = {"∂f/∂v(P₀) = (grad f(P₀), v)": all(same(slope(f, P0, v), dot(grad(f, P0), v)) for v in (NORTH, EAST, TO_TOP, V, BEST))}
-    ends = {f"φ = {d}°: {w}": same(slope(f, P0, turned(d)), c) for d, w, c in
+    ends = {f"θ = {d}°: {w}": same(slope(f, P0, turned(d)), c) for d, w, c in
             ((0, "√20", root(20)), (90, "0", 0), (180, "-√20", -root(20)), (270, "0", 0), (360, "√20", root(20)))}
-    south, west = (1, -root(Q(5, 2))), (-root(6), 0)
-    step = (Q(-7, 10), Q(-4, 10))
     return {
         "slopes": {"f(x, y) = 10 - x² - 2y²": True, "P₀ = (-1, -1)": True, "f(P₀) = 10 - 1 - 2 = 7": at(f, P0) == 10 - 1 - 2 == 7,
                    "f'_x = -2x": grad(f)[0] == -2 * x, "f'_y = -4y": grad(f)[1] == -4 * y,
                    "f'_x(P₀) = 2": grad(f, P0)[0] == 2 == slope(f, P0, EAST), "f'_y(P₀) = 4": grad(f, P0)[1] == 4 == slope(f, P0, NORTH)},
-        "plane": {"f(-1 + a, -1 + b) = 7 + 2a + 4b - (a² + 2b²)": same(f.subs(moved, simultaneous=True), 7 + 2 * a + 4 * b - (a**2 + 2 * b**2)),
-                  "z = 7 + 2a + 4b": grad(f, P0) == (2, 4) and at(f, P0) == 7},
-        "formula": {"v = (v₁, v₂)": True, "abs(v) = √(v₁² + v₂²) = 1": True, "t → 0": True,
+        "plane": {"f(-1 + a, -1 + b) = 7 + 2a + 4b - (a² + 2b²)": same(f.subs(moved, simultaneous=True), 7 + 2 * a + 4 * b - (a**2 + 2 * b**2))},
+        "formula": {"v = (v₁, v₂)": True, "abs(v) = √(v₁² + v₂²) = 1": True, "t → 0": True, "t ≠ 0": True,
                     "(f(P₀ + tv) - f(P₀))/t = 2v₁ + 4v₂ - t(v₁² + 2v₂²)": same(quotient, 2 * v1 + 4 * v2 - t * (v1**2 + 2 * v2**2)),
-                    "∂f/∂v(P₀) = 2v₁ + 4v₂": same(sp.limit(sp.expand(quotient), t, 0), 2 * v1 + 4 * v2)},
+                    "∂f/∂v(P₀) = lim (f(P₀ + tv) - f(P₀))/t = 2v₁ + 4v₂": same(sp.limit(sp.expand(quotient), t, 0), 2 * v1 + 4 * v2)
+                    and same(sp.limit(sp.expand(quotient.subs(t, -t)), t, 0), 2 * v1 + 4 * v2)},                # from both sides
         "compute_ask": {"v = (3/5, 4/5)": True, "9/25 + 16/25 = 1": V[0]**2 + V[1]**2 == Q(9, 25) + Q(16, 25) == 1},
         "compute_answer": {
             "2·(3/5) + 4·(4/5) = 22/5 = 4,4": slope(f, P0, V) == Q(22, 5) == Q(44, 10), "4,4 > 4": Q(44, 10) > slope(f, P0, NORTH) == 4,
-            "(1, 1): 2 + 4 = 6": dot((2, 4), (1, 1)) == 6, "abs((1, 1)) = √2": norm((1, 1)) == root(2),
-            "6/√2 = 3√2 ≈ 4,24": same(6 / root(2), 3 * root(2)) and same(slope(f, P0, TO_TOP), 3 * root(2)) and rounds(3 * root(2), 4.24),
-            "4 < 3√2 < 4,4": 16 < 18 < Q(44, 10)**2},
-        "largest_ask": {"g = (2, 4)": grad(f, P0) == (2, 4), "2v₁ + 4v₂ = (g, v) = abs(g)·abs(v)·cos φ": dot((2, 4), (v1, v2)) == 2 * v1 + 4 * v2,
-                        "abs(v) = 1": True},
+            "w = (1, 1): 2 + 4 = 6": dot((2, 4), (1, 1)) == 6, "abs(w) = √2": norm((1, 1)) == root(2),
+            "6/√2 = 3√2 ≈ 4,24 < 4,4": same(6 / root(2), 3 * root(2)) and same(slope(f, P0, TO_TOP), 3 * root(2)) and rounds(3 * root(2), 4.24)
+            and 18 < Q(44, 10)**2},
+        "largest_ask": {"g = (2, 4)": grad(f, P0) == (2, 4), "∂f/∂v(P₀) = 2v₁ + 4v₂ = (g, v)": dot((2, 4), (v1, v2)) == 2 * v1 + 4 * v2,
+                        "(g, v) = abs(g)·abs(v)·cos φ = abs(g)·cos φ": all(same(dot((2, 4), turned(d)), root(20) * sp.cos(sp.pi * Q(d) / 180)) for d in (0, 45, 90, 180))},
         "gradient": {
             "abs(g) = √(2² + 4²) = √20 ≈ 4,47": norm((2, 4)) == root(20) and rounds(root(20), 4.47), "cos φ ≤ 1": True, "cos φ = 1: φ = 0°": sp.cos(0) == 1,
             "grad f(P₀) = (f'_x(P₀), f'_y(P₀)) = (2, 4)": grad(f, P0) == (2, 4),
-            "v = (1, 2)/√5": norm(BEST) == 1 and same(slope(f, P0, BEST), root(20)), "4 < 3√2 < 4,4 < √20": 16 < 18 < Q(44, 10)**2 < 20},
-        "zero_ask": {"v ≠ (0, 0)": True},
-        "turn": {"2·2 + 4·(-1) = 0": dot((2, 4), (2, -1)) == 0, "(2s, -s), s ≠ 0": sp.solve(2 * v1 + 4 * v2, v1) == [-2 * v2],
-                 "∂f/∂v(P₀) = √20·cos φ": all(same(slope(f, P0, turned(d)), root(20) * sp.cos(sp.pi * Q(d) / 180)) for d in range(0, 360, 30)), **ends},
-        "level": {"f = 2, 3, ..., 9": True, "f = 7: x² + 2y² = 3": same(7 - f, x**2 + 2 * y**2 - 3), "(grad f(P₀), (2, -1)) = 0": dot(grad(f, P0), (2, -1)) == 0},
-        "map": {
-            "(1, -√(5/2)): abs(grad f) = √44 ≈ 6,63": at(f, south) == 4 and norm(grad(f, south)) == root(44) and rounds(root(44), 6.63),
-            "(-√6, 0): abs(grad f) = 2√6 ≈ 4,90": at(f, west) == 4 and norm(grad(f, west)) == 2 * root(6) and rounds(2 * root(6), 4.90),
-            "10 - x² - y²: grad = -2·(x, y)": grad(round_hill) == (-2 * x, -2 * y),
-            "(-1, -1) + 0,3·(1, 2) = (-0,7; -0,4)": (-1 + Q(3, 10), -1 + Q(6, 10)) == step,
-            "grad f(-0,7; -0,4) = (1,4; 1,6)": grad(f, step) == (Q(14, 10), Q(16, 10))},
+            "4 < 3√2 < 4,4 < √20": 16 < 18 < Q(44, 10)**2 < 20},
+        "zero_ask": {"(g, w)/abs(w) = 0": same(slope(f, P0, tuple(c / root(5) for c in (2, -1))), 0), "g = (2, 4)": True, "w ≠ (0, 0)": True},
+        "turn": {"2·2 + 4·(-1) = 0": dot((2, 4), (2, -1)) == 0, "w = (2s, -s), s ≠ 0": sp.solve(2 * v1 + 4 * v2, v1) == [-2 * v2],
+                 "∂f/∂v(P₀) = √20·cos θ": all(same(slope(f, P0, turned(d)), root(20) * sp.cos(sp.pi * Q(d) / 180)) for d in range(0, 360, 30)), **ends},
+        "level": {"f = 3, 4, ..., 9": True, "f = 7: x² + 2y² = 3": same(7 - f, x**2 + 2 * y**2 - 3),
+                  "γ(0) = P₀, f(γ(s)) = 7": path_on_the_line()[0], "0 = (f∘γ)'(0) = (grad f(P₀), γ'(0))": path_on_the_line()[1]},
+        "map": {"10 - x² - y²: grad = -2·(x, y)": grad(round_hill) == (-2 * x, -2 * y)},
         "slip_ask": {"h(x, y) = xy/(x² + y²)": True, "h(0, 0) = 0": True, "h(x, 0) = 0": h.subs(y, 0) == 0, "h(0, y) = 0": h.subs(x, 0) == 0,
                      "h'_x(0, 0) = h'_y(0, 0) = 0": sp.limit(h.subs({x: t, y: 0}) / t, t, 0) == 0 == sp.limit(h.subs({x: 0, y: t}) / t, t, 0),
                      "h(x, x) = ?": True, "x ≠ 0": True},
@@ -142,15 +146,16 @@ def numbers():
             "v = (1, 1)/√2: (h(tv) - h(0, 0))/t = 1/(2t)": same(at(h, (t / root(2), t / root(2))) / t, 1 / (2 * t)),
             "t → 0+: 1/(2t) → +∞": sp.limit(1 / (2 * t), t, 0, "+") == sp.oo},
         "theorem": {
-            "f(P₀ + tv) - f(P₀) = t·(grad f(P₀), v) + t·ε": True, "t → 0: ε → 0": sp.limit(-t * (V[0]**2 + 2 * V[1]**2), t, 0) == 0, **general,
+            **general, "abs(v) = 1": True, "(f(P₀ + tv) - f(P₀))/t = (grad f(P₀), v) + ε(t)": True,
+            "t → 0: ε(t) → 0": all(sp.limit(sp.expand((at(f, (p[0] + t * V[0], p[1] + t * V[1])) - at(f, p)) / t - dot(grad(f, p), V)), t, 0) == 0 for p in (P0, P1, TOP)),
             "grad f(P₀) = (0, 0): ∂f/∂v(P₀) = 0": grad(f, TOP) == (0, 0) and all(slope(f, TOP, v) == 0 for v in (NORTH, EAST, TO_TOP, V, BEST))},
-        "task_ask": {"f(x, y) = 10 - x² - 2y²": True, "f'_x = -2x": grad(f)[0] == -2 * x, "f'_y = -4y": grad(f)[1] == -4 * y, "P₁ = (-2, -1)": at(f, P1) == 4},
+        "task_ask": {"f(x, y) = 10 - x² - 2y²": True, "f'_x = -2x": grad(f)[0] == -2 * x, "f'_y = -4y": grad(f)[1] == -4 * y, "P₁ = (-2, -1)": at(f, P1) == 4,
+                     "grad f(P₁) = ( ? ; ? )": True, "abs(grad f(P₁)) = ?": True},
         "task_answer": {
             "grad f(P₁) = (4, 4)": grad(f, P1) == (4, 4),
             "abs(grad f(P₁)) = √32 = 4√2 ≈ 5,66": norm(grad(f, P1)) == root(32) == 4 * root(2) and rounds(root(32), 5.66),
             "(0, 0) - P₁ = (2, 1)": (0 - P1[0], 0 - P1[1]) == (2, 1),
-            "(4·2 + 4·1)/√5 = 12/√5 ≈ 5,37 < 5,66": same(slope(f, P1, (2 / root(5), 1 / root(5))), 12 / root(5)) and rounds(12 / root(5), 5.37)
-            and Q(144, 5) < 32},
+        },
         "takeaway": {"grad f(P₀) ≠ (0, 0)": True, "∂f/∂v(P₀) = (grad f(P₀), v) = abs(grad f(P₀))·cos φ": all(general.values()), "abs(v) = 1": True},
         "closing": {"P₀ = (-1, -1)": True, "grad f(x, y) = (-2x, -4y)": grad(f) == (-2 * x, -4 * y)},
     }
@@ -170,44 +175,28 @@ def spoken():
         ("compute_ask", "երեք հինգերորդ դեպի արևելք, չորս հինգերորդ դեպի հյուսիս", "three fifths to the east, four fifths to the north", norm(V) == 1),
         ("compute_ask", "հյուսիսի և հյուսիս-արևելքի միջև", "between the north and the north-east", 0 < V[0] < V[1]),
         ("compute_answer", "Քսաներկու հինգերորդ, այսինքն՝ չորս ամբողջ չորս տասնորդական", "Twenty-two fifths, that is, four point four", slope(f, P0, V) == Q(22, 5)),
-        ("compute_answer", "Մեկ, մեկ վեկտորի համար կստացվեր վեց", "For the vector one, one we would get six", dot((2, 4), (1, 1)) == 6),
+        ("compute_answer", "մեկ, մեկ վեկտորը։ Գումարը վեց է", "The vector one, one looks there. The sum is six", dot((2, 4), (1, 1)) == 6 and same(TO_TOP[0], TO_TOP[1])),
         ("compute_answer", "մեկ չէ, այլ արմատ երկու", "is not one but root two", norm((1, 1)) == root(2)),
         ("compute_answer", "մոտ չորս ամբողջ քսանչորս հարյուրերորդական", "about four point two four", rounds(slope(f, P0, TO_TOP), 4.24)),
         ("compute_answer", "առաջին երկու տարբերակը ճիշտ չեն", "the first two options are not right", slope(f, P0, V) > slope(f, P0, TO_TOP) > slope(f, P0, NORTH)),
         ("largest_ask", "վեկտոր՝ երկու, չորս", "a vector: two, four", grad(f, P0) == (2, 4)),
         ("gradient", "Արմատ քսան՝ մոտ չորս ամբողջ քառասունյոթ հարյուրերորդական", "Root twenty: about four point four seven", rounds(norm((2, 4)), 4.47)),
-        ("gradient", "գագաթին չի նայում", "it does not look at the top", (0 - P0[0]) * 4 - (0 - P0[1]) * 2 != 0),
+        ("gradient", "Սլաքը հյուսիսի և հյուսիս-արևելքի միջև է", "The arrow is between the north and the north-east", 0 < BEST[0] < BEST[1]),
         ("turn", "երկու և մինուս մեկ. չորս հանած չորս՝ զրո", "two and minus one: four minus four is zero", dot((2, 4), (2, -1)) == 4 - 4 == 0),
         ("turn", "հակառակ կողմում վայրէջքն է ամենակտրուկը", "on the opposite side it is the descent that is steepest", same(slope(f, P0, turned(180)), -root(20))),
-        ("level", "դրա վրա բարձրությունն ամենուր յոթ է", "on it the height is seven everywhere",
-         sp.simplify(at(f, (root(3) * sp.cos(s), root(Q(3, 2)) * sp.sin(s)))) == 7),
-        ("map", "Որտեղ գծերն ավելի խիտ են, գրադիենտն ավելի երկար է", "Where the lines are denser, the gradient is longer", denser_is_longer()),
-        ("map", "բոլոր գրադիենտները կնայեին գագաթին", "all gradients would look at the top", grad(round_hill) == (-2 * x, -2 * y)),
+        ("level", "Այս գծով գնալիս բարձրությունը մնում է յոթ", "Going along this line the height stays seven", path_on_the_line()[0]),
+        ("map", "գագաթից բացի բոլոր կետերում գրադիենտը կնայեր գագաթին", "at every point except the top the gradient would look at the top", grad(round_hill) == (-2 * x, -2 * y)),
         ("slip_ask", "երկու մասնակի ածանցյալն էլ զրո են", "both partial derivatives are zero", h.subs(y, 0) == 0 == h.subs(x, 0)),
-        ("slip_answer", "Այդ ուղղի վրա արժեքը մեկ երկրորդ է", "On this line the value is one half", sp.simplify(h.subs(y, x)) == half),
-        ("theorem", "եթե գրադիենտը զրո է, բոլոր թեքությունները զրո են", "if the gradient is zero, all slopes are zero", dot((0, 0), (v1, v2)) == 0),
+        ("slip_answer", "Այդ ուղղի վրա արժեքը մեկ երկրորդ է, իսկ հենց սկզբնակետում՝ զրո", "On this line the value is one half, but at the origin itself zero", sp.simplify(h.subs(y, x)) == half),
+        ("theorem", "եթե գրադիենտը զրո է, ինչպես գագաթում, բոլոր ուղղություններով թեքությունը զրո է", "if the gradient is zero, as at the top, the slope is zero in all directions",
+         grad(f, TOP) == (0, 0) and dot((0, 0), (v1, v2)) == 0),
         ("task_ask", "իքսը մինուս երկու է, իգրեկը՝ մինուս մեկ", "x is minus two, y is minus one", P1 == (-2, -1)),
         ("task_answer", "Գրադիենտը չորս, չորս է", "The gradient is four, four", grad(f, P1) == (4, 4)),
-        ("task_answer", "մոտ հինգ ամբողջ վաթսունվեց հարյուրերորդական", "about five point six six", rounds(norm(grad(f, P1)), 5.66)),
+        ("task_answer", "թեքությունը՝ արմատ երեսուներկու", "the slope is root thirty-two", norm(grad(f, P1)) == root(32)),
         ("task_answer", "երկու միավոր դեպի արևելք է և միայն մեկ միավոր դեպի հյուսիս", "two units to the east and only one unit to the north", (0 - P1[0], 0 - P1[1]) == (2, 1)),
         ("task_answer", "տանում էր դեպի գագաթ, բայց ամենակտրուկը չէր", "led to the top, but it was not the steepest", slope(f, P0, TO_TOP)**2 < 20),
-        ("task_answer", "Այստեղ ամենակտրուկն է, բայց դեպի գագաթ չի տանում", "Here it is the steepest, but it does not lead to the top",
-         slope(f, P1, TO_TOP) == root(32) and 2 * 1 - 1 * 1 != 0),
+        ("task_answer", "Այստեղ հակառակն է", "Here it is the other way round", slope(f, P1, TO_TOP) == root(32) and 2 * 1 - 1 * 1 != 0),
     ]
-
-
-def denser_is_longer():
-    """On the line of height 4: the distance to the line of height 5, measured along the gradient, is shorter where the gradient is longer."""
-    def gap(p):
-        g = [float(c) for c in grad(f, p)]
-        n = math.hypot(*g)
-        lo, hi = 0.0, 1.0
-        for _ in range(60):
-            m = (lo + hi) / 2
-            q = (float(p[0]) + m * g[0] / n, float(p[1]) + m * g[1] / n)
-            lo, hi = (m, hi) if 10 - q[0]**2 - 2 * q[1]**2 < 5 else (lo, m)
-        return lo
-    return gap((1, -root(Q(5, 2)))) < 0.8 * gap((-root(6), 0))
 
 
 def claims():
@@ -224,13 +213,17 @@ def claims():
     check("level", "(2, -1) is the direction of the tangent of x² + 2y² = 3 at (-1, -1)", dot(grad(x**2 + 2 * y**2, P0), (2, -1)) == 0)
     check("map", "the line through P₀ along the gradient passes the top at the distance 1/√5",
           same(sp.Abs((0 - P0[0]) * BEST[1] - (0 - P0[1]) * BEST[0]), 1 / root(5)))
-    pts = {(-1, 1): 7, (root(2), 0): 8, (1, -root(Q(5, 2))): 4, (-root(6), 0): 4}
-    check("map", "the four points of the build notes lie on the lines 7, 8, 4, 4", all(at(f, p) == n for p, n in pts.items()))
+    pts = {(-1, 1): 7, (root(3), 0): 7, (1, -root(Q(5, 2))): 4, (-root(6), 0): 4}
+    check("map", "the four points of the build notes lie on the lines 7, 7, 4, 4", all(at(f, p) == n for p, n in pts.items()))
     check("map", "none of them is the task point or a mirror image of it", not any((abs(p[0]), abs(p[1])) == (2, 1) for p in pts))
     check("map", "at 1 : 4 every tip would lie on the x axis", same(y + grad(f)[1] / 4, 0))
     check("map", "P₀ lies on the line 7, P₁ on the line 4, the foot of the hill is the line 2: x² + 2y² = 8", at(f, P0) == 7 and at(f, P1) == 4 and same(f - 2, 8 - x**2 - 2 * y**2))
-    check("plane", "the rim leaves the plane by at most 2R²: 0,32 at R = 0,4 and 0,0032 at R = 0,04, that is 0,8 and 0,08 of R",
-          2 * Q(4, 10)**2 == Q(32, 100) and 2 * Q(4, 100)**2 == Q(32, 10000) and Q(32, 100) / Q(4, 10) == Q(8, 10) and Q(32, 10000) / Q(4, 100) == Q(8, 100))
+    check("slopes", "a whole unit step gains 1 to the east and 2 to the north, and loses 1,2 in the direction of slope 0: slope is not the climb of a step",
+          at(f, (0, -1)) - 7 == 1 and at(f, (-1, 0)) - 7 == 2 and same(at(f, (-1 + 2 / root(5), -1 - 1 / root(5))) - 7, -Q(12, 10)))
+    c, p1, p2 = sp.symbols("c p1 p2", positive=True)
+    check("plane", "the piece in units of v: (f(P₀ + c p) - 7)/c = 2p₁ + 4p₂ - c(p₁² + 2p₂²), the quotient of `formula`",
+          same((at(f, (-1 + c * p1, -1 + c * p2)) - 7) / c, 2 * p1 + 4 * p2 - c * (p1**2 + 2 * p2**2)))
+    check("plane", "at c = 0,8 the top lies at the distance √2/0,8 ≈ 1,77 of the picture, outside the piece of radius 1,52", rounds(root(2) / Q(8, 10), 1.77))
     check("slip_answer", "the surface does not change under zoom in the plane: h(cx, cy) = h(x, y)", same(h.subs({x: t * x, y: t * y}, simultaneous=True), h))
     check("slip_answer", "from the other side the quotient goes to -∞, so not even an infinite limit exists", sp.limit(half / s, s, 0, "-") == -sp.oo)
     check("task_ask", "wrong answers: the direction (2, 1) has the slope 5,37, the north 4, both below 5,66", slope(f, P1, (2 / root(5), 1 / root(5))) < root(32) and slope(f, P1, NORTH) == 4)
@@ -238,7 +231,7 @@ def claims():
     way = -x**2
     check("closing", "the way of the answer starts at P₀, ends at the top and follows the gradient everywhere (never shown or said)",
           way.subs(x, -1) == -1 and way.subs(x, 0) == 0 and same(sp.diff(way, x), grad(f)[1].subs(y, way) / grad(f)[0]))
-    check("map", "the second dot of `map` is not on it, nor is any point with a gradient", all(way.subs(x, p[0]) != p[1] for p in ((Q(-7, 10), Q(-4, 10)), *pts)))
+    check("map", "no point with a gradient lies on it (but P₀)", all(way.subs(x, p[0]) != p[1] for p in pts))
     plain = re.sub(r"[\s·*`]", "", PLAN.read_text(encoding="utf-8"))
     voice = NARRATION.read_text(encoding="utf-8")
     check("closing", "its answer stands neither in PLAN.md nor in the narration",
@@ -260,12 +253,13 @@ def inside_the_frame():
     hill = lambda p, r: 10 - p * p - 2 * r * r
     turn = [math.radians(3 * i) for i in range(120)]
     M, T = (56, -68), (0, -90)
-    for R in (0.4, 0.04):
-        U, k, below = 2.2 / R, 0.15, 2.0
-        ground = [(U * R * d * math.cos(w), U * R * d * math.sin(w), k * U * (hill(-1 + R * d * math.cos(w), -1 + R * d * math.sin(w)) - 7)) for w in turn for d in (0.25, 0.5, 0.75, 1)]
-        check("picture", f"R = {R}: the lowest ground is {min(p[2] for p in ground) + below:.2f} above the map", min(p[2] for p in ground) > -below + 0.1)
-        x0, x1, y0, y1 = box(ground + [(p, r, -below) for p, r, _ in ground], M)
-        check("picture", f"piece of the slope, R = {R}, in M: x {x0:.2f} to {x1:.2f}, y {y0:.2f} to {y1:.2f}", x0 > -6.8 and x1 < 0.2 and y0 > -3.1 and y1 < 3.4)
+    U, V_, rho, below = 1.25, 0.1875, 1.52, 2.1                      # screen units for the length of v, for one unit of height, the radius of the piece, the map
+    for c in (0.8, 0.08):
+        g = lambda p, r: 2 * p + 4 * r - c * (p * p + 2 * r * r)
+        ground = [(U * d * math.cos(w), U * d * math.sin(w), V_ * g(d * math.cos(w), d * math.sin(w))) for w in turn for d in (0.4, 0.8, 1.2, rho)]
+        check("picture", f"c = {c}: the lowest ground is {min(p[2] for p in ground) + below:.2f} above the map", min(p[2] for p in ground) > -below + 0.05)
+        x0, x1, y0, y1 = box(ground + [(U * 1.85 * math.cos(w), U * 1.85 * math.sin(w), -below) for w in turn], M)
+        check("picture", f"piece of the slope, c = {c}, in M: x {x0:.2f} to {x1:.2f}, y {y0:.2f} to {y1:.2f}", x0 > -6.8 and x1 < 0.4 and y0 > -3.1 and y1 < 3.4)
     U, k = 0.95, 0.3
     pts = [(d * math.sqrt(8) * math.cos(w), 2 * d * math.sin(w)) for w in turn for d in (0.02, 0.25, 0.5, 0.75, 1)]
     for name, cam, up in (("M", M, k * U), ("T", T, 0)):
@@ -289,10 +283,10 @@ def beats_of_plan():
 SPOILERS = {
     "predict_ask": (("գրադիենտ", "արմատ", "հինգերորդ"), ("(3/5, 4/5)", "4,4", "√")),
     "compute_ask": (("քսաներկու", "չորս տասնորդական", "գրադիենտ"), ("22/5", "4,4", "4,24", "√20")),
-    "largest_ask": (("արմատ քսան", "քառասունյոթ", "գրադիենտ"), ("√20", "4,47", "(1, 2)/√5", "grad f")),
+    "largest_ask": (("արմատ քսան", "քառասունյոթ", "գրադիենտ", "ճիշտ է երրորդ"), ("√20", "4,47", "(1, 2)/√5", "grad f")),
     "zero_ask": (("ուղղահայաց", "երկու և մինուս մեկ", "մակարդակի", "շոշափող", "նորից զրո"), ("(2, -1)", "90°", "(2s, -s)", "cos φ = 0")),
-    "slip_ask": (("դիֆերենցելի", "մեկ երկրորդ", "գոյություն չունի", "պայման"), ("= 1/2", "1/(2t)", "ε")),
-    "task_ask": (("չորս, չորս", "վաթսունվեց", "երկու միավոր"), ("(4, 4)", "√32", "5,66", "(2, 1)", "12/√5")),
+    "slip_ask": (("դիֆերենցելի", "մեկ երկրորդ", "գոյություն չունի", "պայման", "սխալ", "ճիշտ չէ"), ("= 1/2", "1/(2t)", "ε")),
+    "task_ask": (("չորս, չորս", "երեսուներկու", "երկու միավոր"), ("(4, 4)", "√32", "5,66", "(2, 1)")),
 }
 
 
@@ -372,21 +366,22 @@ def stops_and_length(beats, voice):
 
 # (beat, the move starts at these words, it has to be finished at the start of these, or at the end of the beat, seconds needed)
 MOVES = [
-    ("slopes", "Դեպի արևելք", "դեպի հյուսիս", 1.5),                                # the piece of ground to the east
-    ("slopes", "դեպի հյուսիս", None, 1.0),                                          # the one to the north
-    ("plane", "որքան խոշորացնում ենք", "հարթության վրա ցանկացած", 4.0),            # zoom 1 to 10
-    ("plane", "նախ դեպի արևելք", "Վերելքները գումարվում են", 2.5),                 # the two legs
-    ("compute_answer", "Բաժանենք", "առաջին երկու տարբերակը", 3.0),                  # (1, 1) shrinks to the circle
-    ("gradient", "միայն այն դեպքում", "կոչվում է գրադիենտ", 5.0),                  # v swings over the gradient and back onto it
-    ("level", "Մառախուղը ցրվում է", "վերևից՝ ինչպես", 2.0),                       # dissolve, the net grows
-    ("level", "վերևից՝ ինչպես", "Նույն բարձրության կետերը", 2.3),                 # camera M to T
-    ("level", "Այդ գծով գնալիս", "շոշափողի ուղղությամբ", 4.0),                    # the dot along the line and back
-    ("map", "Մյուս կետերում", "Որտեղ գծերն", 1.8),                                 # four arrows
+    ("slopes", "Դեպի արևելք", "դեպի հյուսիս", 1.5),                                # the slope arrow to the east
+    ("plane", "որքան խոշորացնում ենք", "քայլը կարելի է բաժանել", 4.0),            # zoom 1 to 10
+    ("plane", "իքսերի առանցքի", "Բարձրության փոփոխությունները", 2.5),             # the two legs
+    ("formula", "ձգտում է զրոյի", "Այս սահմանը", 3.0),                              # the step shrinks
+    ("compute_ask", "մի ուղղություն հյուսիսի", "երեք հինգերորդ", 1.8),            # v turns into the arc
+    ("compute_answer", "Բաժանենք", "առաջին երկու տարբերակը", 3.0),                  # w shrinks to the circle
+    ("gradient", "միայն երբ սլաքը", "կոչվում է գրադիենտ", 3.0),                    # v turns onto the gradient
+    ("level", "Մառախուղը ցրվում է", "Նայենք վերևից", 3.0),                         # dissolve, the net grows
+    ("level", "Նայենք վերևից", "Նույն բարձրության կետերը", 2.8),                   # camera M to T, 2,3 s
+    ("level", "Այս գծով գնալիս", "շոշափողի ուղղությամբ", 4.0),                    # the dot along the line and back
+    ("map", "Մյուս կետերում", "կլոր լիներ", 2.4),                                   # four arrows
     ("map", "կլոր լիներ", "ձգված է", 5.0),                                          # the second map
     ("slip_answer", "Որքան էլ փոքր", "ածանցյալ գոյություն չունի", 5.0),           # the second dot comes nearer
-    ("slip_answer", "մանրադիտակի տակ այս", None, 3.0),                              # zoom 1 to 10
-    ("theorem", "եթե գրադիենտը զրո է", None, 2.0),
-    ("task_answer", "Առաջին կետում", "Այստեղ ամենակտրուկն է", 4.0),               # the two pictures of the same direction
+    ("theorem", "մանրադիտակի տակ", "եթե գրադիենտը զրո է", 3.0),                   # zoom once more
+    ("theorem", "եթե գրադիենտը զրո է", "չի առանձնանում", 3.0),
+    ("task_answer", "Առաջին կետում", "Այստեղ հակառակն է", 4.0),                   # the first point again
 ]
 # the turning arrow: it is at this angle from the gradient when the voice reaches these words; 360° at the end of the beat
 TURN = [(0, "Գրադիենտի ուղղությամբ"), (90, "ուղղահայաց դիրքում"), (180, "հակառակ կողմում"), (270, "նորից զրո է"), (360, "կոսինուսի գրաֆիկ")]
