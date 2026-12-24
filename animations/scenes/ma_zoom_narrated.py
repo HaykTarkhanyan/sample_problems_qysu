@@ -22,7 +22,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from ma_zoom_stage import (  # noqa: E402
-    BG, BLUE, INK, LEFT, MUTED, ORANGE, RED, RIGHT, Drawn, Field, Lens, VGroup, ZoomBase, around, arrow, bracket, check_at, corners, cover, cross_at,
+    BG, BLUE, DOWN, INK, MUTED, ORANGE, RED, RIGHT, Drawn, Field, Lens, VGroup, ZoomBase, around, arrow, bracket, check_at, corners, cover, cross_at,
     discs, ease_in_out_sine, fit, frame, label, left_at, linear, lines, live_text, mix, off, on, parts, path_mob, pitch, plate, strokes, tex, two_digits, win, words,
 )
 
@@ -307,7 +307,7 @@ class MaZoomNarrated(ZoomBase):
 
     def b_zoom(self):
         a = self.a
-        large = live_text(lambda: two_digits(10.0 ** a.z.get_value()), 4.25, -1.95, 84, watch=a.now, also=tex(r"\times", 84).move_to([3.8, -1.98, 0]))
+        large = live_text(lambda: two_digits(10.0 ** a.z.get_value()), 4.25, -2.15, 84, watch=a.now, also=tex(r"\times", 84).move_to([3.8, -2.18, 0]))
         self.beat("zoom")
         self.go(off(self.later), on(large), t=0.3)
         self.run_to("Հազար անգամ", {a.z: 3.0}, rate=linear)                   # the high point: one speed, no stop
@@ -607,7 +607,7 @@ class MaZoomNarrated(ZoomBase):
         self.until_phrase("Վերադառնանք պարաբոլին")
         self.run_to("Մեկ քայլ աջ", {a.z: 0.0}, rate=ease_in_out_sine)          # backwards: the curve opens
         self.until_phrase("դրանց տարբերությունը")
-        tag = self.new(lines(W["vertical"], 23, RED, 0.36).shift([a.at(-1.62, 0)[0], a.at(0, 2.66)[1], 0]))
+        tag = self.new(lines(W["vertical"], 23, RED, 0.36).shift([a.at(-1.80, 0)[0], a.at(0, 2.66)[1], 0]))
         tag.layout_ok = True
         formula = self.new(col(parts(("(1+s)^2", BLUE), ("-", INK), ("(1+2s)", ORANGE), ("=", INK), ("s^2", RED), size=42), 2.75))
         self.gap.k.u.set_value(0.0)
@@ -893,7 +893,7 @@ class MaZoomNarrated(ZoomBase):
         x = -6.45
         self.beat("task_answer")
         self.until_phrase("Մեկ ամբողջ վեց")
-        value = self.new(left_at(tex(r"1{,}06", 66, ORANGE), self.power.get_right()[0] + 0.3, 1.95))
+        value = self.new(left_at(tex(r"1{,}06", 66, ORANGE), self.power.get_right()[0] + 0.3, 1.95).align_to(self.power, DOWN))
         yes = self.new(check_at(2.38, 1.62, 46))
         yes.layout_ok = True                                                  # it ticks the circle
         self.go({q.op: win(0.0, 0.0, 0.4) for q in (*self.gone, self.what)}, {value.op: win(1.0, 0.4, 1.0), yes.op: win(1.0, 0.4, 1.0)}, {self.choice[1].op: 0.35}, t=0.7)
@@ -930,8 +930,8 @@ class MaZoomNarrated(ZoomBase):
         one = self.new(left_at(label(W["take_1"], 31), x, 2.0), left_at(tex(r"f'(x_0)=\lim_{h\to0}\frac{f(x_0+h)-f(x_0)}{h}", 44), x + 2.55, 2.0))
         two = self.new(left_at(words(W["take_2"], 31), x, 0.85))
         law = left_at(parts(("f(x_0+h)=f(x_0)+", INK), (r"A\cdot h", ORANGE), ("+", INK), (r"\alpha(h)\cdot h", RED), size=44), x + 0.5, 0.05)
-        rest = self.new(law[3], left_at(tex(r"\alpha(h)\to0", 42, RED), law.get_right()[0] + 0.6, 0.05))
-        first = self.new(law[0], law[1], law[2])
+        rest = self.new(law[2], law[3], left_at(tex(r"\alpha(h)\to0", 42, RED), law.get_right()[0] + 0.6, 0.05))
+        first = self.new(law[0], law[1])
         name = self.new(left_at(tex("A=f'(x_0)", 44, ORANGE), x + 0.5, -0.75), left_at(label(W["take_2b"], 30), x + 3.05, -0.75))
         three = self.new(left_at(words(W["take_3"], 31), x, -1.72), left_at(tex(r"f(x_0+h)\approx f(x_0)+f'(x_0)\cdot h", 44), x + 4.35, -1.72))
         four = self.new(left_at(words(W["take_4"], 31), x, -2.75))

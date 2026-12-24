@@ -386,10 +386,6 @@ class Field:
     def to(self, view):
         return dict(zip(self.k, view))
 
-    def jump(self, view):
-        for t, v in zip(self.k, view):
-            t.set_value(v)
-
     def now(self):
         return tuple(t.get_value() for t in self.k)
 
@@ -419,11 +415,6 @@ class Field:
                 pts.append(arrow([x0, b - 0.08], [x0, t + 0.18], 0.14))
             s["axes"].put(np.vstack(pts) if pts else NOTHING, stroke=(MUTED, 2.4, 0.9 * v.a))
         return Drawn(draw, shapes=("axes",), watch=self.now)
-    side_x = 0.27                                                  # the letter x stands above the end of its axis, or below (negative)
-
-    def name_x(self):
-        return Shown(tex("x", 32, MUTED), place=lambda: (self.now()[1] + 0.12, float(self.Y(0)) + self.side_x))
-
     def ticks(self, xs=(), ys=(), bare=()):
         """Ticks: numbers or (place, tex) or (place, tex, dx, dy); `bare` are x ticks without a number."""
         return Ticks(self, xs, ys, bare)
@@ -439,7 +430,7 @@ class Field:
             s["line"].put(np.vstack(pts) if pts else NOTHING, color, width, v.a, glow=glow + v.lit)
         return Drawn(draw, glows=("line",), watch=self.now, u=1.0, lit=0.0, **knobs)
 
-    def dot(self, place, color=INK, r=0.085, glow=0.8, hollow=False, watch=(), **knobs):
+    def dot(self, place, color=INK, r=0.085, glow=0.45, hollow=False, watch=(), **knobs):
         """A glowing dot at place(v), or a hollow ring; the knob `big` makes it swell."""
         def draw(s, v):
             x, y = self.at(*place(v))
@@ -643,7 +634,7 @@ class Lens:
             elif dashed:
                 s["dash"].put(dashes(a, b, 0.16, 0.11), stroke=(color, width, v.a))
             else:
-                s["line"].put(strokes([a], [b]), color, w, v.a, glow=glow + v.lit)
+                s["line"].put(strokes([a], [b]), color, w, v.a, glow=(glow + v.lit) / (1 + 3 * v.more))
         return Drawn(draw, shapes=("dash",) if dashed else (), glows=() if dashed else ("line",), watch=self.now, u=1.0, lit=0.0, more=0.0, m=fixed or 0.0)
 
     def chord(self, f, t=1.0, color=MUTED, width=3.6):
