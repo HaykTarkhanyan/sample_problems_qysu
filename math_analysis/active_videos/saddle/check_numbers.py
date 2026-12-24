@@ -1,6 +1,6 @@
 """The numbers of the video "up on all four sides: is it a minimum?" (ma_saddle), checked exactly, beat by beat.
 
-Run from anywhere (about 3 s; needs sympy, so the system Python, not the manim environment):
+Run from anywhere (about 5 s; needs sympy, so the system Python, not the manim environment):
     python -I math_analysis/active_videos/saddle/check_numbers.py
 Prints one line per check and a summary, writes no file, exits 1 if any check fails.
 
