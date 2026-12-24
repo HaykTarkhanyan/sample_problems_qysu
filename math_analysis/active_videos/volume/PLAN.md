@@ -212,7 +212,8 @@ sheet, no ring section in this picture; the ring of `ring` belongs to a cylinder
 
 22 beats, 5564 characters, 8:55 with 58 s of pauses and holds and 7.7 s after the beats. That is 50 s in the
 seven stops, 8 s of holds (`guess_answer` 1, `rise` 1,5, `shift` 1, `cone_answer` 1, `task_answer` 1,5, `closing` 2) and 0,35 s after every
-beat, all on top of the voice at 710 characters a minute. The voiced cut settles it.
+beat, all on top of the voice at 710 characters a minute. The voiced cut settles it. The silent draft of 24 December runs 8:43 (its clips count 12,5 characters
+a second). Short subtitles, one entry per sentence: `subtitles.py` in this folder.
 
 Cut from version 1 to make room for the continuous P in `integral` and the reason in `slip_answer`: "bodies are hard to compare" in `cut`; the values 0 and 1
 of the cone's radius in `ring` (they are on the screen); the two travelling squares; "the body is made of cylinders" in `task_answer`; the
