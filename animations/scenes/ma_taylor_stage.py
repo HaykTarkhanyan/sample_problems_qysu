@@ -591,11 +591,26 @@ class Field:
             s["band"].put(corners([[a, lo], [r, lo], [r, hi], [a, hi], [a, lo]]), fill=(color, strength * v.a))
         return Drawn(draw, shapes=("band",), watch=self.now)
 
+    def walk(self, values, color=ORANGE):
+        """The values number 1, 2, 3, ... as points (n, value) joined by lines; the knob m says how far the walk has come."""
+        p = np.column_stack([np.arange(1, len(values) + 1), values]).astype(float)
+
+        def draw(s, v):
+            i = int(min(max(v.m, 1.0), len(p)))
+            q = p[:i]
+            if i < len(p) and v.m > i:
+                q = np.vstack([q, p[i - 1] + (v.m - i) * (p[i] - p[i - 1])])
+            xy = self.at(q[:, 0], q[:, 1])
+            s["line"].put(corners(xy) if len(xy) > 1 else NOTHING, color, 3.6, v.a, glow=0.4)
+            dots = self.at(p[:i, 0], p[:i, 1])
+            s["dots"].put(discs(dots[:, 0], dots[:, 1], 0.07), fill=(color, v.a))
+        return Drawn(draw, shapes=("dots",), glows=("line",), watch=self.now, m=1.0)
+
     # ---------- the flag of the high point
 
     def flag(self, x, top=1.55):
         """The flag stands at the first x > 0 where the error reaches the tolerance: pole, cloth, its number, and a quiet strip along the
-        axis from 0 to it. The knob `up` raises it."""
+        axis from 0 to it. The knob `up` raises it, `say` is the number (it stays the old one while the flag glides)."""
         def draw(s, v):
             X, y0 = float(self.X(v.x)), float(self.Y(0))
             h = mix(y0, float(self.Y(top)), v.up)
@@ -603,7 +618,7 @@ class Field:
             s["pole"].put(strokes([[X, y0]], [[X, h]]), stroke=(INK, 3.4, v.a))
             k = 1 + 0.35 * v.big
             s["cloth"].put(corners([[X, h], [X + 0.36 * k, h - 0.13 * k], [X, h - 0.26 * k], [X, h]]), fill=(INK, v.a * v.up))
-            text = f"{v.x:.2f}".replace(".", ",")
+            text = f"{v.say:.2f}".replace(".", ",")
             wide = Digits.text(text, 0, 0, 30)[1]
             seen = v.num * v.a * max(0.0, 2 * v.up - 1)
             s["back"].put(corners([[X - wide / 2 - 0.2, h + 0.06], [X + wide / 2 + 0.2, h + 0.06], [X + wide / 2 + 0.2, h + 0.4], [X - wide / 2 - 0.2, h + 0.4],
@@ -611,7 +626,7 @@ class Field:
             s["num"].put(Digits.text(text, X - wide / 2 + 0.12, h + 0.14, 30)[0], fill=(INK, seen))
             s["sign"].put(corners([[X - wide / 2 - 0.13 + 0.17 * q, h + 0.25 + 0.022 * np.sin(TAU * q)] for q in np.linspace(0, 1, 13)]), stroke=(INK, 2.0, v.num * v.a))
             s["sign2"].put(corners([[X - wide / 2 - 0.13 + 0.17 * q, h + 0.18 + 0.022 * np.sin(TAU * q)] for q in np.linspace(0, 1, 13)]), stroke=(INK, 2.0, v.num * v.a))
-        return Drawn(draw, shapes=("strip", "pole", "cloth", "back", "num", "sign", "sign2"), watch=self.now, x=x, up=0.0, big=0.0, num=1.0)
+        return Drawn(draw, shapes=("strip", "pole", "cloth", "back", "num", "sign", "sign2"), watch=self.now, x=x, say=x, up=0.0, big=0.0, num=1.0)
 
     def places(self, xs):
         """Where the flag has been: short INK ticks on the axis; the knob k is how many of them are there."""

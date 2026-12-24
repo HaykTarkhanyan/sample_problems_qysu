@@ -176,6 +176,9 @@ def logarithm():
     check("slip_why", "single terms may help: at 1,01 0,312 becomes 0,198, at 1,5 0,584 becomes 0,541; from degree 2 on it grows there",
           [shown(err(f, log_poly(m), F(101, 100)), 3) for m in (1, 2)] == ["0,312", "0,198"] and [shown(e[m], 3) for m in (1, 2)] == ["0,584", "0,541"]
           and all(e[m] < e[m + 1] for m in range(2, 20)))
+    v = [float(log_poly(m).subs(x, F(3, 2))) for m in range(1, 13)]
+    check("slip_why", "the drawn values P_1(3/2) ... P_12(3/2) lie on alternating sides of ln 5/2 and inside the window of the plot, -6,4 to 6,4",
+          all((q - math.log(2.5)) * (-1) ** i > 0 for i, q in enumerate(v)) and max(map(abs, v)) < 6.4)
     check("slip_why", "the right value is a positive number less than one", 0 < math.log(2.5) < 1)
     check("slip_why", "at 1,5 degree 20 is worse than 10, 10 worse than 5",
           err(f, log_poly(5), F(3, 2)) < err(f, log_poly(10), F(3, 2)) < err(f, log_poly(20), F(3, 2)))
