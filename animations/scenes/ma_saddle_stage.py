@@ -709,14 +709,14 @@ class Front:
 class Slider:
     """The number b on a line from 0 to 3, with a knob and the running number above it."""
 
-    def __init__(self, scene, get, x=2.05, width=4.4, y=1.88):
+    def __init__(self, scene, get, x=2.05, width=4.2, y=1.88):
         self.x, self.width, self.y = x, width, y
         self.at = lambda v: np.array([x + width * v / 3, y, 0.0])
         line = lambda p, q, w: VMobject(stroke_color=MUTED, stroke_width=w).set_points_as_corners([p, q])
         self.line = VGroup(line(self.at(0), self.at(3), 3.0), *[line(self.at(v) + [0, -0.09, 0], self.at(v) + [0, 0.09, 0], 2.4) for v in range(4)])
         self.words = VGroup(*[tex(str(v), 28, MUTED).move_to(self.at(v) + [0, -0.4, 0]) for v in range(4)])
         self.name = tex("b", 38).move_to(self.at(0) + [-0.42, 0.0, 0])
-        self.knob = Plot(scene, lambda: spark(self.at(float(get())), INK, 1.0, 0.12, 0.35), 26)
+        self.knob = Plot(scene, lambda: spark(self.at(float(get())), INK, 1.0, 0.105, 0.4), 26)
         self.number = LiveNumber(lambda: round(float(get()), 1), lambda: self.at(float(get())) + [0, 0.44, 0], size=34, digits=1)
         scene.add(self.number)
         self.flat = [self.line, self.words, self.name]
