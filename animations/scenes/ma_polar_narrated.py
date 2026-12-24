@@ -833,7 +833,7 @@ class MaPolarNarrated(DarbouxBase):
         cond = VGroup(row(row(tex("r", 32), label(W["cont"][0], 26), buff=0.04), tex(r"[\alpha,\,\beta]", 32), label(W["cont"][1], 26), buff=0.12),
                       tex(r"r(\theta)\ge 0,\quad \beta-\alpha\le 2\pi", 34), label(W["radians"], 26)).arrange(DOWN, buff=0.20, aligned_edge=LEFT)
         first = at_left(VGroup(law, cond).arrange(DOWN, buff=0.42, aligned_edge=LEFT), xt, ys[0], 9.0)
-        second = at_left(VGroup(label(W["c2"], 28), row(label(W["c2b"][0], 28), tex(r"\times 2\ \Rightarrow", 40), label(W["c2b"][1], 28), tex(r"\times 4", 40), buff=0.18)).arrange(DOWN, buff=0.18, aligned_edge=LEFT),
+        second = at_left(VGroup(label(W["c2"], 28), row(label(W["c2b"][0], 28), tex(r"\times 2\,\Rightarrow", 40), label(W["c2b"][1], 28), tex(r"\times 4", 40), buff=0.18)).arrange(DOWN, buff=0.18, aligned_edge=LEFT),
                          xt, ys[1], 9.0)
         third = at_left(lines(W["c3"], 28), xt, ys[2], 9.0)
         return [self.new(law, around(law, 0.18, color=INK, width=2.4)), self.new(cond), self.new(second), self.new(third)]
@@ -841,6 +841,8 @@ class MaPolarNarrated(DarbouxBase):
     def freeze(self, drawn):
         """The picture of a moving helper as a still one with exactly the same look; it takes its place and can be moved with the card."""
         still_ = self.new(*[m.copy() for m in drawn.s.values() if any(len(q.points) for q in m.get_family())])
+        for m in still_.get_family():                                  # the layers of a glow share one array of points: scale and shift would
+            m.points = np.array(m.points)                              # change it once for every layer
         self.swap(drawn, still_)
         return still_
 

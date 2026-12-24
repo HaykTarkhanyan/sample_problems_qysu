@@ -199,6 +199,8 @@ base from `ma_darboux_stage.py`), where it differs from the table or says more:
 21 beats, 5526 characters, 8:43 with 49 s of pauses and holds and 7.3 s after the beats. That is 42 s in the six
 stops, 7 s of holds (`fold` 1,5, `match` 1,5, `formula` 1, `area_answer` 1, `closing` 2) and 0,35 s after every beat, all on top of the voice at 710
 characters a minute. At 690 characters a minute it is still under 9:00. The voiced cut settles it.
+The silent draft of 24 December runs 8:26 (its clips count 12,5 characters a second). Short subtitles, one entry per sentence or shorter:
+`subtitles.py` in this folder.
 
 Cut from version 1 to make room for the labelled readouts, the region and the second bracket: the empty first turn of the radar ray; the columns that the ray
 crosses in `share_ask`; "it would be one sixteenth" in `fold`; the row r = 3 in the voice of `slip_answer`; the arcs and the three pieces in `why_square`; the second
