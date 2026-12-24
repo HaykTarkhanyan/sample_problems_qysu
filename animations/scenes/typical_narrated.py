@@ -559,10 +559,14 @@ class TypicalNarrated(TypicalBase):
         high = [PEAK1 / float(mass(10, P)) * float(crowd(10, j / 10)) for j in range(11)]
 
         def column(s, u, light):
-            j = min(int(clip01((u - 0.08) / 0.84) * 11), 10)
-            s["col"].put(boxes(st.qx(j / 10) - 0.45, st.qx(j / 10) + 0.45, BASE, BASE + max(high[j], 0.03)), fill=(ORANGE, 0.45 * light), stroke=(ORANGE, 2.6, light))
-            s["foot"].put(st.qx(j / 10), BASE, 0.06, ORANGE, light, glow=1.0)
-        self.go(self.moment(column, shapes=("col",), dots=("foot",)), t=2.6)
+            w = float(clip01((u - 0.08) / 0.84)) * 11
+            j = min(int(w), 10)
+            over = float(soft((w - j - 0.4) / 0.6)) if j < 10 else 0.0
+            for name, i, part in (("col", j, 1 - over), ("next", min(j + 1, 10), over)):
+                x = st.qx(i / 10)
+                s[name].put(boxes(x - 0.45, x + 0.45, BASE, BASE + max(high[i], 0.03)), fill=(ORANGE, 0.45 * light * part), stroke=(ORANGE, 2.6, light * part))
+            s["foot"].put(st.qx((j + over) / 10), BASE, 0.06, ORANGE, light, glow=1.0)
+        self.go(self.moment(column, shapes=("col", "next"), dots=("foot",)), t=2.6)
         self.until_phrase("սպիտակը")
         chance = self.new(at_mid(tex(r"\approx 0{,}35", 32, RED), X0, BASE + 0.3487 / 0.3874 * PEAK1 + 0.27))
         self.go({k.irise: 1.0, get.op: win(1.0, 0.4, 0.9)}, {red_name.op: win(1.0, 0.2, 0.7), chance.op: win(1.0, 0.7, 1.0)}, t=1.4)
@@ -1099,7 +1103,7 @@ class TypicalNarrated(TypicalBase):
         dots = [Drawn(lambda s, v, at=at: s["dot"].put(at[0], at[1], 0.075, INK, v.a, glow=0.8), dots=("dot",)) for at in (lo, hi)]
         far = [self.new(at_right(tex(r"\approx 2^{-371}", 36), lo[0] - 0.15, lo[1] + 0.42)), self.new(at_left(tex(r"\approx 2^{-567}", 36), hi[0] + 0.35, hi[1] - 0.38))]
         both = self.new(at_left(tex(r"2^{-n(H+\varepsilon)}\le P\le 2^{-n(H-\varepsilon)}", 38), 1.25, -0.14))
-        self.go(on(*dots), self.ripple(lo, INK, 0.8), self.ripple(hi, INK, 0.8), t=1.1)
+        self.go(on(*dots), self.ripple(lo, INK, 0.8), self.ripple(hi, INK, 0.8), self.halo(*ends, pad=0.20, strength=0.28), t=1.4)
         self.until_phrase("հսկայական թվով անգամ")
         self.go(on(*far), t=0.6)
         self.go(on(both), t=0.5)
@@ -1538,12 +1542,12 @@ class TypicalNarrated(TypicalBase):
         p = at_mid(tex(r"p=0{,}01", 48), -1.6, 0.92)[0]
         p, number = self.new(p[0]), self.new(p[1:])
         self.until_phrase("դրական արդյունքի հավանականությունը")
-        self.go(on(p), self.halo(p, pad=0.30, strength=0.26), t=1.3)
+        self.go(on(p), self.halo(p, pad=0.36, strength=0.30), t=1.3)
         self.until_phrase("մեկ հարյուրերորդ է")
-        self.go(on(number), t=0.6)
+        self.go(on(number), self.halo(VGroup(p, number), pad=0.24), t=1.2)
         self.until_phrase("էպսիլոնը")
         e = self.new(at_mid(tex(r"\varepsilon=0{,}1", 48), 1.6, 0.92))
-        self.go(on(e), t=0.6)
+        self.go(on(e), self.halo(e, pad=0.24), t=1.2)
         self.until_phrase("Պացիենտների թիվն աճելիս")
 
         def draw(s, v):

@@ -876,8 +876,9 @@ class TypicalBase(NarratedScene, HouseScene):
         """A light window goes along a row, from place to place (`steps`) or evenly."""
         def draw(s, u, light):
             w = clip01((u - 0.08) / 0.84)
-            if steps:
-                w = min(int(w * steps), steps - 1) / (steps - 1)
+            if steps:                                                # it rests on every place and glides to the next one
+                j = min(int(w * steps), steps - 1)
+                w = min(j + float(soft((w * steps - j - 0.45) / 0.55)), steps - 1) / (steps - 1)
             x = mix(x0, x1, w)
             s["area"].put(boxes(x - wide / 2, x + wide / 2, y - tall / 2, y + tall / 2), fill=(color, 0.20 * light), stroke=(color, 2.6, 0.8 * light))
         return self.moment(draw, a, b, shapes=("area",))
