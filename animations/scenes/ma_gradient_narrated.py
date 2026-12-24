@@ -125,7 +125,7 @@ class Card:
     """A question with three lettered options in the right column."""
 
     def __init__(self, question, options, top, size=25, low=-2.52):
-        x0, x1 = PX - 0.22, PX + PW + 0.06
+        x0, x1 = PX - 0.22, PX + PW + 0.15                               # the ring of the pause stays inside
         self.frame = box(x1 - x0, top - low).move_to([(x0 + x1) / 2, (top + low) / 2, 0])
         self.question = put(question, PX, 0, PW - 0.1)
         self.rows = VGroup(*[label(f"{a}  {o}", size) for a, o in zip(LETTERS, options)])
@@ -232,7 +232,7 @@ class MaGradientNarrated(Film):
         self.beat("hook")
         p = self.p
         self.names = [p.tag(tex("x", 34, MUTED), self.foot((1.86, 0)), (0, 0.02)), p.tag(tex("y", 34, MUTED), self.foot((0, 1.74)), (-0.2, 0.12))]
-        self.winds = [p.tag(label(W["east"], 24, MUTED), self.foot((1.6, 0)), (0.5, -0.38)), p.tag(label(W["north"], 24, MUTED), self.foot((0, 1.6)), (1.0, 0.12))]
+        self.winds = [p.tag(label(W["east"], 24, MUTED), self.foot((1.6, 0)), (0.5, -0.38)), p.tag(label(W["north"], 24, MUTED), self.foot((0, 1.6)), (1.08, 0.12))]
         self.lamp = Track(self, 1.2)
         self.me = p.dot((0, 0, 0), INK, 0.1, self.lamp, band=LAST)
         self.post = p.seg(self.foot(), (0, 0, 0), MUTED, 2.6, alpha=0.8)
@@ -267,7 +267,7 @@ class MaGradientNarrated(Film):
         p = self.p
         self.until_phrase("Բարձրությունը գրենք")
         self.lamp.go(0.6, 1.2)
-        p.view.fly(1.6, **AT_PIECE, zoom=1.0)
+        p.view.fly(1.6, **AT_PIECE)
         self.play(*self.clear(self.head), p.map.show(), *[n.show() for n in self.names], run_time=0.8)
         fn = self.fn = self.function()
         self.until_phrase("տասը հանած")
@@ -645,7 +645,7 @@ class MaGradientNarrated(Film):
         if tall:
             p.view.jump(**VIEWS["M"], **HILL_M)
         else:
-            p.view.jump(**VIEWS["T"], **AT_HILL, zoom=1.0)
+            p.view.jump(**VIEWS["T"], **AT_HILL)
         self.names = [p.tag(tex("x", 32, MUTED), p.low((3.0, 0))[0], (0.12, -0.28)).now(), p.tag(tex("y", 32, MUTED), p.low((0, 2.2))[0], (-0.28, 0.1)).now()]
         self.peak = p.dot((0, 0, 8), INK, 0.07, 0.5, band=LAST)
         self.top_name = p.tag(label(W["top"], 25), (0, 0, 8), (0.55, 0.22))
@@ -659,20 +659,21 @@ class MaGradientNarrated(Film):
         q = np.array([-1.0, -1.0])
         self.along = Track(self, START)                                   # the walker on the level line
         spot = lambda: p.level_at(7, self.along())
-        self.me = p.dot(lambda: np.array([*spot(), 5.0]), INK, 0.09, 0.8, band=LAST).now()
+        lamp = Track(self, 0.9)
+        self.me = p.dot(lambda: np.array([*spot(), 5.0]), INK, 0.09, lamp, band=LAST).now()
         p.eye = q
         p.seen = Track(self, 0.7)
         p.net.now()
         fog = Fog(self, clear=tuple(p.at([*q, 5.0])[:2]), size=1.1, strength=0.72, speed=26.0, seed=510)
-        fog.op.set_value(1.0)
         self.moving(self.renderer.time, self.renderer.time + 3.6)
         p.seen.go(6.0, 2.8, delay=0.5)
-        self.back(seconds=0.45)
+        self.back(fog.show(), seconds=0.45)
         self.play(fog.hide(), self.peak.show(), self.top_name.show(), run_time=2.0)
         self.remove(fog)
         self.until_phrase("Նայենք վերևից", lead=0.1)
-        p.view.fly(2.3, **VIEWS["T"], **AT_HILL, zoom=1.0)
+        p.view.fly(2.3, **VIEWS["T"], **AT_HILL)
         p.tall.go(0.0, 2.3)
+        lamp.go(0.3, 2.3)
         self.until_phrase("Նույն բարձրության կետերը", lead=0.0)
         lines = self.lines = p.level_lines(range(3, 10), MUTED, 2.4, gaps=True)
         self.nums = [p.tag(tex(str(h), 24, MUTED), p.low(p.level_at(h, p.number_at(h)))[0], (0, 0)) for h in range(3, 10)]
@@ -701,7 +702,7 @@ class MaGradientNarrated(Film):
         self.until_phrase("գրադիենտն ուղղահայաց է")
         self.g0 = p.arrow(p.low(q)[0], p.low(q + np.array([2, 4]) / 5)[0], ORANGE, 7.0, 0.24, glow=0.5, band=LOW)
         self.sq0 = p.corner(q, (1, 2), (2, -1), 0.2)
-        note = self.note = p.tag(label(W["scale"], SMALL, MUTED), p.low((-3.0, -2.2))[0], (1.05, 0.22))
+        note = self.note = p.tag(label(W["scale"], SMALL, MUTED), p.low((-3.0, -2.2))[0], (1.2, 0.22))
         r4 = put(tex(r"\mathrm{grad}\,f(P_0)=(2,4)\ \perp\ w=(2,-1)", 38), PX, -0.35)
         self.play(self.g0.grow(), self.sq0.show(), note.show(), *self.rows(r4), run_time=0.8)
         self.finish_beat()
@@ -759,7 +760,7 @@ class MaGradientNarrated(Film):
         p.set_surface(claim, **CLAIM)
         p.tall = Track(self, 1.0)
         p.net.now(0.0)
-        p.view.jump(**VIEWS["M"], **AT_CLAIM, zoom=1.0)
+        p.view.jump(**VIEWS["M"], **AT_CLAIM)
         self.names = [p.tag(tex("x", 34, MUTED), p.low((1.35, 0))[0], (0.42, -0.12)).now(), p.tag(tex("y", 34, MUTED), p.low((0, 1.35))[0], (0.1, 0.38)).now()]
         self.back(FadeIn(head))
         self.until_phrase("համարիչը իքս անգամ")
@@ -881,7 +882,7 @@ class MaGradientNarrated(Film):
         else:
             p.set_surface(piece(lambda: self.c()), **PIECE)
             p.tangent = lambda x, y: 2 * x + 4 * y
-        p.view.jump(**VIEWS["M"], **AT_PIECE, zoom=1.0)
+        p.view.jump(**VIEWS["M"], **AT_PIECE)
         p.map.now(), p.net.now(), p.plane.now()
         self.me = p.dot((0, 0, 0), INK, 0.09, 0.8, band=LAST).now()
         p.seg(p.low((0, 0))[0], (0, 0, 0), MUTED, 2.6, alpha=0.8).now()
@@ -930,7 +931,7 @@ class MaGradientNarrated(Film):
         q = np.array([-2.0, -1.0])
         self.until_phrase("Դեպի հյուսիս-արևելք")
         g1 = p.arrow(p.low(q)[0], p.low(q + 0.8)[0], ORANGE, 7.0, 0.24, glow=0.5, band=LOW)
-        note = self.note = p.tag(label(W["scale"], SMALL, MUTED), p.low((-3.0, -2.2))[0], (1.05, 0.22))
+        note = self.note = p.tag(label(W["scale"], SMALL, MUTED), p.low((-3.0, -2.2))[0], (1.2, 0.22))
         self.play(g1.grow(), note.show(), run_time=0.7)
         self.until_phrase("ոչ դեպի գագաթ")
         away = p.seg(p.low(q + 0.8)[0], p.low(q + 2.9)[0], ORANGE, 2.8, dashes=9, band=LOW, alpha=0.9)

@@ -618,7 +618,7 @@ class Pair:
 PIECE = dict(half=(1.52, 1.52), U=1.25, V=0.1875, below=2.1, sheet=(1.6, 1.6), rings=4, rim=0.05)
 HILL = dict(half=(np.sqrt(8), 2.0), U=1.1, V=0.31, below=0.0, sheet=(3.0, 2.2), rings=np.sqrt(np.arange(1, 9) / 8), rim=0.04)
 CLAIM = dict(half=(1.25, 1.25), U=1.75, V=1.75, below=0.0, sheet=(1.35, 1.35), rings=5, rim=0.055)
-AT_PIECE, AT_HILL, AT_CLAIM = dict(x=-3.25, y=0.55), dict(x=-3.4, y=0.15), dict(x=-3.25, y=0.2)
+AT_PIECE, AT_HILL, AT_CLAIM = dict(x=-3.4, y=0.42, zoom=1.14), dict(x=-3.4, y=0.15, zoom=1.0), dict(x=-3.25, y=0.0, zoom=1.0)
 HILL_M = dict(x=0.0, y=-0.75, zoom=1.2)                              # the hill seen from M, alone in the middle of the screen
 
 
