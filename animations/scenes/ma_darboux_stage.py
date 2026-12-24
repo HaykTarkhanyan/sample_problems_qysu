@@ -834,7 +834,7 @@ def spike_graph(board, at=0.5):
         s["line"].put(strokes([[board.x(0), y0], [x + 0.09, y0]], [[x - 0.09, y0], [board.x(1), y0]]), INK, 4.4, v.a, glow=0.5)
         s["hole"].put(discs(x, y0, 0.085), fill=(BG, v.a), stroke=(INK, 3.0, v.a))
         s["guide"].put(dashes((x, y0 + 0.12), (x, y1 - 0.1), 0.16), stroke=(INK, 1.8, 0.45 * v.a * v.guide))
-        s["dot"].put(x, y1, 0.095, INK, v.a, glow=0.9)
+        s["dot"].put(x, y1, 0.095, INK, v.a, glow=0.4)
     return Drawn(draw, [("shapes", "guide"), ("glows", "line"), ("shapes", "hole"), ("dots", "dot")], z=3.4, guide=1.0)
 
 

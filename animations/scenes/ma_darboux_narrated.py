@@ -735,7 +735,7 @@ class MaDarbouxNarrated(DarbouxBase):
         self.go(on(q2), t=0.5)
         self.until_phrase("Դադար տվեք")
         self.paused = self.think(W["pause"], THINK["slip_ask"])
-        self.stop5 = dict(half=half)
+        self.stop5 = dict(half=half, name=name)
 
     def b_spike(self):
         b, c = self.board, self.scale.k
@@ -743,7 +743,7 @@ class MaDarbouxNarrated(DarbouxBase):
         col = {n: spike_columns(b, n) for n in (4, 5, 20, 100)}
         assert [col[n].count for n in (5, 4, 20, 100)] == [1, 2, 2, 2]
         two = tex("2", 40)
-        at_mid(two, 6.45, 1.42)
+        at_mid(two, 6.60, 1.42)
         two = self.new(two, around(two, 0.13, color=INK, width=2.4))
         yes = self.new(check((PANEL + 0.45, -0.45), 44))
         rows = {n: self.new(at_left(tex(t, 36), PANEL, -1.45)) for n, t in ((4, r"n=4:\quad S=\frac24"), (20, r"n=20:\quad S=\frac2{20}"), (100, r"n=100:\quad S=\frac2{100}"))}
@@ -764,7 +764,7 @@ class MaDarbouxNarrated(DarbouxBase):
         self.until_phrase("Ստորին գումարը զրո է")
         self.go(self.sc(sa=1.0), t=0.5)
         self.until_phrase("միայն այդ մասերի սյուները")
-        self.go({col[4].k.g: 1.0, col[4].k.lit: 0.0}, on(rows[4], bound), self.sc(Sa=win(1.0, 0.0, 0.2), S=0.5, red=win(1.0, 0.2, 0.5)), t=1.1)
+        self.go({col[4].k.g: 1.0, col[4].k.lit: 0.0}, on(rows[4], bound), off(self.stop5["name"]), self.sc(Sa=win(1.0, 0.0, 0.2), S=0.5, red=win(1.0, 0.2, 0.5)), t=1.1)
         for n in (20, 100):
             col[n].k.g.set_value(1.0)
         self.until_phrase("դրանք նեղանում են")
@@ -989,7 +989,7 @@ class MaDarbouxNarrated(DarbouxBase):
             s["dots"].put(discs(px[keep], py[keep], rad[keep] * o[keep] * grow) if keep.any() else NOTHING, fill=(INK, v.a))
             s["ends"].put(discs([ax, ax + wide], [ay + high] * 2, 0.085 * grow), fill=(INK, v.ends * v.a))
             s["guide"].put(join(dashes((fx, ay), (fx, fy), 0.13), dashes((ax, fy), (fx, fy), 0.13)), stroke=(INK, 2.0, 0.8 * v.lit * v.a))
-            s["lit"].put(fx, fy, 0.09, INK, v.lit * v.a, glow=1.2)
+            s["lit"].put(fx, fy, 0.09, INK, v.lit * v.a, glow=0.5)
         pic = Drawn(plot, [("shapes", "axes"), ("glows", "zero"), ("shapes", "guide"), ("shapes", "dots"), ("shapes", "ends"), ("dots", "lit")], z=3.0,
                     zero=0.0, q=0.0, ends=0.0, lit=0.0, beat=0.0)
         x = 0.62
