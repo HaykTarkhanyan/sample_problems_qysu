@@ -377,14 +377,11 @@ class Digits:
 # ---------------------------------------------------------------- a plot with axes
 
 class Field:
-    """The plot: view = (left, right, low, high on the screen, xa, xb, ya, yb of the window). All eight are trackers, so the plot can
-    move, grow and zoom; everything made by the methods below follows."""
+    """The plot: view = (left, right, low, high on the screen, xa, xb, ya, yb of the window). All eight are trackers;
+    everything made by the methods below follows them."""
 
     def __init__(self, view):
         self.k = [ValueTracker(v) for v in view]
-
-    def to(self, view):
-        return dict(zip(self.k, view))
 
     def now(self):
         return tuple(t.get_value() for t in self.k)
@@ -415,6 +412,7 @@ class Field:
                 pts.append(arrow([x0, b - 0.08], [x0, t + 0.18], 0.14))
             s["axes"].put(np.vstack(pts) if pts else NOTHING, stroke=(MUTED, 2.4, 0.9 * v.a))
         return Drawn(draw, shapes=("axes",), watch=self.now)
+
     def ticks(self, xs=(), ys=(), bare=()):
         """Ticks: numbers or (place, tex) or (place, tex, dx, dy); `bare` are x ticks without a number."""
         return Ticks(self, xs, ys, bare)
