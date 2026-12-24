@@ -173,6 +173,7 @@ curves; the small lens stays empty.
 - `line_ask`: the friend's claim stands in quotation marks.
 - `gap`: the label 'vertical difference' stands left of the RED piece; on the right it would cross the edge of the lens.
 - `takeaway`: line 2 is "finite derivative ⟺ the formula with A", under it A = f'(x₀) and that the graph merges with the tangent.
+  The formula comes whole, its RED part pulses at its words: "finite derivative ⟺ f(x₀ + h) = f(x₀) + A·h" alone would be false.
 
 ## Words on screen (Armenian)
 
