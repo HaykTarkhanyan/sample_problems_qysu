@@ -48,7 +48,7 @@ W = {
     "hint": "Հուշում՝", "p_k": "$p_k$՝ $k$-րդ դրական անդամը", "until_100": "մինչև $100$՝",
     "r_terms": "$r$ անդամ, յուրաքանչյուրը մեծ է $\\tfrac1{4r}$-ից", "endless": "անսպառ պաշար", "endless_1": "անսպառ", "steps": "քայլ",
     # Riemann
-    "k_m": "$k$ դրական, $m$ բացասական", "conditional": "պայմանական զուգամետ", "riemann": "Թեորեմ 4.3 (Ռիման)", "if_cond": "Եթե շարքը պայմանական զուգամետ է,",
+    "k_m": ("$k$ դրական,", "$m$ բացասական"), "conditional": "պայմանական զուգամետ", "riemann": "Թեորեմ 4.3 (Ռիման)", "if_cond": "Եթե շարքը պայմանական զուգամետ է,",
     "for_any": "ցանկացած թվի համար", "exists": "գոյություն ունի տեղափոխություն", "whose": "որի գումարը՝",
     "zeros": ("Զրոյի հավասար անդամները, եթե կան,", "ավելացնում ենք հերթով. գումարը չի փոխվում"),
     # the slip
@@ -56,7 +56,7 @@ W = {
     "all_plus": "բոլոր դրականները՝", "taken": "արդեն վերցրել ենք՝", "point": "կետը՝", "rest": "մնացել է՝", "missing": "պակասում է՝",
     "no_rearr": "տեղափոխություն չէ",
     # Dirichlet
-    "same_q": "նույնը՝ $Q$-ի համար", "lit": "$P'_n$՝ լուսավորված անդամների գումարը", "absolute": "բացարձակ զուգամետ", "dirichlet": "Թեորեմ 4.2 (Դիրիխլե)",
+    "same_q": "նույնը՝ $Q$-ի համար", "lit": "$P'_n$՝ վառվածների գումարը", "absolute": "բացարձակ զուգամետ", "dirichlet": "Թեորեմ 4.2 (Դիրիխլե)",
     "if_abs": ("Բացարձակ զուգամետ շարքի ցանկացած տեղափոխություն", "նույնպես բացարձակ զուգամետ է, և $A'=A$"),
     # the task
     "last": "Վերջին խնդիրը", "col_p": "դրականները՝ $P$", "col_q": "բացասականների մոդուլները՝ $Q$",
@@ -729,7 +729,7 @@ class MaRearrangeNarrated(RearrangeBase):
         self.beat("riemann")
         x = -6.5
         f1 = self.math(r"A_n=P_k-Q_m\ \to\ A", x, 3.25, 40)
-        km = self.new(left_at(words(W["k_m"], 22, MUTED), f1.get_right()[0] + 0.35, 3.25, 3.4))
+        km = self.new(left_at(lines(W["k_m"], 22, MUTED, step=0.36), f1.get_right()[0] + 0.45, 3.25))
         self.go(on(f1, km), t=0.6)
         self.until_phrase("անդամների մոդուլների")
         f2 = self.math(r"|a_1|+\dots+|a_n|=P_k+Q_m\ \to\ +\infty", x, 2.50, 40, width=6.6)
@@ -937,13 +937,13 @@ class MaRearrangeNarrated(RearrangeBase):
         light = {strip.a[k]: win(1.0, 0.12 + 0.09 * i, 0.22 + 0.09 * i) for i, k in enumerate(order[:6])}
         br = self.new(path(span(-5.92 - 0.46, -5.92 + 3.06 + 0.46, -0.18, 0.08), INK, 3), tex("K", 34).move_to([-5.92 + 1.53, -0.45, 0]))
         ineq = self.math(r"P_K\le P'_n\le P", 2.55, 0.62, 42)
-        lit = self.new(left_at(words(W["lit"], 22, MUTED), -2.25, -0.50, 4.6))
+        lit = self.new(left_at(words(W["lit"], 24, MUTED), -2.15, -0.50))
         lim = self.new(left_at(tex(r"K\to\infty:\ \ P'_n\to P", 38), 2.55, 0.0), left_at(words(W["same_q"], 24, MUTED), 2.55, -0.55))
         self.go({strip.op: win(1.0, 0.0, 0.12), br.op: win(1.0, 0.5, 0.65), lit.op: win(1.0, 0.45, 0.6), ineq.op: win(1.0, 0.62, 0.8), lim.op: win(1.0, 0.82, 1.0)}, light, t=t)
         self.until_phrase("դրանց տարբերությունն է")
         xd = x0 + u * (P - Q)
         diff = self.new(path(span(x0, xd, ya, 0.10), INK, 3.6), tex(r"P-Q\approx0{,}82", 42).move_to([(x0 + xd) / 2, ya - 0.42, 0]))
-        self.go(on(diff), {strip.op: 0.45, br.op: 0.45, lit.op: 0.6}, t=0.7)
+        self.go(on(diff), {strip.op: 0.45, br.op: 0.45}, t=0.7)
         self.until_phrase("այստեղ վերջավոր է")
         fin = self.math(r"|a_1|+|a_2|+\cdots=P+Q<+\infty", x0, -1.35, 42)
         self.go(on(fin), t=0.6)
@@ -968,7 +968,7 @@ class MaRearrangeNarrated(RearrangeBase):
         self.beat("task_ask")
         head = self.new(left_at(label(W["last"], 34), -6.45, 3.45))
         ys = (1.70, 0.65, -0.40)
-        cols = self.new(left_at(words(W["col_p"], 24), -0.35, 2.60), left_at(words(W["col_q"], 24), 2.55, 2.60, 4.3))
+        cols = self.new(left_at(words(W["col_p"], 22), -0.50, 2.60), left_at(words(W["col_q"], 22), 2.42, 2.60, 4.25))
         rule = self.new(path(strokes([[-6.5, y] for y in (2.25, 1.18, 0.13, -0.92)], [[6.85, y] for y in (2.25, 1.18, 0.13, -0.92)]), MUTED, 1.8, 0.7),
                         path(strokes([[-0.75, 2.90], [2.15, 2.90]], [[-0.75, -0.92], [2.15, -0.92]]), MUTED, 1.8, 0.7))
         self.go(on(head), {cols.op: win(1.0, 0.4, 1.0), rule.op: win(1.0, 0.4, 1.0)}, t=0.9)
