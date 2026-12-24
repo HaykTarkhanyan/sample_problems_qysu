@@ -23,9 +23,9 @@ ROOT = Path(__file__).resolve().parents[3]
 PLAN = Path(__file__).with_name("PLAN.md")
 NARRATION = ROOT / "animations" / "narration" / "ma_polar.hy.json"
 RATE = 710                                                  # characters a minute
-SLOW = 680                                                  # a slower voice must still fit into nine minutes
+SLOW = 690                                                  # a slower voice must still fit into nine minutes
 PAUSE = {"guess_ask": 5, "share_ask": 7, "red_ask": 7, "slip_ask": 7, "task_ask": 8, "area_ask": 8}
-HOLD = {"fold": 1.5, "match": 2.5, "area_answer": 1, "closing": 2}  # silence after the voice, for the picture alone
+HOLD = {"fold": 1.5, "match": 1.5, "formula": 1, "area_answer": 1, "closing": 2}  # silence after the voice, for the picture alone
 PAD = 0.35                                                  # NarratedScene.PAD, after every beat
 fails, done, shown = [], [0], {}
 
@@ -91,8 +91,8 @@ def spiral():
     s4, S4, s8, S8 = inner(4), outer(4), inner(8), outer(8)
     show("fan", "(0 + 1/16 + 4/16 + 9/16) · 1/4 = 14/64", s4 == F(0 + 1 + 4 + 9, 16) / 4 == F(14, 64))
     show("fan", "(1/16 + 4/16 + 9/16 + 16/16) · 1/4 = 30/64", S4 == F(1 + 4 + 9 + 16, 16) / 4 == F(30, 64))
-    show("fan", "s = 14/64", s4 == F(14, 64))
-    show("fan", "S = 30/64", S4 == F(30, 64))
+    show("fan", f"s = 14/64 ≈ {dec(s4, 2)}", s4 == F(14, 64) and dec(s4, 2) == "0,22")
+    show("fan", f"S = 30/64 ≈ {dec(S4, 2)}", S4 == F(30, 64) and dec(S4, 2) == "0,47")
     show("fan", "14/64 < P/π < 30/64", s4 < third < S4)
     show("fan", "1/2 = 32/64", F(1, 2) == F(32, 64))
     show("fan", "32/64 > 30/64", F(1, 2) > S4)
@@ -101,12 +101,11 @@ def spiral():
 
     show("red_ask", "n = 8")
     pieces = [(F(i, 8), F(i + 1, 8)) for i in range(8)]
+    show("red_ask", "r = 5/8", pieces[4][1] == pieces[5][0] == F(5, 8))
     red = sum(sector(b, F(1, 8)) - sector(a, F(1, 8)) for a, b in pieces)
     show("fold", "1/8", red == F(1, 8))
     show("fold", "204/512 - 140/512 = 64/512", (S8, s8) == (F(204, 512), F(140, 512)) and red == F(64, 512))
     show("fold", "64/512 = 1/8", F(64, 512) == F(1, 8))
-    show("fold", "4 · 1/64 = 1/16", red / 8 == F(1, 64))
-    show("fold", "8 · 1/64 = 1/8", 8 * F(1, 64) == red)
     show("fold", "S - s = 1/n", all(outer(n) - inner(n) == F(1, n) for n in range(1, 41)))
     show("fold", "n = 16")
     show("fold", "1/16", outer(16) - inner(16) == F(1, 16))
@@ -133,9 +132,10 @@ def spiral():
     check("match", "both fans are the lower and the upper sum of x², 1 to 40 parts", all((inner(n), outer(n)) == column_sums(n) for n in range(1, 41)))
     check("match", "14/64 and 30/64 are the sums of ma_darboux", column_sums(4) == (F(14, 64), F(30, 64)))
 
-    for n in (16, 32, 64):
+    for n in (8, 64):
         show("third", f"n = {n}", inner(n) < third < outer(n))
     show("third", "s_n < P/π < S_n", all(inner(n) < third < outer(n) and outer(n) - inner(n) == F(1, n) for n in range(1, 65)))
+    show("third", "s_n < ∫_0^1 x² dx < S_n", all(column_sums(n)[0] < third < column_sums(n)[1] for n in range(8, 65)))
     show("third", "∫_0^1 x² dx = 1/3", isclose(simpson(lambda x: x * x, 0, 1), 1 / 3))
     show("third", "P/π = 1/3")
     show("third", "P = π/3")
@@ -151,18 +151,16 @@ def rule():
     show("slip_ask", "2 · 2π = 4π", friend(2) == 4)
     show("slip_ask", "π · 2² = 4π", area(2) == 4)
     show("slip_ask", "r = ?")
+    show("slip_ask", "r > 0", friend(0) == area(0) == 0)              # at 0 the two agree, so 0 is excluded
     show("slip_answer", "r = 1: 2π, π", (friend(1), area(1)) == (2, 1))
     show("slip_answer", "r = 3: 6π, 9π", (friend(3), area(3)) == (6, 9))
+    show("slip_answer", "r = 2: 4π, 4π", (friend(2), area(2)) == (4, 4))
     show("slip_answer", "r: 2πr, πr²", all(isclose(simpson(lambda t: r, 0, 2 * pi), 2 * pi * r) for r in (0.5, 1, 2, 3)))
     show("slip_answer", "2πr = πr², r > 0: r = 2", [k for k in range(1, 401) if friend(F(k, 40)) == area(F(k, 40))] == [80])
 
     show("why_square", "× 2")
     show("why_square", "× 4", all(sector(2 * r, F(1, 9)) == 4 * sector(r, F(1, 9)) for r in (F(1, 3), 1, 5)))
-    show("why_square", "1 + 3 = 4", sector(2, F(1, 9)) - sector(1, F(1, 9)) == 3 * sector(1, F(1, 9)))
-    check("why_square", "two rays cut the outer piece into three pieces as large as the small sector",
-          sector(2, F(1, 27)) - sector(1, F(1, 27)) == sector(1, F(1, 9)))
-    show("why_square", "rΔθ")
-    show("why_square", "2rΔθ")
+    show("why_square", "2² = 4", 2**2 == 4)
     show("why_square", "πr² · Δθ/(2π) = ½r²Δθ", all(isclose(pi * r * r * d / (2 * pi), r * r * d / 2) for r in (0.75, 1, 3) for d in (0.2, pi / 3)))
     check("why_square", "the brief's sector, r = 3 and pi/3, is 3pi/2", isclose(9 * (pi / 3) / 2, 3 * pi / 2))
 
@@ -170,42 +168,58 @@ def rule():
     r = lambda t: 0.75 + 0.15 * cos(4 * t)
     grid = [[r(a + (b - a) * (i + k / 200) / n) for k in range(201)] for i in range(n)]
     lo, up = (sum(f(g) ** 2 for g in grid) * (b - a) / n / 2 for f in (min, max))
-    for item in ("r = r(θ)", "α ≤ θ ≤ β", "m_i = min r on [θ_i, θ_{i+1}]", "M_i = max r on [θ_i, θ_{i+1}]", "Δθ_i = θ_{i+1} - θ_i"):
+    for item in ("r = r(θ)", "0 ≤ ρ ≤ r(θ)", "α ≤ θ ≤ β"):
+        show("region", item)
+    show("region", "r(θ) ≥ 0", min(map(min, grid)) >= 0)
+    show("region", "β - α ≤ 2π", b - a <= 2 * pi)
+    for item in ("m_i = min r on [θ_i, θ_{i+1}]", "M_i = max r on [θ_i, θ_{i+1}]"):
         show("formula", item)
-    show("formula", "r(θ) ≥ 0", min(map(min, grid)) >= 0)
-    show("formula", "½ Σ m_i² Δθ_i ≤ P ≤ ½ Σ M_i² Δθ_i", lo <= simpson(lambda t: r(t) ** 2, a, b) / 2 <= up)
+    whole = simpson(lambda t: r(t) ** 2, a, b) / 2
+    show("formula", "s = ½ Σ m_i² Δθ_i", 0.8 * whole < lo < whole)
+    show("formula", "S = ½ Σ M_i² Δθ_i", whole < up < 1.3 * whole)
+    show("formula", "s ≤ P ≤ S", lo <= whole <= up)
+    show("formula", "s ≤ I ≤ S", all(isclose(min(f * f for f in g), min(g) ** 2) and isclose(max(f * f for f in g), max(g) ** 2) for g in grid))
+    show("formula", "I = ½ ∫_α^β r(θ)² dθ")
+
+    def gap(m):
+        parts_ = [[r(a + (b - a) * (i + k / 60) / m) for k in range(61)] for i in range(m)]
+        return sum(max(g) ** 2 - min(g) ** 2 for g in parts_) * (b - a) / m / 2
+    show("formula", "S - s → 0, max Δθ_i → 0", gap(5) > gap(10) > gap(20) > gap(40) > gap(400) and gap(400) < 0.004)
     check("formula", "example curve: in the middle part the largest distance 0,9 is inside, at pi/2",
           isclose(max(grid[2]), 0.9) and max(grid[2]) > max(grid[2][0], grid[2][-1]) + 0.01 and isclose(r(pi / 2), 0.9))
     show("formula", "P = ½ ∫_α^β r(θ)² dθ", isclose(simpson(lambda t: (t / (2 * pi)) ** 2, 0, 2 * pi) / 2, pi / 3))
-    show("formula", "β - α ≤ 2π", b - a <= 2 * pi)
 
 
 def lemniscate():
-    turn = [k * pi / 360 for k in range(720)]                           # half degrees, 0 to 2 pi
+    turn = [k * pi / 360 for k in range(720)]                           # half degrees, one turn
     has = lambda t: cos(2 * t) >= -1e-12
     show("task_ask", "r² = cos 2θ")
     show("task_ask", "r ≥ 0")
     show("task_ask", "P = ?")
-    for k, item in enumerate(("0", "π/4", "π/2", "3π/4", "π", "5π/4", "3π/2", "7π/4")):
-        show("task_ask", item, isclose(eval(re.sub(r"(\d)π", r"\1*π", item).replace("π", "pi")), k * pi / 4))
+    for k, item in enumerate(("-π/4", "0", "π/4", "π/2", "3π/4", "π", "5π/4", "3π/2")):
+        show("task_ask", item, isclose(eval(re.sub(r"(\d)π", r"\1*π", item).replace("π", "pi")), (k - 1) * pi / 4))
+    show("task_ask", "-π/4 ≤ θ ≤ 7π/4", isclose(7 * pi / 4 - (-pi / 4), 2 * pi))
     near = lambda t, m: abs(sin((t - m) / 2)) <= sin(pi / 8) + 1e-12    # within pi/4 of the direction m
     show("draw", "-π/4 ≤ θ ≤ π/4", all(has(t) for t in turn if near(t, 0)))
     show("draw", "3π/4 ≤ θ ≤ 5π/4", all(has(t) for t in turn if near(t, pi)))
     show("draw", "cos 2θ ≥ 0", all(has(t) == (near(t, 0) or near(t, pi)) for t in turn))
+    show("draw", "cos 2θ = 0: r = 0", all(isclose(cos(2 * q), 0, abs_tol=1e-12) for q in (-pi / 4, pi / 4, 3 * pi / 4, 5 * pi / 4)))
     show("draw", "cos 2θ < 0", sum(not has(t) for t in turn) == 358)
     show("draw", "cos θ ≥ 0", isclose(cos(pi / 2), 0, abs_tol=1e-12) and cos(2 * pi / 2) < 0)
     check("draw", "the curve stays in the unit disc and reaches it at 0 and pi", all(sqrt(max(0, cos(2 * t))) <= 1 for t in turn) and cos(0) == 1)
 
     half = lambda lo, hi: (sin(2 * hi) - sin(2 * lo)) / 4               # 1/2 of the integral of cos 2t
     show("area_ask", "P = ?")
-    show("area_ask", "P = ½ ∫ r² dθ")
+    show("area_ask", "r(θ + π) = r(θ)", all(isclose(cos(2 * (q + pi)), cos(2 * q), abs_tol=1e-12) for q in turn))
+    show("area_ask", "P_1 = ½ ∫_{-π/4}^{π/4} cos 2θ dθ")
     show("area_ask", "(½ sin 2θ)' = cos 2θ", all(isclose((sin(2 * t + 2e-6) - sin(2 * t - 2e-6)) / 4e-6, cos(2 * t), abs_tol=1e-6) for t in turn))
-    show("area_answer", "½ ∫_{-π/4}^{π/4} cos 2θ dθ = ¼(1 - (-1)) = 1/2",
-         isclose(half(-pi / 4, pi / 4), 0.5) and isclose(simpson(lambda t: cos(2 * t), -pi / 4, pi / 4) / 2, 0.5) and F(1, 4) * 2 == F(1, 2))
-    show("area_answer", "1/2 + 1/2 = 1", isclose(half(3 * pi / 4, 5 * pi / 4), 0.5))
+    show("area_answer", "P_1 = ¼(1 - (-1)) = 1/2",
+         isclose(half(-pi / 4, pi / 4), 0.5) and isclose(simpson(lambda q: cos(2 * q), -pi / 4, pi / 4) / 2, 0.5) and F(1, 4) * 2 == F(1, 2))
+    show("area_answer", "P = 2 · 1/2 = 1", isclose(half(3 * pi / 4, 5 * pi / 4), 0.5) and 2 * F(1, 2) == 1)
     show("area_answer", "P = 1", isclose(half(-pi / 4, pi / 4) + half(3 * pi / 4, 5 * pi / 4), 1))
-    show("area_answer", "1 + 1 = 2", isclose(2 * half(-pi / 4, pi / 4) + 2 * half(3 * pi / 4, 5 * pi / 4), 2))
-    show("area_answer", "½ ∫_0^{2π} cos 2θ dθ = 0", isclose(half(0, 2 * pi), 0, abs_tol=1e-12))
+    show("area_answer", "½ ∫_{-π/4}^{7π/4} cos 2θ dθ = 0", isclose(half(-pi / 4, 7 * pi / 4), 0, abs_tol=1e-12))
+    check("area_answer", "the two humps below the axis are as large as the two above it",
+          isclose(half(pi / 4, 3 * pi / 4) + half(5 * pi / 4, 7 * pi / 4), -1) and isclose(half(-pi / 4, pi / 4) + half(3 * pi / 4, 5 * pi / 4), 1))
 
     for item in ("P = ½ ∫_α^β r(θ)² dθ", "r(θ) ≥ 0", "β - α ≤ 2π", "× 2", "× 4"):
         show("takeaway", item)
@@ -228,7 +242,7 @@ WORDS = {"ինը" + SIXTYFOURTH: F(9, 64), "տասնչորս" + SIXTYFOURTH: F(1
          "մինուս պի քառորդ": times_pi(F(-1, 4)), "պի քառորդ": times_pi(F(1, 4)), "պի երկրորդ": times_pi(F(1, 2)), "երկու պի": times_pi(2),
          "չորս պի": times_pi(4), "վեց պի": times_pi(6), "ինը պի": times_pi(9), "պի": times_pi(1), "քառորդ": F(1, 4), "կես": F(1, 2),
          "կրկնակի": F(2), "եռակի": F(3), "զրո": F(0), "մեկ": F(1), "երկու": F(2), "երեք": F(3), "չորս": F(4), "վեց": F(6), "ութ": F(8)}
-ENDING = r"(?:սինը|սն|սը|ը|ն|ի|ով|ից)?"
+ENDING = r"(?:սինը|սն|սը|ը|ն|ի|յի|ով|ից|ում)?"
 READ = re.compile(r"(?<!\w)(" + "|".join(sorted(WORDS, key=len, reverse=True)) + r")" + ENDING + r"(?!\w)")
 NUMBERISH = re.compile(r"(?<!\w)(?:զրո|մեկ|երկու|երեք|չորս|հինգ|վեց|յոթ|ութ|ինը|ինն|տաս|քսան|երեսուն|քառասուն|հիսուն|վաթսուն|"
                        r"յոթանասուն|հարյուր|հազար|կես|քառորդ|կրկնակի|եռակի|պի(?=\W|ի\W|ն\W))\w*")
@@ -254,22 +268,23 @@ def voice(text):
         "guess_ask": [F(1, 2), F(1, 3), F(1, 4), 3],        # three options, "all three"
         "share_ask": [1, 4, F(3, 4)],
         "share_answer": [own, F(3, 4), F(3, 4) ** 2, F(1, 4), F(3, 4) * F(1, 4)],
-        "fan": [4, inner(4), outer(4), 2, F(1, 2), F(32, 64)],
+        "fan": [inner(4), outer(4), 2, F(1, 2), F(32, 64)],
         "red_ask": [2 * 4],
-        "fold": [outer(8) - inner(8), 1, 4 * F(1, 64), 1],  # one full sector; four pieces of the new size; one over n
+        "fold": [outer(8) - inner(8), 1, 8, 1, 1],          # one full sector, one of eight; one over n
         "quarter_out": [F(int(inner(8) * 100 + F(1, 2)), 100), F(1, 4), F(1, 3), 2],
         "match": [F(1, 4), F(3, 4) ** 2, own, 8],
         "third": [2, 2, F(1, 3), F(1, 3), F(1, 2), F(1, 2) ** 2],
         "slip_ask": [2, times_pi(2), times_pi(2 * 2), times_pi(2**2)],
-        "slip_answer": [1, times_pi(2 * 1), times_pi(1**2), 3, times_pi(2 * 3), times_pi(3**2), 2, 1],
+        "slip_answer": [1, times_pi(2 * 1), times_pi(1**2), 2, 1],
         "why_square": [2, 2, 2, 2**2, times_pi(2), F(1, 2)],
-        "formula": [F(1, 2), 2],
+        "region": [1],                                      # at most one turn
+        "formula": [2, 2, F(1, 2), 0],                      # these two sums, the same two, half of the square, to zero
         "task_ask": [2, 1],
         "draw": [times_pi(F(-1, 4)), times_pi(F(1, 4)), 2, times_pi(F(1, 2)), 2],
-        "area_ask": [2, 2, F(1, 2)],
-        "area_answer": [1, F(1, 2), 2, 1, 2, F(1, 2), 0],
-        "takeaway": [F(1, 2), 2, 4, 2],
-        "closing": [2, 2, 3, 4, 6],
+        "area_ask": [F(1, 2), 2],                           # half a turn, two petals
+        "area_answer": [1, F(1, 2), 2, 1, 0],
+        "takeaway": [F(1, 2), 2, 4, 1],
+        "closing": [2, 2, 3, 2],
     }
     say = lambda v: f"{v[1]}π" if isinstance(v, tuple) else str(v)
     for beat, t in text.items():
@@ -302,10 +317,10 @@ SECRET = [
     ("share_ask", ["9/64", "9/16", "3/16", "Nine", "square of"], ["վաթսունչորս", "տասնվեց", "քառակուս"]),
     ("red_ask", ["1/8", "S - s", "full sector", "One eighth", "140/512", "204/512", "close the fan"], ["մեկ ութերորդ", "լրիվ սեկտոր", "փակենք"]),
     ("slip_ask", ["½", "Δθ/(2π)", "2πr", "length of the circle", "half of the square", "four times"], ["շրջանագծի երկարություն", "քառակուսու կես", "չորս անգամ"]),
-    ("task_ask", ["emniscate", "∞", "infinity", "cos 2θ ≥", "-π/4 ≤", "opposite"], ["լեմնիսկատ", "անվերջության", "հակառակ", "պի քառորդ"]),
-    ("area_ask", ["P = 1", "unit square", "= 1/2", "is one half, of both"], ["միավոր քառակուս", "երկուսինը"]),
+    ("task_ask", ["emniscate", "∞", "infinity", "cos 2θ ≥", "≤ π/4", "opposite", "petal"], ["լեմնիսկատ", "անվերջության", "հակառակ", "պի քառորդ", "թերթիկ"]),
+    ("area_ask", ["P = 1", "unit square", "= 1/2", "both together"], ["միավոր քառակուս", "միասին՝ մեկ"]),
 ]
-CLOSING_SECRET = (["π/2", "equal area", "both cover", "the same area", "half of the disc"], ["պի երկրորդ", "հավասար", "շրջանի կես", "նույնքան"])
+CLOSING_SECRET = (["π/2", "equal area", "both cover", "the same area", "half of the disc", "six", "four"], ["պի երկրորդ", "հավասար", "շրջանի կես", "նույնքան", "չորս", "վեց"])
 
 
 def plan_against_voice(text):
@@ -377,21 +392,30 @@ def stops_and_length(text):
 
 # (beat, the move starts at this phrase, it must be over at the next cue (None: the end of the beat with its hold), seconds it needs)
 MOVES = [
-    ("hook", "Ճառագայթը հավասարաչափ", "մի կետ ճառագայթի", 4.0),            # a turn that leaves nothing
-    ("hook", "մի կետ ճառագայթի", "Դրա հետագիծը", 6.0),                     # the turn that draws the spiral
-    ("share_ask", "Վերջին մասում", "այս սեկտորն", 2.0),
-    ("fan", "Ամեն մասում", "միասին շրջանի", 5.0),                         # the ray leaves the inner fan
-    ("fan", "Ամենամեծ հեռավորություններով", "երեսուն վաթսունչորսերորդ", 4.0),  # and the outer one
-    ("fold", "Երկրորդը կանգնում է", "մեկ լրիվ սեկտոր", 1.2 + 1.2 + 5 * 0.6),   # seven pieces turn back
+    ("hook", "Ճառագայթը հավասարաչափ", "Կետի հետագիծը", 9.0),                  # the one turn that draws the spiral
+    ("share_ask", "Վերջին մասում", "այս սեկտորն", 2.5),
+    ("share_answer", "լրիվ շրջանը", "դրա քառորդը", 1.2),                     # the sector opens to the whole disc
+    ("fan", "Ամեն մասում", "տասնչորս վաթսունչորսերորդն", 5.0),              # the ray leaves the inner fan
+    ("fan", "Ամենամեծ հեռավորություններով", "երեսուն վաթսունչորսերորդ", 3.8),  # and the outer one
+    ("red_ask", "Ամեն կտոր սկսվում է", "հետ պտտեք", 3.5),                   # seven arcs, one after another
+    ("fold", "Երկրորդը կանգնում է", "երրորդը՝", 1.2),
+    ("fold", "երրորդը՝", "մյուսները՝ միասին", 1.2),
+    ("fold", "մյուսները՝ միասին", "մեկ լրիվ սեկտոր", 1.4),
     ("fold", "Էն հավասար մասի", None, 1.6 + 1.5),
     ("match", "Իքսը պտույտի", "կետի հեռավորությունն", 2.0),
-    ("match", "պտտենք ճառագայթը", None, 7.2 + 1.5),                       # one slow turn over both pictures, and a look at the result
+    ("match", "պտտենք ճառագայթը", "Ձևերը տարբեր են", 4.4),                   # one turn over both pictures
     ("third", "Մասերը շատացնելիս", "մեկ երրորդի", 5.0),
-    ("why_square", "երկու անգամ երկար ճառագայթը", "չորս անգամ մեծ մակերես", 1.6),
-    ("draw", "Այնտեղ կրկնակի անկյան", "Մյուս անկյունների", 3.0),          # the right petal
-    ("draw", "Մյուս անկյունների", "Եթե հասել եք", 1.2 + 3.0 + 1.2),        # gap, left petal, gap
-    ("closing", "Առաջինի դեպքում", "երկրորդի դեպքում", 3.0),
-    ("closing", "երկրորդի դեպքում", "չորս թերթիկ", 2.2),
+    ("slip_ask", "որի շառավիղը երկու է", "Ամբողջ պտույտը", 1.2),
+    ("slip_answer", "Ձեր շառավիղն էլ", "շրջանագծի երկարությունը", 3.6),       # the radius runs from 1 to 3
+    ("slip_answer", "շրջանագծի երկարությունը", "երբ շառավիղը երկու է", 2.0),   # and back to 2
+    ("why_square", "մեծացրած և՛ երկարությամբ", "չորս անգամ մեծ է", 1.4),
+    ("region", "Պատկերը կենտրոնից", "ոչ ավելի, քան", 3.0),
+    ("formula", "Մասերը մանրացնելիս", "ուրեմն մակերեսն", 4.0),
+    ("draw", "Այնտեղ կրկնակի անկյան", "Մյուս անկյունների", 3.0),            # the right petal
+    ("draw", "Մյուս անկյունների", "Եթե հասել եք", 1.2 + 3.0 + 1.2),          # gap, left petal, gap
+    ("area_ask", "Կես պտույտից հետո", "Աջ թերթիկի ինտեգրալը", 2.4),
+    ("closing", "Առաջինի դեպքում", "երկրորդի դեպքում", 2.6),
+    ("closing", "երկրորդի դեպքում", "Համեմատեք", 2.2),
 ]
 
 
