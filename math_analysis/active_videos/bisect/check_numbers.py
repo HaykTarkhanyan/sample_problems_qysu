@@ -224,7 +224,7 @@ def formulas():
                    "b_n - a_n = (b - a) / 2^n": all(b - a == F(1, 2**n) for n, (a, b) in enumerate(SEG)),
                    "a_n → c": abs(float(SEG[50][0]) - ROOT_F) < 1e-14, "b_n → c": abs(float(SEG[50][1]) - ROOT_F) < 1e-14},
         "limit_ask": {"f(a_n) < 0": all(f(a) < 0 for a, _ in SEG), "f(a_n) → f(c)": given, "f(c) < 0": given, "f(c) <= 0": given},
-        "limit_answer": {"f(c) > 0 ⇒ f(a_n) > 0": given, "-1/n → 0": abs(F(-1, 10**9)) < F(1, 10**8), "f(b_n) > 0": all(f(b) > 0 for _, b in SEG),
+        "limit_answer": {"f(c) > 0 ⇒ f(a_n) > 0, n >= N": given, "-1/n → 0": abs(F(-1, 10**9)) < F(1, 10**8), "f(b_n) > 0": all(f(b) > 0 for _, b in SEG),
                          "f(b_n) → f(c)": given,
                          "f(c) >= 0": given, "f(c) <= 0": given, "f(c) = 0": root["f(c) = 0"]},
         "theorem": root,
