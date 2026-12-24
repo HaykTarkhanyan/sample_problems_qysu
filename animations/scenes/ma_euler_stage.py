@@ -114,7 +114,7 @@ class Decades(Ticks):
         p, q = [], []
         for axis, v, m in self.items:
             d = u * v
-            o = ramp(d, 0.45, 0.8) * ramp((r - ox if axis == 0 else t - oy) - d, 0.12, 0.35)
+            o = ramp(d, 0.6, 0.95) * ramp((r - ox if axis == 0 else t - oy) - d, 0.12, 0.35)
             m.set_fill(opacity=a * o)
             if o < 0.02:                                          # parked inside, so that nothing invisible lies off the frame
                 m.move_to([0.5 * (l + r), 0.5 * (b + t), 0])
@@ -237,7 +237,7 @@ class Sheet(Field):
 
     def walk(self, count=44, width=5.0, **knobs):
         """See the head of the file. More knobs: faint, keep: older steps fade to `faint` after the `keep` newest ones; blue, orange: light on the
-        horizontal and on the vertical steps; dots: the partial sums; tip: the point where we stand (an ordinary dot, no glow)."""
+        horizontal and on the vertical steps; spots: the partial sums; tip: the point where we stand (an ordinary dot, no glow)."""
         names = [f"s{k}" for k in range(count)]
         gap = 0.21
 
@@ -277,15 +277,15 @@ class Sheet(Field):
                     dots.append(q)
             for side, name, lit in ((0, "blue", v.blue), (1, "orange", v.orange)):
                 s[name].put(np.vstack(light[side]) if light[side] and lit > 0.01 else NOTHING, (BLUE, ORANGE)[side], width, lit * v.a, glow=1.0)
-            s["dots"].put(discs([q[0] for q in dots], [q[1] for q in dots], 0.055) if dots else NOTHING, fill=(INK, v.dots * v.a))
+            s["dots"].put(discs([q[0] for q in dots], [q[1] for q in dots], 0.055) if dots else NOTHING, fill=(INK, v.spots * v.a))
             seen = l <= here[0] <= r and b <= here[1] <= t
             s["tip"].put(discs(*here, 0.085) if seen else NOTHING, fill=(INK, v.tip * v.a), stroke=(BG, 1.5, v.tip * v.a))
         return Drawn(draw, shapes=(*names, "dots", "tip"), glows=("blue", "orange"), watch=self.now,
-                     **{**dict(phi=1.0, n=0.0, turn=1.0, low=0.0, side=0.0, faint=1.0, keep=99.0, blue=0.0, orange=0.0, dots=1.0, tip=1.0), **knobs})
+                     **{**dict(phi=1.0, n=0.0, turn=1.0, low=0.0, side=0.0, faint=1.0, keep=99.0, blue=0.0, orange=0.0, spots=1.0, tip=1.0), **knobs})
 
     def end(self, phi, r=0.095, **knobs):
         """The end of the path, the limit of the partial sums: the only thing in the video with this glow. phi: a function."""
-        d = self.dot(lambda v: (np.cos(phi()), np.sin(phi())), INK, r, glow=1.5, **knobs)
+        d = self.dot(lambda v: (np.cos(phi()), np.sin(phi())), INK, r, glow=1.0, **knobs)
         d.watch = lambda w=d.watch: (*w(), phi())
         return d
 
@@ -328,7 +328,7 @@ def glass(sheet, at, r=1.6, count=14):
         for side, name, color in ((0, "blue", BLUE), (1, "orange", ORANGE)):
             s[name].put(np.vstack(rows[side]) if rows[side] else NOTHING, stroke=(color, 4.6, v.a))
         s["dots"].put(discs([d[0] for d in dots], [d[1] for d in dots], 0.07) if dots else NOTHING, fill=(INK, v.a))
-        s["limit"].put(*c, 0.095, INK, v.a * v.limit, glow=1.5)
+        s["limit"].put(*c, 0.095, INK, v.a * v.limit, glow=1.0)
     return Drawn(draw, shapes=("spot", "ray", "face", "blue", "orange", "dots"), glows=("arc",), dots=("limit",), watch=sheet.now,
                  u=0.0, lz=np.log(20.0), n=4.0, limit=0.0)
 
