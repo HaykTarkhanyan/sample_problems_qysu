@@ -856,7 +856,7 @@ class MaNewtonLeibnizNarrated(AreaBase):
             (parts((r"\frac12\cdot 2\cdot 2=", INK), ("2", BLUE), size=38), 1.35), (parts(("3+", INK), ("2", BLUE), ("=5", INK), size=46), 0.55),
             (parts((r"\frac12\cdot 2\cdot 1=", INK), ("1", ORANGE), size=38), -0.40), (parts(("5-", INK), ("1", ORANGE), ("=4", INK), size=46), -1.20))]
         w1 = self.new(cross((q + 0.14, -2.05), 0.13, 5), at_left(tex("2", 38), q + 0.45, -2.05), at_left(label(W["no_start"], 23, MUTED), q + 0.90, -2.05, 3.2))
-        w2 = self.new(cross((q + 0.14, -2.65), 0.13, 5), at_left(tex("3+2+1=6", 38), q + 0.45, -2.65), at_left(label(W["added_too"], 23, MUTED), q + 0.45, -3.15, 3.8))
+        w2 = self.new(cross((q + 0.14, -2.65), 0.13, 5), at_left(tex("3+2+1=6", 38), q + 0.45, -2.65), at_left(label(W["added_too"], 23, MUTED), PANEL + 0.44, -3.15, 3.9))
         self.allow_overlap(a2, a1)                                   # they stand in the coloured triangles
         top = d.on_F(2.0)
         most = self.new(still(dashes((top[0] + 0.12, top[1]), (self.tank.x0 - 0.06, top[1]), 0.15), stroke=(INK, 1.8)), check((top[0] - 0.46, top[1] + 0.20), 44), z=2.2)
