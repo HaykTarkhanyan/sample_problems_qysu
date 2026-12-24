@@ -1,6 +1,6 @@
 """Subtitles of the video about beads on a wire in short entries (the .srt of the render has one entry of up to 350 characters per beat).
 
-One entry per sentence; a sentence of more than 90 characters is cut at a comma, at the mark "՝" or before «և». The text is exactly the
+One entry per sentence; a sentence of more than 90 characters is cut at a comma, at the marks "՝" and "." or before «և». The text is exactly the
 narration. Times: the share of the characters inside a beat. That is exact for the silent draft, whose scene is timed the same way;
 for the voiced version use the pauses of the clips instead, as linear_algebra/elimination/subtitles.py does.
 
@@ -25,10 +25,10 @@ def stamp(t):
 
 
 def cut(sentence):
-    """The sentence in the fewest pieces of at most LONGEST characters, as even as possible, after a comma or the mark ՝, or before «և»."""
+    """The sentence in the fewest pieces of at most LONGEST characters, as even as possible, after a comma, the mark ՝ or a mijaket, or before «և»."""
     if len(sentence) <= LONGEST:
         return [sentence]
-    spots = [m.end() for m in re.finditer(r"[,՝] | (?=և )", sentence)]
+    spots = [m.end() for m in re.finditer(r"[,՝.] | (?=և )", sentence)]
     if not spots:
         raise ValueError(f"no place to cut: {sentence}")
     best = min(spots, key=lambda i: (max(0, max(i, len(sentence) - i) - LONGEST), abs(2 * i - len(sentence))))
