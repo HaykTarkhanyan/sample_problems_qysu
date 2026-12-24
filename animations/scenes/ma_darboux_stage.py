@@ -869,6 +869,55 @@ def cuts(board, points, y=Y0, size=0.11, color=MUTED, width=2.8, **knobs):
     return Drawn(draw, [("shapes", "ruler"), ("shapes", "t")], z=2.6, **{"fall": 0.0, "ruler": 0.0, **knobs})
 
 
+def lamps(rects, color=INK, fill=0.12, edge=0.0, line=INK, z=0.05):
+    """Boxes (x0, x1, y0, y1) that answer the voice: one after another while k.r runs from 0 to their number + 0.4, or all together by k.all."""
+    def draw(s, v):
+        for i, (x0, x1, y0, y1) in enumerate(rects):
+            o = max(float(clip01(2.5 * (v.r - i)) * clip01(2.5 * (i + 1.4 - v.r))), v.all) * v.a
+            s[f"l{i}"].put(boxes(x0, x1, y0, y1), fill=(color, fill * o), stroke=(line, 3.0, edge * o))
+    out = Drawn(draw, [("shapes", f"l{i}") for i in range(len(rects))], z=z, r=0.0, all=0.0)
+    out.count = len(rects)
+    return out
+
+
+def ground(board, color=INK, **knobs):
+    """The segment on the axis, lit from its left end to the share k.u."""
+    def draw(s, v):
+        s["l"].put(strokes([[X0, Y0]], [[X0 + SIDE * v.u, Y0]]) if v.u > 0.004 else NOTHING, color, 6.0, v.a, glow=1.0)
+    return Drawn(draw, [("glows", "l")], z=2.5, **{"u": 0.0, **knobs})
+
+
+def climber(board):
+    """A dot that runs along the graph to k.q; the way behind it is lit."""
+    def draw(s, v):
+        q = np.linspace(board.fn.a, v.q, 60)
+        s["way"].put(corners(np.column_stack([board.x(q), board.y([board.fn.f(p) for p in q])])) if v.q - board.fn.a > 0.01 else NOTHING, INK, 5.4, v.a, glow=0.9)
+        x, y = board.at(v.q)[:2]
+        s["dot"].put(x, y, 0.10, INK, v.a, glow=0.8)
+    return Drawn(draw, [("glows", "way"), ("dots", "dot")], z=3.9, q=board.fn.a)
+
+
+def restless(board, n=8, waves=7.0):
+    """The graph of x^2 comes loose and turns into a faster and faster wave (k.t from 0 to 1): some function, we do not know which.
+    out.sums() gives its lower and upper sum for n equal parts at this moment, for the scale."""
+    q = np.linspace(0.0, 1.0, 50 * n + 1)
+
+    def values(t):
+        wave = 0.5 + 0.44 * np.sin(2 * np.pi * mix(0.75, waves, t ** 1.4) * q)
+        return mix(q ** 2, wave, float(smooth(clip01(t / 0.35))))
+
+    def draw(s, v):
+        s["g"].put(corners(np.column_stack([board.x(q), board.y(values(v.t))])), INK, 4.4, v.a, glow=mix(0.55, 0.35, v.t))
+    out = Drawn(draw, [("glows", "g")], z=3.0, t=0.0)
+
+    def sums():
+        y = values(out.k.t.get_value())
+        pieces = [y[50 * i:50 * i + 51] for i in range(n)]
+        return sum(p.min() for p in pieces) / n, sum(p.max() for p in pieces) / n
+    out.sums = sums
+    return out
+
+
 def magnifier(board, n=101, at=52, half=0.0215, box=1.0, center=(-4.62, 1.32)):
     """A small square of the plot round the parts near number `at` of n equal ones, enlarged; exact columns, the length of one
     part under it. Knobs: g (it opens), lam (the arrow of length lambda)."""

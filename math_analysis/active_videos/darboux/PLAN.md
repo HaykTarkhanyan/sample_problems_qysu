@@ -161,6 +161,19 @@ removable discontinuity at every rational point, not a jump, so voice and screen
 - `third`: the sum of the squares and its limit are two lines.
 - `takeaway`: the pictures of lines 1 and 2 move while they are read (the marks close, four rectangles slide into a column).
 
+**The still round** (24 Dec): the picture answers the voice at its words; no text, number, stop or place changed.
+
+- `hook`: the segment from 0 to 1 lights up, the area brightens at its name. For the last question the graph comes loose from x² and turns
+  into a faster and faster wave; the two marks are the real sums of that curve for 8 parts, so they drift apart. The axes are never empty.
+- `lower`: the four parts light up in turn, then in each one a dot runs down the graph to the smallest value.
+- `any_two`: the lower columns light up BLUE, the upper ones ORANGE, then the two rulers part by part.
+- `slide`, `jumps`: a rectangle lights up, its level runs to the next one, the next one lights up. `slide` first shows the growth (a dot
+  climbs the graph) and the place for the column; `jumps` first shows the jumps and the unequal parts.
+- `column`: the dot climbs again at "the whole growth of the function".
+- `dirichlet_ask`: three parts anywhere light up, then points of both kinds in them.
+- `spike`: the one part, then the two parts that share the point; at "the lower sum is zero" the segment on the axis lights up BLUE.
+- `takeaway`: a soft light goes from line to line; the named piece of a line swells. `closing`: the points breathe once in the final silence.
+
 ## Words on screen (Armenian)
 
 | where | text |
