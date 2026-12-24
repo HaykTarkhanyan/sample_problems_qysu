@@ -18,6 +18,6 @@ videos draw it with `put`, and their contact sheets show no broken glow.
 
 **Cause** `until_phrase("սինուսի շարքն է")` takes the first place in the text, and that lies inside «կոսինուսի շարքն է».
 
-**Fix** A longer phrase («Դա սինուսի շարքն է»). `check_anchors.py` now reports a cue whose first place is inside another word or before the cue before
-it, and warns when a phrase stands twice. A check of all 21 finished videos (about 2 800 cues) found eight phrases that stand twice, each time with
+**Fix** A longer phrase («Դա սինուսի շարքն է»). `check_anchors.py` now reports a cue whose first place is inside another word, and warns when it lies before the cue above
+it (harmless in a loop or branch) or stands twice. A check of all 21 finished videos (about 2 800 cues) found eight phrases that stand twice, each time with
 the first place meant, and no wrong one.

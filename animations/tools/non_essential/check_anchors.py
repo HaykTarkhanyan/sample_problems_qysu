@@ -2,9 +2,9 @@
 
 Every self.beat("key") must exist in the narration, every beat in the narration must be played, and every
 self.until_phrase("...") phrase must occur verbatim in the text of the beat it sits in (a missing phrase would
-raise in the middle of a render). A phrase whose first place is inside another word, or before the anchor before it,
-is a problem too: the picture would come too early without any error (a sine cue once matched inside the word for
-cosine, 24 Dec 2026). A phrase that stands twice gets a warning. Logs each anchor with its position (share of the beat text) and exits 1 on any
+raise in the middle of a render). A phrase whose first place is inside another word is a problem too: the picture
+would come too early without any error (a sine cue once matched inside the word for cosine, 24 Dec 2026). A phrase that
+stands twice, or lies before the anchor above it, gets a warning. Logs each anchor with its position (share of the beat text) and exits 1 on any
 problem. Only string literals passed straight to until_phrase(...) are seen, so keep anchors literal.
 
 Usage (from animations/):
@@ -47,9 +47,8 @@ def check(scene: Path, narration: Path) -> int:
                 if i and re.match(r"[\u0531-\u0587]", text[i - 1]) and re.match(r"[\u0531-\u0587]", phrase):
                     log.error(f"WORD {cur:16s}       {phrase}: the first place is inside another word, ...{text[max(0, i - 8):i + len(phrase)]}")
                     bad += 1
-                elif i < last:
-                    log.error(f"BACK {cur:16s}       {phrase}: lies before the anchor before it, so the picture comes at once")
-                    bad += 1
+                elif i < last:                         # no problem in a loop or a branch, where the lines do not run in this order
+                    log.warning(f"back {cur:16s}       {phrase}: lies before the anchor above it; if both run in this order, the picture comes at once")
                 elif text.count(phrase) > 1:
                     log.warning(f"look {cur:16s}       {phrase}: stands {text.count(phrase)} times, the first place is used")
                 last = max(last, i)
