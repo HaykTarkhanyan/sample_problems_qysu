@@ -136,7 +136,7 @@ def numbers():
         "zero_ask": {"(g, w)/abs(w) = 0": same(slope(f, P0, tuple(c / root(5) for c in (2, -1))), 0), "g = (2, 4)": True, "w ≠ (0, 0)": True},
         "turn": {"2·2 + 4·(-1) = 0": dot((2, 4), (2, -1)) == 0, "w = (2s, -s), s ≠ 0": sp.solve(2 * v1 + 4 * v2, v1) == [-2 * v2],
                  "∂f/∂v(P₀) = √20·cos θ": all(same(slope(f, P0, turned(d)), root(20) * sp.cos(sp.pi * Q(d) / 180)) for d in range(0, 360, 30)), **ends},
-        "level": {"f = 3, 4, ..., 9": True, "f = 7: x² + 2y² = 3": same(7 - f, x**2 + 2 * y**2 - 3),
+        "level": {"f(x, y) = c": True, "c = 3, 4, ..., 9": True, "c = 7: x² + 2y² = 3": same(7 - f, x**2 + 2 * y**2 - 3),
                   "γ(0) = P₀, f(γ(s)) = 7": path_on_the_line()[0], "0 = (f∘γ)'(0) = (grad f(P₀), γ'(0))": path_on_the_line()[1]},
         "map": {"10 - x² - y²: grad = -2·(x, y)": grad(round_hill) == (-2 * x, -2 * y)},
         "slip_ask": {"h(x, y) = xy/(x² + y²)": True, "h(0, 0) = 0": True, "h(x, 0) = 0": h.subs(y, 0) == 0, "h(0, y) = 0": h.subs(x, 0) == 0,

@@ -42,7 +42,7 @@ W = {
     "slope": "թեքությունը", "largest": "ամենամեծ թեքությունը", "exact": "առանց կլորացնելու",
     "gradient": "գրադիենտ", "along_w": "w վեկտորի ուղղությամբ թեքությունը 0 է",
     "theta": "θ՝ սլաքի պտույտը գրադիենտից",
-    "own": "ճանապարհորդի մակարդակի գիծը", "round": "կլոր բլուր", "but_top": "գագաթից բացի",
+    "line": "մակարդակի գիծ՝", "own": "ճանապարհորդի մակարդակի գիծը", "round": "կլոր բլուր", "but_top": "գագաթից բացի",
     "claim_head": "Ընկերոջս պնդումը",
     "claim": ("«Երկու մասնակի ածանցյալն էլ 0 են,", "ուրեմն բոլոր թեքությունները 0 են»"), "right?": "Ճի՞շտ է ընկերս",
     "already": "արդեն երբ t > 0",
@@ -321,15 +321,16 @@ class MaGradientNarrated(Film):
         self.gone.remove(der), self.gone.remove(what)
         self.play(FadeOut(der), FadeOut(what), row1.animate.shift(UP * 0.72), row2.animate.shift(UP * 0.78), FadeIn(c.frame), FadeIn(c.question), run_time=0.7)
         self.until_phrase("Առաջին տարբերակ")
-        self.play(FadeIn(c.rows[0], shift=UP * 0.08), self.east.to(0.3), run_time=0.5)
+        self.play(FadeIn(c.rows[0], shift=UP * 0.08), self.east.to(0.3), self.north.to(0.75), run_time=0.5)
         self.until_phrase("Երկրորդ")
         self.play(FadeIn(c.rows[1], shift=UP * 0.08), run_time=0.5)
         p.flash(p.low((1.25, 1.25))[0], size=0.5)
         self.until_phrase("Երրորդ")
         self.fan = p.arc(45, 90, 1.0, INK, 5.0)
         self.fan_ask = p.tag(tex("?", 40), p.low(ray(72, 1.0))[0], (0.06, 0.3))
-        self.fan.op.set_value(1.0)
-        self.play(FadeIn(c.rows[2], shift=UP * 0.08), self.fan.grow(), self.fan_ask.show(), run_time=0.7)
+        self.fan.op.set_value(0.6)                                       # no brighter than the ways of the other two options
+        self.fan.grown.set_value(0.0)
+        self.play(FadeIn(c.rows[2], shift=UP * 0.08), self.fan.grown.animate.set_value(1.0), run_time=0.7)
         self.until_phrase("Դադար տվեք")
         self.pause(CHOOSE)
 
@@ -684,21 +685,23 @@ class MaGradientNarrated(Film):
         lines = self.lines = p.level_lines(range(3, 10), MUTED, 2.4, gaps=True)
         self.nums = [p.tag(tex(str(h), 24, MUTED), p.low(p.level_at(h, p.number_at(h)))[0], (0, 0)) for h in range(3, 10)]
         self.play(p.net.to(0.0), lines.show(), *[n.show() for n in self.nums], self.top_name.to(1.0), run_time=0.9)
+        self.until_phrase("մակարդակի գիծ")
+        self.play(*self.rows(put(line(label(W["line"], 27), tex("f(x,y)=c", 40), buff=0.35), PX, 3.0)), run_time=0.6)
         self.until_phrase("էլիպս է")
         own = self.own = p.level_lines([7], INK, 4.6, gaps=True)
-        r1 = put(tex_parts(["f=7:", r"\quad x^2+2y^2=3"], 40), PX, 2.6)
-        n1 = put(label(W["own"], 24, MUTED), PX, 2.05)
+        r1 = put(tex_parts(["c=7:", r"\quad x^2+2y^2=3"], 40), PX, 2.2)
+        n1 = put(label(W["own"], 24, MUTED), PX, 1.68)
         self.play(own.show(), self.nums[4].animate.set_color(INK), *self.rows(r1, n1), run_time=0.8)
         self.until_phrase("Այս գծով գնալիս", lead=0.1)
         go = max(1.7, (self.cue("շոշափողի ուղղությամբ") - 0.1) / 2)
         self.along.go(START + 48, go)
         self.along.go(START, go, delay=go + 0.02)
-        r2 = put(tex(r"\gamma(0)=P_0,\qquad f(\gamma(s))=7", 38), PX, 1.2)
+        r2 = put(tex(r"\gamma(0)=P_0,\qquad f(\gamma(s))=7", 38), PX, 0.95)
         self.play(*self.rows(r2), run_time=0.7)
         self.until_phrase("շոշափողի ուղղությամբ")
         d = np.array([2.0, -1.0])
         tan = p.seg(p.low(q - 0.6 * d)[0], p.low(q + 0.6 * d)[0], INK, 3.0, band=LOW)
-        r3 = put(tex(r"0=(f\circ\gamma)'(0)=\left(\mathrm{grad}\,f(P_0),\ \gamma'(0)\right)", 38), PX, 0.45)
+        r3 = put(tex(r"0=(f\circ\gamma)'(0)=\left(\mathrm{grad}\,f(P_0),\ \gamma'(0)\right)", 38), PX, 0.3)
         self.p0 = p.tag(plate(tex("P_0", 32)), p.low(q)[0], (-0.3, -0.3))
         self.play(tan.show(), self.p0.show(), *self.rows(r3), run_time=0.7)
         self.until_phrase("ձեր գտած ուղղությունն է")
@@ -709,7 +712,7 @@ class MaGradientNarrated(Film):
         self.g0 = p.arrow(p.low(q)[0], p.low(q + np.array([2, 4]) / 5)[0], ORANGE, 7.0, 0.24, glow=0.5, band=LOW)
         self.sq0 = p.corner(q, (1, 2), (2, -1), 0.2)
         note = self.note = p.tag(label(W["scale"], SMALL, MUTED), p.low((-3.0, -2.2))[0], (1.2, 0.22))
-        r4 = put(tex(r"\mathrm{grad}\,f(P_0)=(2,4)\ \perp\ w=(2,-1)", 38), PX, -0.35)
+        r4 = put(tex(r"\mathrm{grad}\,f(P_0)=(2,4)\ \perp\ w=(2,-1)", 38), PX, -0.4)
         self.play(self.g0.grow(), self.sq0.show(), note.show(), *self.rows(r4), run_time=0.8)
         self.finish_beat()
         self.leave_items(tan, w, wn)
