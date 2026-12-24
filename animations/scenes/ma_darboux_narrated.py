@@ -24,8 +24,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from ma_darboux_stage import (  # noqa: E402
     BLUE, INK, MUTED, NOTHING, ORANGE, RECIP, RED, SCALE_X, SIDE, SQUARE, STAIRS, X0, Y0, PANEL, Board, DarbouxBase, Drawn, Fine, Part,
-    Scale, Steps, VGroup, around, boxes, check, clip01, cross, cuts, dashes, dirichlet_lens, dirichlet_levels, discs,
-    ease_in_out_sine, equal, fit, join, label, linear, magnifier, mix, off, on, parts, reduced_fractions, row, spike_columns, spike_graph,
+    Scale, Steps, VGroup, around, boxes, check, climber, clip01, cross, cuts, dashes, dirichlet_lens, dirichlet_levels, discs,
+    ease_in_out_sine, equal, fit, ground, join, label, lamps, linear, magnifier, mix, off, on, parts, reduced_fractions, restless, row,
+    spike_columns, spike_graph,
     stairs_picture, still, strokes, tex, there_and_back, two_way, uneven_division, win,
 )
 from manim import DOWN, LEFT  # noqa: E402
@@ -122,7 +123,7 @@ class MaDarbouxNarrated(DarbouxBase):
         first, last = os.environ.get("MA_FROM", BEATS[0]), os.environ.get("MA_TO", BEATS[-1])
         i, j = BEATS.index(first), BEATS.index(last)
         start = max(BEATS.index(c) for c in CHAPTERS if BEATS.index(c) <= i)
-        self.scale, self.board, self.paused, self.card = Scale(), None, (), []
+        self.scale, self.board, self.paused, self.card, self.some = Scale(), None, (), [], None
         if start < i:
             self.next_section("before", skip_animations=True)
         for k in range(start, j + 1):
@@ -162,6 +163,42 @@ class MaDarbouxNarrated(DarbouxBase):
     def quiet(self, **values):
         """The scale without marks, then `values`."""
         return self.sc(**{**dict(sa=0.0, Sa=0.0, red=0.0, ga=0.0, many=0.0, La=0.0, Ua=0.0, onea=0.0, siga=0.0), **values})
+
+    @staticmethod
+    def strips(b, points):
+        """The parts between neighbouring points, as boxes over the whole height of the plot."""
+        return [(float(b.x(p)), float(b.x(q)), Y0, Y0 + SIDE) for p, q in zip(points, points[1:])]
+
+    def gone(self, m):
+        m.op.set_value(0.0)
+        m.follow()
+        self.remove(m)
+
+    def light(self, lamp, *also, t=1.2):
+        """The boxes of `lamp` light up one after another."""
+        self.ready(lamp)
+        self.go({lamp.k.r: (lamp.count + 0.4, 0.0, 1.0, linear)}, *also, t=t)
+        self.gone(lamp)
+
+    def blink(self, lamp, *also, t=1.2):
+        """All boxes of `lamp` light up together and fade."""
+        self.ready(lamp)
+        self.go({lamp.k.all: (1.0, 0.0, 1.0, there_and_back)}, *also, t=t)
+        self.gone(lamp)
+
+    def climb(self, b, t=1.4):
+        """A dot runs along the whole graph: the function grows."""
+        dot = climber(b)
+        self.ready(dot)
+        self.go({dot.k.q: 1.0}, t=t, rate=ease_in_out_sine)
+        self.go(off(dot), t=0.4)
+
+    def one_on_another(self, st, levels, t):
+        """The rectangles light up from the lowest to the highest; a level runs from the upper edge of each to the next one."""
+        box, n = np.array(st.boxes_now()).T, len(st.order())
+        run = n + 0.4
+        self.light(lamps([box[i] for i in st.order()], RED, 0.45, 1.0, z=2.9),
+                   {levels.op: win(1.0, 0.0, 0.05), levels.k.g: (1.0, 0.7 / run, (n - 0.3) / run, linear)}, t=t)
 
     def panel(self, *items):
         """Rows of the panel as (mobject, y); returns them as things that show and hide."""
@@ -205,9 +242,18 @@ class MaDarbouxNarrated(DarbouxBase):
         self.beat("hook")
         self.go({b.k.graph: 1.0}, on(self.name, self.title), t=1.4)
         self.go({b.k.area: 1.0}, t=1.5, rate=ease_in_out_sine)
+        self.until_phrase("զրոյից մեկ հատվածում")
+        line = ground(b)
+        self.ready(line)
+        self.go({line.k.u: 1.0}, t=1.1, rate=ease_in_out_sine)
+        self.go(off(line), t=0.6)
         self.until_phrase("Բանաձև չունենք")
         self.go(on(ask), t=0.5)
         self.go(*self.pulse(ask, s=1.15), t=0.7)
+        self.until_phrase("մակերեսը կարող ենք բռնել")
+        self.go({b.k.areaa: (2.0, 0.0, 1.0, there_and_back)}, t=1.3)
+        self.until_phrase("երկու թվի միջև")
+        self.go(*self.pulse(ask, s=1.25), t=0.9)
         self.until_phrase("ներսից լցնելով")
         self.go(off(ask), {st.k.low: win(1.0, 0.0, 0.1), st.k.lowg: (8.0, 0.0, 1.0, linear)}, t=1.3)
         self.until_phrase("դրսից ծածկելով")
@@ -216,8 +262,17 @@ class MaDarbouxNarrated(DarbouxBase):
         for name, v in dict(s=s8, S=S8, val=0.0).items():
             getattr(self.scale.k, name).set_value(v)
         self.go(on(self.scale, self.ask2), self.sc(sa=1.0, Sa=1.0), t=0.8)
+        self.until_phrase("այդ երկու թիվը")
+        self.go(*self.pulse(self.ask2, s=1.35), self.ripple((SCALE_X, float(b.y(s8))), BLUE, 0.6), self.ripple((SCALE_X, float(b.y(S8))), ORANGE, 0.6), t=1.0)
         self.until_phrase("գոյություն ունի՞ ֆունկցիա")
-        self.go(off(st, self.name), {b.k.grapha: 0.0, b.k.areaa: 0.0}, t=0.8)
+        self.some = some = restless(b)                                           # the graph comes loose: some function; the marks are its two sums for 8 parts
+        self.ready(some)
+        b.k.grapha.set_value(0.0)
+        b.follow()
+        self.scale.source = some.sums
+        rest = self._beat_end - self.renderer.time
+        self.go({some.k.t: (1.0, 0.0, 1.0, linear)}, {m.op: win(0.0, 0.0, 0.8 / rest) for m in (st, self.name)}, {b.k.areaa: win(0.0, 0.0, 0.8 / rest)}, t=rest)
+        self.scale.source = None
         self.finish_beat()
 
     # ================================================================ the two sums for four parts
@@ -232,11 +287,12 @@ class MaDarbouxNarrated(DarbouxBase):
         s4 = SQUARE.sums(equal(4))[0]
 
         def dots(s, v):
-            q = equal(4)[:-1] + v.r / 4                               # the left ends (r = 0), the right ends (r = 1)
-            q[3] = mix(q[3], 1.0, v.back)                              # the one over the last part comes down along the graph
-            keep = np.array([v.few, v.few, v.few, 1.0]) > 0.5
-            s["d"].put(discs(b.x(q[keep]), b.y(q[keep] ** 2), 0.085), fill=(INK, v.a))
-        self.ends = Drawn(dots, [("shapes", "d")], z=3.8, r=0.0, few=0.0, back=1.0)
+            u = clip01(v.run - np.arange(4))                         # in each part a dot runs down the graph to the smallest value
+            q = equal(4)[:-1] + np.maximum(v.r, 0.5 + 0.5 * np.cos(np.pi * u)) / 4      # at the left ends (r = 0), at the right ends (r = 1)
+            keep = u > 0.01
+            size = 0.085 * (clip01(6 * u) + 0.5 * np.sin(np.pi * u) + 0.6 * v.big)
+            s["d"].put(discs(b.x(q[keep]), b.y(q[keep] ** 2), size[keep]) if keep.any() else NOTHING, fill=(INK, v.a))
+        self.ends = Drawn(dots, [("shapes", "d")], z=3.8, r=0.0, run=0.0, big=0.0)
         heights = []
         for q, t in zip(equal(4), ("0", r"\frac1{16}", r"\frac4{16}", r"\frac9{16}")):
             x, y = b.at(q)[:2]
@@ -246,20 +302,25 @@ class MaDarbouxNarrated(DarbouxBase):
                       (r"\frac9{16}", BLUE), (r"\Bigr)", INK), (r"\cdot\frac14", INK), size=30)
         self.low_rows = self.panel((label(W["lower"], 26, BLUE), 2.95), (total, 2.25), (tex(r"=\frac{14}{64}\approx 0{,}22", 32, BLUE), 1.40))
         self.scale.digits = 2
+        if self.some is not None:
+            old[self.some.op] = win(0.0, 0.0, 0.4)                   # the wave is gone before the parabola is back
         self.beat("lower")
-        self.go(old, on(self.scale, b, self.name), self.quiet(), t=0.8)
+        self.go(old, on(self.scale, b), {self.name.op: win(1.0, 0.3, 1.0)}, self.quiet(), t=0.8)
         self.scale.k.val.set_value(1.0)
         self.ready(st)
         self.until_phrase("չորս հավասար մասի")
-        self.go(on(self.cuts4, self.quarters), t=0.6)
-        self.until_phrase("ֆունկցիայի ամենափոքր արժեքը")
-        self.go(on(self.ends), t=0.3)
-        self.go({self.ends.k.back: 0.0}, t=1.1, rate=ease_in_out_sine)
+        self.go(on(self.cuts4, self.quarters), t=0.5)
+        four = self.strips(b, equal(4))
+        self.light(lamps(four), t=self.time_to("Յուրաքանչյուր մասում", 1.0, 1.8))
+        self.until_phrase("Յուրաքանչյուր մասում")
+        self.ready(self.ends)
+        self.light(lamps(four, fill=0.08), {self.ends.k.run: (4.0, 0.0, 4 / 4.4, linear)}, t=self.time_to("և կառուցենք", 3.0, 5.0))
         self.until_phrase("կառուցենք այդ բարձրությամբ սյուն")
         self.go({st.k.low: win(1.0, 0.0, 0.08), st.k.lowg: (4.0, 0.0, 1.0, linear)}, t=2.4)
+        self.until_phrase("Մեր ֆունկցիան աճում է")
+        self.climb(b, 1.4)
         self.until_phrase("մասի ձախ ծայրում է")
-        self.ends.k.few.set_value(1.0)
-        self.go(on(self.heights), t=0.6)
+        self.go({self.heights.op: win(1.0, 0.0, 0.5), self.ends.k.big: (1.0, 0.0, 1.0, there_and_back)}, t=1.1)
         self.until_phrase("Սյուների մակերեսների գումարը")
         fly = [h.copy().set_z_index(7) for h in heights]
         self.add(*fly)
@@ -423,10 +484,15 @@ class MaDarbouxNarrated(DarbouxBase):
         self.scale.digits = 3
         self.go(self.leave(self.scale, b, self.name), on(low3, up4, r3, r4, rulers), self.sc(s=s1, S=S2), t=0.7)
         self.until_phrase("ոչ մի ստորին գումար մեծ չէ")
-        self.go(self.ripple((SCALE_X, float(b.y(s1))), BLUE, 0.6), t=0.7)
-        self.go(self.ripple((SCALE_X, float(b.y(S2))), ORANGE, 0.6), t=0.7)
-        self.until_phrase("նույնիսկ տարբեր")
-        self.go(*self.pulse(rulers, s=1.25), t=1.0)
+        self.blink(lamps([(float(b.x(p)), float(b.x(q)), Y0, float(b.y(p * p))) for p, q in zip(three[1:], three[2:])], BLUE, 0.45, 0.8, BLUE, z=1.5),
+                   self.ripple((SCALE_X, float(b.y(s1))), BLUE, 0.6), t=1.3)
+        self.until_phrase("ոչ մի վերինից")
+        self.blink(lamps(list(zip(b.x(both[:-1]), b.x(both[1:]), b.y(merged.lo0), b.y(merged.hi0))), ORANGE, 0.40, z=1.5),
+                   self.ripple((SCALE_X, float(b.y(S2))), ORANGE, 0.6), t=1.2)
+        self.until_phrase("նույնիսկ տարբեր")                          # the two divisions, part by part
+        for p, y, color, name in ((three, Y0 - 0.78, BLUE, rulers[0]), (four, Y0 - 1.12, ORANGE, rulers[1])):
+            self.light(lamps([(float(b.x(u)) + 0.05, float(b.x(w)) - 0.05, y - 0.08, y + 0.08) for u, w in zip(p, p[1:])], color, 0.95, z=2.5),
+                       *self.pulse(name, s=1.3), t=1.3)
         self.until_phrase("Միավորենք")
         self.scale.k.g1.set_value(s1), self.scale.k.g2.set_value(S2)
         self.go({r3.k.fall: 1.0, r4.k.fall: 1.0, rulers.op: win(0.0, 0.0, 0.4)}, t=1.2)
@@ -437,6 +503,8 @@ class MaDarbouxNarrated(DarbouxBase):
         self.go({merged.k.mu: 1.0}, self.sc(S=S), on(last), t=1.0)
         self.until_phrase("նույն տրոհման դեպքում")
         self.go(on(middle, n1, n2), t=0.6)
+        self.until_phrase("ստորինը վերինից մեծ չէ")
+        self.go(*self.pulse(middle, s=1.3), self.ripple((SCALE_X, float(b.y(s))), BLUE, 0.6), self.ripple((SCALE_X, float(b.y(S))), ORANGE, 0.6), t=1.1)
         self.finish_beat()
 
     # ================================================================ stop 2: the red area for eight parts
@@ -512,13 +580,14 @@ class MaDarbouxNarrated(DarbouxBase):
         self.go(on(add), t=0.5)
         self.until_phrase("Ֆունկցիան աճում է")
         self.go(off(new, add, self.three, T["question"], *T["options"], yes, self.cuts4, T["new_cuts"]), {st.k.fill: 0.0, b.k.areaa: 0.0, b.k.grapha: 0.45}, t=0.8)
+        self.climb(b, 1.4)
         self.until_phrase("ամեն կարմիր ուղղանկյուն")
-        self.go({levels.op: win(1.0, 0.0, 0.05), levels.k.g: (1.0, 0.0, 1.0, linear)}, t=self.time_to("Սահեցնենք դրանք ձախ", 3.0, 6.0) - 0.8)
+        self.one_on_another(st, levels, self.time_to("Սահեցնենք դրանք ձախ", 3.0, 6.5) - 0.4)
         self.until_phrase("Սահեցնենք դրանք ձախ")
-        self.go({st.k.rim: 1.0}, off(levels), t=0.7)
+        self.blink(lamps([st.column()], fill=0.20), {st.k.rim: win(1.0, 0.0, 0.5), levels.op: win(0.0, 0.0, 0.5)}, t=1.4)      # the place for them
         self.until_phrase("Առաջինն արդեն")
         x0, x1, y0, y1 = (v[0] for v in st.boxes_now())
-        self.go(self.ripple(((x0 + x1) / 2, (y0 + y1) / 2), RED, 0.55), t=0.7)
+        self.blink(lamps([(x0, x1, y0, y1)], RED, 0.45, 1.0, z=2.9), self.ripple(((x0 + x1) / 2, (y0 + y1) / 2), INK, 0.8), t=1.2)
         self.until_phrase("Երկրորդը կանգնում է")
         self.slide(st, [1.6])
         self.until_phrase("երրորդը՝ երկրորդի վրա")
@@ -552,9 +621,12 @@ class MaDarbouxNarrated(DarbouxBase):
         self.beat("column")
         self.go({st.k.seam: 0.0}, off(self.slide_eq), t=0.9)
         self.until_phrase("Դրա լայնությունը")
-        self.go(on(wide), t=0.6)
+        self.go(on(wide), t=0.5)
+        self.go(*self.pulse(wide, s=1.15), t=0.8)
         self.until_phrase("իսկ բարձրությունը")
         self.go(on(tall, growth), t=0.6)
+        self.until_phrase("ամբողջ աճը")
+        self.climb(b, 1.6)
         self.until_phrase("Մասերը կիսելիս")
         self.go(on(two, n4), t=0.6)
         self.go({two.k.half: 1.0, n8.op: win(1.0, 0.6, 1.0)}, t=1.3)
@@ -666,13 +738,18 @@ class MaDarbouxNarrated(DarbouxBase):
         self.until_phrase("իռացիոնալ կետերում")
         self.go({lv.k.low: 1.0}, on(zero, names[1]), t=0.6)
         self.until_phrase("Ցանկացած մասում կան")
-        self.go(on(dense), t=0.6)
+        self.go(on(dense), t=0.5)
+        self.light(lamps([self.strips(b, (q, q + 0.1))[0] for q in (0.32, 0.57, 0.82)]), t=self.time_to("և՛ ռացիոնալ", 0.8, 1.4))      # any part
         self.until_phrase("և՛ ռացիոնալ")
         self.go(*[self.ripple((float(b.x(q)), float(b.y(1))), INK, 0.4) for q in (0.35, 0.60, 0.85)], t=0.8)
         self.until_phrase("և՛ իռացիոնալ")
         self.go(*[self.ripple((float(b.x(q)), float(b.y(0))), INK, 0.4) for q in (0.40, 0.65, 0.90)], t=0.8)
+        self.until_phrase("Զրոյից մեկ հատվածը")
+        line = ground(b)
+        self.ready(line)
+        self.go({line.k.u: 1.0}, t=1.2, rate=ease_in_out_sine)
         self.until_phrase("հազար հավասար մասի")
-        self.go(on(comb), t=0.6)
+        self.go(on(comb), off(line), t=0.6)
         self.until_phrase("Ինչի՞ են հավասար")
         self.go(on(sums), t=0.5)
         self.until_phrase("եթե ավելի մանրացնե՞նք")
@@ -768,14 +845,20 @@ class MaDarbouxNarrated(DarbouxBase):
         c.s.set_value(0.0), c.S.set_value(0.0)
         self.beat("spike")
         self.go(off(*self.paused), on(two, ticks[5], col[5]), {col[5].k.lit: 1.0}, t=0.7)
+        self.light(lamps(self.strips(b, (0.4, 0.6))), t=self.time_to("դրանց ընդհանուր ծայրն է", 0.7, 1.2))
         self.until_phrase("դրանց ընդհանուր ծայրն է")
-        self.go(off(ticks[5], col[5]), on(ticks[4], col[4]), {col[4].k.lit: 1.0}, t=0.8)
+        self.go(off(ticks[5], col[5]), on(ticks[4], col[4]), {col[4].k.lit: 1.0}, t=0.6)
+        self.light(lamps(self.strips(b, (0.25, 0.5, 0.75))), self.ripple((float(b.x(0.5)), Y0), INK, 0.8), t=1.3)
         self.until_phrase("այո, հերքում է")
-        self.go(on(yes), t=0.5)
+        self.go(on(yes), t=0.4)
+        claim = self.claim1[1]                                       # the frame of the claim
+        self.blink(lamps([(claim.get_left()[0], claim.get_right()[0], claim.get_bottom()[1], claim.get_top()[1])], fill=0.16), *self.pulse(yes, s=1.3), t=0.9)
         self.until_phrase("Ստորին գումարը զրո է")
-        self.go(self.sc(sa=1.0), t=0.5)
+        line = ground(b, BLUE)                                       # the lower columns have the height zero
+        self.ready(line)
+        self.go({self.scale.k.sa: win(1.0, 0.0, 0.5), line.k.u: 1.0}, t=1.1, rate=ease_in_out_sine)
         self.until_phrase("միայն այդ մասերի սյուները")
-        self.go({col[4].k.g: 1.0, col[4].k.lit: 0.0}, on(rows[4], bound), off(self.stop5["name"]), self.sc(Sa=win(1.0, 0.0, 0.2), S=0.5, red=win(1.0, 0.2, 0.5)), t=1.1)
+        self.go(off(line), {col[4].k.g: 1.0, col[4].k.lit: 0.0}, on(rows[4], bound), off(self.stop5["name"]), self.sc(Sa=win(1.0, 0.0, 0.2), S=0.5, red=win(1.0, 0.2, 0.5)), t=1.1)
         for n in (20, 100):
             col[n].k.g.set_value(1.0)
         self.until_phrase("դրանք նեղանում են")
@@ -825,6 +908,8 @@ class MaDarbouxNarrated(DarbouxBase):
         self.beat("jumps")
         self.go(old, on(self.scale), self.late(b, pic, f1), {whole_pic.op: win(0.28, 0.45, 1.0)}, self.quiet(), t=0.8)
         c.val.set_value(1.0)
+        self.light(lamps([(float(b.x(1 / k)) - 0.03, float(b.x(1 / k)) + 0.03, float(b.y(1 / k)), float(b.y(1 / (k - 1)))) for k in range(2, 9)], fill=0.9, z=3.1),
+                   t=self.time_to("մեկ երկրորդից հետո", 1.5, 2.4))                       # the jumps, from the right
         self.until_phrase("մեկ երկրորդից հետո")
         self.go({pic.k.g: 1.0}, on(marks[0]), t=0.8)
         self.until_phrase("մեկ երրորդից հետո")
@@ -835,9 +920,10 @@ class MaDarbouxNarrated(DarbouxBase):
         self.go({pic.k.origin: 1.0}, on(f0), off(whole_pic), self.ripple((X0, Y0)), t=0.7)
         self.until_phrase("Մասերը հավասար չեն")
         c.s.set_value(s), c.S.set_value(S)
-        self.go(off(*marks, half), on(ticks, st, lam), self.sc(sa=1.0, Sa=1.0, red=1.0), t=0.8)
+        self.go(off(*marks, half), on(ticks, st, lam), self.sc(sa=1.0, Sa=1.0, red=1.0), t=0.6)
+        self.light(lamps(self.strips(b, UNEVEN)), t=self.time_to("ամեն ուղղանկյուն", 1.0, 1.6))
         self.until_phrase("ամեն ուղղանկյուն")
-        self.go({levels.op: win(1.0, 0.0, 0.05), levels.k.g: (1.0, 0.0, 1.0, linear)}, t=self.time_to("Սահեցնենք ձախ", 2.0, 5.0) - 0.5)
+        self.one_on_another(st, levels, self.time_to("Սահեցնենք ձախ", 2.0, 5.5) - 0.3)
         self.until_phrase("Սահեցնենք ձախ")
         self.go({st.k.rim: 1.0}, off(levels), on(pic, a=0.25), t=0.4)
         self.slide(st, [1.15] * 4)
@@ -974,7 +1060,7 @@ class MaDarbouxNarrated(DarbouxBase):
         def icon4(y):
             return [still(strokes([[x - w, y - 0.36], [x + 0.08, y - 0.36]], [[x - 0.08, y - 0.36], [x + w, y - 0.36]]), stroke=(INK, 4)),
                     still(discs(x, y - 0.36, 0.07), stroke=(INK, 2.6)), still(discs(x, y + 0.36, 0.085), fill=(INK, 1))]
-        first = VGroup(lines(W["iff"], 28), tex(r"S-s\to 0,\quad \lambda\to 0", 40)).arrange(DOWN, buff=0.24, aligned_edge=LEFT)
+        first = VGroup(lines(W["iff"], 28), parts(("S-s", INK), (r"\to 0", INK), (r",\quad ", INK), (r"\lambda\to 0", INK), size=40)).arrange(DOWN, buff=0.24, aligned_edge=LEFT)
         at_left(first, xt, ys[0], 8.0)
         second = VGroup(label(W["c2"], 28), parts(("S-s", RED), (r"\le\lambda\,|f(b)-f(a)|", INK), size=38)).arrange(DOWN, buff=0.20, aligned_edge=LEFT)
         at_left(second, xt, ys[1], 8.0)
@@ -986,19 +1072,33 @@ class MaDarbouxNarrated(DarbouxBase):
         old = self.leave()
         self.card = rows = self.takeaway_rows()
         self.beat("takeaway")
+        right = max(r.get_right()[0] for r in rows[2:]) + 0.25
+        places = [(-5.25, right, y0, y1) for y0, y1 in ((1.06, 3.24), (-0.62, 0.98), (-1.95, -0.75), (-3.25, -2.05))]
+        lamp, seal = lamps(places, fill=0.09), lamps([(rows[2].get_left()[0], rows[2].get_right()[0], rows[2].get_bottom()[1], rows[2].get_top()[1])], fill=0.14, edge=1.0)
+        gap, to_zero, _, finer = (lamps([(m.get_left()[0] - 0.07, m.get_right()[0] + 0.07, rows[2][0][1].get_bottom()[1] - 0.09, rows[2][0][1].get_top()[1] + 0.09)],
+                                        fill=0.30, z=0.07) for m in rows[2][0][1])
         self.go(old, t=0.7)
+        self.ready(lamp)                                             # the light goes from line to line with the voice
         self.until_phrase("Եթե տրոհումը")
-        self.go(on(rows[2], self.icons[0]), t=0.7)
-        self.go({self.icons[0].k.u: 1.0}, t=self.time_to("Մոնոտոն ֆունկցիայի", 3.0, 7.0) - 1.6, rate=ease_in_out_sine)
+        self.go(on(rows[2], self.icons[0]), {lamp.k.r: 0.6}, t=0.7)
+        self.until_phrase("մանրացնելիս")
+        self.blink(finer, t=1.3)
+        self.until_phrase("երկու գումարների")
+        self.blink(gap, t=1.3)
+        self.until_phrase("ձգտում է զրոյի")
+        self.blink(to_zero, {self.icons[0].k.u: (1.0, 0.0, 1.0, ease_in_out_sine)}, t=1.4)
         self.swap(self.icons[0], rows[0])
+        self.until_phrase("ինտեգրալը գոյություն ունի")
+        self.blink(seal, t=1.4)
         self.until_phrase("Մոնոտոն ֆունկցիայի")
-        self.go(on(rows[3], self.icons[1]), t=0.7)
+        self.go(on(rows[3], self.icons[1]), {lamp.k.r: 1.7}, t=0.7)
         self.go({self.icons[1].k.u: 1.0}, t=self.time_to("Սահմանափակ լինելը", 2.5, 5.0) - 0.8, rate=linear)
         self.swap(self.icons[1], rows[1])
         self.until_phrase("Սահմանափակ լինելը")
-        self.go(on(rows[4]), t=0.6)
+        self.go(on(rows[4]), {lamp.k.r: 2.7}, t=0.6)
         self.until_phrase("անընդհատ լինելն")
-        self.go(on(rows[5]), t=0.6)
+        self.go(on(rows[5]), {lamp.k.r: 3.7}, t=0.6)
+        self.go({lamp.op: win(0.0, 0.55, 1.0)}, t=max(1.0, self._beat_end - self.renderer.time - 0.1))
         self.finish_beat()
 
     def b_closing(self):
@@ -1049,4 +1149,5 @@ class MaDarbouxNarrated(DarbouxBase):
         self.go({pic.k.lit: 0.0, pic.k.beat: (1.0, 0.0, 1.0, there_and_back)}, t=1.0)
         self.until_phrase("Ինտեգրելի՞ է")
         self.go(on(question, comments, credit), t=0.7)
+        self.go({pic.k.beat: (0.6, 0.0, 1.0, there_and_back)}, t=self._beat_end + HOLD["closing"] - self.renderer.time - 0.3)      # the points breathe once
         self.finish_beat(HOLD["closing"])
