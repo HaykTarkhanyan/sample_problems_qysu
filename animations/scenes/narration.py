@@ -18,6 +18,8 @@ from pathlib import Path
 
 from manim import TAU, Scene, Wiggle, config
 
+from voice_cues import Voice
+
 
 def soft_wiggle(mob, scale_value=1.1):
     """A calm wiggle: one sway each way per call and a smaller swell. Owner, 2026-12-04: manim's default (6 shakes,
@@ -69,11 +71,18 @@ class NarratedScene(Scene):
         if rest > 1 / config.frame_rate:      # a shorter wait is below one frame (manim warns and rounds it)
             self.wait(rest)
 
+    def spoken(self, phrase):
+        """Seconds from the start of the beat until the voice reaches `phrase`, by the pauses of the recorded clip
+        (voice_cues.py); in a silent draft by the share of the text. Raises if the phrase is not in the beat's text.
+        A scene with its own until_phrase() or cue times calls this too, never i / len(text): that is up to 2 s off."""
+        voices = self.__dict__.setdefault("_voices", {})
+        if self._key not in voices:
+            beat = self._beats[self._key]
+            voices[self._key] = Voice(beat["text"], Path(self.NARRATION_DIR) / beat["file"])
+        return voices[self._key].find(phrase)
+
     def until_phrase(self, phrase, lead=0.3):
-        """Wait until the voice reaches `phrase` (its position in the beat's text as a share of the clip), minus
-        `lead` seconds so a picture arrives with its words. Raises if the phrase is not in the beat's text."""
-        text = self._beats[self._key]["text"]
-        i = text.find(phrase)
-        if i < 0:
-            raise ValueError(f"phrase {phrase!r} not in beat {self._key!r}")
-        self.until(max(0.0, i / len(text) - lead / self._dur))
+        """Wait until `lead` seconds before the voice reaches `phrase`, so that a picture arrives with its words."""
+        rest = self._t0 + max(0.0, self.spoken(phrase) - lead) - self.renderer.time
+        if rest > 1 / config.frame_rate:
+            self.wait(rest)

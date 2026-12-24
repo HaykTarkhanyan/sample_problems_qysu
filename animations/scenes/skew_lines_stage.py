@@ -10,7 +10,7 @@ animations can come and go while it runs, a new move starts with the speed of th
 the frames before it (split_render may cut anywhere).
 
 `Film` is the base of the narrated scene: it renders waits as moving pictures while a camera move is running, takes the
-times of the cues from the pauses of the recorded voice (skew_lines_voice.py), logs pictures that come too late, and can
+times of the cues from the pauses of the recorded voice (voice_cues.py), logs pictures that come too late, and can
 play a few beats alone.
 """
 import json
@@ -28,7 +28,7 @@ from _la3d import (  # noqa: E402,F401  (re-exported for the scene file)
     BG, BLUE, INK, MUTED, ORANGE, RED, Glyphs, LA3DNarrated, Pool, Space, View, _call, _corners, _Raw, _rgb, fit, label,
     number_text, tex,
 )
-from skew_lines_voice import Voice  # noqa: E402
+from voice_cues import Voice  # noqa: E402
 
 # soft glows on a dark ground show blocks and a pulse at every key frame with manim's default (x264, crf 23)
 config.video_encoder_options = {**config.video_encoder_options, "crf": "14", "aq-mode": "3"}
@@ -783,7 +783,7 @@ class Film(LA3DNarrated):
         return seconds
 
     def spoken(self, phrase):
-        """Seconds from the start of the beat to the phrase, by the pauses of its recording (skew_lines_voice.py)."""
+        """Seconds from the start of the beat to the phrase, by the pauses of its recording (voice_cues.py)."""
         if self._key not in self.voices:
             beat = self._beats[self._key]
             self.voices[self._key] = Voice(beat["text"], Path(self.NARRATION_DIR) / beat["file"])

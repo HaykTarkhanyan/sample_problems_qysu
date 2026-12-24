@@ -920,11 +920,7 @@ class TypicalBase(NarratedScene, HouseScene):
 
     def until_phrase(self, phrase, lead=0.3):
         """As in scenes/narration.py; a picture that comes late is reported."""
-        text = self._beats[self._key]["text"]
-        i = text.find(phrase)
-        if i < 0:
-            raise ValueError(f"phrase {phrase!r} not in beat {self._key!r}")
-        due, now = self._t0 + max(0.0, i / len(text) * self._dur - lead), self.renderer.time
+        due, now = self._t0 + max(0.0, self.spoken(phrase) - lead), self.renderer.time
         if now - due > 0.35:
             logger.warning(f"LATE by {now - due:.1f} s in {self._key} at '{phrase}'")
         if due - now > 1 / config.frame_rate:

@@ -28,7 +28,6 @@ from manim import CapStyleType, LineJointType, MathTex, ValueTracker, VMobject, 
 from _la3d import (  # noqa: E402,F401
     BG, BLUE, INK, MUTED, ORANGE, RED, Glyphs, LA3DNarrated, Pool, View, _corners, _rgb,
 )
-from skew_lines_voice import Voice  # noqa: E402
 
 SIDE = 8.8                                # length of the side of the triangle = width of the flat curve
 BIT = SIDE / 2                            # height of one bit
@@ -713,7 +712,7 @@ class Film(LA3DNarrated):
 
     def setup(self):
         super().setup()
-        self.spans, self.partial, self.voices, self.late = [], False, {}, []
+        self.spans, self.partial, self.late = [], False, []
 
     def moving(self, t0, t1):
         self.spans.append((t0, t1))
@@ -731,13 +730,6 @@ class Film(LA3DNarrated):
         seconds = self._beats[key]["seconds"]
         self._beat_end = self.renderer.time + seconds + self.PAD
         return seconds
-
-    def spoken(self, phrase):
-        """Seconds from the start of the beat to the phrase: by the pauses of the recording, in a silent draft by the letters."""
-        if self._key not in self.voices:
-            beat = self._beats[self._key]
-            self.voices[self._key] = Voice(beat["text"], Path(self.NARRATION_DIR) / beat["file"])
-        return self.voices[self._key].find(phrase)
 
     def until_phrase(self, phrase, lead=0.3):
         said = self.spoken(phrase)

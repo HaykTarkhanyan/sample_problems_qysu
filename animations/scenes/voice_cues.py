@@ -1,16 +1,15 @@
 """When the voice says a phrase: the text of a narration clip laid over its recording by the pauses.
 
-until_phrase() of narration.py takes the place of a phrase in the text as its share of the clip. A real voice pauses
-between sentences and does not read every sentence at the same speed, so that estimate can be more than a second off.
-Here every sentence end and comma is matched with a pause of the recording, in order, so that the speed of reading stays
+The share of the text before a phrase, taken as its share of the clip, can be up to two seconds off: a real voice pauses
+between sentences and does not read every sentence at the same speed (_learnings/2026-12-22-2000). Here every sentence end and comma is matched with a pause of the recording, in order, so that the speed of reading stays
 as even as possible (dynamic programming); the other pauses go to the nearest gap between two words; between two pauses
 the time goes by the letters.
 
     v = Voice(text, wav);  v.at(i): seconds from the start of the clip to character i of the text
 
 A clip without any sound (tools/non_essential/draft_narration.py) has no pauses to match: there the time goes by the
-characters alone, as in narration.py. Used by skew_lines_stage.Film and by linear_algebra/skew_lines/cue_check.py; needs
-numpy only, about 0.1 s a clip.
+characters alone. Used by NarratedScene (narration.py), so by every narrated video, and by tools/non_essential/cue_check.py;
+written for the skew lines video (skew_lines_voice.py until 2026-12-24). Needs numpy only, about 0.1 s a clip.
 """
 import wave
 from pathlib import Path

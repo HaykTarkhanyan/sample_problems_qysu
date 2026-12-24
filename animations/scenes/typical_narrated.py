@@ -373,8 +373,7 @@ class TypicalNarrated(TypicalBase):
         self.clear_all()
 
     def phrase_time(self, phrase, lead=0.3):
-        text = self._beats[self._key]["text"]
-        return self._t0 + text.index(phrase) / len(text) * self._dur - lead
+        return self._t0 + self.spoken(phrase) - lead
 
     # ================================================================ how many times how rare
 

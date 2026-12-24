@@ -1,6 +1,6 @@
 """Does every picture of the skew lines video come with its words? Checks the scene against the recorded voice.
 
-The time of a phrase is found from the pauses of its clip (animations/scenes/skew_lines_voice.py). The scene writes down
+The time of a phrase is found from the pauses of its clip (animations/scenes/voice_cues.py). The scene writes down
 when each picture really starts (SKEW_LOG); it is meant to start `lead` seconds before the phrase, 0.3 unless the scene
 says otherwise. Listed: pictures more than LIMIT early or late, beats that go on after their clip, camera moves that the
 next one cut short.
@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2] / "animations"
 sys.path.insert(0, str(ROOT / "scenes"))
-from skew_lines_voice import Voice  # noqa: E402
+from voice_cues import Voice  # noqa: E402
 
 LIMIT = 0.4
 CLIPS = ROOT / "media" / "narration" / "skew_lines"

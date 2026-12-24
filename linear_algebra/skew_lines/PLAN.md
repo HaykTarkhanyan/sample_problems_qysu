@@ -167,7 +167,7 @@ Phrases in « » are anchors, copied from the Armenian text of the beat. W1, W2,
   the space that turns.
 
 - **With the recorded voice** (547,6 s with the first take of `front`, now 548,0 s) the cues follow the pauses of each clip,
-  not the share of the characters (`skew_lines_voice.py`; `cue_check.py` lists every picture that is more than 0,4 s off).
+  not the share of the characters (`voice_cues.py`; `cue_check.py` lists every picture that is more than 0,4 s off).
   Three beats got more cues: `parallel` (the two vectors when they are named, 6 when it is said), `general` (the plane comes
   with «մյուսն ուղղորդ վեկտորների») and `task_view` (2u, then - v, then the result, then its zero).
 - **`any`** ends with a rest of about 4 s after the voice. The lines do not get darker under the floor there, nor in `slide`

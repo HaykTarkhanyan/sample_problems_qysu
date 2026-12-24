@@ -138,3 +138,47 @@ datetime,model,what,tokens_in,tokens_out,usd_est
 2026-12-22T17:08:35,gemini-3.8-flash,tts_check_front_a.wav,613,147,0.00101
 2026-12-22T17:08:56,gemini-3.8-flash,tts_check_front_b.wav,590,147,0.00099
 2026-12-22T17:10:19,gemini-3.8-flash,tts_check_front_c.wav,639,151,0.00105
+2026-12-24T12:59:48,gemini-3.8-flash (batch),tts_check_hook.wav,1044,302,0.00096
+2026-12-24T12:59:48,gemini-3.8-flash (batch),tts_check_ladder.wav,1056,281,0.00092
+2026-12-24T12:59:48,gemini-3.8-flash (batch),tts_check_ask.wav,756,179,0.00062
+2026-12-24T12:59:48,gemini-3.8-flash (batch),tts_check_part.wav,1057,285,0.00093
+2026-12-24T12:59:48,gemini-3.8-flash (batch),tts_check_surprise.wav,727,196,0.00064
+2026-12-24T12:59:48,gemini-3.8-flash (batch),tts_check_average.wav,806,196,0.00067
+2026-12-24T12:59:48,gemini-3.8-flash (batch),tts_check_roof.wav,991,260,0.00086
+2026-12-24T12:59:48,gemini-3.8-flash (batch),tts_check_gap.wav,978,251,0.00084
+2026-12-24T12:59:48,gemini-3.8-flash (batch),tts_check_touch.wav,652,159,0.00054
+2026-12-24T12:59:48,gemini-3.8-flash (batch),tts_check_band.wav,891,256,0.00081
+2026-12-24T12:59:48,gemini-3.8-flash (batch),tts_check_few.wav,678,155,0.00054
+2026-12-24T12:59:48,gemini-3.8-flash (batch),tts_check_takeaway.wav,794,199,0.00067
+2026-12-24T12:59:48,gemini-3.8-flash (batch),tts_check_task_ask.wav,646,158,0.00054
+2026-12-24T12:59:48,gemini-3.8-flash (batch),tts_check_task_answer.wav,883,204,0.00071
+2026-12-24T12:59:48,gemini-3.8-flash (batch),tts_check_closing.wav,615,156,0.00052
+2026-12-24T12:59:54,gemini-3.8-flash (batch),tts_check_hook.wav,711,180,0.0006
+2026-12-24T12:59:54,gemini-3.8-flash (batch),tts_check_measure.wav,781,184,0.00064
+2026-12-24T12:59:54,gemini-3.8-flash (batch),tts_check_height.wav,936,245,0.00081
+2026-12-24T12:59:54,gemini-3.8-flash (batch),tts_check_table.wav,903,206,0.00072
+2026-12-24T12:59:54,gemini-3.8-flash (batch),tts_check_count.wav,332,76,0.00027
+2026-12-24T12:59:54,gemini-3.8-flash (batch),tts_check_ask.wav,453,102,0.00036
+2026-12-24T12:59:54,gemini-3.8-flash (batch),tts_check_rises.wav,750,176,0.00061
+2026-12-24T12:59:54,gemini-3.8-flash (batch),tts_check_who.wav,397,77,0.00029
+2026-12-24T12:59:54,gemini-3.8-flash (batch),tts_check_falls.wav,539,116,0.00042
+2026-12-24T12:59:54,gemini-3.8-flash (batch),tts_check_average.wav,915,231,0.00078
+2026-12-24T12:59:54,gemini-3.8-flash (batch),tts_check_gap.wav,567,136,0.00047
+2026-12-24T12:59:54,gemini-3.8-flash (batch),tts_check_always.wav,534,129,0.00044
+2026-12-24T12:59:54,gemini-3.8-flash (batch),tts_check_extremes.wav,477,107,0.00038
+2026-12-24T12:59:54,gemini-3.8-flash (batch),tts_check_columns.wav,407,80,0.0003
+2026-12-24T12:59:54,gemini-3.8-flash (batch),tts_check_pair.wav,507,123,0.00042
+2026-12-24T12:59:54,gemini-3.8-flash (batch),tts_check_chain.wav,550,147,0.00048
+2026-12-24T12:59:54,gemini-3.8-flash (batch),tts_check_both.wav,540,156,0.00049
+2026-12-24T12:59:54,gemini-3.8-flash (batch),tts_check_triangle.wav,688,171,0.00058
+2026-12-24T12:59:54,gemini-3.8-flash (batch),tts_check_dome.wav,586,131,0.00047
+2026-12-24T12:59:54,gemini-3.8-flash (batch),tts_check_cards.wav,438,105,0.00036
+2026-12-24T12:59:54,gemini-3.8-flash (batch),tts_check_split.wav,635,157,0.00053
+2026-12-24T12:59:54,gemini-3.8-flash (batch),tts_check_why.wav,600,147,0.0005
+2026-12-24T12:59:54,gemini-3.8-flash (batch),tts_check_takeaway.wav,562,146,0.00048
+2026-12-24T12:59:54,gemini-3.8-flash (batch),tts_check_task_ask.wav,537,127,0.00044
+2026-12-24T12:59:54,gemini-3.8-flash (batch),tts_check_task_answer.wav,586,149,0.0005
+2026-12-24T12:59:54,gemini-3.8-flash (batch),tts_check_question.wav,711,165,0.00058
+2026-12-24T13:04:24,gemini-3.8-flash (batch),tts_check_column.wav,597,154,0.00051
+2026-12-24T13:04:24,gemini-3.8-flash (batch),tts_check_falls.wav,539,115,0.00042
+2026-12-24T13:04:28,gemini-3.8-flash (batch),tts_check_band.wav,891,256,0.00081

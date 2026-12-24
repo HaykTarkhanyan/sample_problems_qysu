@@ -141,6 +141,7 @@ Topics cut from current work so they are not lost.
   (DECISIONS #4). (2026-11-03)
 - **Glossary † rows** for project-only terms: կոնտրապոզիցիա, կոնյունկցիա, զույգություն,
   նախակարգ, Ուորշալ. (2026-09-07)
-- **One module for cue times from pauses.** `animations/scenes/elimination_cues.py` and `skew_lines_voice.py` do the same thing
-  (silences in the WAV matched to the punctuation), written by two agents in parallel. Merge them into `scenes/narration.py`
-  before the next narrated video, so every video gets it (`_learnings/2026-12-22-2000`). (2026-12-22)
+- **Cue times of the 21 analysis videos by pauses.** `scenes/narration.py` has `spoken(phrase)` since 2026-12-24 (pauses of the clip,
+  `voice_cues.py`). Fifteen `ma_*_stage.py` still take `i / len(text)` in their own `until_phrase` / `due`: harmless while the clips are silent, up
+  to 2 s off with a voice. Change them to `self.spoken(phrase)` before the first of them is voiced, then run
+  `tools/non_essential/cue_check.py`. (2026-12-24)
