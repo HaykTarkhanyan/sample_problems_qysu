@@ -577,6 +577,10 @@ def brace(x0, x1, y, signs, r=0.20):
     return VGroup(line, badge(signs[0], x0, y, r), badge(signs[1], x1, y, r))
 
 
+def dashed_round(mob, pad=0.2):
+    return dashed_frame(mob.get_left()[0] - pad, mob.get_right()[0] + pad, mob.get_bottom()[1] - pad, mob.get_top()[1] + pad)
+
+
 def dashed_frame(x0, x1, y0, y1, color=MUTED, width=2.4):
     c = [np.array(p, float) for p in ((x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0))]
     return path_mob(np.vstack([dashes(a, b, 0.14, 0.10) for a, b in zip(c, c[1:])]), color, width)
@@ -760,10 +764,12 @@ class Magnifier(Plot):
             x0, x1 = l + (r - l) * (a - a0) / (b0 - a0), l + (r - l) * (b - a0) / (b0 - a0)
             s["line"].put(np.vstack([strokes([[l, y]], [[r, y]]), strokes([[l, y - 0.09], [r, y - 0.09]], [[l, y + 0.09], [r, y + 0.09]])]), stroke=(MUTED, 2.6, v.a))
             s["rays"].put(strokes([[x0, y + 0.12], [x1, y + 0.12]], [[l, low], [r, low]]), stroke=(MUTED, 1.8, 0.65 * v.a))
+            b, t = self.now()[2:4]
+            s["glass"].put(corners([[l, b], [r, b], [r, t], [l, t], [l, b]]), stroke=(MUTED, 1.8, 0.6 * v.a))
             w = max(x1 - x0, 0.06)
             m = 0.5 * (x0 + x1)
             s["bar"].put(strokes([[m - w / 2, y]], [[m + w / 2, y]]), stroke=(INK, 9.0, v.a))
-        return Drawn(draw, shapes=("line", "rays", "bar"), watch=self.key)
+        return Drawn(draw, shapes=("line", "rays", "bar", "glass"), watch=self.key)
 
 
 def sheet(box, color="#33404f", pad=0.0):
@@ -827,11 +833,16 @@ class Slope(Field):
             first, last = p[0], p[-1]
             rim = np.vstack([[[l, first[1]]], p, [[mix(last[0], r, 0.55), last[1] + 0.02], [r, last[1] - 0.55 * k]]])
             s["hill"].put(corners(np.vstack([rim, [[r, b], [l, b], [l, first[1]]]])), fill=(MUTED, 0.16 * v.a))
-            s["rim"].put(corners(rim), stroke=(MUTED, 2.6, v.a))
+            s["rim"].put(corners(rim), stroke=(MUTED, 2.2, 0.8 * v.a))
+            q = self.at(self.px, self.py)
+            way = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(q, axis=0).T))])
+            a = np.arange(0, way[-1] - 0.05, 0.25 * k)
+            ends = [np.column_stack([np.interp(z, way, q[:, 0]), np.interp(z, way, q[:, 1])]) for z in (a, np.minimum(a + 0.15 * k, way[-1]))]
+            s["steps"].put(strokes(*ends), stroke=(INK, 4.2, v.a))
             homes = np.vstack([house(first[0] - 0.42 * k, first[1], 0.40 * k), house(first[0] - 0.92 * k, first[1], 0.34 * k)])
             s["village"].put(homes, stroke=(INK, 2.6, v.a))
             s["hut"].put(house(last[0] + 0.40 * k, last[1], 0.46 * k, flag=True), stroke=(INK, 2.6, v.a))
-        return Drawn(draw, shapes=("hill", "rim", "village", "hut"), watch=self.now)
+        return Drawn(draw, shapes=("hill", "rim", "steps", "village", "hut"), watch=self.now)
 
     def path(self, color=INK, width=6.0, glow=0.5):
         """The path as a measured line: the knob u says how much of it, from the village."""
