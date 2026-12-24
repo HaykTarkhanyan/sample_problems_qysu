@@ -503,8 +503,10 @@ class Field:
             s["axes"].put(np.vstack(pts) if pts else NOTHING, stroke=(MUTED, 2.4, 0.9 * v.a))
         return Drawn(draw, shapes=("axes",), watch=self.now)
 
+    side_x = 0.27                                                  # the letter x stands above the end of its axis, or below (negative)
+
     def name_x(self):
-        return Shown(tex("x", 32, MUTED), place=lambda: (self.now()[1] + 0.12, float(self.Y(0)) + 0.27))
+        return Shown(tex("x", 32, MUTED), place=lambda: (self.now()[1] + 0.12, float(self.Y(0)) + self.side_x))
 
     def ticks(self, xs=(), ys=(), bare=()):
         """Ticks: numbers or (place, tex) or (place, tex, dx, dy); `bare` are x ticks without a number."""
@@ -829,9 +831,24 @@ class TaylorBase(NarratedScene, HouseScene):
     def shown(self):
         return [m for m in self.mobjects if isinstance(m, (Shown, Drawn, Ticks)) and m.op.get_value() > 0]
 
-    def wipe(self, *also, keep=(), t=0.6):
-        """Everything on the screen fades out except `keep`; `also` are further targets of the same play (they win)."""
-        self.go({m.op: 0.0 for m in self.shown() if m not in keep}, *also, t=t)
+    def wipe(self, *also, keep=(), t=0.6, first=0.4):
+        """Everything on the screen fades out except `keep`; `also` are further targets of the same play (they win). With `also` the old
+        things are gone after the share `first`, and new things only then appear: two pictures never lie on each other."""
+        if not also:
+            self.go({m.op: 0.0 for m in self.shown() if m not in keep}, t=t)
+            return
+        what = {m.op: win(0.0, 0.0, first) for m in self.shown() if m not in keep}
+        for w in also:
+            if not isinstance(w, dict):
+                raise TypeError("wipe takes dictionaries")
+            for k, v in w.items():
+                if getattr(k, "owner", None) is None or isinstance(v, tuple):
+                    what[k] = v
+                elif v < k.get_value() - 1e-6:
+                    what[k] = win(v, 0.0, first)
+                else:
+                    what[k] = win(v, 0.8 * first, 1.0) if k.get_value() < 0.01 else v
+        self.go(what, t=t)
 
     # ---------- time
 
