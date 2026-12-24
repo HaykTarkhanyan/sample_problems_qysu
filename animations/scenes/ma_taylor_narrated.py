@@ -871,7 +871,7 @@ class MaTaylorNarrated(TaylorBase):
         law = self.new(col(tex(r"f(x)=\begin{cases}e^{-1/x^2},&x\neq0\\[2pt]0,&x=0\end{cases}", 40, BLUE), 1.85))
         self.wipe(on(law), t=0.8)
         f.jump(FLAT)
-        self.go(on(*self.plot, self.ticks["flat"]), self.draw_in(self.flat), t=1.6)
+        self.go({m.op: win(1.0, 0.0, 0.3) for m in (*self.plot, self.ticks["flat"])}, self.draw_in(self.flat), t=1.6)
         self.until_phrase("նրա բոլոր ածանցյալները")
         any_x = self.new(col(tex(r"x\neq0:\ \ f^{(k)}(x)=Q_k\!\left(\tfrac{1}{x}\right)e^{-1/x^2}", 34), 0.72))
         at_0 = self.new(col(tex(r"f^{(k)}(0)=0", 42), -0.02))
