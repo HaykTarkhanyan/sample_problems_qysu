@@ -16,7 +16,7 @@ done = [
   "21 analysis silent drafts at 1080p30, 8:22 to 8:58 each, at least four stops in each where the student acts: the whole candidate list A1-A21 (list and files in math_analysis/active_videos/README.md)",
   "Every script reviewed by Codex (13-16 findings each, read by Claude, most accepted, some rejected with a reason); every number checked by a script per video (124 to 292 checks each, all 0 failures on main)",
   "All 23 finished branches merged into main one by one after a scan for private data; nothing on the site changed",
-  "Measured where the picture stands still while the voice explains (new tool still_stretches.py): 13 to 172 s per video. The nine highest got one more round: lecture 172 to 0 s, exercise 99 to 6, Taylor 85 to 0, gradient 85 (see its row in the README), tangent plane 62 to 0, uniform continuity 57 to 6, integral 55 to 0, bricks 51 to 7, Newton-Leibniz 50 to 0",
+  "Measured where the picture stands still while the voice explains (new tool still_stretches.py): 13 to 172 s per video. The nine highest got one more round: lecture 172 to 0 s, exercise 99 to 6, Taylor 85 to 0, gradient 85 to 7, tangent plane 62 to 0, uniform continuity 57 to 6, integral 55 to 0, bricks 51 to 7, Newton-Leibniz 50 to 0",
   "check_anchors.py also reports a cue whose first place is inside another word; all 23 videos checked, none wrong",
   "Watching copies with captions for all finished videos and pages with players, known weak spots and open wordings",
   "Render bench: agents push code over ssh, jobs run in their own copy; two lanes, job numbers given out by the machine, one open connection per waiting job; a second machine when the other session gave its 8 vCPUs away (05:14)",
