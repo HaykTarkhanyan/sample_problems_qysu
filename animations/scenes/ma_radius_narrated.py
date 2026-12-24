@@ -120,7 +120,7 @@ END = (-0.6, 6.5, -2.70, 0.30, -9, 9, -0.8, 9.6)
 # the complex plane above the graph: 0 at (ox, oy), u units for 1
 STACK = dict(ox=-2.90, oy=1.55, u=1.20, xa=-3.10, xb=3.55, h=1.70)
 TASK = dict(ox=-3.35, oy=1.30, u=0.82, xa=-3.80, xb=5.50, h=2.50)
-SMALL = dict(ox=5.15, oy=0.15, u=1.05, xa=-1.60, xb=1.60, h=1.60)
+SMALL = dict(ox=5.00, oy=0.15, u=1.05, xa=-1.45, xb=1.45, h=1.55)
 LOW, TASK_LOW = -2.75, -2.85                                                  # the height of the axis of the graph below
 UP, TASK_UP = (1.35, -0.50, 1.50), (5.6, -0.06, 0.34)                         # its vertical unit and range
 
@@ -873,10 +873,10 @@ class MaRadiusNarrated(RadiusBase):
         self.go({m.op: win(0.0, 0.0, 0.4) for m in (near, head, *table, line, true, value)}, {self.moved.op: win(0.0, 0.3, 1.0), self.sum.op: win(1.0, 0.0, 0.7)},
                 {m.op: win(1.0, 0.4, 1.0) for m in (law, *now, c, r)}, t=0.7)
         self.allow_overlap(*self.sing_names, self.ticks["plane"], self.x0, beat=True)      # the edge of the disc passes over them
-        total = self._beat_end - self.renderer.time + 0.9
+        total = self._beat_end - self.renderer.time + 0.3
         self.go({g.t.c: -0.6}, {m.k.big: win(0.7, 0.5, 0.9) for m in self.sing}, t=0.58 * total, rate=ease_in_out_sine)
         self.go({g.t.c: 0.0}, {m.k.big: 0.0 for m in self.sing}, t=0.42 * total, rate=ease_in_out_sine)
-        self.finish_beat(allow=1.0)
+        self.finish_beat(hold=0.7)
 
     # ================================================================ the final task
 

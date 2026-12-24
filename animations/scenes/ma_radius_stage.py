@@ -419,7 +419,8 @@ def live(get, x, y, digits=2, size=36, color=INK):
     base = y - 0.115 * size / 36
 
     def draw(s, v):
-        s["num"].put(Digits.text(f"{get():.{digits}f}".replace(".", ","), x, base, size)[0], fill=(color, v.a))
+        q = round(float(get()), digits) + 0.0                                  # + 0.0: no "-0,00"
+        s["num"].put(Digits.text(f"{q:.{digits}f}".replace(".", ","), x, base, size)[0], fill=(color, v.a))
     return Drawn(draw, shapes=("num",), watch=lambda: (get(),))
 
 
