@@ -551,14 +551,17 @@ class Picture:
         if top < 0.05:
             return out
         c = self.CONE_R
+        a = a * float(smooth(top / 6))                               # nothing appears or goes from one frame to the next
+        lit = float(smooth(top / 10) * (1 - smooth((top - 160) / 19)))      # the moving lines are bright while they move
         row = np.append(np.arange(0, 180, 15.0)[np.arange(0, 180, 15.0) < top - 0.02], min(top, 180.0))
         for s in (-1, 1):
             for half in (0, 180):
                 for i, t in enumerate(row):
-                    last = i == len(row) - 1 and top < 180 - 1e-6
                     p = np.array([*ray(t + half + self.cone_at, c), s * c])
-                    out.append(stroke(self.on([p * (R0 / c), p]), INK if last else MUTED, 3.2 if last else 1.7,
-                                      (0.95 if last else 0.55) * a, soft=True))
+                    xy = self.on([p * (R0 / c), p])
+                    out.append(stroke(xy, MUTED, 1.7, 0.55 * a, soft=True))
+                    if i == len(row) - 1 and lit > 0.01:
+                        out.append(stroke(xy, INK, 3.2, 0.95 * a * lit, soft=True))
                 for q, w in ((0.45, 1.5), (c, 2.4)):
                     t = np.linspace(half, half + min(top, 180.0), 40)
                     out.append(stroke(self.on(np.column_stack([ray(t + self.cone_at, q), np.full(40, s * q)])), MUTED, w, 0.62 * a, soft=True))
@@ -675,7 +678,7 @@ class Way:
         self.line = pic._add(self._line, TOP)
         self.walker = pic._add(self._walker, TOP)
         self.glow = ValueTracker(0.6)
-        self.thick = None                                            # a callable: radius inside which the way is thicker
+        self.thick, self.bold = None, ValueTracker(0.0)              # a callable: radius inside which the way is thicker; how much
 
     def height(self, xy):
         fn, k = self.fn or self.pic.fn, self.lift()
@@ -705,10 +708,11 @@ class Way:
             v = self.pic.veil(X) if self.use_veil and self.lift() > 0.5 else 1.0
             xy = self.pic.on(X)
             out += glowing(xy, self.color(), self.width, a * v, self.glow.get_value() * self.width / 4.6, soft=self.lift() < 0.02)
-            if self.thick is not None:
+            bold = self.bold.get_value()
+            if self.thick is not None and bold > 0.01:
                 inside = np.hypot(X[:, 0], X[:, 1]) < self.thick()
                 if inside.sum() > 2:
-                    out += glowing(xy[inside], self.color(), 1.6 * self.width, a * (v[inside] if np.ndim(v) else v), 0.5)
+                    out += glowing(xy[inside], self.color(), (1 + 0.6 * bold) * self.width, a * bold * (v[inside] if np.ndim(v) else v), 0.5)
         return out
 
     def _walker(self, a, _):
