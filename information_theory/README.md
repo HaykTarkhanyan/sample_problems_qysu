@@ -9,9 +9,10 @@ his lectures, and a good idea of our own stays even where his slides do it diffe
 | `typical/` | the most likely report is one you will never see (typical sequences, entropy, compression) | his example of 10 patients with p = 0,1: deck `L-11`, slide 20; the theory: slides 3-19 |
 | `evidence/` | can evidence make a judge less certain? (conditional entropy, mutual information) | his exercise, deck `L-5`, slide 15 ("Compute all possible entropies (how many?)"), and his example on slide 41 |
 
-**Status (24 Dec 2026):** both full silent drafts are finished (1080p60, 10:50 and 10:23) and merged; the owner has seen only the two test
-shots. Watching copies with captions (local, gitignored): `animations/media/silent_drafts/IT1_*` and `IT2_*`; page with the open wordings:
-`animations/media/review/2026-12-24_1_information_theory.html`. Next: the owner's notes, then the voice.
+**Status (24 Dec 2026):** both are voiced and rendered at 1080p60 (owner: "pls voice info theory and use batch requests"): `typical/` 10:23,
+`evidence/` 10:41. The files are on this PC only, in the gitignored `animations/media/it_final/` (MP4, one SRT per beat and one per sentence);
+page with both: `animations/media/review/2026-12-24_info_theory_voiced.html`. The owner had not watched the full videos before the voice, so
+notes may still come; the open wordings are on `animations/media/review/2026-12-24_1_information_theory.html`.
 
 **Source:** his slides, local only: `C:\Users\hayk_\OneDrive\Desktop\misc\YSU OpenCourseWare\info\slides\Lecture Slides\`
 (`InformationTheory-ASDS-2026-L-5-posted.pdf`, 82 pages; `...-L-11-posted.pdf`, 100 pages; `...-ChannelCapacity-L-13-end-posted.pdf`,

@@ -20,10 +20,15 @@ done = [
   "check_anchors.py also reports a cue whose first place is inside another word; all 23 videos checked, none wrong",
   "Watching copies with captions for all finished videos and pages with players, known weak spots and open wordings",
   "Render bench: agents push code over ssh, jobs run in their own copy; two lanes, job numbers given out by the machine, one open connection per waiting job; a second machine when the other session gave its 8 vCPUs away (05:14)",
+  "24 Dec, 12:50 to 14:10, on the owner's order 'pls voice info theory and use batch requests': voice for the two information theory videos by batch, listening check by a second model, pictures on the words of the real voice, final 1080p60 renders with sound: lecture 10:23, exercise 10:41, both -17.1 LUFS, all cues within 0.4 s, no still stretch of 6 s or more",
+  "Two sections recorded again (band: «տասնորդի» for «տասներորդի»; split: «հինգ կետի» for «հին կետի»); in split the words changed to «սկզբնական կետի», everything else is spoken as in the draft",
+  "Cue times by the pauses of the voice are now in scenes/narration.py for all videos (spoken()); cue_check.py, sentence_srt.py (with --cut) and transcribe_check.py --batch are shared tools",
 ]
 pending = [
-  "Owner: watch the drafts (pages in animations/media/review/), say which wordings to change; 261 alternatives were collected, only a few concern several videos",
-  "Owner: OK for the paid voice (last time about $0.10 per video), per video or for a batch",
+  "Owner: listen to both voiced videos once; two stretches of the lecture could not be checked by the second model: 5:37 «Շերտից դուրս տարբերությունն» and 6:06 «էնտրոպիայից»",
+  "Owner: the bound in the section band of the lecture is about 6 at n = 1000, so it says nothing there, but it stands next to 99,9 %",
+  "Owner: watch the 21 silent analysis drafts (pages in animations/media/review/), say which wordings to change; 261 alternatives were collected, only a few concern several videos",
+  "Owner: OK for the paid voice of the analysis videos (about $0.10 per video), per video or for a batch",
   "One pause sign for all videos: 'think' everywhere, or 'compute' and 'solve' at the computing stops",
   "Lean/Riemann plan in the inbox still waits for approval (lean_riemann/PLAN.md)",
 ]
@@ -45,5 +50,6 @@ notes = [
   "The laptop stood at 100%: first our renders (moved to the bench), later about 70 new ssh processes in 20 s from our waiting clients (found by the 'Next video ideas' session, fixed 04:56); the rest is Windows Defender and other sessions",
   "The Recycle Bin was emptied with the owner's OK (11.01 GB) when C: had 0.08 GB free",
   "Claude account 2: 10% of the week on 23 Dec 15:00, 60% on 24 Dec 09:20; Codex week 34% to 52%",
-  "Google Cloud: two c2d-highcpu-8 machines for about 6 and 4.5 hours, roughly $4 of trial credit (scaled from the README's figure, not checked against billing)",
+  "Google Cloud: two c2d-highcpu-8 machines for about 6 and 4.5 hours, roughly $4 of trial credit (scaled from the README's figure, not checked against billing); one more for an hour for the voiced renders, deleted at 13:57",
+  "Voice of the two information theory videos: $0.168 for the recordings with all extra takes and $0.039 for the listening checks, $0.207 in total (tts_ledger.csv, gemini_ledger.csv); lessons in _learnings/2026-12-24-1400",
 ]
