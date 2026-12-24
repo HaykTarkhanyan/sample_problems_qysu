@@ -185,14 +185,14 @@ def jump():
 def formula():
     show("constant", "F'(x) = f(x), a < x < b")
     show("constant", "F'_+(a) = f(a), F'_-(b) = f(b)", near(wavy_area(1e-6) / 1e-6, wavy(0), 1e-5) and near((wavy_area(4) - wavy_area(4 - 1e-6)) / 1e-6, wavy(4), 1e-5))
-    other = lambda x: wavy_area(x) + 1
+    other = lambda x: wavy_area(x) + 1.3
     show("constant", "D = Φ - F, D' = f - f = 0", all(near(slope(other, x) - slope(wavy_area, x), 0, 1e-8) for x in (.3, 1, 2, 3.7)))
-    show("constant", "D(v) - D(u) = D'(ξ)(v - u) = 0", near((other(2.9) - wavy_area(2.9)) - (other(1.1) - wavy_area(1.1)), 0))
+    show("constant", "D(v) - D(u) = D'(ξ)(v - u) = 0", near((other(3.25) - wavy_area(3.25)) - (other(1.95) - wavy_area(1.95)), 0))
     show("constant", "u < ξ < v")
     show("constant", "Φ(x) = F(x) + C", all(near(other(x) - wavy_area(x), other(0)) for x in (0, .3, 1, 2, 4)))
     show("formula", "F(a) = 0", wavy_area(0) == 0)
-    show("formula", "Φ(a) = C", other(0) == 1)
-    show("formula", "Φ(b) = F(b) + C", near(other(4), wavy_area(4) + 1))
+    show("formula", "Φ(a) = C", other(0) == 1.3)
+    show("formula", "Φ(b) = F(b) + C", near(other(4), wavy_area(4) + 1.3))
     show("formula", "∫_a^b f(t) dt = Φ(b) - Φ(a)", near(simpson(wavy, 0, 4), other(4) - other(0)))
     check("formula", "Φ is an antiderivative of f", all(near(slope(other, x), wavy(x), 1e-8) for x in (.3, 1, 2, 3.7)))
 
