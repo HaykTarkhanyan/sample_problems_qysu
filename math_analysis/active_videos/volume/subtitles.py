@@ -29,8 +29,8 @@ def cut(sentence):
     if len(sentence) <= LONGEST:
         return [sentence]
     spots = [m.end() for m in re.finditer(r"[,.՝] | (?=և )", sentence)]
-    if not spots:
-        raise ValueError(f"no place to cut: {sentence}")
+    if not spots:                                                       # a long sentence without any mark: between two words, near the middle
+        spots = [m.end() for m in re.finditer(" ", sentence.rstrip())]
     best = min(spots, key=lambda i: (max(0, max(i, len(sentence) - i) - LONGEST), abs(2 * i - len(sentence))))
     return cut(sentence[:best]) + cut(sentence[best:])
 
