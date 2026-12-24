@@ -434,7 +434,7 @@ class MaRearrangeNarrated(RearrangeBase):
     def steer_set(self, **knobs):
         """The number line with the wanted number 3/2, the two supplies on the right, the running sum."""
         self.w = w = Walk(TO_15, cx=0.75, c=1.5, unit=4.2, goal=1.5, goal_tex=r"\tfrac32", ticks=((0, "0"), (0.5, "0{,}5"), (1, "1")), left=-5.75, right=2.05,
-                          names=20)
+                          names=26)
         for k, v in knobs.items():
             getattr(w.k, k).set_value(v)
         names = {(0, 2): r"1/5=0{,}2", (0, 3): r"1/7\approx0{,}143", (1, 0): r"1/2=0{,}5", (1, 1): r"1/4=0{,}25"}
@@ -747,12 +747,22 @@ class MaRearrangeNarrated(RearrangeBase):
         l1 = self.text("if_cond", bx, 2.90, 24, width=5.6)
         self.allow_overlap(card)
         self.go(on(card, l1), t=0.7)
+        # "for any number": the same rule with three wanted numbers, one after the other
+        tries = []
+        for a in (1.7, 0.4, -0.6):
+            m = Walk(steer(a, odd, even, 40), cx=-3.95, c=0.0, unit=2.25, y=-0.62, goal=a, goal_tex=r"\alpha", ticks=((-1, "-1"), (0, "0"), (1, "1")), left=-6.4, right=0.55,
+                     floor=-3.55, dy=0.30, tall=0.16, axis=(-1.02, None), first_gap=0.30, goal_size=44)
+            m.k.goal.set_value(1.0)
+            tries.append(m)
+        quick = lambda u: 0.3 * u + 0.7 * u * u  # noqa: E731
         self.until_phrase("ցանկացած թվի համար")
         l2 = self.new(left_at(tex(r"\forall\,\alpha\in\mathbb{R}", 40), bx, 2.35), left_at(label(W["for_any"], 22, MUTED), bx + 2.05, 2.35))
-        self.go(on(l2), t=0.6)
+        self.go(on(l2, tries[0]), {tries[0].k.n: win(34, 0.15, 1.0, quick)}, t=self.left("գոյություն ունի", least=1.2, cut=0.05))
         self.until_phrase("գոյություն ունի")
         l3 = self.new(left_at(tex(r"\exists", 40), bx, 1.78), left_at(label(W["exists"], 24), bx + 0.45, 1.78))
-        self.go(on(l3), t=0.6)
+        half = max(1.2, 0.5 * (self.due("հենց այդ թիվն է") - self.renderer.time) - 0.03)
+        self.go(on(l3), {tries[0].op: win(0.0, 0.0, 0.2), tries[1].op: win(1.0, 0.08, 0.3), tries[1].k.n: win(34, 0.25, 1.0, quick)}, t=half)
+        self.go({tries[1].op: win(0.0, 0.0, 0.2), tries[2].op: win(1.0, 0.08, 0.3), tries[2].k.n: win(34, 0.25, 1.0, quick)}, t=half)
         self.until_phrase("հենց այդ թիվն է")
         l4 = self.new(left_at(label(W["whose"], 24), bx, 1.12), left_at(tex(r"A'=\alpha", 48), bx + 2.35, 1.12))
         zeros = self.text("zeros", 0.72, 0.22, 22, MUTED, width=6.05)
@@ -763,7 +773,7 @@ class MaRearrangeNarrated(RearrangeBase):
                  names=10, name_x=-6.10, tall=0.17, axis=(-0.13, None), first_gap=0.36, name_size=28, name_from=0.20)
         self.layers(w)
         w.k.goal.set_value(1.0)
-        self.go(on(w), off(zeros), t=0.5)
+        self.go({w.op: win(1.0, 0.3, 1.0)}, off(zeros, tries[2]), t=0.6)
         self.go({w.k.n: 5}, t=1.9, rate=linear)
         low = self.new(tex(r"-\tfrac{1}{24}", 34).move_to([-5.32, float(w.row(5)) - 0.02, 0]))
         self.allow_overlap(low)
