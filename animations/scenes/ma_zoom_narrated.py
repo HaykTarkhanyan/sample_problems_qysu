@@ -255,6 +255,7 @@ class MaZoomNarrated(ZoomBase):
             s["glass"].put(frame(c[0] - 0.85, c[0] + 0.85, c[1] - 0.85, c[1] + 0.85, radius=0.14).points, fill=(BG, v.a), stroke=(INK, 3.2, v.a))
         glass = Drawn(glide, shapes=("glass",), x=-4.6)
         unknown = self.new(tex("?", 56), place=lambda: (glass.k.x.get_value(), float(wave(glass.k.x.get_value()))))
+        unknown.layout_ok = True                                              # it stands in the glass, over the graph
         self.go(on(graph), {graph.k.u: 1.0}, t=1.0)
         self.go(on(glass, unknown), t=0.4)
         ask = [self.new(label(t, 34).move_to([0, q, 0])) for t, q in ((W["when"], -2.15), (W["what"], -2.95))]
@@ -270,7 +271,7 @@ class MaZoomNarrated(ZoomBase):
         a = self.a
         self.beat("lens")
         self.until_phrase("իքս քառակուսին")
-        axes, ticks = o.axes(), o.ticks((-2, -1, 1, 2, 3, 4), (1, 2, 3, 4))
+        axes, ticks = o.axes(), o.ticks((-1, 1, 2, 3), (1, 2, 3, 4))
         parabola = o.curve(lambda x, v: x * x, BLUE, 5.0)
         name = self.new(left_at(tex("y=x^2", 40, BLUE), 0.6, 3.4))
 
@@ -299,7 +300,7 @@ class MaZoomNarrated(ZoomBase):
         self.until_phrase("միշտ նույնն է")
         self.beat_of(ruler.k.big, 1.0)
         self.until_phrase("ավելի ու ավելի փոքր")
-        later = self.new(left_at(tex(r"\to\ 0{,}1\ \to\ 0{,}01\ \to\ \dots", 32, MUTED), -3.95, -3.51))
+        later = self.new(left_at(tex(r"\to\ 0{,}1\ \to\ 0{,}01\ \to\ \dots", 32, MUTED), -3.55, -3.51))
         self.go(on(later), t=0.7)
         self.finish_beat()
         self.x0, self.later, self.overview = x0, later, (axes, ticks, name, parabola, here, self.view)
@@ -409,14 +410,14 @@ class MaZoomNarrated(ZoomBase):
         two = self.new(tex("2", 34).move_to([x + 0.62, y + 0.40, 0]))
         self.go(on(*self.lens_x2, old, two), t=0.6)
         self.until_phrase("ուղղի թեքությունը")
-        why = self.new(tex("?", 48).move_to([x - 1.25, y + 0.1, 0]))
+        why = self.new(tex("?", 48).move_to([x - 1.15, y - 0.35, 0]))
         self.go(on(why), *self.swell(two, s=1.5), t=0.9)
         self.until_phrase("Իքսի աճը")
         h_right = self.in_lens(tex("h", 40), 0.5, -0.32)
         note = self.new(col(words(W["delta"], 23, MUTED), 0.98))
         self.go(on(self.rise), {self.rise.k.u: 1.0}, {h_right.op: win(1.0, 0.4, 1.0), note.op: win(1.0, 0.4, 1.0)}, t=0.8)
         self.until_phrase("Ֆունկցիայի աճը")
-        first = self.new(col(tex("f(1+h)-f(1)=2h+h^2", 40), 3.0, width=4.75))
+        first = self.new(col(tex("f(1+h)-f(1)=2h+h^2", 40), 3.1, width=4.4))
         self.go({self.rise.k.u: 2.0, self.second.op: win(1.0, 0.6, 1.0), first.op: win(1.0, 0.2, 0.7)}, t=1.0)
         self.until_phrase("Բաժանենք հաշի")
         quotient = self.new(col(tex(r"\frac{2h+h^2}{h}=2+h", 42), 1.95))
@@ -761,7 +762,6 @@ class MaZoomNarrated(ZoomBase):
         self.go(on(glass, graph, name), t=0.6)
         self.beat_of(graph.k.lit, 1.0)
         self.finish_beat()
-        f.z.set_value(0.0)
 
     # ================================================================ the parabola goes on as a line
 
@@ -890,6 +890,7 @@ class MaZoomNarrated(ZoomBase):
         self.until_phrase("Մեկ ամբողջ վեց")
         value = self.new(left_at(tex(r"1{,}06", 66, ORANGE), self.power.get_right()[0] + 0.3, 1.95))
         yes = self.new(check_at(2.38, 1.62, 46))
+        yes.layout_ok = True                                                  # it ticks the circle
         self.go({q.op: win(0.0, 0.0, 0.4) for q in (*self.gone, self.what)}, {value.op: win(1.0, 0.4, 1.0), yes.op: win(1.0, 0.4, 1.0)}, {self.choice[1].op: 0.35}, t=0.7)
         self.until_phrase("Աճը բաժանենք")
         ratio = self.new(left_at(tex(r"\frac{f(1+h)-f(1)}{h}=3+3h+h^2\ \to\ 3", 42), x, -1.95))
