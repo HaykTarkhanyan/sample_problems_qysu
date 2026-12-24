@@ -455,7 +455,7 @@ def tangent_ends(x, y, slope, half, plot):
 
 def bead_r(w):
     """Radius of a bead: it grows with the weight, far slower than the weight; the number beside it is the exact value."""
-    return 0.135 * np.maximum(np.asarray(w, float), 1e-6) ** 0.20
+    return 0.155 * np.maximum(np.asarray(w, float), 1e-6) ** 0.20
 
 
 def clip_line(k, b, xr, yr):
@@ -492,8 +492,8 @@ class Load:
     x[i], w[i] are trackers; with `route` (a function of the tracker `s` that returns all weights) the weights follow it instead.
     The pictures (Drawn): beads, tags (the numbers), centre, foot and side (guides to the two rulers), track, hull."""
 
-    def __init__(self, pl, f, places, weights, tags=None, mode="w", route=None, dot=0.105):
-        self.pl, self.f, self.route, self.mode = pl, f, route, mode
+    def __init__(self, pl, f, places, weights, tags=None, mode="w", route=None, dot=0.105, digits=1):
+        self.pl, self.f, self.route, self.mode, self.digits = pl, f, route, mode, digits
         self.x = [ValueTracker(v) for v in places]
         self.w = [ValueTracker(v) for v in weights]
         self.s = ValueTracker(0.0)
@@ -528,7 +528,7 @@ class Load:
     def _tags(self, s, v):
         x, w = self.places(), self.weights()
         p = self.pl.at(x, self.f(x))
-        texts = [f"{q}%" for q in percents(w / w.sum())] if self.mode == "%" else [number(q, 1) for q in w]
+        texts = [f"{q}%" for q in percents(w / w.sum())] if self.mode == "%" else [number(q, self.digits) for q in w]
         out = []
         for (px, py), (dx, dy), t in zip(p, self.tags_at, texts):
             size = 32 if self.mode == "%" else 36
@@ -570,12 +570,15 @@ class Rulers:
         x0, y0 = float(pl.X(pl.xr[0])) - 0.10, float(pl.Y(pl.yr[0]))
         line = VMobject(stroke_color=MUTED, stroke_width=2.4, stroke_opacity=0.9)
         line.points = np.vstack([arrow([x0, y0], [pl.x1 + 0.25, y0], 0.14), arrow([x0, y0], [x0, pl.y1 + 0.22], 0.14)])
-        a, b = [], []
+        a, b, own = [], [], {}
         for t in xticks:
             v, s = t if isinstance(t, tuple) else (t, f"{t:g}")
             q = float(pl.X(v))
-            a.append([q, y0 - 0.07])
-            b.append([q, y0 + 0.07])
+            if ("x", v) in loose:
+                own[("x", v)] = strokes([[q, y0 - 0.07]], [[q, y0 + 0.07]])
+            else:
+                a.append([q, y0 - 0.07])
+                b.append([q, y0 + 0.07])
             if s:
                 self.names[("x", v)] = tex(s, size, MUTED).move_to([q, y0 - 0.33, 0])
         for t in yticks:
@@ -588,7 +591,12 @@ class Rulers:
                 self.names[("y", v)] = m.move_to([x0 - 0.18 - m.width / 2, q, 0])
         ticks = VMobject(stroke_color=MUTED, stroke_width=2.4, stroke_opacity=0.9)
         ticks.points = strokes(a, b) if a else NOTHING
-        self.loose = {k: Shown(m) for k, m in self.names.items() if k in loose}
+        self.loose = {}
+        for k, m in self.names.items():
+            if k in loose:
+                t = VMobject(stroke_color=MUTED, stroke_width=2.4, stroke_opacity=0.9)
+                t.points = own.get(k, NOTHING)
+                self.loose[k] = Shown(m, *([t] if k in own else []))
         group = VGroup(line, *([ticks] if a else []), *[m for k, m in self.names.items() if k not in loose])
         if xname is not None:
             group.add(xname.next_to([pl.x1 + 0.25, y0, 0], RIGHT, buff=0.12))
@@ -598,13 +606,27 @@ class Rulers:
         self.mob = Shown(group)
 
 
+def _emblem(up, x, y, w, h, line=False):
+    """Points of the small graph, or of its tangent in the middle (which is nowhere above it)."""
+    t = np.linspace(-0.72, 0.80, 2) if line else np.linspace(-1, 1, 41)
+    g = 0.9 * ((0 if line else t**2) + 0.28 * t) - 0.10
+    top = 0.9 * 1.28 - 0.10
+    return np.stack([x + t * w / 2, y + (1.0 if up else -1.0) * (g - top / 2) * h / 1.2], 1)
+
+
+def emblem_line(x, y, w=1.05, h=0.80):
+    """The line under the graph of the convex emblem, and the centre above it."""
+    m = VMobject(stroke_color=INK, stroke_width=3.2)
+    m.points = corners(_emblem(True, x, y, w, h, line=True))
+    p = _emblem(True, x, y, w, h)
+    dot = VMobject(stroke_width=0, fill_color=ORANGE, fill_opacity=1)
+    dot.points = discs(*((p[3] + p[37]) / 2), 0.065)
+    return VGroup(m, dot)
+
+
 def emblem(up, x, y, w=1.05, h=0.80):
     """The sign of a convex (up) or concave function: a small graph with its chord."""
-    t = np.linspace(-1, 1, 41)
-    g = 0.9 * (t**2 + 0.28 * t) - 0.10
-    q = 1.0 if up else -1.0
-    top = g.max()
-    pts = np.stack([x + t * w / 2, y + q * (g - top / 2) * h / 1.2], 1)
+    pts = _emblem(up, x, y, w, h)
     graph = VMobject(stroke_color=BLUE, stroke_width=4.5, cap_style=CapStyleType.ROUND)
     graph.points = corners(pts)
     i, j = 3, 37

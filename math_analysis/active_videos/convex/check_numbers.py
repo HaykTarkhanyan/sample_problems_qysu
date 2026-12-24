@@ -96,7 +96,7 @@ def two_beads():
     show("compute_ask", "w_1 = 1")
     show("compute_ask", "w_2 = 3")
     show("compute_ask", "x̄ = (w_1 x_1 + w_2 x_2)/(w_1 + w_2) = ?")
-    show("compute_ask", "ȳ = ?")
+    show("compute_ask", "ȳ = (w_1 f(x_1) + w_2 f(x_2))/(w_1 + w_2) = ?")
     show("compute_ask", "f(x̄) = ?")
     show("compute_answer", "x̄ = (1·0 + 3·4)/4 = 3", c[0] == F(1 * 0 + 3 * 4, 4) == 3)
     show("compute_answer", "ȳ = (1·0 + 3·16)/4 = 12", c[1] == F(1 * 0 + 3 * 16, 4) == 12)
