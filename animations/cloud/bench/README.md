@@ -43,7 +43,10 @@ delete it earlier when the work is done.
 - `push` after every change (2 s). A job copies the code when it is started, so several jobs of one video can run side by side.
 - `--cores` honestly: 1 for `layout_check` or one part, 4 for `split_render --jobs 4`. A job gets 4 at most; two such jobs side by side
   finish sooner than one with 8 that blocks the line.
-- 12 slots on 8 cores: a manim process also waits for LaTeX and ffmpeg, so a little more than the cores keeps the machine busy.
+- Two lanes: 8 slots for jobs with 3 or more cores, 4 slots for small ones. With one line for all, a check of 100 s waited 10 minutes
+  behind full renders. 12 slots on 8 cores: a manim process also waits for LaTeX and ffmpeg.
+- `bench.py wait` keeps one connection open until the job's state changes. The first version asked every 6 s with a new `ssh.exe`; with 20
+  waiting clients that was most of the 234 new processes in 20 s that Windows Defender had to scan on the laptop.
 - A big job that has waited 4 minutes keeps the slots it finds until it has enough. Without that, small jobs passed one big job for 26 minutes.
 - In Git Bash write `bash /work/...`: an argument that starts with a slash is turned into a Windows path.
 - Analysis of finished videos (jumps, contact sheets) runs here too, frame by frame, never a whole video in RAM

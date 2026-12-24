@@ -71,9 +71,14 @@ def push(key, tree):
 
 
 def wait(job, lines=40):
-    t0, said = time.time(), 0.0
+    """One connection that stays open until the job's state changes (at most 9 minutes, then a new one). Asking every few seconds with a
+    fresh ssh.exe from 20 clients kept Windows Defender busy with a fifth of the laptop's processor (24 Dec 2026)."""
+    t0, known = time.time(), "none"
+    if not re.fullmatch(r"[a-z0-9_]+-[0-9]+", job):
+        raise SystemExit(f"not a job id: {job}")
     while True:
-        code, out, err = ssh(f"cat /work/jobs/{job}.state 2>/dev/null || echo missing")
+        code, out, err = ssh(f"for i in $(seq 270); do s=missing; read -r s _ < /work/jobs/{job}.state; [ \"$s\" != {known} ] && break; sleep 2; done 2>/dev/null; "
+                             f"cat /work/jobs/{job}.state 2>/dev/null || echo missing", timeout=900)
         state = out.split()
         if not state or state[0] == "missing":
             raise SystemExit(f"job {job} is unknown")
@@ -82,10 +87,8 @@ def wait(job, lines=40):
             print(log.rstrip())
             print(f"[bench] job {job}: exit {state[1]} after {time.time() - t0:.0f} s; full log /work/jobs/{job}.log")
             return int(state[1])
-        if time.time() - said > 120:
-            print(f"[bench] job {job} {state[0]}, {time.time() - t0:.0f} s", flush=True)
-            said = time.time()
-        time.sleep(6)
+        print(f"[bench] job {job} {state[0]}, {time.time() - t0:.0f} s", flush=True)
+        known = state[0]
 
 
 def run(key, cores, command):
@@ -95,7 +98,7 @@ def run(key, cores, command):
         command = re.sub(r"--jobs [5-8]\b", "--jobs 4", command)
         cores = 4
         print("[bench] big jobs run with 4 cores and --jobs 4 now, two at a time")
-    job = f"{key}-{time.strftime('%H%M%S')}"
+    job = f"{key}-{time.strftime('%H%M%S')}{time.time_ns() // 1_000_000 % 1000:03d}"          # two starts in one second are two jobs
     quoted = "'" + command.replace("'", "'\\''") + "'"
     code, out, err = ssh(f"test -d /work/{key}/animations || exit 9; setsid nohup /work/bin/bench_job.sh {job} {cores} {key} {quoted} > /dev/null 2>&1 < /dev/null & sleep 0.5")
     if code == 9:
