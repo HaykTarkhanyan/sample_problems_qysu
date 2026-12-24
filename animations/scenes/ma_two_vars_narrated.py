@@ -641,8 +641,8 @@ class MaTwoVarsNarrated(Film):
         tips = [p.dot(lambda k=k: end(k), INK, 0.075) for k in (1, -1)]
         word = put(label(W["height"], 28), PX, 0.85)
         # always two decimals and the sign in front of a fixed place: the digits stay where they are (2e-6: not a whole number)
-        num = LiveNumber(lambda: abs(round(float(end(1)[2]), 2)) + 2e-6, [PX + 3.0, 0.85, 0], size=60, left=True)
-        sign = tex("-", 60).move_to([PX + 2.72, 0.85, 0])
+        num = LiveNumber(lambda: abs(round(float(end(1)[2]), 2)) + 2e-6, [PX + 3.28, 0.85, 0], size=60, left=True)
+        sign = tex("-", 60).move_to([PX + 3.0, 0.85, 0])
         sign.add_updater(lambda m: m.set_opacity(num.op.get_value() if end(1)[2] < -0.005 else 0.0))
         self.add(num, sign)
         self.play(*bar.show(), *[i.show() for i in (*posts, *tips)], FadeIn(word), num.show(), run_time=0.8)
