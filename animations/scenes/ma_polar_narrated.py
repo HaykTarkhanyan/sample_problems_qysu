@@ -17,15 +17,16 @@ Length follows the narration, at most 9 min with the pauses (THINK) and holds (H
 import os
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from ma_polar_stage import (  # noqa: E402
-    ALPHA, BETA, BLUE, C, CL, G, GU, INK, LEMNISCATE, MUTED, ORANGE, PANEL, PSIDE, PX, PY, R, RED, RL, TAU, Cols, DarbouxBase, Disc, Fan,
-    FineCols, FineFan, Gauge, Hand, Live, Plot, RuleDisc, Slice, Swept, Ticker, VGroup, allowed, angle_ticks, around, boxes, corners, cosine, cross,
-    dashes, ease_in_out_sine, fit, general, general_fan, join, joints, label, lemniscate, lengths, linear, middle_part, off, on, part_borders, parts, piece, polar, px, py,
+    ALPHA, BETA, BLUE, C, CL, G, GU, INK, LEMNISCATE, MUTED, ORANGE, PANEL, PSIDE, PX, PY, R, RED, RL, TAU, Cols, DarbouxBase, Disc, Drawn, Fan,
+    FineCols, FineFan, Gauge, Hand, Live, Plot, RuleDisc, Slice, Swept, Ticker, VGroup, allowed, angle_ticks, around, boxes, cosine, cross,
+    ease_in_out_sine, fit, general, general_fan, joints, label, lemniscate, lengths, mean_disc, too_wide, linear, middle_part, off, on, part_borders, parts, piece, polar, px, py,
     rays_ab, row, share_of_disc, still, strokes, sums, tex, there_and_back, twice, two_way, way_back, win,
 )
 from manim import DOWN, LEFT  # noqa: E402
@@ -69,8 +70,8 @@ W = {
     # the final task
     "your_turn": "Ձեր հերթն է",
     "real": "-ն իրական թիվ է,",
-    "q5": ("Ո՞ր անկյունների դեպքում", "այդպիսի r գոյություն ունի"),
-    "none": "r գոյություն չունի",
+    "q5": ("Ո՞ր անկյունների դեպքում", ("այդպիսի", "գոյություն ունի")),
+    "none": "գոյություն չունի",
     "lemniscate": "լեմնիսկատ",
     "q6": ("Որքա՞ն է ամբողջ", "պատկերի մակերեսը"),
     "unit_square": "միավոր քառակուսի",
@@ -78,8 +79,8 @@ W = {
     "first_angles": "Նախ անկյունները, հետո՝ ինտեգրալը",
     # cards
     "c2": "Նույն անկյան տակ՝",
-    "c2b": ("հատվածը", "մակերեսը"),
-    "c3": ("Միայն այն անկյունները, որոնց", "դեպքում r գոյություն ունի,", "և ոչ ավելի, քան մեկ պտույտ"),
+    "c2b": ("հատվածը", "մակերեսը"),                             # with the factors 2 and 4 after them
+    "c3": ("Միայն այն անկյունները, որոնց", ("դեպքում", "գոյություն ունի,"), "և ոչ ավելի, քան մեկ պտույտ"),
     "home": "Մի հարց տանը մտածելու համար",
     "home_q": "Համեմատեք երկու ծաղկի մակերեսները",
     "comments": "Պատասխանը գրեք մեկնաբանություններում",
@@ -108,7 +109,12 @@ def at_mid(mob, x, y, width=None):
 
 
 def lines(texts, size=26, color=INK, buff=0.14):
-    return VGroup(*[label(t, size, color) for t in texts]).arrange(DOWN, buff=buff, aligned_edge=LEFT)
+    """Lines of text, one under the other; a pair (before, after) is a line with the letter r between the two."""
+    def line(t):
+        if isinstance(t, str):
+            return label(t, size, color)
+        return row(label(t[0], size, color), tex("r", size * 1.3, color), label(t[1], size, color), buff=0.13)
+    return VGroup(*[line(t) for t in texts]).arrange(DOWN, buff=buff, aligned_edge=LEFT)
 
 
 class MaPolarNarrated(DarbouxBase):
@@ -459,8 +465,9 @@ class MaPolarNarrated(DarbouxBase):
         eights = [self.new(self.readout(W["part"], both(), at_disc)), self.new(self.readout(W["area"], both(), at_plot))]
         left = self.new(self.readout(W["part"], parts(("s_n", BLUE), (r"<\frac P\pi<", INK), ("S_n", ORANGE), size=36), at_disc))
         right = self.new(self.readout(W["area"], parts(("s_n", BLUE), (r"<\int_0^1\! x^2dx<", INK), ("S_n", ORANGE), size=34), at_plot))
-        found = [self.new(self.readout(W["part"], tex(r"\frac P\pi=\frac13", 40), at_disc)), self.new(self.readout(W["area"], tex(r"\int_0^1\! x^2dx=\frac13", 38), at_plot))]
-        whole = self.new(at_mid(tex(r"P=\frac{\pi}{3}", 42), C[0] + 0.15, C[1] - 0.95))
+        ends = at_mid(row(label(W["part"], 26, MUTED), tex(r"\frac P\pi=\frac13,", 38), tex(r"P=\frac{\pi}{3}", 38), buff=0.28), at_disc, READ_Y)
+        found = [self.new(ends[0], ends[1]), self.new(self.readout(W["area"], tex(r"\int_0^1\! x^2dx=\frac13", 38), at_plot))]
+        whole, middle = self.new(ends[2]), mean_disc()
         rows = []
         for i, (y, words, t) in enumerate(zip((2.55, 0.65, -1.25), ((tex("r", 36), W["mean_r"]), (tex("r^2", 36), W["mean_r2"]), (None, W["sq_mean"])),
                                               (r"\frac12", r"\frac13", r"\left(\tfrac12\right)^{\!2}=\frac14"))):
@@ -483,14 +490,16 @@ class MaPolarNarrated(DarbouxBase):
         self.go(on(left, right), t=0.7)
         self.until_phrase("շրջանի ճիշտ մեկ երրորդը")
         g.source = None
-        self.go({m.op: win(0.0, 0.0, 0.5) for m in (fine, fines, n_is, low, up, left, right)}, self.sc(yes=1.0, sa=0.0, Sa=0.0, guess=1.0), {self.swept.k.curve: 1.0, self.swept.k.area: 1.6, p.k.area: 1.6}, self.late(*found), t=0.9)
+        self.go({m.op: win(0.0, 0.0, 0.5) for m in (fine, fines, n_is, low, up, left, right)}, self.sc(yes=1.0, sa=0.0, Sa=0.0, guess=1.0), {self.swept.k.curve: 1.0, self.swept.k.area: 1.6, p.k.area: 1.6}, self.late(*found, self.hand), t=0.9)
         self.go(on(whole), t=0.6)
         self.until_phrase("Կետի միջին հեռավորությունն")
-        self.go(off(p, found[1], self.name), self.beat_of(g.k.pa), self.late(rows[0]), {self.swept.k.area: 1.0}, t=0.8)
+        self.ready(middle)
+        self.go(off(p, found[1], self.name, self.hand), self.beat_of(g.k.pa), self.late(rows[0]), {self.swept.k.area: 1.0}, t=0.8)
+        self.go({middle.k.ring: 1.0}, t=1.8, rate=ease_in_out_sine)
         self.until_phrase("քառակուսիների միջինը")
         self.go(on(rows[1]), self.beat_of(g.k.pb), t=0.8)
         self.until_phrase("միջինի քառակուսին")
-        self.go(on(rows[2]), self.beat_of(g.k.pc), t=0.8)
+        self.go(on(rows[2]), {middle.k.fill: 1.0}, self.beat_of(g.k.pc), t=0.9)
         self.finish_beat()
 
     # ================================================================ stop 4: the friend's rule
@@ -670,8 +679,10 @@ class MaPolarNarrated(DarbouxBase):
         self.go(on(low, up), t=0.5)
         self.until_phrase("այս երկու գումարի միջև է")
         self.go(on(first), {area.k.area: (2.2, 0.0, 1.0, there_and_back)}, t=1.0)
+        self.go(*self.pulse(one[0], one[4], s=1.35), t=0.9)
         self.until_phrase("Նույն երկու գումարի միջև")
         self.go(on(second), t=0.7)
+        self.go(*self.pulse(one[0], one[4], two[0], two[4], s=1.35), t=1.0)
         self.until_phrase("Մասերը մանրացնելիս")
         self.go(off(five, borders, m_, M_, red), on(fine, gap), t=0.6)
         self.go({fine.k.n: 48.0}, t=self.time_to("ուրեմն մակերեսն", 3.0, 4.4) - 0.1, rate=ease_in_out_sine)
@@ -693,12 +704,12 @@ class MaPolarNarrated(DarbouxBase):
         span = self.new(at_left(tex(r"-\frac{\pi}{4}\le\theta\le\frac{7\pi}{4}", 36), PANEL, 1.10))
         q = self.new(at_left(lines(W["q5"], 27), PANEL, -0.25))
         self.beat("task_ask")
-        self.go(old, self.late(head), t=0.8)
+        self.go(old, self.late(head, disc, hand), t=0.8)
         self.until_phrase("Հեռավորության քառակուսին")
         self.go(on(eq), t=0.6)
         self.go(on(real), t=0.6)
         self.until_phrase("պատկերի մակերեսը")
-        self.go(on(area, disc, hand), t=0.7)
+        self.go(on(area), t=0.6)
         self.until_phrase("Սկսենք անկյուններից")
         self.go(on(ticks, span), t=0.8)
         self.until_phrase("ո՞ր անկյունների դեպքում")
@@ -715,7 +726,7 @@ class MaPolarNarrated(DarbouxBase):
         two = self.new(at_left(tex(r"\frac{3\pi}{4}\le\theta\le\frac{5\pi}{4}", 32), PANEL + 2.45, 1.10, 1.95))
         good = self.new(at_left(tex(r"\cos 2\theta\ge 0", 38), PANEL, 0.10))
         ends = self.new(at_left(tex(r"\cos 2\theta=0:\ r=0", 32, MUTED), PANEL + 2.15, 0.10, 2.3))
-        bad = self.new(at_left(row(tex(r"\cos 2\theta<0:", 38, MUTED), label(W["none"], 24, MUTED), buff=0.15), PANEL, -0.75))
+        bad = self.new(at_left(row(tex(r"\cos 2\theta<0:\ r", 36, MUTED), label(W["none"], 25, MUTED), buff=0.13), PANEL, -0.75))
         wrong = self.new(at_left(tex(r"\cos\theta\ge 0", 38), PANEL, -1.75), cross((PANEL + 2.0, -1.75), 0.16))
         name = self.new(at_left(row(label(W["lemniscate"], 28), tex(r"\infty", 48), buff=0.25), PANEL, -2.75))
         self.beat("draw")
@@ -735,7 +746,12 @@ class MaPolarNarrated(DarbouxBase):
         self.turn({hand.k.th: 7 * np.pi / 4 - 1e-4}, t=gap)
         self.go(off(hand), t=0.3)
         self.until_phrase("Եթե հասել եք")
+        far = too_wide()
+        self.go(on(far), t=0.7)
+        self.until_phrase("նայել եք անկյան")
         self.go(on(wrong), t=0.6)
+        self.until_phrase("ոչ թե կրկնակի անկյան")
+        self.go(off(far), {sheets.k.one: (2.6, 0.0, 1.0, there_and_back), sheets.k.two: (2.6, 0.0, 1.0, there_and_back)}, t=1.2)
         self.until_phrase("լեմնիսկատն է")
         self.go(on(name), self.beat_of(curve.k.lit), {sheets.k.one: 0.35, sheets.k.two: 0.35}, t=1.0)
         self.finish_beat()
@@ -775,7 +791,7 @@ class MaPolarNarrated(DarbouxBase):
         word = self.new(at_mid(lines(W["unit_square"].split(), 26), x0 + RL / 2, y0 + RL / 2))
         cos_ = cosine()
         head = self.new(at_left(label(W["whole_turn"], 26), PANEL, 0.12))
-        zero = self.new(at_left(tex(r"\frac12\int_{-\pi/4}^{7\pi/4}\!\cos 2\theta\,d\theta=0", 38), PANEL, -2.68))
+        zero = self.new(at_left(tex(r"\frac12\int_{-\pi/4}^{7\pi/4}\!\cos 2\theta\,d\theta=0", 36), PANEL, -2.76))
         rule = self.new(at_mid(label(W["first_angles"], 28), 0.0, LOW_LINE))
         self.beat("area_answer")
         self.go(off(*self.paused, T["q"], T["hint"]), on(total), t=0.3)
@@ -804,25 +820,29 @@ class MaPolarNarrated(DarbouxBase):
         ys = (1.95, -0.85, -2.65)
         c1, c2, c3 = np.array([x, ys[0] - 0.45]), np.array([x - 0.55, ys[1] - 0.55]), np.array([x, ys[2]])
         t = np.linspace(np.radians(35), np.radians(145), 5)
-        lo, hi = (0.75, 0.87, 0.95, 0.93), (0.93, 1.05, 1.12, 1.02)
-        icon1 = [still(np.vstack([piece(c1, 0, r, a, b) for r, a, b in zip(lo, t, t[1:])]), fill=(BLUE, 0.36), stroke=(BLUE, 2.2)),
-                 still(np.vstack([piece(c1, 0, r, a, b) for r, a, b in zip(hi, t, t[1:])]), stroke=(ORANGE, 2.2))]
+        fan = Fan(t, (0.75, 0.87, 0.95, 0.93), (0.93, 1.05, 1.12, 1.02), c1, 1.0, z=6, low=1.0, up=1.0, lowg=0.0, upg=0.0)
         a, b = np.radians(20), np.radians(62)
-        icon2 = [still(piece(c2, 0, 1.3, a, b), fill=(INK, 0.12), stroke=(INK, 2.6)), still(piece(c2, 0, 0.65, a, b), fill=(INK, 0.30), stroke=(INK, 2.6))]
-        th = np.linspace(-np.pi / 4, np.pi / 4, 60)
-        petal = [np.column_stack([np.cos(th + q) * lemniscate(th), np.sin(th + q) * lemniscate(th)]) * 0.92 + c3 for q in (0, np.pi)]
-        icon3 = [still(join(*[corners(p) for p in petal]), fill=(INK, 0.24), stroke=(INK, 3.0)),
-                 still(join(*[dashes(c3, polar(c3, 0.8, q), 0.12) for q in (np.pi / 2, 3 * np.pi / 2)]), stroke=(MUTED, 2.6))]
+
+        def twofold(s, v):
+            s["big"].put(piece(c2, 0, 0.65 * v.big, a, b), fill=(INK, 0.12 * v.a), stroke=(INK, 2.6, v.a))
+            s["small"].put(piece(c2, 0, 0.65, a, b), fill=(INK, 0.30 * v.a), stroke=(INK, 2.6, v.a))
+        two = Drawn(twofold, [("shapes", "big"), ("shapes", "small")], z=6, big=1.0)
+        loop, ray = Swept(lemniscate, LEMNISCATE, c3, 0.92), Hand(lemniscate, LEMNISCATE, c3, 0.92, z=6.3)
+        self.icons = SimpleNamespace(fan=fan, two=two, loop=loop, ray=ray)
         law = tex(r"P=\frac12\int_\alpha^\beta\! r(\theta)^2\,d\theta", 48)
         cond = VGroup(row(row(tex("r", 32), label(W["cont"][0], 26), buff=0.04), tex(r"[\alpha,\,\beta]", 32), label(W["cont"][1], 26), buff=0.12),
                       tex(r"r(\theta)\ge 0,\quad \beta-\alpha\le 2\pi", 34), label(W["radians"], 26)).arrange(DOWN, buff=0.20, aligned_edge=LEFT)
         first = at_left(VGroup(law, cond).arrange(DOWN, buff=0.42, aligned_edge=LEFT), xt, ys[0], 9.0)
-        second = at_left(VGroup(label(W["c2"], 28), row(label(W["c2b"][0], 28), tex(r"\times 2,", 40), label(W["c2b"][1], 28), tex(r"\times 4", 40), buff=0.18)).arrange(DOWN, buff=0.18, aligned_edge=LEFT),
+        second = at_left(VGroup(label(W["c2"], 28), row(label(W["c2b"][0], 28), tex(r"\times 2\ \Rightarrow", 40), label(W["c2b"][1], 28), tex(r"\times 4", 40), buff=0.18)).arrange(DOWN, buff=0.18, aligned_edge=LEFT),
                          xt, ys[1], 9.0)
         third = at_left(lines(W["c3"], 28), xt, ys[2], 9.0)
-        self.law_only = self.new(*icon1, law, around(law, 0.18, color=INK, width=2.4))
-        self.conditions = self.new(cond)
-        return [self.law_only, self.conditions, self.new(*icon2, second), self.new(*icon3, third)]
+        return [self.new(law, around(law, 0.18, color=INK, width=2.4)), self.new(cond), self.new(second), self.new(third)]
+
+    def freeze(self, drawn):
+        """The picture of a moving helper as a still one with exactly the same look; it takes its place and can be moved with the card."""
+        still_ = self.new(*[m.copy() for m in drawn.s.values() if any(len(q.points) for q in m.get_family())])
+        self.swap(drawn, still_)
+        return still_
 
     def b_takeaway(self):
         old = self.leave()
@@ -830,12 +850,23 @@ class MaPolarNarrated(DarbouxBase):
         self.beat("takeaway")
         self.go(old, t=0.7)
         self.until_phrase("սեկտորներ է ծածկում", lead=0.9)
+        i = self.icons
+        self.ready(i.fan)
         self.go(on(rows[0], rows[1]), t=0.7)
+        self.turn({i.fan.k.lowg: 4.0, i.fan.k.upg: 4.0}, t=self.time_to("Երկու անգամ երկար", 3.0, 4.5) - 0.6)
         self.until_phrase("Երկու անգամ երկար")
-        self.go(on(rows[2]), t=0.6)
+        self.go(on(rows[2], i.two), t=0.6)
+        self.go({i.two.k.big: 2.0}, t=1.8, rate=ease_in_out_sine)
         self.until_phrase("միայն այն անկյունները")
-        self.go(on(rows[3]), t=0.6)
+        i.loop.k.th.set_value(-np.pi / 4)
+        self.go(on(rows[3], i.ray), t=0.6)
+        self.ready(i.loop)
+        for a, b, t in ((-1, 1, 1.5), (1, 3, 0.8), (3, 5, 1.5), (5, 7, 0.8)):          # quarters of pi: petal, empty part, petal, empty part
+            i.loop.k.th.set_value(a * np.pi / 4), i.ray.k.th.set_value(a * np.pi / 4 + (0 if a in (-1, 3) else 1e-3))
+            self.turn({i.ray.k.th: b * np.pi / 4 - (0 if a in (-1, 3) else 1e-3), i.loop.k.th: b * np.pi / 4}, t=t)
+        self.go(off(i.ray), t=0.3)
         self.finish_beat()
+        self.card = [*rows, self.freeze(i.fan), self.freeze(i.two), self.freeze(i.loop)]
 
     def b_closing(self):
         unit, y = 1.38, 0.85

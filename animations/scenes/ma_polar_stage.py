@@ -493,6 +493,17 @@ class Gauge(Drawn):
         self.pool.draw(shapes)
 
 
+def mean_disc(r=0.5):
+    """The circle whose radius is the mean distance, one half; its disc is a quarter of the unit disc. Knobs: ring, fill."""
+    name = tex(r"\frac12", 32).move_to([*(polar(C, R * r, np.radians(62)) + np.array([0.28, 0.42])), 0])
+
+    def draw(s, v):
+        s["fill"].put(arc(C, R * r, 0, TAU), fill=(INK, 0.24 * v.fill * v.a))
+        s["ring"].put(dashed_arc(C, R * r, 0, max(TAU * v.ring, 0.05), 0.16) if v.ring > 0.01 else NOTHING, stroke=(INK, 3.0, v.a))
+        name.set_opacity(float(clip01(v.ring * 2 - 1)) * v.a)
+    return Drawn(draw, [("shapes", "fill"), ("shapes", "ring")], z=3.3, extra=(name,), ring=0.0, fill=0.0)
+
+
 # ---------------------------------------------------------------- numbers that change
 
 class Ticker(Drawn):
@@ -663,6 +674,15 @@ def allowed(spans=LEMNISCATE, color=INK):
             s[name].put(piece(CL, 0.0, RL, a, b) if o > 0.01 else NOTHING, fill=(color, 0.10 * o * v.a), stroke=(color, 2.0, 0.55 * o * v.a))
         s["none"].put(join(*[piece(CL, 0.0, RL, a, b) for a, b in empty]) if v.none > 0.01 else NOTHING, fill=(MUTED, 0.30 * v.none * v.a))
     return Drawn(draw, [("shapes", k) for k in ("one", "two", "none")], z=0.3, one=0.0, two=0.0, none=0.0)
+
+
+def too_wide():
+    """The wrong range from -pi/2 to pi/2, only its outline."""
+    def draw(s, v):
+        a, b = -np.pi / 2, np.pi / 2
+        ends = polar(CL, RL * np.ones(2), np.array([a, b]))
+        s["edge"].put(join(dashes(CL, ends[0], 0.18), dashes(CL, ends[1], 0.18), dashed_arc(CL, RL * 0.985, a, b, 0.18)), stroke=(INK, 3.4, v.a))
+    return Drawn(draw, [("shapes", "edge")], z=2.2)
 
 
 def angle_ticks(size=30):
