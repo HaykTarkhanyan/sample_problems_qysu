@@ -9,8 +9,8 @@
 checks that beats and anchors stand in both texts in the same order, and that the moves with the most to show have enough
 words over them. It does not read the numbers spoken in words; those were compared by hand.
 
-**Working title:** «Ի՞նչ է անում Գաուսի մեթոդը նկարի հետ» (What does Gauss's method do to the picture?). Other candidate:
-«Համակարգը լուծել՝ հարթությունները պտտելով» (Solving a system by turning planes). Owner's choice, see "Questions".
+**Title:** «Համակարգը լուծել՝ հարթությունները պտտելով» (Solving a system by turning planes), chosen by the owner on 2026-12-24 for YouTube.
+The working title was «Ի՞նչ է անում Գաուսի մեթոդը նկարի հետ» (What does Gauss's method do to the picture?).
 
 **After the video the student can:**
 
@@ -143,7 +143,7 @@ If it runs over, the first things to go: the explanation at the end of `turn4`, 
 
 ## Questions for the owner
 
-1. The title (two candidates above).
+1. The title: answered, see above.
 2. The door hinge in `planes`: «ինչպես դուռը՝ ծխնիների շուրջը». Is «ծխնի» clear to a first-year student?
 3. The credit line: the Armenian title of the book is our translation. Which form of the name and title does V. Mikaelian
    prefer?
