@@ -171,7 +171,7 @@ class Card:
     """A question with three lettered options in the right column, under the function and the table."""
 
     def __init__(self, question, options, top, size=25, low=-2.52):
-        x0, x1 = PX - 0.22, PX + PW + 0.12
+        x0, x1 = PX - 0.22, PX + PW + 0.18
         self.frame = box(x1 - x0, top - low).move_to([(x0 + x1) / 2, (top + low) / 2, 0])
         self.question = put(question, PX, 0, PW - 0.1)
         self.rows = VGroup(*[label(f"{a}  {o}", size) for a, o in zip(LETTERS, options)])      # one text: one baseline
@@ -493,7 +493,7 @@ class MaTwoVarsNarrated(Film):
         self.w2 = p.way(straight(SLOPE2), f1, start=1.0)
         old = t.rows[2]
         t.rows[2] = VGroup(t.cell(2, "y=2x", False), t.cell(2, "?"))
-        name = p.tag(tex("y=2x", 34), np.array([*ray(SLOPE2, 1.32), 0.0]), (0.42, 0.12))
+        name = p.tag(tex("y=2x", 34), np.array([*ray(SLOPE2, 1.32), 0.0]), (0.52, 0.14))
         self.play(*self.w2.show(), name.show(), FadeOut(old), FadeIn(t.rows[2]), run_time=0.7)
         self.until_phrase("Տեղադրեք")
         put_in = put(Frac([r"x\cdot", r"\square"], ["x^2", "+", r"\square^2"], size=42, tail="=\\ ?"), PX, -1.15)
@@ -523,7 +523,7 @@ class MaTwoVarsNarrated(Film):
         self.until_phrase("հինգ իքս քառակուսի")
         self.play(FadeIn(a.den), FadeIn(b.den), run_time=0.7)
         self.until_phrase("իքսի քառակուսին կրճատվում է")
-        cuts = [Line(m.get_corner(DOWN + LEFT), m.get_corner(UP + RIGHT), color=INK, stroke_width=4) for m in (b.num[1], b.den[1])]
+        cuts = [Line(m.get_corner(DOWN + LEFT), m.get_corner(UP + RIGHT), color=INK, stroke_width=2.6) for m in (b.num[1], b.den[1])]
         self.allow_overlap(*cuts)
         note = tex(r"x\neq 0", 32, MUTED).next_to(calc, RIGHT, buff=0.35)
         self.play(*[Create(c) for c in cuts], FadeIn(b.tail), FadeIn(note), run_time=0.8)
@@ -761,7 +761,7 @@ class MaTwoVarsNarrated(Film):
         self.par.s.go(1.0, 2.0)
         self.play(*self.par.show(), *[a for w in self.lines3 for a in w.to(0.28)], *[FadeOut(m) for m in (*c.mobs(), right, self.said)], run_time=0.8)
         self.until_phrase("իգրեկը հավասար է իքսի քառակուսուն")
-        self.par_name = p.tag(tex("y=x^2", 36), np.array([0.92, 0.846, 0.0]), (0.5, 0.18))
+        self.par_name = p.tag(tex("y=x^2", 36), np.array([0.92, 0.846, 0.0]), (0.62, 0.2))
         self.play(self.par_name.show(), *t.row("y=x^2", "?"), run_time=0.7)
         self.until_phrase("հավասար են")
         around = [framed(m, 0.07) for m in (fn.den[0], fn.den[2])]
@@ -917,7 +917,8 @@ class MaTwoVarsNarrated(Film):
         self.play(FadeIn(ineq, shift=UP * 0.08), run_time=0.6)
         self.until_phrase("իգրեկի մոդուլից")
         chain = self.chain = put(tex_parts([r"|h|\le|y|", r"\le r"], 48), PX, -2.05)
-        self.play(FadeOut(at_x), FadeIn(chain[0]), run_time=0.7)
+        self.play(FadeOut(at_x), run_time=0.3)
+        self.play(FadeIn(chain[0]), run_time=0.5)
         legs = [p.seg((0, 0, 0), FOOT, INK, 3.4, glow=0.3), p.seg(FOOT, P, INK, 4.6, glow=0.8), p.seg((0, 0, 0), P, INK, 4.6, glow=0.8)]
         tags = [p.tag(tex(s, 34), q, sh) for s, q, sh in (("|x|", FOOT / 2, (0.0, -0.3)), ("|y|", (FOOT + P) / 2, (0.34, -0.1)), ("r", P / 2, (-0.2, 0.22)))]
         spot = p.dot(P, INK, 0.08)
@@ -1060,13 +1061,13 @@ class MaTwoVarsNarrated(Film):
         first = fr[1]
         goal = VGroup(first.copy(), out).arrange(RIGHT, buff=0.16).move_to([3.45, 2.55, 0])
         fit(goal, 5.5)
-        goal.move_to([3.3, 2.55, 0])
+        goal.move_to([3.45, 2.55, 0])
         out.shift(UP * (goal[0].bar.get_y() - out.bar.get_y()))
         self.play(first.animate.become(goal[0]), FadeIn(out, shift=LEFT * 0.1), run_time=0.9)
         self.until_phrase("մեկից մեծ չէ")
         around = box(out.den.width + 0.26, out.num.height + out.den.height + 0.42).move_to([out.bar.get_x(), (out.num.get_top()[1] + out.den.get_bottom()[1]) / 2, 0])
         self.allow_overlap(around)
-        le = tex(r"\le 1", 36).next_to(around, RIGHT, buff=0.12)
+        le = tex(r"\le 1", 36).next_to(around, DOWN, buff=0.12)      # under the frame: it is said of the fraction alone
         self.play(Create(around), FadeIn(le), run_time=0.7)
         self.until_phrase("հեռավորությունից")
         chain = tex(r"|q|\le|x|\le r", 40).move_to([3.45, -2.15, 0])
