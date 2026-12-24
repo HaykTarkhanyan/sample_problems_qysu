@@ -2,19 +2,24 @@
 
 Newest first. Superseded entries stay, marked as such.
 
-## 54. The information theory videos go to umath as Unlisted, linked to Harutyunyan's lessons; the exercise is `0VQeP4J-KQY`
+## 54. The information theory and linear algebra videos go to umath as Unlisted, linked to the professor's own lessons, in no playlist
 
 - **Date / status:** 2026-12-24, active (owner: "i liked IT2_exercise_evidence_720p.mp4 pls upload it to umath channel and add timestamps and
-  descroption"). The route is that of #37 and #47; Claude chose the details below.
+  descroption"; then "Don't add to playlist", and for the two linear algebra videos "upload them at 1080 pixels to YouTube and do the same
+  stuff. No public, I just wanna have everything ready with chapters and everything so I can send it to the professors"). The route is that
+  of #37 and #47; Claude chose the details below.
+- **Uploaded:** `evidence` `0VQeP4J-KQY` (25 chapters), `skew_lines` `9Z6FOkJRRmY` (24), `elimination` `ASh92YiZMVE` (23). The linear algebra
+  ones follow the same pattern: title `<topic> | Գծային հանրահաշիվ՝ անիմացիաներով`, links to V. Mikaelian's lessons 2.2-բ, 7.1 and 7.2 and to his
+  playlist, files from `media/la_final/`, texts in `animations/youtube/<key>.txt`.
 - **Decision:** the 1080p60 file (`media/it_final/evidence_1080p60.mp4`, the source of the 720p copy the owner watched), Unlisted, not made for
   kids. Title `<question of the video> | Ինֆորմացիայի տեսություն՝ անիմացիաներով`, the course thumbnail (`make_yt_thumbnail.py`) with the suspects and
   the witness. The description links the lesson on the same topic (Դաս 2, `N3LL6k55sao`) and the public playlist of his lectures.
   Text in `animations/youtube/evidence.txt`. Summary, chapters and thumbnail do not give away the answer: the video asks for a guess at 2:20.
 - **Why:** the video belongs to a course that is already on the channel, so a viewer can go on to the lecture. Read back the same day: title and
   description identical to the file, 25 chapters recognised, 1080p60, Unlisted.
-- **Alternatives rejected:** Public at once (same reason as #37); the video inside his public playlist (it is his course, the owner decides); a new
-  playlist for one video; the hook thumbnail of #47 (the title is already the hook).
-- **What would change this:** the second video (`typical/`) going up as well (then a playlist of the two), or the owner switching to Public.
+- **Alternatives rejected:** Public at once (the professors see them first); the professors' public playlists or a new one (owner: "Don't add
+  to playlist"); the hook thumbnail of #47 (the title is already the hook).
+- **What would change this:** the professors' answers, or the owner switching to Public.
 
 ## 53. One shared render machine per work session (the bench) instead of a machine per render
 

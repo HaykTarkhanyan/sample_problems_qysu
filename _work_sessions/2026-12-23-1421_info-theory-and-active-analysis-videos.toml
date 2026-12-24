@@ -24,6 +24,7 @@ done = [
   "Two sections recorded again (band: «տասնորդի» for «տասներորդի»; split: «հինգ կետի» for «հին կետի»); in split the words changed to «սկզբնական կետի», everything else is spoken as in the draft",
   "Cue times by the pauses of the voice are now in scenes/narration.py for all videos (spoken()); cue_check.py, sentence_srt.py (with --cut) and transcribe_check.py --batch are shared tools",
   "24 Dec, 14:35, owner 'i liked IT2_exercise_evidence_720p.mp4 pls upload it to umath channel': exercise uploaded to umath as Unlisted, https://youtu.be/0VQeP4J-KQY, with thumbnail, description and 25 chapters (DECISIONS #54); title, description, chapters and 1080p60 read back",
+  "24 Dec, 14:50, owner: the two linear algebra videos at 1080p, same treatment, not public, no playlist, to send to the professors: two lines https://youtu.be/9Z6FOkJRRmY (24 chapters), elimination https://youtu.be/ASh92YiZMVE (23 chapters), both Unlisted and read back",
 ]
 pending = [
   "Owner: listen to both voiced videos once; two stretches of the lecture could not be checked by the second model: 5:37 «Շերտից դուրս տարբերությունն» and 6:06 «էնտրոպիայից»",

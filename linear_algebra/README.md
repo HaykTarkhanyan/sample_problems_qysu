@@ -11,6 +11,8 @@ even where his book does it differently (owner, 2026-12-22).
 
 **Status (23 Dec 2026):** both are final at 1080p60 with voice, unless the owner has notes: two lines 9:43, elimination 10:38.
 The files are on this PC only, in the gitignored `animations/media/la_final/` (MP4, one SRT per beat and one per sentence).
+On umath since 24 Dec, Unlisted, to be sent to the professor (DECISIONS #54): two lines https://youtu.be/9Z6FOkJRRmY, elimination
+https://youtu.be/ASh92YiZMVE; titles and descriptions in animations/youtube/skew_lines.txt and elimination.txt.
 Credits: only V. Mikaelian's lectures (name spelled as on his YSU page); the second problem book is not credited (owner's
 general rule: no credit lines unless asked).
 
