@@ -416,7 +416,13 @@ class MaHarmonicNarrated(HarmonicBase):
         self.go(on(tiny, self.below(ground), q), {tiny.k.u: 15.0}, t=1.3)
         self.opts = []
         for phrase, s, y in zip(("Առաջին տարբերակ", "Երկրորդ՝ կանցնեն", "Երրորդ՝ միայն"), W["slip"], (2.85, 1.55, 0.25)):
-            o = self.new(col(lines(s, 27), y))
+            text = col(lines(s, 27), y)
+            if len(self.opts) == 2:                                           # the right one: later it goes down and stays
+                cx, cy = text.get_center()[:2]
+                self.c_y = ValueTracker(cy)
+                o = Shown(text, place=lambda: (cx, self.c_y.get_value()))
+            else:
+                o = self.new(text)
             self.opts.append(o)
             wait = self.due(phrase) - self.renderer.time
             if wait > 0.05:
@@ -434,15 +440,18 @@ class MaHarmonicNarrated(HarmonicBase):
 
     def b_slip_answer(self):
         self.beat("slip_answer")
-        ok = self.new(around(self.opts[2], 0.14, color=INK, width=4))
+        box = around(self.opts[2], 0.14, color=INK, width=4)
+        cx, cy = box.get_center()[:2]
+        ok = Shown(box, place=lambda: (cx, self.c_y.get_value()))
         stroke = VMobject(stroke_color=RED, stroke_width=6)
         b = self.so_box
         stroke.points = strokes([[b.get_left()[0] - 0.05, b.get_bottom()[1] - 0.02]], [[b.get_right()[0] + 0.05, b.get_top()[1] + 0.02]])
         no = self.new(stroke)
         self.allow_overlap(stroke)
         self.go(on(ok, no), t=0.6)
-        self.until_phrase("Ահա երկու շարք")
-        self.clear_all(t=0.6)
+        self.until_phrase("երկուսում էլ")
+        # the answer goes down and stays: the two series are its proof
+        self.go({m.op: win(0.0, 0.0, 0.7) for m in self.shown() if m not in (self.opts[2], ok)}, {self.c_y: -2.30}, t=0.8, rate=ease_in_out_sine)
         # the upper series: half of what is left
         line = lambda t: -6.1 + 6.6 * t                                       # noqa: E731
         y = 2.05
@@ -454,7 +463,7 @@ class MaHarmonicNarrated(HarmonicBase):
         gl = VMobject(stroke_color=MUTED, stroke_width=2.8)
         gl.points = strokes([[-5.45, GROUND]], [[1.55, GROUND]])
         self.ground = self.new(gl)
-        self.go(on(axis, self.ground), {zero[0].op: win(1.0, 0.2, 0.6), zero[1].op: win(1.0, 0.5, 1.0)}, t=1.2)
+        self.go(on(axis, self.ground), {zero[0].op: win(1.0, 0.1, 0.6), zero[1].op: win(1.0, 0.4, 1.0)}, t=1.0)
         self.until_phrase("Առաջինում ամեն")
         ends = 1 - 0.5 ** np.arange(0, 5)
         ups = [self.new(self.arc_step(line(a), line(b), y), tex(rf"\tfrac1{{{2 ** (i + 1)}}}", 34, INK).move_to([(line(a) + line(b)) / 2, y + 0.42 + 0.42 * (line(b) - line(a)) / 3.3 * 1.6, 0]))
@@ -492,7 +501,7 @@ class MaHarmonicNarrated(HarmonicBase):
         self.finish_beat()
         self.tail = dots
         self.name_parts = name_parts
-        self.upper = [axis, *ups, near, below1, *zero, inf]
+        self.upper = [axis, *ups, near, below1, *zero, inf, self.opts[2], ok]
 
     def arc_step(self, a, b, y):
         """A step from a to b as an arc over the line."""
