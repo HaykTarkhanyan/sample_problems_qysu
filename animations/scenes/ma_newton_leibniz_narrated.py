@@ -252,7 +252,8 @@ class MaNewtonLeibnizNarrated(AreaBase):
         self.go(off(*self.paused), on(yes), t=0.6)
         self.until_phrase("Շարժենք պատը")
         d.k.area.set_value(1.0), d.k.trace.set_value(1.0)
-        self.go(off(way, head, *rows, yes, *self.signs, self.F_row), off(*marks), on(bars), {d.k.new: 1.0, d.k.guide: 1.0, F.op: win(1.0, 0.4, 1.0)}, t=0.8)
+        self.go({m.op: win(0.0, 0.0, 0.4) for m in (way, head, *rows, yes, *self.signs, self.F_row, *marks)}, on(bars),
+                {d.k.new: 1.0, d.k.guide: 1.0, F.op: win(1.0, 0.45, 1.0)}, t=0.9)
         self.go({d.k.x: H, add.op: win(1.0, 0.18, 0.28)}, t=self.time_to("Պի երկրորդ կետում", 5.0), rate=calm)
         self.until_phrase("Պի երկրորդ կետում")
         self.go(on(flat), self.ripple(top), t=0.8)
@@ -872,10 +873,8 @@ class MaNewtonLeibnizNarrated(AreaBase):
         self.until_phrase("Հետո մեկ լիտր")
         self.go({d.k.x: 4.0, a1.op: win(1.0, 0.5, 0.8), r1[2].op: win(1.0, 0.5, 0.8)}, off(out), t=self.time_to("վերջում մնում է", 1.6), rate=calm)
         self.go(on(r1[3]), {d.k.new: 0.0}, t=0.6)
-        self.finish_beat()
-        self.go(on(w1), t=0.5)
-        self.go(on(w2), t=0.5)
-        self.wait(HOLD["task_answer"] - 1.0)
+        self.go(on(w1, w2), t=0.5)
+        self.finish_beat(HOLD["task_answer"])
 
     # ================================================================ takeaway and the open question
 
