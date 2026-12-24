@@ -676,7 +676,7 @@ class Scale(VGroup):
             if o > 0.004:
                 whole = abs(value - round(value)) < 1e-6
                 text = str(int(round(value))) if whole else f"{value:.{self.digits}f}".replace(".", ",")
-                out += self.glyphs.text(text, x + self.names[key].width + 0.08, y - 0.108, color, o)[0]
+                out += self.glyphs.text(text, x + self.names[key].width + 0.10, y - 0.108, color, o)[0]
         self.pool.draw(out)
         s["old"].put(self.bar(v.g1, 0.13), stroke=(BLUE, 3.0, 0.55 * v.ga * a))
         s["oldS"].put(self.bar(v.g2, 0.13), stroke=(ORANGE, 3.0, 0.55 * v.ga * a))
@@ -706,7 +706,7 @@ class Part(Drawn):
     def __init__(self, y):
         self.y0 = y
         n = {k: tex(t, 32, c) for k, t, c in (("a", "x_i", MUTED), ("b", "x_{i+1}", MUTED), ("c", "x'", INK), ("m", "m_i", BLUE), ("M", "M_i", ORANGE),
-                                             ("m1", "m'", BLUE), ("m2", "m''", BLUE), ("M1", "M'", ORANGE), ("M2", "M''", ORANGE))}
+                                             ("m1", "m'", BLUE), ("m2", "m''", BLUE), ("M1", "M'", ORANGE), ("M2", "M''", ORANGE), ("d1", r"\Delta'", INK), ("d2", r"\Delta''", INK))}
         spots = dict(a=(0, y - 0.32), b=(1, y - 0.32), c=(self.CUT, y - 0.32))
         for k, (q, yy) in spots.items():
             n[k].move_to([self.x(q), yy, 0])
@@ -716,6 +716,8 @@ class Part(Drawn):
             n[k].move_to([self.x(q), self.v(level) - 0.42, 0])
         for k, q in (("M1", self.CUT / 2), ("M2", (1 + self.CUT) / 2)):
             n[k].move_to([self.x(q), self.v(self.SUP) + 0.30, 0])
+        for k, q in (("d1", self.CUT / 2), ("d2", (1 + self.CUT) / 2)):
+            n[k].move_to([self.x(q), y - 0.93, 0])
         self.n = n
         layers = [("shapes", "blue"), ("shapes", "orange"), ("shapes", "base"), ("shapes", "guide"), ("shapes", "levels1"), ("shapes", "levels2"),
                   ("glows", "graph"), ("glows", "low"), ("glows", "up"), ("shapes", "hollow"), ("shapes", "full"), ("shapes", "widths")]
@@ -748,7 +750,7 @@ class Part(Drawn):
         s["low"].put(strokes([[x0, self.v(self.INF)], [xc, self.v(self.g(c))]], [[xc, self.v(self.INF)], [x1, self.v(self.g(c))]]), BLUE, 5.0, v.m2 * a, glow=0.7)
         s["up"].put(strokes([[x0, self.v(self.g(0))], [xc, self.v(self.SUP)]], [[xc, self.v(self.g(0))], [x1 - 0.1, self.v(self.SUP)]]), ORANGE, 5.0, v.M2 * a, glow=0.7)
         s["widths"].put(join(two_way((x0, y0 - 0.66), (xc - 0.03, y0 - 0.66)), two_way((xc + 0.03, y0 - 0.66), (x1, y0 - 0.66))), stroke=(INK, 2.8, v.wide * a))
-        for k, o in (("a", 1), ("b", 1), ("c", v.cut), ("m", v.inf), ("M", v.sup), ("m1", v.m2), ("m2", v.m2), ("M1", v.M2), ("M2", v.M2)):
+        for k, o in (("a", 1), ("b", 1), ("c", v.cut), ("m", v.inf), ("M", v.sup), ("m1", v.m2), ("m2", v.m2), ("M1", v.M2), ("M2", v.M2), ("d1", v.wide), ("d2", v.wide)):
             n[k].set_opacity(float(o * a))
 
 
@@ -774,7 +776,7 @@ def stairs_picture(board, last=12):
             s["steps"].clear(), s["hollow"].clear(), s["full"].clear()
         t = np.array([0.054, 0.038, 0.022])
         s["tail"].put(discs(board.x(t), board.y(t), 0.022), fill=(INK, v.tail * v.a))
-        s["origin"].put(float(board.x(0)), float(board.y(0)), 0.085, INK, v.origin * v.a, glow=0.8)
+        s["origin"].put(float(board.x(0)), float(board.y(0)), 0.075, INK, v.origin * v.a, glow=0.3)
     return Drawn(draw, [("glows", "steps"), ("shapes", "tail"), ("shapes", "hollow"), ("shapes", "full"), ("dots", "origin")], z=3.2, g=0.0, tail=0.0, origin=0.0)
 
 
@@ -815,7 +817,7 @@ def dirichlet_lens(board, n=1000, i=620):
         rat, irr = np.array([one[0], *two[:, 0]]), np.array([one[1], *two[:, 1]])
         for k in range(3):
             strength = (p1 if k == 0 else p2) * o
-            s[f"rat{k}"].put(rat[k], y1, 0.085, INK, strength, glow=0.7)
+            s[f"rat{k}"].put(rat[k], y1, 0.085, INK, strength, glow=0.3)
             s[f"irr{k}"].put(discs(irr[k], y0, 0.085), fill=(BG, strength), stroke=(INK, 3.2, strength))
     layers = [("shapes", "box"), ("shapes", "rays"), ("shapes", "red"), ("shapes", "edge")]
     layers += [x for k in range(3) for x in (("dots", f"rat{k}"), ("shapes", f"irr{k}"))]

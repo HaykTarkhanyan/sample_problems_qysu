@@ -35,7 +35,7 @@ W = {
     "title": ("Մակերեսը՝ բռնված", "երկու գումարի միջև"),
     "darboux": "Դարբուի գումարներ",
     "lower": "ստորին գումար", "upper": "վերին գումար",
-    "area": "մակերեսը",
+    "area": "՝ մակերեսը",
     "not_reached": "չի ընդունվում",
     "abc": ("ա)", "բ)", "գ)"),
     "pause": "Դադար տվեք և մտածեք",
@@ -63,13 +63,13 @@ W = {
     "bounded": "սահմանափակ է", "not_integrable": "ինտեգրելի չէ",
     # stop 5
     "claim_q": "Ճի՞շտ է պնդումը",
-    "claim": ("«Դիրիխլեի ֆունկցիան", "անընդհատ չէ և ինտեգրելի չէ,", "ուրեմն", "խզում ունեցող ոչ մի", "ֆունկցիա ինտեգրելի չէ»"),
+    "claim": ("«Դիրիխլեի ֆունկցիան անընդհատ չէ և ինտեգրելի չէ,", "ուրեմն", "խզում ունեցող ոչ մի ֆունկցիա ինտեգրելի չէ»"),
     "s1": ("1. Ամենաշատը քանի՞ մասի", "կարող է պատկանել կետը"),
     "closed": "Մասերը փակ են՝",
     "s2": "2. Հերքո՞ւմ է սա պնդումը",
     "yet": "Խզում կա, բայց ինտեգրելի է",
     # the staircase and the theorem
-    "integer_part": "ամբողջ մաս",
+    "integer_part": "՝ ամբողջ մաս",
     "t34": "Թեորեմ 3.4. հատվածում մոնոտոն ֆունկցիան ինտեգրելի է",
     # stop 6
     "your_turn": "Ձեր հերթն է",
@@ -139,9 +139,21 @@ class MaDarbouxNarrated(DarbouxBase):
             m.follow()
             self.add(m)
 
-    def leave(self, *keep):
-        """Everything on the screen fades out, except `keep`."""
-        return {m.op: 0.0 for m in self.shown() if m not in keep}
+    def swap(self, old, new):
+        """`new` looks like `old` at this moment and takes its place at once; a cross-fade would flash."""
+        self.ready(new)
+        old.op.set_value(0.0)
+        old.follow()
+        self.remove(old)
+
+    def leave(self, *keep, share=1.0):
+        """Everything on the screen fades out, except `keep`, within this share of the play."""
+        return {m.op: 0.0 if share == 1 else win(0.0, 0.0, share) for m in self.shown() if m not in keep}
+
+    @staticmethod
+    def late(*mobs):
+        """They come in the second half of the play, when the old texts are gone."""
+        return {m.op: win(1.0, 0.45, 1.0) for m in mobs}
 
     def sc(self, **values):
         """Targets for the scale."""
@@ -166,10 +178,11 @@ class MaDarbouxNarrated(DarbouxBase):
 
         def draw(s, v):
             out = []
-            for i, j in zip(idx, idx[1:]):
-                y = float(b.y(steps.hi[i]))
+            for k, (i, j) in enumerate(zip(idx, idx[1:])):
+                y, share = float(b.y(steps.hi[i])), float(clip01(v.g * (len(idx) - 1) - k))
                 a, c = float(b.x(steps.p[min(i, j)])), float(b.x(steps.p[max(i, j) + 1]))
-                out.append(dashes((a, y), (mix(a, c, v.g), y), 0.13))
+                if share > 0.02:
+                    out.append(dashes((a, y), (mix(a, c, share), y), 0.13))
             s["d"].put(join(*out), stroke=(INK, 2.6, 0.9 * v.a))
         return Drawn(draw, [("shapes", "d")], z=3.6, g=0.0)
 
@@ -251,6 +264,7 @@ class MaDarbouxNarrated(DarbouxBase):
         fly = [h.copy().set_z_index(7) for h in heights]
         self.add(*fly)
         self.temporary += fly
+        self.allow_overlap(*fly)
         self.go(on(self.low_rows[0]), {self.low_rows[1].op: win(1.0, 0.65, 1.0)}, *[f.animate.move_to(total[i]) for f, i in zip(fly, (2, 4, 6, 8))], t=1.3)
         self.until_phrase("մոտ զրո ամբողջ")
         self.scale.k.s.set_value(0.0)
@@ -264,7 +278,7 @@ class MaDarbouxNarrated(DarbouxBase):
                       ("+", INK), (r"\frac{16}{16}", ORANGE), (r"\Bigr)", INK), (r"\cdot\frac14", INK), size=30)
         up = self.panel((label(W["upper"], 26, ORANGE), 0.55), (total, -0.15), (tex(r"=\frac{30}{64}\approx 0{,}47", 32, ORANGE), -1.00))
         between = self.panel((parts((r"\frac{14}{64}", BLUE), ("<A<", INK), (r"\frac{30}{64}", ORANGE), size=36), -2.05))[0]
-        area = self.new(at_left(row(tex("A", 32), label(W["area"], 22, MUTED), buff=0.18), PANEL + 2.45, -2.05, 1.9))
+        area = self.new(at_left(row(tex("A", 32), label(W["area"], 22, MUTED), buff=0.05), PANEL + 2.45, -2.05, 1.9))
         head = self.new(at_left(label(W["darboux"], 28), PANEL, 3.52))
         self.part = part = Part(1.05)
         no = self.new(at_mid(label(W["not_reached"], 22, MUTED), 5.55, 3.58))
@@ -312,13 +326,13 @@ class MaDarbouxNarrated(DarbouxBase):
         rows = []
         looks = ((r"\uparrow", r"\uparrow"), (r"\uparrow", r"\downarrow"), (r"\updownarrow", r"\updownarrow"))
         for i, y in enumerate((2.30, 1.05, -0.20)):
-            text = lines(W["o1"][i], 25)
+            text = lines(W["o1"][i], 24)
             if i == 0:
                 text = VGroup(*text, label(W["o1why"], 22, MUTED)).arrange(DOWN, buff=0.14, aligned_edge=LEFT)
             at_left(text, PANEL + 0.52, y, 3.1)
             letter = label(W["abc"][i], 25)
             letter.move_to([PANEL + letter.width / 2, text[0].get_center()[1], 0])
-            arrows = [at_mid(tex(t, 40, c), PANEL + 3.72 + 0.28 * k, y) for k, (t, c) in enumerate(zip(looks[i], (BLUE, ORANGE)))]
+            arrows = [at_mid(tex(t, 40, c), PANEL + 3.92 + 0.28 * k, y) for k, (t, c) in enumerate(zip(looks[i], (BLUE, ORANGE)))]
             rows.append(self.new(letter, text, *arrows))
         self.beat("point_ask")
         self.go(off(*self.leftover, self.quarters), t=0.6)
@@ -338,7 +352,7 @@ class MaDarbouxNarrated(DarbouxBase):
 
     def b_point_answer(self):
         b, (head, rows, w) = self.board, self.stop1
-        yes = self.new(check((PANEL + 4.36, 1.05), 38))
+        yes = self.new(check((PANEL - 0.28, rows[1][0].get_center()[1]), 40))
         letters = self.letters()
         good = self.new(check((self.letter_x[1] + 0.48, 3.45), 36))
         no_c, no_a = (self.new(cross((self.letter_x[i] + 0.48, 3.45), 0.12, 5)) for i in (2, 0))
@@ -347,24 +361,25 @@ class MaDarbouxNarrated(DarbouxBase):
         half = cuts(b, [0.5], color=INK)
         half_name = self.fractions_below(b, ((0.5, r"\frac12"),))
         right = self.new(at_mid(tex(r"\frac14", 32, BLUE), float(b.x(0.75)), float(b.y(0.125))))
-        left = self.new(at_mid(tex(r"\frac14", 32, ORANGE), float(b.x(0.25)), float(b.y(0.125))))
+        left = self.new(at_mid(tex(r"\frac14", 32, ORANGE), float(b.x(0.12)), float(b.y(0.145))))
         s_, S_ = self.panel((parts(("s=", BLUE), (r"\frac12\cdot", INK), (r"\frac14", BLUE), ("=", INK), (r"\frac18", BLUE), size=38), 2.30),
                             (parts(("S=", ORANGE), (r"\frac12\cdot", INK), (r"\frac14", ORANGE), (r"+\frac12\cdot", INK), ("1", ORANGE), ("=", INK), (r"\frac58", ORANGE),
                                    size=38), 1.20))
-        part = Part(0.62)
+        part = Part(0.55)
         for name in ("inf", "sup", "cut"):
             getattr(part.k, name).set_value(1.0)
-        low, up, wide = self.panel((tex(r"m'\ge m_i,\quad m''\ge m_i", 34, BLUE), -0.98), (tex(r"M'\le M_i,\quad M''\le M_i", 34, ORANGE), -1.62),
-                                   (tex(r"\Delta'+\Delta''=\Delta x_i", 34), -2.30))
+        low, up, wide = self.panel((tex(r"m'\ge m_i,\quad m''\ge m_i", 34, BLUE), -1.08), (tex(r"M'\le M_i,\quad M''\le M_i", 34, ORANGE), -1.70),
+                                   (tex(r"\Delta'+\Delta''=\Delta x_i", 34), -2.36))
         self.beat("point_answer")
         self.go(off(*self.paused, w), on(yes), t=0.5)
         self.until_phrase("միայն մեկ մաս")
         self.go(off(head, *rows, yes, self.four, self.cuts4), on(one), {letters.op: win(1.0, 0.4, 1.0), good.op: win(1.0, 0.4, 1.0)}, t=0.8)
         self.until_phrase("գումարները զրո և մեկ են")
+        self.scale.digits = 3
         self.go(self.sc(s=0.0, S=1.0), t=0.9)
         self.until_phrase("մեջտեղի կետը")
-        self.ready(two)
-        self.go(off(one), on(half, half_name), t=0.5)
+        self.swap(one, two)
+        self.go(on(half, half_name), t=0.5)
         self.until_phrase("Աջ կեսում")
         self.go({two.k.ml: 1.0, right.op: win(1.0, 0.6, 1.0)}, t=1.1)
         self.until_phrase("ձախ կեսում")
@@ -410,8 +425,7 @@ class MaDarbouxNarrated(DarbouxBase):
         self.until_phrase("Միավորենք")
         self.scale.k.g1.set_value(s1), self.scale.k.g2.set_value(S2)
         self.go({r3.k.fall: 1.0, r4.k.fall: 1.0}, t=1.2)
-        self.ready(merged)
-        self.go(off(low3, up4), t=0.4)
+        self.go(off(low3, up4), on(merged), t=0.4)
         self.until_phrase("Ստորինը չի փոքրանա")
         self.go({merged.k.ml: 1.0}, self.sc(ga=win(1.0, 0.0, 0.4), s=s), on(first), t=1.0)
         self.until_phrase("վերինը չի մեծանա")
@@ -431,13 +445,13 @@ class MaDarbouxNarrated(DarbouxBase):
         facts = []
         for i, (t, sign) in enumerate(((W["width"], r"\downarrow"), (W["height"], r"\downarrow"), (W["count"], r"\times 2"))):
             y = 2.15 - 0.55 * i
-            facts.append(self.new(at_left(label(t, 24), PANEL, y), at_left(tex(sign, 34), PANEL + 2.35, y)))
+            facts.append(self.new(at_left(label(t, 24), PANEL, y), at_left(tex(sign, 34), PANEL + 2.62, y)))
         question = self.panel((label(W["q2"], 24), 0.30))[0]
         options = []
         for i, t in enumerate((r"\frac14", r"\frac18", r"\frac1{16}")):
             x = PANEL + 1.45 * i
-            options.append(self.new(at_left(label(W["abc"][i], 26), x, -0.62), at_left(tex(t, 40), x + 0.45, -0.62)))
-        self.option_x = [PANEL + 1.45 * i + 0.98 for i in range(3)]
+            options.append(self.new(at_left(label(W["abc"][i], 26), x, -0.62), at_left(tex(t, 40), x + 0.52, -0.62)))
+        self.option_x = [PANEL + 1.45 * i + 1.02 for i in range(3)]
         q = np.array([0.75, 0.875, 1.0])
 
         def three(s, v):
@@ -487,14 +501,14 @@ class MaDarbouxNarrated(DarbouxBase):
         levels = self.levels(st)
         self.beat("slide")
         self.scale.digits = 3
-        self.ready(st)
-        self.go(off(*self.paused, self.four, *T["facts"]), on(yes), t=0.5)
+        self.swap(self.four, st)
+        self.go(off(*self.paused, *T["facts"]), on(yes), t=0.5)
         self.go(off(self.three_names, T["eq"]), {st.k.ml: 1.0, st.k.mu: 1.0, eq.op: win(1.0, 0.5, 1.0), new.op: win(1.0, 0.5, 1.0)}, self.sc(s=s8, S=S8), t=1.1)
         self.go(on(add), t=0.5)
         self.until_phrase("Ֆունկցիան աճում է")
         self.go(off(new, add, self.three, T["question"], *T["options"], yes, self.cuts4, T["new_cuts"]), {st.k.fill: 0.0, b.k.areaa: 0.0, b.k.grapha: 0.45}, t=0.8)
-        self.until_phrase("որտեղ վերջացավ նախորդը")
-        self.go({levels.op: win(1.0, 0.0, 0.2), levels.k.g: 1.0}, t=1.3)
+        self.until_phrase("ամեն կարմիր ուղղանկյուն")
+        self.go({levels.op: win(1.0, 0.0, 0.05), levels.k.g: (1.0, 0.0, 1.0, linear)}, t=self.time_to("Սահեցնենք դրանք ձախ", 3.0, 6.0) - 0.8)
         self.until_phrase("Սահեցնենք դրանք ձախ")
         self.go({st.k.rim: 1.0}, off(levels), t=0.7)
         self.until_phrase("Առաջինն արդեն")
@@ -512,7 +526,7 @@ class MaDarbouxNarrated(DarbouxBase):
     def b_column(self):
         b, st = self.board, self.eight
         x0, x1, y0, y1 = st.column()
-        wide = self.new(still(two_way((x0, Y0 - 0.34), (x1, Y0 - 0.34)), stroke=(INK, 2.8)), at_mid(tex(r"\frac18", 32), (x0 + x1) / 2 + 0.05, Y0 - 0.80))
+        wide = self.new(still(two_way((x0, Y0 - 0.20), (x1, Y0 - 0.20)), stroke=(INK, 2.8)), at_mid(tex(r"\frac18", 32), (x0 + x1) / 2 + 0.05, Y0 - 0.66))
         tall = self.new(still(two_way((X0 - 0.56, y0), (X0 - 0.56, y1)), stroke=(INK, 2.8)), at_mid(tex("1", 32), X0 - 0.80, (y0 + y1) / 2))
         growth = self.panel((tex("f(1)-f(0)=1", 34), 2.95))[0]
         high, base = 1.9, 0.35
@@ -568,10 +582,10 @@ class MaDarbouxNarrated(DarbouxBase):
         fine = Fine(b, 100)
         s, S = fine.sums()
         answer = self.new(at_left(tex("n=101", 42), PANEL, 1.20))
-        a100 = self.panel((tex("n=100", 34), 1.45), (tex(r"s=0{,}32835", 34, BLUE), 0.90), (tex(r"S=0{,}33835", 34, ORANGE), 0.40), (tex(r"S-s=\frac1{100}", 34, RED), -0.35))
-        a101 = self.panel((tex(r"n=101:\quad S-s=\frac1{101}<\frac1{100}", 34), -1.40))[0]
+        a100 = self.panel((tex("n=100", 34), 1.55), (tex(r"s=0{,}32835", 34, BLUE), 1.04), (tex(r"S=0{,}33835", 34, ORANGE), 0.56), (tex(r"S-s=\frac1{100}", 34, RED), -0.12))
+        a101 = self.panel((tex(r"n=101:\quad S-s=\frac1{101}<\frac1{100}", 34), -1.52))[0]
         glass = magnifier(b, 101)
-        yours = self.new(at_left(label(W["yours"], 24), PANEL, -2.45), at_left(tex(r"\lambda=\frac1{101}", 34), PANEL + 2.55, -2.45, 1.8))
+        yours = self.new(at_left(label(W["yours"], 24), PANEL, -2.55), at_left(tex(r"\lambda=\frac1{101}", 34), PANEL + 2.55, -2.55, 1.8))
         self.beat("parts_answer")
         self.go(off(*self.paused, n), {answer.op: win(1.0, 0.3, 1.0)}, t=0.5)
         self.until_phrase("Հարյուր մասի դեպքում")
@@ -590,7 +604,7 @@ class MaDarbouxNarrated(DarbouxBase):
         a, z = -6.35, -0.70
         yours = self.new(at_left(label(W["yours"], 22, MUTED), PANEL, 3.50), at_left(tex(r"\lambda=\frac1{101},\quad S-s=\frac1{101}<\frac1{100}", 30), PANEL, 2.85))
         t1, t2 = W["bounded_on"]
-        head = self.new(at_left(row(tex("f", 34), label(t1, 26), tex("[a,\\,b]", 32), label(t2, 26), buff=0.12), a, 3.35, 6.0))
+        head = self.new(at_left(row(row(tex("f", 34), label(t1, 26), buff=0.03), tex("[a,\\,b]", 32), label(t2, 26), buff=0.14), a, 3.35, 6.0))
         every = self.new(at_left(label(W["every"], 26), a, 2.60, 6.0))
         division = uneven_division(1.00, a + 0.1, z, (0.28, 0.62), (0.84, 0.43, 0.15, 0.74, 0.53))
         formula, words = at_left(tex(r"S-s\to 0,\qquad \lambda\to 0", 44), a + 0.55, -1.95), at_left(lines(W["iff"], 26), a + 0.25, -0.95, 6.0)
@@ -601,7 +615,7 @@ class MaDarbouxNarrated(DarbouxBase):
         riemann = self.new(at_left(row(tex(r"\sigma", 36), label(W["riemann"], 24), buff=0.18), PANEL, 0.05))
         other = self.new(at_left(lines(W["otherwise"], 25), PANEL, -1.45))
         self.beat("criterion")
-        self.go(self.leave(self.scale), {yours.op: win(1.0, 0.4, 1.0)}, self.quiet(), t=0.6)
+        self.go(self.leave(self.scale, share=0.5), self.late(yours), self.quiet(), t=0.7)
         self.until_phrase("սահմանափակ ֆունկցիա")
         self.go(on(head), t=0.5)
         self.until_phrase("Ինչպես էլ տրոհենք")
@@ -628,7 +642,7 @@ class MaDarbouxNarrated(DarbouxBase):
     # ================================================================ stop 4: Dirichlet's function
 
     def b_dirichlet_ask(self):
-        old = self.leave(self.scale)
+        old = self.leave(self.scale, share=0.5)
         b = self.board = Board(SQUARE, curve=False)
         self.lv = lv = dirichlet_levels(b)
         head = self.new(at_left(label(W["dirichlet"], 28), PANEL, 3.35))
@@ -636,11 +650,11 @@ class MaDarbouxNarrated(DarbouxBase):
         zero = self.new(at_left(tex(r"\chi(x)=0", 34), PANEL, 2.05), at_left(label(W["irrational"], 24), PANEL + 1.85, 2.05))
         names = [self.new(at_left(label(W[k], 22, MUTED), X0 + 0.12, float(b.y(v)) + 0.27)) for k, v in (("rational", 1), ("irrational", 0))]
         dense = self.new(at_left(lines(W["dense"], 24, INK, 0.10), PANEL, 0.98))
-        comb = self.new(still(boxes(X0, X0 + SIDE, Y0 - 0.16, Y0 - 0.03), fill=(MUTED, 0.55)), at_mid(tex("n=1000", 34), X0 + SIDE / 2, Y0 - 0.62))
+        comb = self.new(still(boxes(X0, X0 + SIDE, Y0 - 0.16, Y0 - 0.03), fill=(MUTED, 0.55)), at_mid(tex("n=1000", 34), X0 + 1.25, Y0 - 0.58))
         sums = self.new(at_left(tex(r"s=\ ?", 40, BLUE), PANEL, -0.18), at_left(tex(r"S=\ ?", 40, ORANGE), PANEL + 2.0, -0.18))
         more = self.new(at_left(lines(W["more"], 24, INK, 0.10), PANEL, -1.08))
         self.beat("dirichlet_ask")
-        self.go(old, on(self.scale, b, head), self.quiet(), t=0.8)
+        self.go(old, on(self.scale), self.late(b, head), self.quiet(), t=0.8)
         self.ready(lv)
         self.until_phrase("ռացիոնալ կետերում մեկ է")
         self.go({lv.k.top: 1.0}, on(one, names[0]), t=0.6)
@@ -664,7 +678,7 @@ class MaDarbouxNarrated(DarbouxBase):
         one = self.new(at_left(tex("S=1", 40, ORANGE), PANEL + 2.0, -0.18))
         lens = dirichlet_lens(b)
         full = self.new(still(boxes(X0, X0 + SIDE, Y0, Y0 + SIDE), fill=(RED, 0.52), stroke=(RED, 3.0)), z=1.0)
-        n1, n2 = self.panel((tex(r"1000\cdot\frac1{1000}\cdot 1=1", 34, RED), 1.30), (tex(r"2000\cdot\frac1{2000}\cdot 1=1", 34, RED), 0.55))
+        n1, n2 = self.panel((tex(r"1000\cdot\frac1{1000}\cdot 1=1", 34, RED), 1.42), (tex(r"2000\cdot\frac1{2000}\cdot 1=1", 34, RED), 0.55))
         gap = self.panel((tex("S-s=1", 40, RED), -0.95))[0]
         yes = self.new(check((PANEL + 0.18, -1.75), 38), at_left(label(W["bounded"], 26), PANEL + 0.55, -1.75))
         no = self.new(cross((PANEL + 0.18, -2.45), 0.13), at_left(label(W["not_integrable"], 26), PANEL + 0.55, -2.45))
@@ -693,21 +707,22 @@ class MaDarbouxNarrated(DarbouxBase):
     # ================================================================ stop 5: a claim and one spike
 
     def b_slip_ask(self):
-        old = self.leave(self.scale)
+        old = self.leave(self.scale, share=0.5)
         b = self.board = Board(SQUARE, curve=False)
         self.sp = sp = spike_graph(b)
         half = self.fractions_below(b, ((0.5, r"\frac12"),))
         name = self.new(at_mid(tex(r"f\!\left(\tfrac12\right)=1", 34), float(b.x(0.5)) + 1.15, float(b.y(1))))
-        head = self.new(at_left(label(W["claim_q"], 28), PANEL, 3.50))
-        text = lines(W["claim"], 23, INK, 0.10)
-        at_left(text, PANEL + 0.18, 2.10)
-        self.claim1, self.so, self.claim2 = self.new(text[0], text[1], around(text, 0.17, color=MUTED)), self.new(text[2]), self.new(text[3], text[4])
-        self.so_word = text[2]
-        q1 = self.new(at_left(lines(W["s1"], 24, INK, 0.10), PANEL, 0.35))
-        closed = self.new(at_left(row(label(W["closed"], 22, MUTED), tex(r"[x_i,\,x_{i+1}]", 30, MUTED), buff=0.16), PANEL, -0.38))
-        q2 = self.new(at_left(label(W["s2"], 24), PANEL, -1.15))
+        head = self.new(at_left(label(W["claim_q"], 28), PANEL, 3.42))
+        first, so, rest = (label(t, 23) for t in W["claim"])
+        at_left(first, -6.45, 3.62, 8.3)
+        at_left(row(so, rest, buff=0.14), -6.45, 3.20, 8.3)
+        self.claim1, self.so, self.claim2 = self.new(first, around(VGroup(first, so, rest), 0.14, color=MUTED)), self.new(so), self.new(rest)
+        self.so_word = so
+        q1 = self.new(at_left(lines(W["s1"], 25, INK, 0.12), PANEL, 2.25))
+        closed = self.new(at_left(row(label(W["closed"], 22, MUTED), tex(r"[x_i,\,x_{i+1}]", 30, MUTED), buff=0.16), PANEL, 1.42))
+        q2 = self.new(at_left(label(W["s2"], 25), PANEL, 0.10))
         self.beat("slip_ask")
-        self.go(old, on(self.scale, b, head, self.claim1), self.quiet(), t=0.8)
+        self.go(old, on(self.scale), self.late(b, head, self.claim1), self.quiet(), t=0.8)
         self.until_phrase("ուրեմն խզում")
         self.go(on(self.so), t=0.4)
         self.go(*self.pulse(self.so, s=1.18), on(self.claim2), t=0.8)
@@ -728,15 +743,16 @@ class MaDarbouxNarrated(DarbouxBase):
         col = {n: spike_columns(b, n) for n in (4, 5, 20, 100)}
         assert [col[n].count for n in (5, 4, 20, 100)] == [1, 2, 2, 2]
         two = tex("2", 40)
-        at_mid(two, 6.45, 0.35)
+        at_mid(two, 6.45, 1.42)
         two = self.new(two, around(two, 0.13, color=INK, width=2.4))
-        yes = self.new(check((6.45, -1.15)))
-        rows = {n: self.new(at_left(tex(t, 36), PANEL, -2.00)) for n, t in ((4, r"n=4:\quad S=\frac24"), (20, r"n=20:\quad S=\frac2{20}"), (100, r"n=100:\quad S=\frac2{100}"))}
-        bound = self.panel((tex(r"S-s\le 2\lambda", 36), -2.80))[0]
-        limit = self.panel((tex(r"\lambda\to 0:\quad S-s\le 2\lambda\to 0", 36), -2.35))[0]
+        yes = self.new(check((PANEL + 0.45, -0.45), 44))
+        rows = {n: self.new(at_left(tex(t, 36), PANEL, -1.45)) for n, t in ((4, r"n=4:\quad S=\frac24"), (20, r"n=20:\quad S=\frac2{20}"), (100, r"n=100:\quad S=\frac2{100}"))}
+        bound = self.panel((tex(r"S-s\le 2\lambda", 36), -2.35))[0]
+        limit = self.panel((tex(r"\lambda\to 0:\quad S-s\le 2\lambda\to 0", 36), -1.80))[0]
         yet = self.new(at_mid(label(W["yet"], 26), X0 + SIDE / 2, -3.62))
         w = self.so_word
         strike = self.new(still(strokes([[w.get_left()[0] - 0.08, w.get_center()[1]]], [[w.get_right()[0] + 0.08, w.get_center()[1]]]), stroke=(INK, 5)), z=7)
+        self.allow_overlap(strike)                                   # the word is crossed out on purpose
         self.scale.digits = 2
         c.s.set_value(0.0), c.S.set_value(0.0)
         self.beat("spike")
@@ -765,20 +781,26 @@ class MaDarbouxNarrated(DarbouxBase):
     # ================================================================ infinitely many jumps, the same slide
 
     def b_jumps(self):
-        old, c = self.leave(self.scale), self.scale.k
+        old, c = self.leave(self.scale, share=0.5), self.scale.k
         b = self.board = Board(STAIRS, curve=False)
-        pic = stairs_picture(b)
+        pic, whole_pic = stairs_picture(b), stairs_picture(b)
+        for name, v in dict(g=12.0, tail=1.0, origin=1.0).items():
+            getattr(whole_pic.k, name).set_value(v)
         f1, f0, whole = self.panel((tex(r"f(x)=\frac1{[1/x]},\quad 0<x\le 1", 34), 3.20), (tex("f(0)=0", 34), 2.40),
-                                   (row(tex(r"[\ \ ]", 32, MUTED), label(W["integer_part"], 22, MUTED), buff=0.16), 1.85))
+                                   (row(tex(r"[\ \ ]", 32, MUTED), label(W["integer_part"], 22, MUTED), buff=0.05), 1.85))
         marks = self.fractions_below(b, ((0.5, r"\frac12"),)), self.fractions_below(b, ((THIRD, r"\frac13"),))
         half = self.new(at_mid(tex(r"\frac12", 28, MUTED), X0 - 0.30, float(b.y(0.5))))
         st = Steps(b, UNEVEN, red=1.0)
         ticks, levels = cuts(b, UNEVEN[1:-1]), self.levels(st)
         s, S = STAIRS.sums(UNEVEN)
         xa, xb = float(b.x(0.45)), float(b.x(0.75))
-        lam = self.new(still(two_way((xa, Y0 - 0.34), (xb, Y0 - 0.34)), stroke=(INK, 2.8)), at_mid(tex(r"\lambda", 34), (xa + xb) / 2, Y0 - 0.68))
-        x0, x1, _, top = st.column()
-        lam2 = self.new(still(two_way((x0, top + 0.24), (x1, top + 0.24)), stroke=(INK, 2.8)), at_mid(tex(r"\lambda", 34), (x0 + x1) / 2, top + 0.56))
+        lam = self.new(still(two_way((xa, Y0 - 0.20), (xb, Y0 - 0.20)), stroke=(INK, 2.8)), at_mid(tex(r"\lambda", 34), (xa + xb) / 2, Y0 - 0.54))
+        top = float(b.y(1))
+
+        def width_of(steps):
+            x0, x1 = steps.column()[:2]
+            return self.new(still(two_way((x0, top + 0.24), (x1, top + 0.24)), stroke=(INK, 2.8)), at_mid(tex(r"\lambda", 34), (x0 + x1) / 2, top + 0.56))
+        lam2 = width_of(st)
         bound, numbers = self.panel((parts(("S-s", RED), (r"\le\lambda\,\bigl(f(b)-f(a)\bigr)", INK), size=34), 0.75), (tex(r"0{,}21<0{,}3", 34), 0.05))
         finer = [Steps(b, halves(UNEVEN), red=1.0, rim=1.0), Steps(b, halves(halves(UNEVEN)), red=1.0, rim=1.0)]
         for more in finer:
@@ -787,7 +809,7 @@ class MaDarbouxNarrated(DarbouxBase):
             more.k.ghost.set_value(0.0)
         self.scale.digits = 2
         self.beat("jumps")
-        self.go(old, on(self.scale, b, pic, f1), self.quiet(), t=0.8)
+        self.go(old, on(self.scale), self.late(b, pic, f1), {whole_pic.op: win(0.28, 0.45, 1.0)}, self.quiet(), t=0.8)
         c.val.set_value(1.0)
         self.until_phrase("մեկ երկրորդից հետո")
         self.go({pic.k.g: 1.0}, on(marks[0]), t=0.8)
@@ -796,21 +818,23 @@ class MaDarbouxNarrated(DarbouxBase):
         self.until_phrase("և այդպես շարունակ")
         self.go({pic.k.g: (12.0, 0.0, 0.85, linear), pic.k.tail: win(1.0, 0.8, 1.0)}, on(whole), t=1.3)
         self.until_phrase("զրոյում զրո է")
-        self.go({pic.k.origin: 1.0}, on(f0), self.ripple((X0, Y0)), t=0.7)
+        self.go({pic.k.origin: 1.0}, on(f0), off(whole_pic), self.ripple((X0, Y0)), t=0.7)
         self.until_phrase("Մասերը հավասար չեն")
         c.s.set_value(s), c.S.set_value(S)
         self.go(off(*marks, half), on(ticks, st, lam), self.sc(sa=1.0, Sa=1.0, red=1.0), t=0.8)
         self.until_phrase("որտեղ վերջացավ նախորդը")
-        self.go({levels.op: win(1.0, 0.0, 0.2), levels.k.g: 1.0}, t=1.1)
+        self.go({levels.op: win(1.0, 0.0, 0.1), levels.k.g: (1.0, 0.0, 1.0, linear)}, t=1.2)
         self.until_phrase("Սահեցնենք ձախ")
-        self.go({st.k.rim: 1.0}, off(levels), on(pic, a=0.35), t=0.4)
+        self.go({st.k.rim: 1.0}, off(levels), on(pic, a=0.25), t=0.4)
         self.slide(st, [1.15] * 4)
         self.until_phrase("սյան մեջ")
         self.go(on(lam2, bound, numbers), t=0.6)
         self.until_phrase("Մանրացնելիս այն")
         for old_, new_ in ((st, finer[0]), (finer[0], finer[1])):
             s, S = STAIRS.sums(new_.p)
-            self.go(off(old_, ticks, lam, lam2, numbers), on(new_), self.sc(s=s, S=S), t=0.9)
+            wide = width_of(new_)
+            self.go(off(old_, ticks, lam, lam2, numbers), on(new_, wide), self.sc(s=s, S=S), t=0.9)
+            lam2 = wide
         self.finish_beat()
 
     # ================================================================ the area is 1/3
@@ -821,14 +845,15 @@ class MaDarbouxNarrated(DarbouxBase):
         b = Board(SQUARE, area=1.0)
         name = self.new(at_mid(tex("y=x^2", 38), *NAME))
         fine = Fine(b, 8)
-        sum_, gap = self.panel((parts(("s_n", BLUE), (r"=\frac{0^2+1^2+\dots+(n-1)^2}{n^3}\to\frac13", INK), size=34), 2.20), (parts(("S_n-s_n", RED), (r"=\frac1n", INK), size=38), 1.05))
+        sum_, to, gap = self.panel((parts(("s_n", BLUE), (r"=\frac{0^2+1^2+\dots+(n-1)^2}{n^3}", INK), size=34), 2.60), (parts(("s_n", BLUE), (r"\to\frac13", INK), size=38), 1.55),
+                                   (parts(("S_n-s_n", RED), (r"=\frac1n\to 0", INK), size=38), 0.50))
         ask, found = (self.new(at_mid(tex(t, z), float(b.x(0.80)), float(b.y(0.22)))) for t, z in (("?", 80), (r"\frac13", 64)))
         third = self.new(at_mid(tex(r"\frac13", 32), SCALE_X - 0.50, float(b.y(THIRD))))
         self.beat("third")
         self.until_phrase("աճող ցանկացած ֆունկցիա")
         self.go(on(theorem), t=0.6)
         self.until_phrase("նաև իքս քառակուսին")
-        self.go(self.leave(self.scale, theorem), on(self.scale, b, name, ask), self.quiet(), t=0.8)
+        self.go(self.leave(self.scale, theorem, share=0.5), on(self.scale), self.late(b, name, ask), self.quiet(), t=0.8)
         self.board = b
         self.until_phrase("Մասերը շատացնելիս")
         self.scale.digits = 3
@@ -836,7 +861,7 @@ class MaDarbouxNarrated(DarbouxBase):
         self.go(on(fine), {ask.op: 0.0}, self.sc(sa=1.0, Sa=1.0, red=1.0), t=0.6)
         self.go({fine.k.n: 24.0}, t=self.time_to("դրա երկու գումարն էլ", 0.6, 1.5), rate=linear)
         self.until_phrase("դրա երկու գումարն էլ")
-        self.go({fine.k.n: 160.0, sum_.op: win(1.0, 0.0, 0.25), gap.op: win(1.0, 0.25, 0.5), third.op: win(1.0, 0.5, 0.75)}, t=2.6)
+        self.go({fine.k.n: 160.0, sum_.op: win(1.0, 0.0, 0.2), to.op: win(1.0, 0.25, 0.45), gap.op: win(1.0, 0.5, 0.7), third.op: win(1.0, 0.75, 0.95)}, t=2.8)
         self.scale.source = None
         self.until_phrase("մեր փնտրած մակերեսը")
         self.go(off(fine), {b.k.areaa: 2.4, found.op: win(1.0, 0.4, 1.0)}, t=0.9)
@@ -845,15 +870,15 @@ class MaDarbouxNarrated(DarbouxBase):
     # ================================================================ stop 6: the final task
 
     def b_task_ask(self):
-        old = self.leave(self.scale)
+        old = self.leave(self.scale, share=0.5)
         b = self.board = Board(RECIP, ticks=((1.0, "1"), (2.0, "2")), up=((1.0, "1"),), graph=0.02)
         head = self.new(at_left(label(W["your_turn"], 30), PANEL, 3.35))
         f = self.panel((tex(r"f(x)=\frac1x,\quad x\in[1,\,2]", 36), 2.45))[0]
-        ends = self.new(at_mid(tex("f(1)=1", 30), X0 + 0.80, Y0 + SIDE + 0.32), at_mid(tex(r"f(2)=\frac12", 30), X0 + SIDE - 0.45, float(b.y(0.5)) + 0.50))
+        ends = self.new(at_mid(tex("f(1)=1", 30), X0 + 0.80, Y0 + SIDE + 0.32), at_mid(tex(r"f(2)=\frac12", 30), X0 + SIDE - 0.50, float(b.y(0.5)) + 0.86))
         n, less = self.panel((tex(r"n=\ ?", 42), 1.40), (tex(r"S-s<\frac1{10}", 42), 0.45))
         note = self.panel((label(W["no_sums"], 22, MUTED), -0.45))[0]
         self.beat("task_ask")
-        self.go(old, on(self.scale, b, head), self.quiet(), t=0.8)
+        self.go(old, on(self.scale), self.late(b, head), self.quiet(), t=0.8)
         self.until_phrase("մեկ բաժանած իքս")
         self.go({b.k.graph: 1.0}, on(f), t=1.2)
         self.go({b.k.area: 1.0}, on(ends), t=0.9)
@@ -871,12 +896,12 @@ class MaDarbouxNarrated(DarbouxBase):
         s, S = RECIP.sums(st.p)
         six = self.new(at_left(tex("n=6", 42), PANEL, 1.40))
         x0, x1, y0, y1 = st.column()
-        wide = self.new(still(two_way((x0, Y0 - 0.34), (x1, Y0 - 0.34)), stroke=(INK, 2.8)), at_mid(tex(r"\frac1n", 32), (x0 + x1) / 2 - 0.05, Y0 - 0.80))
+        wide = self.new(still(two_way((x0, Y0 - 0.20), (x1, Y0 - 0.20)), stroke=(INK, 2.8)), at_mid(tex(r"\frac1n", 32), (x0 + x1) / 2 - 0.05, Y0 - 0.66))
         tall = self.new(still(two_way((x1 + 0.26, y0), (x1 + 0.26, y1)), stroke=(INK, 2.8)), at_mid(tex(r"\frac12", 32), x1 + 0.52, (y0 + y1) / 2))
-        height, law = self.panel((tex(r"h=1-\frac12=\frac12", 36), -0.40), (parts(("S-s", RED), (r"=\frac1n\cdot\frac12=\frac1{2n}", INK), size=36), -1.30))
-        wrong = self.new(at_left(tex("h=1", 36), PANEL, -2.15), cross((PANEL + 1.15, -2.15), 0.13), at_left(tex(r"n=11:\ \frac1{11}<\frac1{10}", 32), PANEL + 1.65, -2.15, 2.7),
-                         at_left(label(W["eleven"], 22, MUTED), PANEL, -2.85))
-        five, six_ = self.panel((tex(r"n=5:\quad \frac1{2\cdot 5}=\frac1{10}", 34), -2.20), (tex(r"n=6:\quad \frac1{2\cdot 6}=\frac1{12}<\frac1{10}", 34), -3.05))
+        height, law = self.panel((tex(r"h=1-\frac12=\frac12", 36), -0.58), (parts(("S-s", RED), (r"=\frac1n\cdot\frac12=\frac1{2n}", INK), size=36), -1.45))
+        wrong = self.new(at_left(tex("h=1", 36), PANEL, -2.35), cross((PANEL + 1.15, -2.35), 0.13), at_left(tex(r"n=11:\ \frac1{11}<\frac1{10}", 32), PANEL + 1.65, -2.35, 2.7),
+                         at_left(label(W["eleven"], 22, MUTED), PANEL, -3.02))
+        five, six_ = self.panel((tex(r"n=5:\quad \frac1{2\cdot 5}=\frac1{10}", 34), -2.32), (tex(r"n=6:\quad \frac1{2\cdot 6}=\frac1{12}<\frac1{10}", 34), -3.18))
         self.scale.digits = 3
         c.s.set_value(0.0), c.S.set_value(1.0), c.val.set_value(1.0)
         self.beat("task_answer")
