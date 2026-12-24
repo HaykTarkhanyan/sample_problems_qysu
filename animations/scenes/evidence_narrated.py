@@ -597,6 +597,8 @@ class EvidenceNarrated(Film):
         self.until_phrase("մեկը դատարկ է մնում")
         nil = tex(r"0\cdot\log_2 0=0", 30, MUTED).next_to(t.cell["B", 1], RIGHT, buff=0.3)
         self.play(FadeIn(t.num["B", 1], scale=1.5), t.cell["B", 1].animate(rate_func=there_and_back).set_stroke(INK, 5), FadeIn(nil), run_time=0.9)
+        self.until_phrase("վերջին երեքի մեջ")                             # 4, 5, 6: no number 1 among them
+        self.play(LaggedStart(*[m.animate(rate_func=there_and_back).shift(UP * 0.1) for m in (deck[4], deck[5], deck[6])], lag_ratio=0.35), run_time=1.5)
         self.until_phrase("դրանց գումարը մեկ է")
         self.play(*[FadeOut(deck[k], scale=0.7, target_position=t.centre(r, c)) for k, r, c in ((1, "A", 1), (2, "A", 0), (3, "A", 0), (4, "B", 0), (5, "B", 0), (6, "B", 0))],
                   *[FadeIn(t.num[q]) for q in (("A", 0), ("A", 1), ("B", 0))], *self.say_slot(tex(r"\tfrac13+\tfrac16+\tfrac12+0=1", 46), y=-2.3, x=t.x + t.cw), run_time=1.0)
@@ -807,6 +809,10 @@ class EvidenceNarrated(Film):
         one = tex("1", 38).move_to(b)
         f = VGroup(tex(r"\tfrac12:\tfrac12=1", 38), tex(r"0:\tfrac12=0", 38)).arrange(RIGHT, buff=0.5).move_to([RC, -1.35, 0])
         self.play(a.animate.become(b), FadeOut(n), FadeIn(one), FadeIn(f, shift=UP * 0.08), run_time=0.9)
+        self.until_phrase("հավանականությունը զրո է")
+        self.play(*pulse(f[1], s=1.2), *pulse(t.num["B", 1], s=1.6), run_time=1.0)
+        self.until_phrase("Թիվ մեկը մեղավոր չէ")                          # the whole row is this answer
+        self.play(a.animate(rate_func=there_and_back).set_fill(INK, opacity=0.6), *pulse(one, s=1.4), run_time=1.2)
         self.until_phrase("անորոշություն չի մնում")
         p.put(b=1 / 6)
         value = at(tex(r"H(X\,|\,Y=B)=0", 40, BLUE), RC, -2.15)
@@ -859,7 +865,8 @@ class EvidenceNarrated(Film):
         plumb = Line(p.spot("old"), p.spot("mean"), color=INK, stroke_width=7)
         self.play(Create(plumb), run_time=0.4)
         p.flash(lambda: p.spot("mean"), BLUE, 0.7)
-        self.play(*p.to(mean=1), FadeOut(plumb, rate_func=then), run_time=0.8)
+        self.play(*p.to(mean=1, bump_mean=1), FadeOut(plumb, rate_func=then), run_time=0.8)
+        self.play(*p.to(bump_mean=0), run_time=0.7)
         self.until_phrase("քառասունվեց հարյուրերորդական")
         self.play(*self.say_slot(tex(r"\tfrac12\cdot 0{,}92+\tfrac12\cdot 0\approx 0{,}46", 42, BLUE), y=0.55, x=RC, width=3.95), *p.to(bump_mean=1), run_time=0.8)
         self.until_phrase("կշռված միջինը")
@@ -1350,6 +1357,8 @@ class EvidenceNarrated(Film):
         frame_b = panel_box(3.0, 1.38, BLUE, 0).move_to([xs[1], down, 0])
         self.allow_overlap(frame_a, frame_b)
         self.play(Create(frame_a), run_time=0.5)
+        self.until_phrase("ամեն կասկածյալի")                              # one card of each
+        self.play(LaggedStart(*[m.animate(rate_func=there_and_back).shift(UP * 0.13) for m in a], lag_ratio=0.5), run_time=1.7)
         self.until_phrase("կետը բարձրանում է")
         p.set(a=0, b=0)
         ta = Tag(self, tex(r"\left(\tfrac13,\tfrac13,\tfrac13\right)", 34, BLUE), lambda: p.spot("a") + np.array([1.85, 0.25, 0]))
@@ -1359,6 +1368,8 @@ class EvidenceNarrated(Film):
         half = tex(r"\tfrac12", 40, BLUE)
         halves = [half.copy().move_to([xs[3] - 0.05, y, 0]) for y in (up, down)]
         self.play(Create(frame_b), *[FadeIn(m) for m in halves], run_time=0.7)
+        self.until_phrase("երեք քարտ")                                    # three cards of one suspect, together
+        self.play(*[m.animate(rate_func=there_and_back).shift(UP * 0.13) for m in b], run_time=0.65)
         self.until_phrase("կետն ընկնում է")
         tb = Tag(self, tex("(1,0,0)", 34, BLUE), lambda: p.spot("b") + np.array([0.75, -0.42, 0]))
         self.play(*p.to(b=1), self.sb.animate.set_value(1.0), run_time=1.6)
@@ -1516,8 +1527,12 @@ class EvidenceNarrated(Film):
         self.until_phrase("կշիռը մեկ քառորդ է")
         f2 = at(tex(r"P(A)=w=\tfrac14", 42, BLUE), RC, 1.75)
         self.play(*p.to(disc=1), FadeIn(f2, shift=UP * 0.08), run_time=0.9)
-        self.until_phrase("ճանապարհի մեկ քառորդում է")
+        self.until_phrase("Բե-ից դեպի ա")                                 # the way from B to A
         A, B = p.spot("a"), p.spot("b")
+        way = Line(B, A, color=INK, stroke_width=9)
+        self.play(Create(way), run_time=1.1)
+        self.play(FadeOut(way), run_time=0.35)
+        self.until_phrase("ճանապարհի մեկ քառորդում է")
         n = np.array([-(A - B)[1], (A - B)[0], 0]) / np.linalg.norm(A - B)
         steps = VGroup(*[Line(B + k / 4 * (A - B) - 0.13 * n, B + k / 4 * (A - B) + 0.13 * n, color=BLUE, stroke_width=4) for k in (1, 2, 3)])
         self.play(LaggedStart(*[FadeIn(m) for m in steps], lag_ratio=0.35), run_time=0.9)
