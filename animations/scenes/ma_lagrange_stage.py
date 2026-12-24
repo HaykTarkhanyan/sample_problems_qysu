@@ -230,7 +230,7 @@ def words(text, size=26, color=INK):
         last = m.submobjects[-1]
         base = last.get_bottom()[1]
         m.remove(last)
-        gap = 0.0 if len(group) == 0 else 0.0045 * size if (s[0] == " " or pieces[i - 1][-1:] == " ") else 0.0012 * size
+        gap = 0.0 if len(group) == 0 else 0.0058 * size if (s[0] == " " or pieces[i - 1][-1:] == " ") else 0.0012 * size
         m.shift([x + gap - m.get_left()[0], -base, 0])
         x = m.get_right()[0]
         group.add(m)
@@ -432,6 +432,12 @@ class LagrangeBase(NarratedScene, HouseScene):
     def new(self, *mobs):
         return Shown(*mobs)
 
+    def below(self, *mobs):
+        """Like new(), but it comes in under everything else."""
+        m = Shown(*mobs)
+        m.low = True
+        return m
+
     def layers(self, *mobs):
         """Things that stay in the scene in this order, bottom first, also while they are invisible."""
         for m in mobs:
@@ -450,7 +456,10 @@ class LagrangeBase(NarratedScene, HouseScene):
                 owners.append(owner)
                 v = value[0] if isinstance(value, tuple) else value
                 if v > 0 and owner not in self.mobjects:
-                    self.add(owner)
+                    if getattr(owner, "low", False):
+                        self.mobjects.insert(0, owner)                 # guides lie under the graph, the chord and the dots
+                    else:
+                        self.add(owner)
             if isinstance(value, tuple):
                 v, a, b, r = value
                 func = squish_rate_func(r, a, b)

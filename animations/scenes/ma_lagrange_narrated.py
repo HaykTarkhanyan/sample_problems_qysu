@@ -48,11 +48,11 @@ W = {
     # the theorem
     "lagrange": "Լագրանժի թեորեմ", "rolle": "Ռոլի թեորեմ",
     "cond_1": "1. $f$-ն անընդհատ է $[a,b]$-ում", "cond_2": ("2. $f$-ն ունի վերջավոր", "ածանցյալ $(a,b)$-ում"),
-    "there_is": "Գոյություն ունի առնվազն մեկ $c$",
+    "there_is": ("Գոյություն ունի առնվազն", "մեկ $c$,  $a<c<b$"),
     "left_side": ("շոշափողի", "թեքություն"), "right_side": ("լարի", "թեքություն"),
     "moment": ("միջին արագության", "պահը"),
     # x^2, x^3
-    "any_parabola": "Ցանկացած պարաբոլ՝ $px^2+qx+r$",
+    "any_parabola": "Ցանկացած պարաբոլ՝",
     # Rolle
     "cond_2r": "2. ունի ածանցյալ $(a,b)$-ում", "cond_3": "3. $f(a)=f(b)$",
     "then_c": "Գոյություն ունի $c$, $f'(c)=0$",
@@ -263,7 +263,7 @@ class MaLagrangeNarrated(LagrangeBase):
         """A dashed vertical guide."""
         m = VMobject(stroke_color=color, stroke_width=2.4, stroke_opacity=0.9)
         m.points = dashes(pl.at(x, y0), pl.at(x, y1), 0.08, 0.08)
-        return self.new(m)
+        return self.below(m)
 
     def b_chord(self):
         self.clear_all()
@@ -370,7 +370,6 @@ class MaLagrangeNarrated(LagrangeBase):
         self.until_phrase("այդ պահին արագությունը")
         dial = self.dial(4.55, 0.35, 1.55)
         value = self.new(col(tex("s'(c)=80", 46), -1.75, dx=1.1), left_at(label(W["per_hour"], 24), 5.55, -1.80))
-        self.layers(self.guide, self.c_name)
         self.go(on(self.guide, self.c_name), {dial.op: win(1.0, 0.0, 0.4), dial.k.v: win(80.0, 0.35, 1.0)}, t=1.3)
         self.until_phrase("ճիշտ ութսուն")
         value[1].next_to(value[0], RIGHT, buff=0.18)
@@ -450,9 +449,7 @@ class MaLagrangeNarrated(LagrangeBase):
         ok = self.new(check_at(COL + 1.95, -0.65, 52), around(self.options[2], 0.0, color=INK, width=4.5))
         self.go(on(ok), t=0.5)
         self.until_phrase("Սահեցնենք լարը վեր")
-        self.line.op.set_value(1.0)
-        self.chord_.op.set_value(0.32)
-        self.run_to("երկու գագաթը", {k.h: 1.0}, rate=ease_in_out_sine)
+        self.run_to("երկու գագաթը", {self.line.op: win(1.0, 0.0, 0.12), self.chord_.op: win(0.32, 0.0, 0.2), k.h: 1.0}, rate=ease_in_out_sine)
         self.go(on(self.tops[0], self.tops[2]), self.ripple(self.pl.at(np.pi / 2, 1)), self.ripple(self.pl.at(5 * np.pi / 2, 1)), t=0.7)
         self.bits[0].op.set_value(1.0)
         self.bits[2].op.set_value(1.0)
@@ -470,7 +467,7 @@ class MaLagrangeNarrated(LagrangeBase):
             m = VMobject(stroke_color=MUTED, stroke_width=2.4, stroke_opacity=0.9)
             m.points = dashes(pl.at(q, np.sin(q)), pl.at(q, 0), 0.08, 0.08)
             marks += [m, tex(s, 32).move_to([float(pl.X(q)), float(pl.Y(0)) + side * 0.48, 0])]
-        places = self.new(*marks)
+        places = self.below(*marks)
         why = self.new(col(tex(r"\cos c=0", 42), 1.55), col(words(W["three_places"], 25), 0.85))
         least = self.new(col(lines(W["at_least"], 30), -0.55))
         self.go(off(self.question, *self.options, ok, no), on(places), {why.op: win(1.0, 0.4, 1.0)}, t=0.9)
@@ -502,7 +499,7 @@ class MaLagrangeNarrated(LagrangeBase):
         self.until_phrase("ունի վերջավոր ածանցյալ")
         self.go(on(two, moving), t=0.5)
         self.run_to("առնվազն մեկ", {moving.k.t: 2.85}, rate=ease_in_out_sine)
-        there = self.new(col(words(W["there_is"], 25), 0.35), col(tex("a<c<b", 36), -0.20))
+        there = self.new(col(lines(W["there_is"], 25), 0.20))
         self.go(off(moving), on(there, self.c_dot, self.guide, self.c_name), self.ripple(pl.at(C_ROAD, road(C_ROAD))), t=0.7)
         self.until_phrase("ածանցյալը հավասար է")
         formula = parts(("f'(c)", INK), ("=", INK), (r"\frac{f(b)-f(a)}{b-a}", ORANGE), size=42)
@@ -584,10 +581,9 @@ class MaLagrangeNarrated(LagrangeBase):
         self.go({self.c_ask.op: win(0.0, 0.0, 0.4), three.op: win(1.0, 0.4, 1.0), frac.op: 1.0}, off(wrong, rise, run), t=0.6)
         self.until_phrase("երկու ցեն պետք է")
         eq = self.new(col(parts((r"f'(c)=2c", INK), ("=", INK), ("6", ORANGE), size=40), -1.00))
-        self.line.op.set_value(1.0)
         self.guide = self.drop_line(pl, 3, 9, 0)
         self.c_name = self.new(tex("3", 34).move_to([float(pl.X(3)), float(pl.Y(0)) - 0.36, 0]))
-        self.run_to("Եվ նայեք", {k.x1: 3.0, self.chord_.op: win(0.35, 0.0, 0.2)}, {eq.op: win(1.0, 0.0, 0.25), self.rings.op: win(1.0, 0.05, 0.2)}, rate=smooth_start,
+        self.run_to("Եվ նայեք", {self.line.op: win(1.0, 0.0, 0.15), k.x1: 3.0, self.chord_.op: win(0.35, 0.0, 0.2)}, {eq.op: win(1.0, 0.0, 0.25), self.rings.op: win(1.0, 0.05, 0.2)}, rate=smooth_start,
                     least=2.0)
         self.go(on(self.c_dot, self.guide, self.c_name), off(self.rings), {k.short: 1.0, self.chord_.op: 1.0}, self.ripple(pl.at(3, 9)), t=0.8)
         self.until_phrase("ճիշտ մեջտեղում է")
@@ -612,11 +608,11 @@ class MaLagrangeNarrated(LagrangeBase):
         self.remove(self.c_dot)
         self.add(self.c_dot)
         self.until_phrase("Պարաբոլի համար՝ ոչ")
-        first = self.new(col(words(W["any_parabola"], 26), 2.75))
+        first = self.new(col(words(W["any_parabola"], 27), 3.00), col(tex(r"f(x)=px^2+qx+r", 38, BLUE), 2.38))
         middle = parts(("p(a+b)+q", ORANGE), ("=", INK), ("2pc+q", INK), size=38)
-        col(middle, 1.95)
-        tags = self.new(left_at(words(W["slope_chord"], 21, MUTED), COL, 1.46), tex("f'(c)", 30, MUTED).move_to([middle[2].get_center()[0], 1.48, 0]))
-        result = self.new(col(tex(r"c=\frac{a+b}{2}", 42), 0.55))
+        col(middle, 1.45)
+        tags = self.new(left_at(words(W["slope_chord"], 21, MUTED), COL, 0.96), tex("f'(c)", 30, MUTED).move_to([middle[2].get_center()[0], 0.98, 0]))
+        result = self.new(col(tex(r"c=\frac{a+b}{2}", 42), -0.05))
         m2 = self.new(middle)
         names = [Shown(tex(s, 32), place=lambda t=t, dy=dy: (float(pl.X(t())), float(pl.Y(0)) - dy)) for s, t, dy in
                  (("a", a.get_value, 0.38), ("b", b.get_value, 0.38), ("c", lambda: (a.get_value() + b.get_value()) / 2, 0.38))]
@@ -640,8 +636,7 @@ class MaLagrangeNarrated(LagrangeBase):
         self.until_phrase("երեք իքս քառակուսի")
         deriv = self.new(col(tex("f'(x)=3x^2", 38), 0.80))
         self.go(on(deriv), t=0.5)
-        self.line.op.set_value(1.0)
-        self.run_to("արմատ երեքում", {self.line.k.x1: R3, self.chord_.op: win(0.35, 0.0, 0.2), self.rings.op: win(1.0, 0.05, 0.25)}, rate=smooth_start, least=1.4)
+        self.run_to("արմատ երեքում", {self.line.op: win(1.0, 0.0, 0.15), self.line.k.x1: R3, self.chord_.op: win(0.35, 0.0, 0.2), self.rings.op: win(1.0, 0.05, 0.25)}, rate=smooth_start, least=1.4)
         eq = self.new(col(tex(r"3c^2=9,\quad c>0", 38), -0.05))
         root = self.new(col(tex(r"c=\sqrt3\approx 1{,}73", 42), -0.85))
         self.go(on(self.c_dot, self.guide, self.c_name, eq), off(self.rings), {self.line.k.short: 1.0, self.chord_.op: 1.0}, self.ripple(pl.at(R3, R3**3)), t=0.8)
@@ -715,7 +710,7 @@ class MaLagrangeNarrated(LagrangeBase):
         top = 2 + hill(C_ROAD)
         level = VMobject(stroke_color=MUTED, stroke_width=2.4)
         level.points = np.vstack([dashes(pl.at(C_ROAD, top), pl.at(0, top), 0.08, 0.08), dashes(pl.at(C_ROAD, top), pl.at(C_ROAD, 0), 0.08, 0.08)])
-        self.place = self.new(level, tex("M", 34).move_to([pl.x0 - 0.38, float(pl.Y(top)), 0]), tex("x_0", 34).move_to([float(pl.X(C_ROAD)), float(pl.Y(0)) - 0.36, 0]))
+        self.place = self.below(level, tex("M", 34).move_to([pl.x0 - 0.38, float(pl.Y(top)), 0]), tex("x_0", 34).move_to([float(pl.X(C_ROAD)), float(pl.Y(0)) - 0.36, 0]))
         self.go(on(self.c_dot, self.place), self.ripple(pl.at(C_ROAD, top)), t=0.7)
         self.until_phrase("ըստ Վայերշտրասի")
         who = self.new(words(W["weierstrass"], 22, MUTED).move_to([float(pl.X(C_ROAD)) + 1.7, float(pl.Y(top)) + 0.42, 0]))
@@ -768,7 +763,7 @@ class MaLagrangeNarrated(LagrangeBase):
         low = 2 - hill(C_ROAD)
         level = VMobject(stroke_color=MUTED, stroke_width=2.4)
         level.points = np.vstack([dashes(pl.at(C_ROAD, low), pl.at(0, low), 0.08, 0.08), dashes(pl.at(C_ROAD, low), pl.at(C_ROAD, 0), 0.08, 0.08)])
-        place = self.new(level, tex("m", 34).move_to([pl.x0 - 0.38, float(pl.Y(low)), 0]), tex("x_0", 34).move_to([float(pl.X(C_ROAD)), float(pl.Y(0)) - 0.36, 0]))
+        place = self.below(level, tex("m", 34).move_to([pl.x0 - 0.38, float(pl.Y(low)), 0]), tex("x_0", 34).move_to([float(pl.X(C_ROAD)), float(pl.Y(0)) - 0.36, 0]))
         self.go(off(*slant), on(self.c_dot, place), self.ripple(pl.at(C_ROAD, low)), t=0.7)
         self.until_phrase("դատողությունը նույնն է")
         rows = [self.bound(W["from_left"], r"\le 0", -0.50), self.bound(W["from_right"], r"\ge 0", -1.15)]
@@ -870,7 +865,7 @@ class MaLagrangeNarrated(LagrangeBase):
                 parts(("k", ORANGE), (r"=\frac{f(b)-f(a)}{b-a}", INK), size=34),
                 lines(W["keeps"], 22, INK),
                 tex(r"\varphi(a)=0", 34),
-                tex(r"\varphi(b)=f(b)-f(a)-k(b-a)=0", 34),
+                parts((r"\varphi(b)=f(b)-f(a)-", INK), ("k", ORANGE), ("(b-a)=0", INK), size=34),
                 words(W["by_rolle"] + " $c\\in(a,b)$,", 24),
                 parts((r"\varphi'(c)=f'(c)-", INK), ("k", ORANGE), ("=0", INK), size=36),
                 parts(("f'(c)=", INK), ("k", ORANGE), size=44)]
@@ -1233,7 +1228,10 @@ class MaLagrangeNarrated(LagrangeBase):
         begin = self.renderer.time
         ball.k.turn.set_value((begin - self.due("Կետը շրջանագծով", 0)) / turn_time)
         cues = [("Կետը շրջանագծով", text[0].op), ("Նրա արագությունը", text[1].op), ("Ինչո՞ւ սա", text[2].op)]
-        stop = self._beat_end + 2.0
+        # the last frame stays on the screen of the player: the arrow must stand askew there, a level or an upright one is half the answer
+        stop = self._beat_end + 1.7
+        angle = np.degrees(start) + 360 * (ball.k.turn.get_value() + (stop - begin) / turn_time)
+        stop += ((45 - angle) % 90) / 360 * turn_time
         total = stop - begin
         side = {k: win(1.0, max(0.0, (self.due(w) - begin) / total), min(1.0, max(0.0, (self.due(w) - begin) / total) + 0.6 / total)) for w, k in cues}
         a = (self.due("արագությունը ոչ մի") - begin) / total
