@@ -190,6 +190,9 @@ They stand together at the top of `animations/scenes/ma_plane_narrated.py` (the 
 - **The third surface** in steps is s·p(u; v).
 - The plane lies under the bowl and the third surface everywhere, and the camera is above it, so it is painted before them; for the second surface the net is cut at the height 0 and painted below, plane, above.
 - The names 10, 100 and 1000 are keyframes of one smooth zoom (`legs`), taken from the clip.
+- **The picture answers the voice** (round of 24 Dec, after the first full version; no words, numbers or places changed). A quiet light (`lamp`) stands behind the line that is spoken and moves on with the voice: before stop 1, theorem, steps,
+  takeaway, closing question. In the lens: a line turns through all directions between the axes (predict_answer); each condition of the claim shows itself at its words, point, two axes, plane (claim); a neighbourhood opens and the
+  conditions go out for a moment (theorem); the point walks in on y = x and error : distance stays, then all near points at once (steps); the height, its distance, and under the zoom the height goes while the distance stays (task_answer).
 
 ## Length
 
