@@ -12,7 +12,8 @@ his lectures, and a good idea of our own stays even where his slides do it diffe
 **Status (24 Dec 2026):** both are voiced and rendered at 1080p60 (owner: "pls voice info theory and use batch requests"): `typical/` 10:23,
 `evidence/` 10:41. The files are on this PC only, in the gitignored `animations/media/it_final/` (MP4, one SRT per beat and one per sentence);
 page with both: `animations/media/review/2026-12-24_info_theory_voiced.html`. The owner had not watched the full videos before the voice, so
-notes may still come; the open wordings are on `animations/media/review/2026-12-24_1_information_theory.html`.
+notes may still come; the open wordings are on `animations/media/review/2026-12-24_1_information_theory.html`. `evidence/` is on umath since
+24 Dec, Unlisted, after the owner watched it: https://youtu.be/0VQeP4J-KQY (DECISIONS #54, text in `animations/youtube/evidence.txt`).
 
 **Source:** his slides, local only: `C:\Users\hayk_\OneDrive\Desktop\misc\YSU OpenCourseWare\info\slides\Lecture Slides\`
 (`InformationTheory-ASDS-2026-L-5-posted.pdf`, 82 pages; `...-L-11-posted.pdf`, 100 pages; `...-ChannelCapacity-L-13-end-posted.pdf`,

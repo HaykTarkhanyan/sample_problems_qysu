@@ -2,6 +2,20 @@
 
 Newest first. Superseded entries stay, marked as such.
 
+## 54. The information theory videos go to umath as Unlisted, linked to Harutyunyan's lessons; the exercise is `0VQeP4J-KQY`
+
+- **Date / status:** 2026-12-24, active (owner: "i liked IT2_exercise_evidence_720p.mp4 pls upload it to umath channel and add timestamps and
+  descroption"). The route is that of #37 and #47; Claude chose the details below.
+- **Decision:** the 1080p60 file (`media/it_final/evidence_1080p60.mp4`, the source of the 720p copy the owner watched), Unlisted, not made for
+  kids. Title `<question of the video> | Ինֆորմացիայի տեսություն՝ անիմացիաներով`, the course thumbnail (`make_yt_thumbnail.py`) with the suspects and
+  the witness. The description links the lesson on the same topic (Դաս 2, `N3LL6k55sao`) and the public playlist of his lectures.
+  Text in `animations/youtube/evidence.txt`. Summary, chapters and thumbnail do not give away the answer: the video asks for a guess at 2:20.
+- **Why:** the video belongs to a course that is already on the channel, so a viewer can go on to the lecture. Read back the same day: title and
+  description identical to the file, 25 chapters recognised, 1080p60, Unlisted.
+- **Alternatives rejected:** Public at once (same reason as #37); the video inside his public playlist (it is his course, the owner decides); a new
+  playlist for one video; the hook thumbnail of #47 (the title is already the hook).
+- **What would change this:** the second video (`typical/`) going up as well (then a playlist of the two), or the owner switching to Public.
+
 ## 53. One shared render machine per work session (the bench) instead of a machine per render
 
 - **Date / status:** 2026-12-24, active (owner: "I don't want the laptop to be on 100%, please"; Claude chose the form). Adds to the
