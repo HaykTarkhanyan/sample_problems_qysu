@@ -182,8 +182,8 @@ def centres():
     im = lambda c, k: sp.expand_complex((-1) ** k * sp.im(sp.expand_complex(1 / (c - sp.I) ** (k + 1))))
     check("breathe", "build note: a_k = (-1)^k Im 1/(x0 - i)^(k+1), for x0 = 1, 3/4, -3/4 and k = 0..8",
           all(sp.simplify(im(c, k) - about(c, 9)[k]) == 0 for c in (F(1), F(3, 4), F(-3, 4)) for k in range(9)))
-    signs = [math.copysign(1, ((-1) ** 14 * (1 / complex(1 - 0.0035 * j, -1)) ** 15).imag) for j in range(501)]
-    check("breathe", "build note: a_14 changes its sign seven times while the centre goes from 1 to -3/4", sum(u != v for u, v in zip(signs, signs[1:])) == 7)
+    signs = [math.copysign(1, ((-1) ** 14 * (1 / complex(1 - 0.0032 * j, -1)) ** 15).imag) for j in range(501)]
+    check("breathe", "build note: a_14 changes its sign seven times while the centre goes from 1 to -0,6", sum(u != v for u, v in zip(signs, signs[1:])) == 7)
     c = sp.symbols("c", real=True)
     check("breathe", "R = sqrt(1 + x0^2), smallest at 0 with value 1", sp.Abs(c - sp.I) == sp.sqrt(1 + c**2) and sp.solve(sp.diff(1 + c**2, c), c) == [0])
     check("breathe", "from the coefficients at 3/4: " + f"{root_test(about(F(3, 4), 400)):.4f}", abs(root_test(about(F(3, 4), 400)) - 1.25) < 0.005)
@@ -229,7 +229,7 @@ FORMULAS = {
     "plane": "1+x^2=0 x^2=-1 i^2=-1 1+i^2=0 1+(-i)^2=0",
     "i_ask": "P_4(x)=1-x^2+x^4 x=i i^2=-1",
     "size": "-i^2=1 1,2,3,4 -i^2=-1 |(-z^2)^k|=|z|^{2k}",
-    "disc": "|r_{2n}(z)|=|z|^{2n+2}/|1+z^2|→0 P_{2n}(z)-P_{2n-2}(z)=(-z^2)^n |(-z^2)^n|>=1 (-1;1)",
+    "disc": "|z|<1 |z|>=1 |r_{2n}(z)|=|z|^{2n+2}/|1+z^2|→0 P_{2n}(z)-P_{2n-2}(z)=(-z^2)^n |(-z^2)^n|>=1 (-1;1)",
     "left": "1-x^2+x^4-x^6+... R=1 |x-x_0|<R |x-x_0|>R 1/(1-x) P_n(x)=1+x+...+x^n 1/(1-(-3))=1/4 x+x^2/2+x^3/3+...",
     "centre_ask": "f(x)=1/(1+x^2) x_0=1 P_n(x)=a_0+a_1(x-1)+... d(1,i)=?",
     "centre_answer": "d(1,i)=√2 1^2+1^2=2 1+1=2 R=√2?",
@@ -247,7 +247,7 @@ DECIMALS = {
     "breathe": "0,1875 0,199 0,200",
 }
 # places on the axes, sizes of the picture and the tolerance of the flag, not results
-PLACES = {"polys": {"0,7"}, "jump": {"-2,6", "2,6", "0,1"}, "size": {"0,8"}, "task_ask": {"2,5"}, "task_answer": {"2,5"}}
+PLACES = {"polys": {"0,7"}, "jump": {"-2,6", "2,6", "0,1"}, "size": {"0,8"}, "breathe": {"-0,6"}, "task_ask": {"2,5"}, "task_answer": {"2,5"}}
 
 
 def values():
