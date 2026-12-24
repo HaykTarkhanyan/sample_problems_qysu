@@ -24,7 +24,7 @@ NARRATION = ROOT / "animations" / "narration" / "ma_newton_leibniz.hy.json"
 KEY = "ma_newton_leibniz"
 RATE = 710                                                  # characters a minute
 PAUSE = {"predict_ask": 7, "strip_ask": 8, "jump_ask": 6, "arch_ask": 7, "slip_ask": 8, "task_ask": 8}
-HOLD = {"sweep": 2, "task_answer": 1, "closing": 2}         # silence after the voice, for the picture alone
+HOLD = {"sweep": 1.5, "formula": 1, "task_answer": 2, "closing": 2}  # silence after the voice, for the picture alone
 PAD = 0.35                                                  # NarratedScene.PAD, after every beat
 fails, done, shown = [], [0], {}
 
@@ -110,8 +110,12 @@ def sweep():
     show("predict_ask", "x = 2π")
     check("predict_ask", "the largest value is at one place only, a and c give 0", sum(near(sin(x), 1) for x in grid) == 1
           and near(simpson(cos, 0, 2 * pi), 0))
-    for item, x, v in (("F(π/2) = 1", pi / 2, 1), ("F(π) = 0", pi, 0), ("F(3π/2) = -1", 3 * pi / 2, -1), ("F(2π) = 0", 2 * pi, 0)):
-        show("sweep", item, near(simpson(cos, 0, x), v))
+    for beat, item, x, v in (("sweep", "F(π) = 0", pi, 0), ("sweep", "F(2π) = 0", 2 * pi, 0),
+                             ("harvest", "F(π/2) = 1", pi / 2, 1), ("harvest", "F(3π/2) = -1", 3 * pi / 2, -1)):
+        show(beat, item, near(simpson(cos, 0, x), v))
+    check("sweep", "the ORANGE half up to π is the mirror image of the BLUE one", all(near(cos(pi / 2 + u), -cos(pi / 2 - u)) for u in (.2, .7, 1.3)))
+    check("sweep", "the last growth takes back exactly the loss below zero, nothing after π/2 is higher",
+          all(sin(x) < 1 for x in grid if x > 1.6) and near(simpson(cos, 3 * pi / 2, 2 * pi), -sin(3 * pi / 2)))
     q = [simpson(cos, k * pi / 2, (k + 1) * pi / 2) for k in range(4)]
     check("sweep", "up, down, down, up by exactly 1 in the four quarters", all(near(a, b) for a, b in zip(q, (1, -1, -1, 1))))
     check("sweep", "in the first quarter the growth slows down", all(cos(a) > cos(b) for a, b in zip(grid[:100], grid[1:101])))
@@ -139,7 +143,7 @@ def strip():
     show("thinner", "h = 0,01")
     show("thinner", "1 < (F(1,01) - F(1))/0,01 < 1,0201", F(101, 100) ** 2 == F(10201, 10000) and 1 < ratio(F(1, 100)) < F(10201, 10000))
     show("thinner", f"1,0201 ≈ {dec(F(10201, 10000), 2)}", dec(F(10201, 10000), 2) == "1,02")
-    show("thinner", "h = -0,1: 0,81 < (F(0,9) - F(1))/(-0,1) < 1", F(9, 10) ** 2 == F(81, 100) < ratio(-h) < 1)
+    show("thinner", "(1+h)² ≤ (F(1+h) - F(1))/h ≤ 1, -1 < h < 0", all((1 - k) ** 2 <= ratio(-k) <= 1 for k in (F(j, 100) for j in range(1, 100))))
     show("thinner", "F'(1) = lim (F(1+h) - F(1))/h = 1 = f(1)", all(abs(ratio(s * F(1, 10**k)) - 1) < F(2, 10**k) for k in range(1, 9) for s in (1, -1)))
 
     for item in ("m_h = inf f on I_h", "M_h = sup f on I_h"):
@@ -153,7 +157,12 @@ def strip():
             close.append((k, max(abs(min(pts) - wavy(x)), abs(max(pts) - wavy(x)))))
     show("theorem", "m_h ≤ (F(x+h) - F(x))/h ≤ M_h", ok)
     show("theorem", "m_h → f(x), M_h → f(x), h → 0", all(e < 1.3 * k for k, e in close))
-    show("theorem", "F'(x) = f(x)", all(near(slope(wavy_area, x), wavy(x), 1e-8) for x in (.5, 1.6, 2.2, 3.5)))
+    show("theorem", "F'(x) = f(x), a < x < b", all(near(slope(wavy_area, x), wavy(x), 1e-8) for x in (.5, 1.6, 2.2, 3.5)))
+    show("theorem", "F(x) = ∫_a^x f(t) dt", all(near(simpson(wavy, 0, x), wavy_area(x)) for x in (1, 1.6, 3)))
+    show("theorem", "F(x+h) - F(x) = ∫_x^{x+h} f(t) dt", all(near(wavy_area(x + d) - wavy_area(x), simpson(wavy, x, x + d)) for d in (.6, .1, -.6, -.1)))
+    show("theorem", "h ≠ 0, x + h ∈ [a, b]")
+    show("theorem", "h < 0: (-∫_{x+h}^x f)/(-abs(h)) = 1/abs(h) · ∫_{x+h}^x f",
+         all(near((wavy_area(x + d) - wavy_area(x)) / d, simpson(wavy, x + d, x) / abs(d)) for d in (-.6, -.1)))
     check("theorem", "the drawn strip: f falls from 1,54 to 0,87, so the RED piece is large", (dec(wavy(1.6), 2), dec(wavy(2.2), 2)) == ("1,54", "0,87")
           and all(wavy(1.6 + .006 * j) > wavy(1.606 + .006 * j) for j in range(100)))
     check("theorem", "x + (8/15)(1 - cos(1,5x)) is the area under the general graph", all(near(simpson(wavy, 0, b), wavy_area(b)) for b in (1, 2.5, 4)))
@@ -163,28 +172,33 @@ def jump():
     show("jump_ask", "f(t) = 1, 0 ≤ t < 1")
     show("jump_ask", "f(t) = 3, 1 ≤ t ≤ 2")
     hs = [F(1, k) for k in range(1, 200)]
-    show("jump_answer", "0 ≤ F(1+h) - F(1) ≤ 3h, h > 0", all(0 <= steps(1 + h) - steps(1) <= 3 * h for h in hs))
+    show("jump_answer", "abs(F(1+h) - F(1)) ≤ 3 · abs(h)", all(abs(steps(1 + s * h) - steps(1)) <= 3 * h for h in hs for s in (1, -1)))
     grid = [F(k, 50) for k in range(101)]
-    show("jump_answer", "F(x) = x, 0 ≤ x ≤ 1", all(steps(x) == x for x in grid if x <= 1))
-    show("jump_answer", "F(x) = 3x - 2, 1 ≤ x ≤ 2", all(steps(x) == 3 * x - 2 for x in grid if x >= 1))
+    show("jump_answer", "abs(F(x+h) - F(x)) ≤ K · abs(h)", all(abs(steps(u) - steps(v)) <= 3 * abs(u - v) for u in grid for v in grid))
+    show("jump_answer", "K = sup abs(f) on [a, b]", max(1, 3) == 3)
+    check("jump_answer", "the lower graph: x up to 1, then 3x - 2", all(steps(x) == (x if x <= 1 else 3 * x - 2) for x in grid))
     show("jump_answer", "F'_-(1) = 1", all((steps(1 - h) - steps(1)) / -h == 1 for h in hs))
     show("jump_answer", "F'_+(1) = 3", all((steps(1 + h) - steps(1)) / h == 3 for h in hs))
     show("jump_answer", "F'(x) = f(x)", all((steps(x + e) - steps(x - e)) / (2 * e) == (1 if x < 1 else 3) for e in [F(1, 1000)] for x in grid[1:-1] if x != 1))
 
 
 def formula():
-    show("constant", "F'(x) = f(x)")
+    show("constant", "F'(x) = f(x), a < x < b")
+    show("constant", "F'_+(a) = f(a), F'_-(b) = f(b)", near(wavy_area(1e-6) / 1e-6, wavy(0), 1e-5) and near((wavy_area(4) - wavy_area(4 - 1e-6)) / 1e-6, wavy(4), 1e-5))
     other = lambda x: wavy_area(x) + 1
-    show("constant", "(Φ - F)' = f - f = 0", all(near(slope(other, x) - slope(wavy_area, x), 0, 1e-8) for x in (.3, 1, 2, 3.7)))
+    show("constant", "D = Φ - F, D' = f - f = 0", all(near(slope(other, x) - slope(wavy_area, x), 0, 1e-8) for x in (.3, 1, 2, 3.7)))
+    show("constant", "D(v) - D(u) = D'(ξ)(v - u) = 0", near((other(2.9) - wavy_area(2.9)) - (other(1.1) - wavy_area(1.1)), 0))
+    show("constant", "u < ξ < v")
     show("constant", "Φ(x) = F(x) + C", all(near(other(x) - wavy_area(x), other(0)) for x in (0, .3, 1, 2, 4)))
     show("formula", "F(a) = 0", wavy_area(0) == 0)
     show("formula", "Φ(a) = C", other(0) == 1)
     show("formula", "Φ(b) = F(b) + C", near(other(4), wavy_area(4) + 1))
     show("formula", "∫_a^b f(t) dt = Φ(b) - Φ(a)", near(simpson(wavy, 0, 4), other(4) - other(0)))
-    show("formula", "Φ'(t) = f(t)", all(near(slope(other, x), wavy(x), 1e-8) for x in (.3, 1, 2, 3.7)))
+    check("formula", "Φ is an antiderivative of f", all(near(slope(other, x), wavy(x), 1e-8) for x in (.3, 1, 2, 3.7)))
 
     show("harvest", "(t³/3)' = t²", all((cube3(x + e) - cube3(x - e)) / (2 * e) - F(x) ** 2 == e * e / 3 for x in (0, 1, 2) for e in (F(1, 10), F(1, 1000))))
-    show("harvest", "1³/3 - 0³/3 = 1/3", cube3(1) - cube3(0) == F(1, 3) and near(simpson(lambda t: t * t, 0, 1), 1 / 3))
+    show("harvest", "F(x) = x³/3 - 0 = x³/3", all(near(simpson(lambda t: t * t, 0, x), float(cube3(x) - cube3(0))) for x in (F(1, 2), 1, F(5, 4))))
+    show("harvest", "F(1) = 1/3", cube3(1) - cube3(0) == F(1, 3))
     show("harvest", "(sin t)' = cos t", all(near(slope(sin, x), cos(x), 1e-8) for x in (0, 1, 2, 5)))
     show("harvest", "F(x) = sin x - sin 0 = sin x", all(near(simpson(cos, 0, x), sin(x) - sin(0)) for x in (.7, 2, 4, 6)))
 
@@ -195,7 +209,8 @@ def formula():
     show("arch_ask", "∫_a^b f(t) dt = Φ(b) - Φ(a)")
     show("arch_answer", "-cos π - (-cos 0) = 1 - (-1) = 2", near(-cos(pi) - (-cos(0)), 2) and 1 - (-1) == 2 and near(simpson(sin, 0, pi), 2))
     show("arch_answer", "1 - 1 = 0", near(-cos(pi) - cos(0), 0))
-    check("arch_answer", "the arch is above the axis, its area function never falls", all(sin(pi * k / 100) > 0 for k in range(1, 100)))
+    show("arch_answer", "2 > 0")
+    check("arch_answer", "the arch is above the axis", all(sin(pi * k / 100) > 0 for k in range(1, 100)))
 
 
 def slip():
@@ -204,10 +219,14 @@ def slip():
     show("slip_ask", "(-1/t)' = 1/t²", all((phi(t + e) - phi(t - e)) / (2 * e) - 1 / F(t) ** 2 == e * e / (F(t) ** 2 * (F(t) ** 2 - e * e))
                                             for t in (-1, F(-1, 2), F(1, 2), 1) for e in (F(1, 100), F(1, 10**6))))
     show("slip_ask", "-1/1 - (-1/(-1)) = -1 - 1 = -2", phi(1) - phi(-1) == -1 - 1 == -2)
+    show("slip_ask", "∫_{-1}^1 dt/t² = [-1/t]_{-1}^1 = -2", phi(1) - phi(-1) == -2)
+    show("slip_ask", "∫_{-1}^1 dt/t² = [-1/t]_{-1}^1")
     show("slip_answer", "t ≠ 0")
-    show("slip_answer", "∫_0,01^1 dt/t² = -1 + 100 = 99", phi(1) - phi(F(1, 100)) == -1 + 100 == 99)
-    show("slip_answer", "∫_δ^1 dt/t² = 1/δ - 1 → +∞, δ → 0+", all(phi(1) - phi(F(1, 10**k)) == 10**k - 1 for k in range(1, 12))
-         and near(simpson(lambda t: 1 / t**2, .5, 1), 1, 1e-9))
+    show("slip_answer", "∫_{-1}^1 dt/t²")
+    show("slip_answer", "-1/t", all(phi(F(-1, 10**k)) == 10**k and phi(F(1, 10**k)) == -10**k for k in range(9)))
+    show("slip_answer", "-2", phi(1) - phi(-1) == -2)
+    show("slip_answer", "0 ∈ [-1, 1]", -1 <= 0 <= 1)
+    check("slip_answer", "1/t² is not bounded near 0", all(1 / F(1, 10**k) ** 2 == 10 ** (2 * k) for k in range(9)))
 
 
 def task():
@@ -225,9 +244,11 @@ def task():
     show("task_answer", "V(x) = V(0) + ∫_0^x f(t) dt")
     check("task_answer", "the table of the curves: 3, 4, 5, 4,5, 4", [level[F(k)] for k in range(5)] == [3, 4, 5, F(9, 2), 4])
     show("takeaway", "F(x) = ∫_a^x f(t) dt")
-    show("takeaway", "F'(x) = f(x)")
+    show("takeaway", "F'(x) = f(x), a < x < b")
     show("takeaway", "∫_a^b f(t) dt = Φ(b) - Φ(a)")
-    show("closing", "F'(c) = f(c) ?")
+    show("task_answer", "2", flow_area(2) == 2)
+    for item in ("a < c < b", "G(x) = ∫_a^x g(t) dt", "G = F ?", "G'(c) = g(c) ?"):
+        show("closing", item)
 
 
 # ---- the numbers in the voice; a multiple of pi is the pair ("π", factor)
@@ -263,23 +284,23 @@ def voice(text):
         "hook": [2, 1],                                     # two sums; one number
         "rule": [0, P(2), 0, 0, 0],                         # [0, 2π]; from 0 to x; at 0 the area is 0
         "predict_ask": [P(2), 0, P(F(1, 2)), 0, P(2)],
-        "sweep": [P(F(1, 2)), P(1), 0, P(F(3, 2)), 0],
+        "sweep": [P(F(1, 2)), 0, P(1), 0, P(F(3, 2)), 0],   # at π/2 the strip has height 0; at π the area is 0; at the end 0
         "read": [0],
         "strip_ask": [1, F(1, 10), 2, 2],                   # x = 1, step 1/10; two columns; two numbers
-        "strip_answer": [1, up(F(1, 10)), 2, 1 / F(1, 10)], # the two ends; dividing by 1/10 is ten times
+        "strip_answer": [1, up(F(1, 10)), 2],               # the two ends
         "thinner": [F(1, 100), about(up(F(1, 100))), 0, 2, 1, 1],
         "theorem": [2],
         "jump_ask": [1, 3],
-        "jump_answer": [3, 1, 3],
-        "constant": [2, 0],
+        "jump_answer": [2, 3, 1, 3],                        # both sides; three times the width; the slopes
+        "constant": [2, 0, 2],                              # two antiderivatives; derivative 0; two points
         "formula": [1, 0, 2],                               # any one of them; area 0; two ends
-        "harvest": [3, cube3(1), 0, cube3(1) - cube3(0), 0, 0],
+        "harvest": [3, 0, cube3(0), cube3(1), 0, 0],        # t³/3; at 0 it is 0; 1/3; at 0 the sine is 0
         "arch_ask": [1, 0, P(1)],
-        "arch_answer": [2, 1, -1, 1, -1, 0, 1, 0],          # 2; 1 and -1; 1 minus -1; got 0; one minus lost; not 0
+        "arch_answer": [2, 1, -1, 1, -1, 0, 1],             # 2; 1 and -1; 1 minus -1; got 0; one minus lost
         "slip_ask": [1, -1, 1, -2],                         # 1/t²; from -1 to 1; -2
-        "slip_answer": [0, F(1, 100), 1, 1 / F(1, 100) - 1, 0],
+        "slip_answer": [0, 2],                              # near 0; two pieces
         "task_ask": [3, 4],
-        "task_answer": [3 + flow_area(2), flow_area(2), 3, 2, 5, flow_area(2) - flow_area(4), 3 + flow_area(4), 2, 6],
+        "task_answer": [3 + flow_area(2), flow_area(2), 3, 2, 5, flow_area(2) - flow_area(4), 3 + flow_area(4)],
         "takeaway": [2],
         "closing": [1],
     }
@@ -378,17 +399,16 @@ MOVES = [
     ("sweep", "Պի երկրորդ կետում", "Հիմա շերտերն", 2.0),                    # rest at the top
     ("sweep", "Հիմա շերտերն", "Պի կետում", 5.0),                            # second quarter
     ("sweep", "Պի կետում", "հետո նորից", 1.0 + 4.5),                        # rest at π, third quarter
-    ("sweep", "հետո նորից", None, 4.5 + 2.0),                               # fourth quarter, 2 s for the whole picture
-    ("read", "Որտեղ կոսինուսը", "Կարծես", 8.0),                             # three places
+    ("sweep", "հետո նորից", None, 5.0 + 1.5),                               # fourth quarter, 1,5 s for the whole picture
+    ("read", "Որտեղ կոսինուսը", "Կարծես", 6.0),                             # two places
     ("thinner", "Շերտը նեղացնենք", "Երբ քայլը", 5.0),                       # the lens zooms once
-    ("thinner", "Երբ քայլը", "Ձախից", 6.0),                                 # the RED piece goes, secant to tangent
+    ("thinner", "Երբ քայլը", "Պատը ձախ", 6.0),                              # the RED piece goes, secant to tangent
     ("theorem", "Եթե ֆունկցիան", "Ուրեմն", 5.0),                            # both levels close in
     ("jump_answer", "Բայց ձախից", "Ինտեգրելի", 4.0),                        # the wall from 0 to 2
     ("formula", "Աջից հանենք", "Ուրեմն", 2.5),                              # the arrow glides to b
-    ("arch_answer", "Բայց կամարն", None, 4.0),                              # the arch is swept
-    ("slip_answer", "Ձախ ծայրը", "Ամբողջ", 3.5),                            # the left wall towards 0
+    ("thinner", "Պատը ձախ", "Իսկ շերտը", 3.0),                              # the strip on the left side
     ("task_answer", "Քանի դեռ", "Առաջին եռանկյան", 3.5),                    # water rises
-    ("task_answer", "Հետո մեկ լիտր", "Ով ասաց երկու", 2.5),                 # water falls
+    ("task_answer", "Հետո մեկ լիտր", None, 2.5 + 2.0),                      # water falls, the two wrong answers
 ]
 
 
