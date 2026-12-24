@@ -35,6 +35,11 @@ tar --force-local -czf "$BENCH_HOME/env.tar.gz" -C animations pyproject.toml uv.
 "$G" compute instances describe qysu-bench-1224 --zone europe-west1-b --format="value(networkInterfaces[0].accessConfigs[0].natIP)" > "$BENCH_HOME/ip.txt"
 ```
 
+**A second machine** (when the other 8 vCPUs of the quota are free): the same command with another name; write its address to
+`$BENCH_HOME/ip2.txt` only when `/opt/bench_ready` exists there, because from that moment `bench.py` sends jobs to it. `run` takes the machine
+with the shorter line, `push` goes to both, and job numbers with ten digits belong to the second one. To take it out of use, delete `ip2.txt`
+first and let its jobs end.
+
 Ready after about 2 minutes (measured: 1 min 55 s). It deletes itself after `--max-run-duration`; fetch the results before that, and
 delete it earlier when the work is done.
 
