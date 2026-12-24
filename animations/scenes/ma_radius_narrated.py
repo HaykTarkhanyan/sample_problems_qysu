@@ -259,7 +259,8 @@ class MaRadiusNarrated(RadiusBase):
         f, row = self.field, self.row
         self.beat("polys")
         self.until_phrase("Դրանք սկսվում են մեկով")
-        self.wipe(f.to(MAIN), on(self.ticks["main"]), row.to(0, 1), keep=(self.bell, *self.plot), t=1.1)
+        law = self.new(col(tex(r"f(x)=\frac{1}{1+x^2}", 46, BLUE), 2.02))
+        self.wipe(f.to(MAIN), on(self.ticks["main"], law), row.to(0, 1), keep=(self.bell, *self.plot), t=1.1)
         arcs = []
         for a, b in zip(row.t, row.t[1:]):
             x0, x1, y = a.get_center()[0] + 0.05, b.get_center()[0] + 0.05, ROW["y"] + 0.33
@@ -282,7 +283,7 @@ class MaRadiusNarrated(RadiusBase):
         self.go({lens.op: win(1.0, 0.0, 0.1), lens.k.u: 1.0}, t=0.9)
         self.until_phrase("Ճիշտ արժեքը")
         true = self.new(col(tex(r"f\!\left(\tfrac12\right)=\tfrac45=0{,}8", 42, BLUE), 2.05))
-        self.go(on(true), self.ripple([0.12, 0.98 + (0.8 - 0.86) * 5.5], BLUE, 0.5), t=0.7)
+        self.go({law.op: win(0.0, 0.0, 0.4), true.op: win(1.0, 0.4, 1.0)}, self.ripple([0.12, 0.98 + (0.8 - 0.86) * 5.5], BLUE, 0.5), t=0.8)
         rows = [self.new(col(parts((rf"P_{d}\!\left(\tfrac12\right)", ORANGE), (s, ORANGE), size=40), y))
                 for d, s, y in ((0, "=1", 0.98), (2, r"=0{,}75", 0.14), (4, r"=0{,}8125", -0.70), (6, r"\approx0{,}797", -1.54))]
         lens.k.d.set_value(0.0)
@@ -696,18 +697,18 @@ class MaRadiusNarrated(RadiusBase):
         self.until_phrase("մեկ հանած իքս")
         one = g.dot(lambda v: (1, 0), RED, 0.10)
         self.pole = one
-        formula = self.new(col(tex(r"\frac{1}{1-x}", 46, BLUE), 2.25), col(tex(r"P_n(x)=1+x+\dots+x^n", 38, ORANGE), 1.38))
+        formula = self.new(col(tex(r"\frac{1}{1-x}", 46, BLUE), 2.42), col(tex(r"P_n(x)=1+x+\dots+x^n", 38, ORANGE), 1.38))
         self.go(off(*self.sing, *self.sing_names, self.bell, series, radius, *law, spoke, other), t=0.5)
         self.go({m.op: win(1.0, 0.0, 0.2) for m in self.other}, on(formula, one), self.ripple(g.at(1, 0), RED, 0.6), t=0.8)
         self.until_phrase("մինուս երեքում էլ")
         far = f.dot(lambda v: (-3, 0.25), INK, 0.085)
         guide = f.guide(-3, 0.25)
-        values = [self.new(left_at(parts((rf"P_{n}(-3)", ORANGE), (f"={v}", ORANGE), size=36), COL + 2.25 * (n % 2), 0.72 - 0.60 * (n // 2))) for n, v in enumerate((1, -2, 7, -20))]
-        true = self.new(col(tex(r"\frac{1}{1-(-3)}=\frac14", 38, BLUE), -0.68))
+        values = [self.new(left_at(parts((rf"P_{n}(-3)", ORANGE), (f"={v}", ORANGE), size=36), COL + 2.25 * (n % 2), 0.70 - 0.58 * (n // 2))) for n, v in enumerate((1, -2, 7, -20))]
+        true = self.new(col(tex(r"\frac{1}{1-(-3)}=\frac14", 38, BLUE), -0.70))
         self.go(on(far, guide, true), self.ripple(f.at(-3, 0.25), size=0.42), t=0.7)
         self.go({m.op: win(1.0, 0.2 * i, 0.2 * i + 0.4) for i, m in enumerate(values)}, t=1.4)
         self.until_phrase("Իսկ ծայրերում")
-        ends = self.new(col(tex(r"x+\frac{x^2}{2}+\frac{x^3}{3}+\dots", 38), -1.62), col(lines(W["ends"], 24, step=0.46), -2.62))
+        ends = self.new(col(tex(r"x+\frac{x^2}{2}+\frac{x^3}{3}+\dots", 38), -1.74), col(lines(W["ends"], 24, step=0.44), -2.68))
         self.go({self.shadow.k.hollow: 1.0}, on(ends), t=0.7)
         self.finish_beat(hold=0.5)
 

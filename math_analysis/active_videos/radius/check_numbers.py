@@ -1,7 +1,7 @@
 """The numbers of the radius-of-convergence video, computed (sympy, exact where possible), and the script itself: beats, anchors,
 pauses, stops, length.
 
-Run from anywhere (about 3 s; needs sympy, so the system Python, not the manim environment):
+Run from anywhere (about 6 s on a free machine; needs sympy, so the system Python, not the manim environment):
     python -I math_analysis/active_videos/radius/check_numbers.py
 Prints one line per check, writes no file, exits 1 if any check fails.
 
@@ -25,9 +25,10 @@ import sympy as sp
 ROOT = Path(__file__).resolve().parents[3]
 PLAN = Path(__file__).with_name("PLAN.md")
 NARRATION = ROOT / "animations" / "narration" / "ma_radius.hy.json"
+SCENE = ROOT / "animations" / "scenes" / "ma_radius_narrated.py"
 RATE = 710                                                                   # characters a minute, natural pauses included
 STOPS = {"two_ask": 6, "slip_ask": 8, "i_ask": 7, "centre_ask": 6, "task_ask": 8}        # seconds of thinking time
-SILENT = {"jump": 2, "plane": 2.5, "disc": 3, "left": 0.5, "why": 1, "larger": 1.5, "breathe": 1, "closing": 2}   # stated in the plan: seconds without words
+SILENT = {"polys": 0.6, "jump": 2, "plane": 2.5, "disc": 3, "left": 0.5, "why": 1, "larger": 1.5, "breathe": 1, "closing": 2}   # stated in the plan: seconds without words
 RING_GOES, BEAT_GAP = 0.3, 0.35                                              # after every thinking time; after every beat
 F = sp.Rational
 x, z = sp.symbols("x z")
@@ -217,7 +218,7 @@ def task():
 # formulas in backticks each beat may show in the last column (spaces removed); each is the subject of a check above or a question
 FORMULAS = {
     "hook": "P_n^{(k)}(0)=f^{(k)}(0) 0<=k<=n f(x)=1/(1+x^2)",
-    "polys": "P_0(x)=1 P_2(x)=1-x^2 P_4(x)=1-x^2+x^4 P_6(x)=1-x^2+x^4-x^6 ·(-x^2) f(1/2)=4/5=0,8",
+    "polys": "f(x)=1/(1+x^2) P_0(x)=1 P_2(x)=1-x^2 P_4(x)=1-x^2+x^4 P_6(x)=1-x^2+x^4-x^6 ·(-x^2) f(1/2)=4/5=0,8",
     "two_ask": "f(2)=1/5 x=2:",
     "two_answer": "P_0(2)=1 P_2(2)=1-4=-3 P_4(2)=-3+16=13 P_6(2)=13-64=-51 f=1-x^2·f P_{2n+2}=1-x^2·P_{2n} r_{2n+2}=-x^2·r_{2n} x=1/2:r:4 x=2:r·4",
     "jump": "|f(x)-P_n(x)|=0,1",
@@ -351,6 +352,11 @@ def pauses(rows, text):
         check(beat, "the sign comes with «Դադար տվեք», the full thinking time after it, nothing else on the screen later", ok)
         check(beat, "the words of the pause are the last sentence in both languages, so the ring starts after the last syllable",
               re.split(r"[.?] ", english)[-1].startswith("Pause the video") and text[beat].split("։ ")[-1].startswith("Դադար տվեք"))
+    scene = SCENE.read_text(encoding="utf-8")
+    think = {k: int(v) for k, v in re.findall(r'"(\w+)": (\d+)', re.search(r"^THINK = \{(.*?)\}", scene, re.M)[1])}
+    check("stops", f"the scene gives the same thinking times: {think}", think == STOPS)
+    check("stops", "every stop of the scene ends with the sign, then the ring (self.think)", all(
+        re.search(rf'def b_{k}\(.*?until_phrase\("Դադար տվեք"\)\s+stop = self\.stop_sign\(.*?self\.think\(THINK\["{k}"\]\)', scene, re.S) for k in STOPS))
     check("stops", "5 to 8 s each", all(5 <= s <= 8 for s in STOPS.values()))
 
 
