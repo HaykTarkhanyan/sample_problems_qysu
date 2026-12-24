@@ -25,7 +25,7 @@ from manim import (  # noqa: E402
 
 from _discrete import pause_icon  # noqa: E402
 from ma_volume_stage import (  # noqa: E402
-    BG, BLUE, BODY, BOWL, C0, CUP, INK, LINES, MUTED, ORANGE, RED, TOP, Area, Board, Cone, Crossed, Cylinder, Film, Flat, HalfBall, Layers, Place,
+    _BIG, BG, BLUE, BODY, BOWL, C0, CUP, INK, LINES, MUTED, ORANGE, RED, TOP, Area, Board, Cone, Crossed, Cylinder, Film, Flat, HalfBall, Layers, Place,
     Sheet, Stack, Sweep, Track, Vase, area, bowl_depth, cup_level, drilled, fit, glowing, hull, label, polygon, r_ball, smooth, stream, stroke, tex,
 )
 
@@ -761,6 +761,7 @@ class MaVolumeNarrated(Film):
         self.play(FadeOut(self.vq[1]), FadeIn(third, scale=1.3), FadeOut(self.ask), run_time=0.6)
         self.until_phrase("Հատույթի մակերեսը")
         px = self.pq[2]
+        self.z.go(0.92, 1.4), self.z.go(0.12, 2.6, 1.5), self.z.go(0.62, 1.6, 4.2)      # the area belongs to every height
         self.play(FadeOut(self.pq[1]), FadeIn(px, scale=1.2), run_time=0.6)
         self.until_phrase("իքս քառակուսու ինտեգրալը")
         calc = put(tex(r"\int_0^1\pi x^2\,dx=\Bigl[\frac{\pi x^3}{3}\Bigr]_0^1=\frac{\pi}{3}", 42), PX, -1.25)
@@ -770,17 +771,15 @@ class MaVolumeNarrated(Film):
         cross = cross_mark().next_to(bad, RIGHT, buff=0.3)
         self.play(FadeIn(bad), run_time=0.5)
         self.play(FadeIn(cross, scale=1.4), run_time=0.4)
-        self.play(*[i.hide() for i in self.plane], run_time=0.5)
+        pk = self.pk = Place(b, X2, Y0, U)
+        cup = self.cup = Cone(b, pk)
+        self.play(*[i.hide() for i in self.plane], cup.vessel.show(), self.k.solid.hide(), run_time=0.5)
         # the cone becomes the cup, the empty bowl comes back, everything moves down to make room above the cylinder
         self.until_phrase("Ուրեմն երեք բաժակը")
         self.p1.go(0.9, y=-1.85)
-        pk = self.pk = Place(b, X2, Y0, U)
-        cup = self.cup = Cone(b, pk)
-        cup.vessel.now()
         pk.go(0.9, x=X1, y=0.5)
         self.pb = Place(b, X2, -0.35, U)
         bowl = self.bowl = HalfBall(b, self.pb)
-        self.k.solid.now(0.0)
         self.play(*self.clear(), FadeOut(bad), FadeOut(cross), self.plate.item.hide(), bowl.vessel.show(), run_time=0.7)
         cup.water.now(), self.c1.water.now()
         self.wait(0.2)
@@ -1203,7 +1202,7 @@ class MaVolumeNarrated(Film):
         rows = self.card_rows(False)
         for (pic, text), y in zip(rows, (2.35, 0.8, -0.45, -1.75)):
             pic.move_to([x0 + 0.62, y, 0])
-            put(text, x0 + 1.25, y, x1 - x0 - 1.4)
+            put(text, x0 + 1.22, y, x1 - x0 - 1.45)
         x = 0.05
         home = put(label(W["home"], 29), x, 3.05, 6.8)
         self.play(*[FadeOut(m) for m in self.big], run_time=0.5)
@@ -1213,8 +1212,7 @@ class MaVolumeNarrated(Film):
         self.play(FadeIn(say), run_time=0.6)
         self.until_phrase("Գնդի կենտրոնով")
         ball, p, h = drilled(self.b, 3.1, 0.72, 1.7)
-        full = self.b.add(lambda a, _: [polygon(p.at() + 1.7 * np.array([[np.cos(t), np.sin(t)] for t in np.linspace(0, 2 * np.pi, 73)]), INK, 0.13 * a),
-                                        stroke(p.at() + 1.7 * np.array([[np.cos(t), np.sin(t)] for t in np.linspace(0, 2 * np.pi, 73)]), INK, 3.2, a)])
+        full = self.b.add(lambda a, _: [polygon(p.at() + 1.7 * _BIG, INK, 0.13 * a), stroke(p.at() + 1.7 * _BIG, INK, 3.2, a)])
         axis = self.b.seg(lambda: p.at(0, 0, -1.2), lambda: p.at(0, 0, 1.2), MUTED, 2.6, dashes=17, band=TOP)
         self.play(full.show(), run_time=0.8)
         self.until_phrase("գլանաձև անցք")

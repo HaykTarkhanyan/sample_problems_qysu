@@ -46,7 +46,7 @@ A wrong result gets an INK cross, never RED.
 
 - **Left: two places on one table line,** place 1 for the half ball, place 2 for the cylinder. Both bodies have the same scale, so equal
   heights are equal on the screen, and the cutting plane is one sheet through both.
-- **The scale of heights** x, left of place 1, upwards from the table, marks at every tenth, numbers at 0, 0,6 and 1.
+- **The scale of heights** x, between the two places, upwards from the table, marks at every tenth, numbers at 0, 0,6 and 1.
 - **Right column:** the two sections **seen from above in their true shape,** disc above, ring below, each with its area. A section always
   gets there in the same way: a copy leaves the body, turns towards us and stops. The question cards take the lower half of the
   column, or all of it when no section is needed.
@@ -171,7 +171,22 @@ sheet, no ring section in this picture; the ring of `ring` belongs to a cylinder
 - A body of revolution needs no sorting of faces: outline, front and back half of each circle, the section between them. What is behind
   the section gets paler.
 - The helper that turns a section towards us is used in `cut`, `ring`, `cone_ask` and `square_ask`, always with the same path and time (1,2 s).
+- `glowing`, `stroke` and the other shapes are numbers copied into a fixed pool, as in the sister videos.
 - The pouring helper is used in `guess_answer` and `cone_answer`: one number, the volume that has run out, gives both levels.
+
+**Settled in the code** (`animations/scenes/ma_volume_narrated.py`, bodies and water in `ma_volume_stage.py`), where it differs from the table:
+
+- One body alone stands larger and nearer to the middle, and makes room when the next one comes: `hook` (bowl and cup in the middle, aside with the
+  card of `guess_ask`), `cut` and `slices` to `integral` (the half ball), then back to its place.
+- `rise`: the three live numbers stand in the right column, x on top; the sheet comes back to a middle height without a number.
+- `shift`: inner cylinders are solid steps, outer ones only outlines, so that BLUE and ORANGE do not mix to grey.
+- `integral`: a section with the name P(x) runs up and down through the body while the general case is written.
+- `cone_answer`: the cylinder stays in place 1, the bowl comes to place 2, the cup empties above the cylinder. "One out" is a full cup and a
+  level of 2/3. The plane leaves before the cone becomes the cup.
+- `slip_answer`: the paper leaves at "Let us cut them", the two flat figures take its place.
+- `task_ask`: the turned body of `revolve` stays until the words "does not come from turning"; the scale of heights stands at the left corner of
+  the sheet. `task_answer`: the plane goes up to 0,93 and down to -0,5, below the axes, so that the sign of x is seen.
+- `closing`: first the whole ball, the hole with its word.
 
 ## Words on screen (Armenian)
 
@@ -179,14 +194,14 @@ sheet, no ring section in this picture; the ring of `ring` belongs to a cylinder
 |-------|------|
 | title | Քանի՞ բաժակ ջրով կլցվի թասը / Մարմնի ծավալը հատույթներով |
 | `guess_ask` | Քանի՞ բաժակ / ա) մեկուկես / բ) երկու / գ) երեք / Ի՞նչ եք համեմատում / Դադար տվեք և մտածեք |
-| `guess_answer`, `cone_answer` | ծավալի կեսը / Ինչո՞ւ ճիշտ 2, և ոչ մի փոքր պակաս / մակերեսը / 3 բաժակ / 2 բաժակ |
+| `guess_answer`, `cone_answer` | ծավալի կեսը / Ինչո՞ւ ճիշտ 2, և ոչ թե մի փոքր պակաս / մակերեսը / 3 բաժակ / 2 բաժակ |
 | `cut`, `ring` | հատույթ / x՝ բարձրությունը սեղանից |
 | `compare_ask` | Համեմատեք մակերեսները / Դադար տվեք և հաշվեք |
 | `slices` | հավասար հատույթներ / հավասար ծավալնե՞ր / շերտ / s՝ ներսի գլանների գումարը / S՝ դրսի գլանների գումարը |
 | `gap_ask` | հիմքերի մակերեսները / դրսի / ներսի / Ո՞ր թվերը կան երկու սյունակում էլ |
 | `integral` | P(x)՝ հատույթի մակերեսը, անընդհատ է [a, b] հատվածում / Ցանկացած երկու հատույթից մեկի պրոյեկցիան մյուսի պրոյեկցիայի մեջ է / նույն s-ը և նույն S-ը |
 | `cone_ask` | Որքա՞ն է կոնի ծավալը |
-| `slip_ask` | Որտե՞ղ է սխալը / 1. Եռանկյունն ուղղանկյան կեսն է / 2. Պտտելիս ուղղանկյունից ստացվում է գլան, եռանկյունից՝ կոն / 3. Կեսը մնում է կես, ուրեմն կոնը գլանի կեսն է / Ինտեգրալով՝ |
+| `slip_ask` | 1. Եռանկյունն ուղղանկյան կեսն է / 2. Պտտելիս ստացվում են գլանը և կոնը / 3. Կեսը մնում է կես, ուրեմն կոնը գլանի կեսն է / Ինտեգրալով՝ |
 | `slip_answer` | մոտ կեսը / հեռու կեսը / մակերեսները / ծավալները |
 | `revolve` | f-ը անընդհատ է [a, b] հատվածում և բացասական չէ |
 | task | Ձեր հերթն է / ընդհանուր մասը՝ երկու գլանի էլ ներսում / Ի՞նչ պատկեր է հատույթը / քառակուսի / Որքա՞ն է մարմնի ծավալը / Շրջանը քառակուսու ո՞ր մասն է |

@@ -132,6 +132,7 @@ def glowing(xy, color, width, alpha=1.0, glow=1.0, closed=False):
 
 _T = np.linspace(0, 2 * np.pi, 41)
 _ROUND = np.column_stack([np.cos(_T), np.sin(_T)])
+_BIG = np.column_stack([np.cos(np.linspace(0, 2 * np.pi, 181)), np.sin(np.linspace(0, 2 * np.pi, 181))])      # for circles as large as a body
 
 
 def dot(c, r, color, alpha):
@@ -290,7 +291,7 @@ class Place:
 
     def ell(self, r, z=0.0, a0=0.0, a1=360.0, n=None):
         """The circle of radius r at height z (or the arc from a0 to a1; 0 is right, 90 behind, 270 in front)."""
-        t = np.radians(np.linspace(a0, a1, n or max(3, int(abs(a1 - a0) / 6) + 2)))
+        t = np.radians(np.linspace(a0, a1, n or max(3, int(abs(a1 - a0) / 4) + 2)))
         return self.on(np.column_stack([r * np.cos(t), r * np.sin(t), np.full(len(t), z)]))
 
     def slab(self, r, z0, z1):
@@ -668,7 +669,7 @@ class Crossed:
         add = board.add
         self.one, self.two = add(lambda a, _: self._cylinder(a, 0, self.long1()), BACK), add(lambda a, _: self._cylinder(a, 1, self.long2()), BACK)
         self.common = add(self._common, SHEET)
-        self.ball = add(lambda a, _: [Shape(path(self.x0 + self.u * _ROUND), fill=rgba(INK, 0.13 * a), stroke=rgba(INK, 0.85 * a), width=2.4)], SHEET)
+        self.ball = add(lambda a, _: [Shape(path(self.x0 + self.u * _BIG), fill=rgba(INK, 0.13 * a), stroke=rgba(INK, 0.85 * a), width=2.4)], SHEET)
         self.sheet = add(self._sheet, SECTION)
         self.strip1, self.strip2 = add(lambda a, _: self._strip(a, 0), SECTION), add(lambda a, _: self._strip(a, 1), SECTION)
         self.square = add(self._square, BODY)
@@ -741,7 +742,7 @@ def drilled(board, x, y, unit, r=0.5):
     p, b = Place(board, x, y, unit), r_ball(r)
 
     def build(a, _):
-        ball = np.array([x, y]) + unit * _ROUND
+        ball = np.array([x, y]) + unit * _BIG
         wall = p.slab(r, -b, b)
         return [polygon(ball, INK, 0.13 * a), stroke(ball, INK, 3.2, a), polygon(wall, BG, 0.55 * a), stroke(wall, INK, 2.4, 0.75 * a, closed=True),
                 polygon(p.ell(r, b), BG, 0.9 * a), stroke(p.ell(r, b), INK, 3.0, a), stroke(p.ell(r, -b, 0, 180), INK, 1.8, 0.35 * a)]
