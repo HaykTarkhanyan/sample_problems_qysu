@@ -6,8 +6,9 @@ Prints one line per check and exits 1 if any check fails. Areas and volumes of r
   1. the mathematics: every number shown is computed here, `show()` registers the string a screen may carry;
   2. PLAN.md, last column: every item in backticks is one that `show()` registered for its beat;
   3. the Armenian narration: every number word is read by `spoken()` and compared with a computed list;
-  4. PLAN.md against the narration: the same beats, all anchors in order in both languages, no answer on the screen before its
-     stop, the stops, the big moves, the length at 710 characters a minute with every pause, hold and the silence after each beat.
+  4. PLAN.md against the narration: the same beats, all anchors in order in both languages, listed strings that would give an answer
+     away (searched in the plan and in both narrations up to the stop; what only a picture gives away has to be judged on the
+     frame), the stops, the big moves up to the next cue, the length at 710 characters a minute with every pause, hold and PAD.
 """
 import json
 import re
@@ -82,6 +83,11 @@ def sums(area, n, a=0, b=1):
     return sum(low) * h, sum(high) * h
 
 
+def diff_on(area, n, a, b):
+    low, high = sums(area, n, a, b)
+    return high - low
+
+
 BOWL, CUP, CYLINDER = integral([1, 0, -1], 0, 1), integral([0, 0, 1], 0, 1), integral([1], 0, 1)
 
 
@@ -97,7 +103,7 @@ def vessels():
     for _ in range(40):
         mid = (lo + hi) / 2
         lo, hi = (mid, hi) if held(mid) < CUP else (lo, mid)
-    show("guess_answer", f"depth ≈ {dec(lo)}", dec(lo) == "0,65" and abs(float(lo) - (1 - 2 * sin(pi / 18))) < 1e-9)
+    check("guess_answer", f"level of the bowl after one cup: depth {dec(lo, 3)}", abs(float(lo) - (1 - 2 * sin(pi / 18))) < 1e-9)
     check("guess_answer", "level h of the cup holds pi h^3/3", all(integral([0, 0, 1], 0, h) == h**3 / 3 for h in GRID))
     show("guess_answer", "π/2")                             # half disc of radius 1
     show("guess_answer", "1", F(1, 2) * 2 * 1 == 1)         # triangle with base 2 and height 1
@@ -105,28 +111,26 @@ def vessels():
 
 
 def sections():
-    show("cut", "R = 1")
+    show("cut", "1")
     show("cut", "0 ≤ x ≤ 1")
-    for item, x in (("r(0) = 0", 0), ("r(1) = 1", 1)):
-        show("ring", item, cone_radius(x) == x)
-    show("ring", "r(x) = x", all(cone_radius(x) == x for x in GRID))
+    show("ring", "r/x = 1/1", all(cone_radius(x) / x == F(1, 1) for x in GRID[1:]))
+    show("ring", "r = x", all(cone_radius(x) == x for x in GRID))
     x = F(6, 10)
     show("compare_ask", "x = 0,6")
     show("compare_ask", "1")
     show("compare_ask", "0,6", cone_radius(x) == x)
-    show("compare_ask", "r = ?")
-    show("compare_answer", "r² = 1 - 0,6² = 0,64", disc(x) == F(64, 100))
+    show("compare_ask", "r")
+    show("compare_answer", "πr² = π(1 - 0,6²)", disc(x) == 1 - x * x)
     show("compare_answer", "0,64π", disc(x) == ring(x) == F(64, 100))
-    show("compare_answer", "π - π·0,6² = 0,64π", 1 - x * x == F(64, 100))
-    show("compare_answer", "1 - 0,36", x * x == F(36, 100))
+    show("compare_answer", "π - π·0,6² = π(1 - 0,6²)", ring(x) == 1 - x * x)
     show("compare_answer", "π(1 - 0,6)² = 0,16π", (1 - x) ** 2 == F(16, 100) < ring(x))
     check("rise", "disc and ring have equal areas at 61 heights", all(disc(x) == ring(x) for x in GRID))
     show("rise", "x = 0: π, π", disc(0) == ring(0) == 1)
     show("rise", "x = 1: 0, 0", disc(1) == ring(1) == 0)
-    for k in range(1, 10):                                  # the number of the last tenth passed: two exact decimals
-        v = disc(F(k, 10))
-        show("rise", f"{dec(v)}π", v * 100 == int(v * 100) and ring(F(k, 10)) == v)
-    show("rise", "π - πx²", all(1 - x * x == disc(x) for x in GRID))
+    v = disc(F(65, 100))                                    # one moment of the running numbers
+    show("rise", f"x ≈ 0,65: {dec(v)}π", dec(v) == "0,58" and ring(F(65, 100)) == v)
+    show("rise", "π(1 - x²)", all(disc(x) == 1 - x * x for x in GRID))
+    show("rise", "π - πx² = π(1 - x²)", all(ring(x) == 1 - x * x for x in GRID))
     check("rise", "both areas fall on the whole way up", all(disc(u) > disc(v) for u, v in zip(GRID, GRID[1:])))
 
 
@@ -145,7 +149,9 @@ def layers():
     show("shift", "S - s = π/4", S - s == F(1, 4))
     check("shift", "an outer cylinder, one layer lower, is the inner one of that layer", high[1:] == low[:-1])
     show("shift", "π · 1/4", high[0] * h == F(1, 4))
-    show("shift", f"{S * 64}π/64 - {s * 64}π/64 = {(S - s) * 64}π/64", (S * 64, s * 64) == (50, 34))
+    check("shift", "added up in full: 50/64 - 34/64", (S * 64, s * 64) == (50, 34))
+    show("shift", "S - s = h(P(0) - P(1))", all(sums(disc, n)[1] - sums(disc, n)[0] == F(1, n) * (disc(0) - disc(1)) for n in range(1, 41)))
+    show("shift", "h = 1/n")
     diff = lambda n, f=disc: sums(f, n)[1] - sums(f, n)[0]
     show("shift", "S - s = π/n", all(diff(n) == F(1, n) for n in range(1, 41)))
     check("gap_ask", "the differences of the four layers are 7, 5, 3, 1 sixteenths from the top down",
@@ -156,7 +162,11 @@ def layers():
         show("integral", f"S - s = π/{n}", diff(n) == F(1, n) and sums(disc, n)[0] < BOWL < sums(disc, n)[1])
     for item in ("s = Σ m_i Δx_i", "S = Σ M_i Δx_i"):
         show("integral", item)
-    show("integral", "s ≤ V ≤ S", all(sums(disc, n)[0] <= 2 * CUP <= sums(disc, n)[1] for n in range(1, 41)))
+    show("integral", "s ≤ V_* ≤ V^* ≤ S", all(sums(disc, n)[0] <= 2 * CUP <= sums(disc, n)[1] for n in range(1, 41)))
+    widest = lambda n, f, a, b: (b - a) * max(v - u for u, v in zip(*stacks(f, n, a, b)[:2]))
+    show("integral", "S - s ≤ (b - a) · max(M_i - m_i) → 0", all(
+        diff_on(f, n, a, b) <= widest(n, f, a, b) <= F(K, n) for n in range(1, 41)
+        for f, a, b, K in ((disc, 0, 1, 2), (lambda x: x * x, 0, 1, 2), (lambda x: 4 * disc(x), 0, 1, 8))))
     show("integral", "s ≤ ∫_a^b P(x) dx ≤ S", all(sums(disc, n)[0] <= integral([1, 0, -1], 0, 1) <= sums(disc, n)[1] for n in range(1, 41)))
     show("integral", "V = ∫_a^b P(x) dx", BOWL == F(2, 3))
     check("integral", "both bodies have the same s and the same S, 1 to 40 layers", all(sums(disc, n) == sums(ring, n) for n in range(1, 41)))
@@ -166,37 +176,34 @@ def layers():
 
 
 def cone():
-    show("cone_ask", "π·1²·1 = π", CYLINDER == 1)
-    for item in ("r = x", "P(x) = ?", "V = ∫_0^1 P(x) dx = ?"):
+    show("cone_ask", "V = π·1²·1 = π", CYLINDER == 1)
+    for item in ("P(x) = ?", "V = ∫_0^1 P(x) dx = ?"):
         show("cone_ask", item)
     show("cone_answer", "V = π/3", CUP == F(1, 3))
     show("cone_answer", "P(x) = πx²", all(cone_radius(x) ** 2 == x * x for x in GRID))
-    show("cone_answer", "∫_0^1 πx² dx = π/3", integral([0, 0, 1], 0, 1) == F(1, 3))
+    show("cone_answer", "∫_0^1 πx² dx = [πx³/3]_0^1 = π/3", integral([0, 0, 1], 0, 1) == F(1, 3) - F(0, 3))
+    show("cone_answer", "3", CYLINDER / CUP == 3)
+    show("cone_answer", "2", BOWL / CUP == 2)
     show("cone_answer", "∫_0^1 πx dx = π/2", integral([0, 1], 0, 1) == F(1, 2))
     show("cone_answer", "π - π/3 = 2π/3", CYLINDER - CUP == F(2, 3) == BOWL)
     show("cone_answer", "2π/3 = 2 · π/3", BOWL == 2 * CUP)
 
 
 def slip():
-    show("slip_ask", "1/2", F(1, 2) * 1 * 1 == F(1, 2))
     show("slip_ask", "V = π/2 ?")
     show("slip_ask", "V = π/3", CUP == F(1, 3))
     # near triangle r <= x, far triangle r >= x in the square 0 <= r, x <= 1; a thin strip at distance r sweeps 2 pi r times its area
     near, far = 2 * (integral([0, 1], 0, 1) - integral([0, 0, 1], 0, 1)), 2 * integral([0, 0, 1], 0, 1)
     check("slip_answer", "near triangle one third, far triangle two thirds, by strips parallel to the axis", (near, far) == (F(1, 3), F(2, 3)))
-    show("slip_answer", "1/2", integral([1, -1], 0, 1) == integral([0, 1], 0, 1) == F(1, 2))
-    side, d1, d2 = F(1, 5), F(1, 4), F(3, 4)
-    swept = lambda d: ((d + side / 2) ** 2 - (d - side / 2) ** 2) * side
-    corners = lambda r, x: [(r + i * side / 2, x + j * side / 2) for i in (-1, 1) for j in (-1, 1)]
-    check("slip_answer", "the squares lie inside their triangles", all(0 <= r <= x <= 1 for r, x in corners(d1, d2)) and all(0 <= x <= r <= 1 for r, x in corners(d2, d1)))
-    show("slip_answer", "1/4")
-    show("slip_answer", "3/4")
-    show("slip_answer", "2π·1/4 = π/2", 2 * d1 == F(1, 2))
-    show("slip_answer", "2π·3/4 = 3π/2", 2 * d2 == F(3, 2))
-    show("slip_answer", "3", d2 / d1 == swept(d2) / swept(d1) == 3 and swept(d1) == 2 * d1 * side**2)
-    show("slip_answer", "π/3 + 2π/3 = π", near + far == CYLINDER)
+    check("slip_answer", "the two triangles have the same area", integral([1, -1], 0, 1) == integral([0, 1], 0, 1) == F(1, 2))
+    half = F(1, 2)                                          # the cut: near segment 0 to 1/2, far segment 1/2 to 1
+    show("slip_answer", "1/2", half - 0 == 1 - half)
+    show("slip_answer", "π/4", half**2 == F(1, 4))
+    show("slip_answer", "3π/4", 1 - half**2 == F(3, 4))
+    show("slip_answer", "3", (1 - half**2) / half**2 == 3)
     show("slip_answer", "areas ≈ 1,57", dec(pi / 2) == "1,57")
     show("slip_answer", "volumes 2", BOWL / CUP == 2)
+    show("revolve", "a ≤ x ≤ b, 0 ≤ y ≤ f(x)")
     show("revolve", "P(x) = πf(x)²", all(sqrt(disc(x)) ** 2 - float(disc(x)) < 1e-12 for x in GRID))
     show("revolve", "V = π ∫_a^b f(x)² dx")
 
@@ -209,8 +216,10 @@ def crossed():
     inside = lambda u, v, x: u * u + x * x <= 1 and v * v + x * x <= 1
     check("task_ask", "at 13 heights the section is the square abs(u), abs(v) <= sqrt(1 - x^2)", all(
         inside(u, v, x) == (max(u * u, v * v) <= 1 - x * x) for x in pts[4:-4:4] for u in pts for v in pts))
-    show("square_ask", "2√(1 - x²)")
-    show("square_ask", "-1 ≤ x ≤ 1")
+    check("task_ask", "cylinders that reach one unit to both sides do not cut the common part",
+          all(abs(u) <= 1 and abs(v) <= 1 for x in pts for u in pts for v in pts[::6] if inside(u, v, x)))
+    show("square_ask", "ρ")
+    show("square_ask", "2ρ")
     check("square_ask", "the unit ball lies in the body and touches the sides of the square, tried at height 3/5",
           all(inside(u, v, x) for x in pts[4:-4:4] for u in pts for v in pts if u * u + v * v + x * x <= 1)
           and inside(F(4, 5), 0, F(3, 5)) and not inside(F(4, 5) + F(1, 10**6), 0, F(3, 5)) and disc(F(3, 5)) == F(4, 5) ** 2)
@@ -219,13 +228,10 @@ def crossed():
     show("square_ask", "V = ?")
     body = integral([4, 0, -4], -1, 1)
     show("task_answer", "V = 16/3", body == F(16, 3))
-    show("task_answer", "P_1 = π(1 - x²)", all(disc(x) == 1 - x * x for x in GRID))
-    show("task_answer", "P_2 = 4(1 - x²)", all((2 * F(1)) ** 2 * (1 - x * x) == 4 * (1 - x * x) for x in GRID))
-    show("task_answer", "P_1 = π/4 · P_2", all(disc(x) == F(1, 4) * 4 * (1 - x * x) for x in GRID))
+    show("task_answer", "πρ² = π/4 · (2ρ)²", all(p * p == F(1, 4) * (2 * p) ** 2 for p in GRID))
+    show("task_answer", "P_1(x) = π/4 · P_2(x)", all(disc(x) == F(1, 4) * 4 * (1 - x * x) for x in pts[4:-4]))
     show("task_answer", "4π/3 = π/4 · V", ball == F(1, 4) * body)
-    show("task_answer", "∫_{-1}^{1} 4(1 - x²) dx = 16/3", body == F(16, 3))
-    show("task_answer", "16/3 ≈ 5,33", dec(body) == "5,33")
-    show("task_answer", "4π/3 ≈ 4,19", dec(4 * pi / 3) == "4,19")
+    show("task_answer", "V = 4π/3 · 4/π = 16/3", F(4, 3) * 4 == body)
     low, high = sums(lambda x: 4 * disc(x), 20, -1, 1)
     check("task_answer", "20 layers of squares enclose 16/3", low < body < high)
     check("square_ask", "wrong answers of the table: half of the body 8/3; pi^2/3 is smaller than the ball", integral([4, 0, -4], 0, 1) == F(8, 3) and pi**2 / 3 < 4 * pi / 3)
@@ -233,8 +239,7 @@ def crossed():
     show("takeaway", "P_1(x) = P_2(x)")
     show("takeaway", "V_1 = V_2")
     show("takeaway", "V = π ∫_a^b f(x)² dx")
-    for item in ("6", "V = ?", "R = ?"):
-        show("closing", item)
+    show("closing", "6")
 
 
 # ---- the numbers in the voice
@@ -264,17 +269,16 @@ def voice(text):
         "guess_ask": [F(3, 2), BOWL / CUP, CYLINDER / CUP],
         "guess_answer": [BOWL / CUP, CUP / BOWL, BOWL / CUP, F(3, 2), F(3, 2)],  # two; the half; exactly two; the guess; about 1,57
         "cut": [1],
-        "ring": [cone_radius(0), cone_radius(1)],
         "compare_ask": [x],
         "compare_answer": [disc(x), 1],                     # 0,64 pi; subtracted from one
         "rise": [2, 2, 2, disc(1), 2],                      # two numbers; both sections; both are zero; both areas
         "slices": [0, 4],
-        "gap_ask": [F(1, 4)],
+        "gap_ask": [F(1, 4), 2],                            # height one quarter; two columns
         "shift": [1 / (S - s), 1, F(1, 4)],                 # pi over four; by one layer; height one quarter
         "integral": [0, 2, 2],
         "cone_answer": [1 / CUP, 0, 1, integral([0, 0, 1], 0, 1), F(1, 2), CYLINDER / CUP, 1, BOWL / CUP],
         "slip_ask": [F(1, 2), 2, F(1, 2), F(1, 2), F(1, 2), CUP],
-        "slip_answer": [F(1, 2), F(1, 2), 2, 1, 2, F(1, 4), F(3, 4), 1, 3, 3, F(3, 2)],
+        "slip_answer": [F(1, 2), 2, 4, 3, F(3, 2)],         # the far half; two segments; pi over four; three times; the guess
         "task_ask": [2, 2, 1, 2],                           # two cylinders; both radii are one; both axes
         "square_ask": [1, 2, 2 * BOWL],                     # radius one; two bowls; four thirds
         "task_answer": [F(16, 3), 4],                       # pi over four
@@ -304,15 +308,15 @@ def table(marker, columns):
     return rows[2:]
 
 
-# (stop, strings of its answer): none of them may stand in the table on or before the beat of the stop
+# (stop, strings that would give its answer away, English or plan, then Armenian): none of them up to and including the beat of the stop
 SECRET = [
-    ("compare_ask", ["0,64", "1 - 0,36", "equal areas"]),
-    ("gap_ask", ["π/4", "50π", "34π", "π/n", "is left over"]),
-    ("cone_ask", ["π/3", "P(x) = πx²", "one third", "three cups fill"]),
-    ("slip_ask", ["does not stay", "3/4", "far from", "three times"]),
-    ("task_ask", ["√(1 - x²)", "crossed", "16/3"]),
-    ("square_ask", ["16/3", "π/4 · P_2", "4(1 - x²)", "Sixteen"]),
-    ("closing", ["`36π", " 36π", "= 36", "Thirty", "does not depend", "any ball"]),
+    ("compare_ask", ["0,64", "1 - 0,6²", "equal areas"], ["հավասար են՝", "վաթսունչորս", "Պյութագորաս"]),
+    ("gap_ask", ["S - s = π/4", "50π", "34π", "π/n", "left over"], ["բաժանած չորս", "Ավելորդ"]),
+    ("cone_ask", ["π/3", "P(x) = πx²", "one third", "three cups fill"], ["բաժանած երեք", "մեկ երրորդ", "երեք բաժակը"]),
+    ("slip_ask", ["longer way", "3π/4", "far from", "three times as large"], ["երկար ճանապարհ", "հեռու", "երեք անգամ"]),
+    ("task_ask", ["√(1 - x²)", "crossed", "16/3", "A square"], ["խաչվում", "տասնվեց", "ուղղանկյուն, և"]),
+    ("square_ask", ["16/3", "π/4 · P_2", "4(1 - x²)", "Sixteen", "same number"], ["տասնվեց", "նույն թվով"]),
+    ("closing", ["`36π", " 36π", "= 36", "Thirty", "does not depend", "any ball"], ["երեսունվեց", "կախված չէ", "ցանկացած գնդ"]),
 ]
 
 
@@ -345,10 +349,11 @@ def plan_against_voice(text):
         check(key, f"hold in the table: {hold or 'none'}", [float(h.replace(",", ".")) for h in hold] == ([float(HOLD[key])] if key in HOLD else []))
         if key in PAUSE:
             check(key, "the ring starts after the voice and has the length of the pause", f"after the voice the ring, {PAUSE[key]} s" in screen)
-    for stop, words in SECRET:
+    for stop, words, spoken_words in SECRET:
         until = rows[:keys.index(stop) + 1]
         early = [(k[0], w) for k in until for w in words if w in k[1] + k[2] + k[3]]
-        check(stop, f"nothing of the answer said or written up to this beat{': ' + str(early) if early else ''}", not early)
+        early += [(k, w) for k in keys[:keys.index(stop) + 1] for w in spoken_words if w.lower() in text[k].lower()]
+        check(stop, f"none of the {len(words) + len(spoken_words)} listed strings of the answer up to this beat{': ' + str(early) if early else ''}", not early)
     print(f"     {pairs} anchor pairs and {items} items of the last column compared")
 
 
@@ -379,25 +384,31 @@ def stops_and_length(text):
 
 # (beat, the move starts at this phrase, it must be over at this one (None: the end of the beat with its hold), seconds it needs)
 MOVES = [
-    ("hook", "Բաժակը լցնում ենք", "Քանի՞ բաժակ", 3.5),                       # the cup fills, glides, tilts
+    ("hook", "Բաժակը լցնում ենք", "Քանի՞ բաժակ", 3.5),                       # the cup fills, glides over the bowl
     ("guess_answer", "Առաջին բաժակից", "երկրորդից հետո", 2.0),
-    ("guess_answer", "երկրորդից հետո", "Ինչո՞ւ ճիշտ", 1.8),
+    ("guess_answer", "երկրորդից հետո", "Ինչո՞ւ ճիշտ", 0.4 + 1.8),
+    ("guess_answer", "տեսքը կողքից", "կիսաշրջանի մակերեսը", 1.0 + 0.6),
     ("cut", "Շրջենք այն", "Սեղանին զուգահեռ", 1.6 + 0.8),                    # the turn, then the scale
-    ("ring", "դրա միջից հանենք", "սեղանի մակարդակում", 1.5 + 1.0),
+    ("ring", "դրա միջից հանենք", "Կոնը կանգնած է", 1.5),
     ("rise", "Շարժենք հարթությունը", "Սեղանի մակարդակում", 2.6),
-    ("rise", "Բարձրանալիս", "Ամենավերևում", 7.0),
-    ("slices", "չորս շերտի", "ներսի գլանը", 2.5),
-    ("slices", "դրսինը", None, 0.8 + 1.5 + 2.0),
-    ("shift", "Իջեցնենք դրսի", "որովհետև շերտի", 2.0 + 1.5),                 # the outer cylinders sink, three pairs flash
-    ("integral", "Շերտերը շատացնելիս", "Մեր երկու գումարը", 4.0),
+    ("rise", "Բարձրանալիս", "Ամենավերևում", 6.5),
+    ("slices", "չորս շերտի", "ամենափոքր հատույթի", 2.0),
+    ("slices", "ամենափոքր հատույթի", "ամենամեծ հատույթի", 2.4),
+    ("slices", "ամենամեծ հատույթի", "Ներսինների ծավալների", 1.4 + 0.6),
+    ("gap_ask", "Գրված են", "յուրաքանչյուրի բարձրությունը", 1.5),
+    ("shift", "Իջեցնենք դրսի", "Դրանք ճիշտ համընկնում", 2.0),
+    ("shift", "Դրանք ճիշտ համընկնում", "շերտի ամենամեծ", 3 * 0.8),
+    ("integral", "Շերտերը շատացնելիս", "Նույնը ճիշտ է", 3.0),
+    ("integral", "ծավալը դրա ինտեգրալն", "մարմնի ձևը", 1.2 + 1.0),
     ("cone_answer", "երեք բաժակը", "Մեկը հանենք", 3 * 1.1),
-    ("cone_answer", "հենց դրանք", None, 2.0 + 1.0),
+    ("cone_answer", "հենց դրանք", "Հիմա դա", 1.8),
     ("slip_ask", "Երկուսն էլ պտտենք", "Կեսը մնում է", 5.0),
-    ("slip_answer", "Մեկ պտույտի", "երեք անգամ մեծ", 3.0),
-    ("revolve", "պտտենք", "Հատույթը շրջան", 2.0),
+    ("slip_answer", "Մոտիկը պտտվելիս", "հեռուն՝ օղակ", 1.8),
+    ("slip_answer", "հեռուն՝ օղակ", "Կողքից երևացող", 1.8 + 0.6),
+    ("revolve", "ֆունկցիայի գրաֆիկի", "Հատույթը շրջան", 2.0),
     ("task_ask", "Երկու գլանի", "Դրանց ընդհանուր", 5.0),
     ("square_ask", "ամեն գլանից", "Մարմնի մեջ", 5.0),
-    ("task_answer", "բոլոր բարձրությունների", "ծավալների հարաբերությունը", 2.5),
+    ("task_answer", "Ամեն բարձրության", "ծավալներն էլ", 3.0),
 ]
 
 
