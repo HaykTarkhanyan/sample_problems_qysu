@@ -25,7 +25,7 @@ from manim import (  # noqa: E402
 
 from _discrete import pause_icon, tex_parts  # noqa: E402
 from ma_gradient_stage import (  # noqa: E402
-    AT_CLAIM, AT_HILL, AT_PIECE, BEST, BG, CLAIM, HILL, HILL_M, INK, LAST, LOW, MUTED, ORANGE, PIECE, RED, SPLIT, TOP_SLOPE, VIEWS, Arc_, Cosine, Film,
+    AT_CLAIM, AT_HILL, AT_PIECE, BEST, BG, CLAIM, HILL, HILL_M, INK, LAST, LOW, MUTED, ORANGE, PIECE, RED, SPLIT, TOP_SLOPE, VIEWS, Arc_, Cosine, Film, Fog,
     LiveNumber, Picture, Track, claim, fit, flat_arrow, hill, label, mix, piece, ray, slope, small_map, tex, tone,
 )
 
@@ -37,7 +37,7 @@ W = {
     "slope_is": ("թեքությունը՝ բարձրության փոփոխության և քայլի", "հարաբերության սահմանը, երբ քայլը ձգտում է 0-ի"),
     "to_east": "դեպի արևելք", "to_north": "դեպի հյուսիս",
     "steepest?": "Ո՞ր կողմում է վերելքն ամենակտրուկը",
-    "zoom": "խոշորացում", "plane": "հարթություն", "rest": "շեղում", "signed": "a-ն և b-ն կարող են լինել նաև բացասական",
+    "zoom": "խոշորացում", "ratio": "շեղում / քայլ", "plane": "հարթություն", "rest": "շեղում", "signed": "a-ն և b-ն կարող են լինել նաև բացասական",
     "unit": "միավոր վեկտոր", "derivative": "ածանցյալ v վեկտորի ուղղությամբ",
     "slope": "թեքությունը", "largest": "ամենամեծ թեքությունը", "exact": "առանց կլորացնելու",
     "gradient": "գրադիենտ", "along_w": "w վեկտորի ուղղությամբ թեքությունը 0 է",
@@ -72,9 +72,8 @@ PX, PW = 0.95, 5.9                                                       # the r
 FN_Y = 2.95                                                              # the function
 SMALL = 22
 MAP_COLOR = rgb_to_color(mix(BG, MUTED, 0.085))
-BIG = dict(x=0.0, y=0.35, zoom=1.4)                                      # the walker alone in the fog
+BIG = dict(x=0.0, y=0.95, zoom=1.35)                                     # the walker alone in the fog
 STEP = 30.0                                                              # the direction of the example step (no numbers on the screen)
-FOG = ((-3.3, 0.5, 1.2), (-2.3, -0.6, 1.1), (-0.9, -1.2, 1.1), (0.8, -1.25, 1.2), (2.2, -0.5, 1.2), (3.2, 0.5, 1.1), (1.7, 1.2, 1.2), (0.1, 1.7, 1.25), (-1.6, 1.5, 1.25), (-0.4, 0.2, 1.1), (3.0, 1.7, 1.0), (-3.2, 1.8, 1.0))
 START = float(np.degrees(np.arctan2(-1 / np.sqrt(1.5), -1 / np.sqrt(3))))      # P₀ on its level line, as an angle of the oval
 
 
@@ -238,17 +237,17 @@ class MaGradientNarrated(Film):
         self.me = p.dot((0, 0, 0), INK, 0.1, self.lamp, band=LAST)
         self.post = p.seg(self.foot(), (0, 0, 0), MUTED, 2.6, alpha=0.8)
         self.place = p.dot(self.foot(), INK, 0.055, 0.0, band=LOW)
-        fog = p.fog(FOG)
         self.head = VGroup(label(TITLE, 34).move_to([0, 3.5, 0]), label(TITLE_2, 24, MUTED).move_to([0, 3.0, 0]))
         self.until_phrase("Մառախուղ է")
-        self.moving(self.renderer.time, self._t0 + self._dur + 0.6)
+        fog = Fog(self, clear=(0.0, -0.4), size=2.7, strength=0.55, title=True)
+        self.moving(self.renderer.time, self._t0 + self._dur + 1.6)
         self.play(p.map.to(0.8), fog.show(), *[m.show() for m in self.winds], FadeIn(self.head), run_time=0.9)
         self.until_phrase("Ճանապարհորդը կանգնած է")
         self.play(self.me.show(), self.post.show(), self.place.show(), run_time=0.8)
         self.until_phrase("միայն մի քանի քայլ")
         self.circle = p.arc(0, 360, 1.0, MUTED, 3.0)
         self.circle.op.set_value(1.0)
-        self.play(self.circle.grow(), fog.to(0.7), run_time=1.0)
+        self.play(self.circle.grow(), fog.to(0.8), run_time=1.0)
         self.until_phrase("գագաթը ճիշտ հյուսիս-արևելքում է")
         self.top = p.dot(lambda: p.low((1 / self.c(), 1 / self.c()))[0], INK, 0.075, 0.5, band=LOW)
         self.top_name = p.tag(label(W["top"], 25), lambda: p.low((1 / self.c(), 1 / self.c()))[0], (0.52, 0.26))
@@ -323,7 +322,7 @@ class MaGradientNarrated(Film):
         p.flash(p.low((1.25, 1.25))[0], size=0.5)
         self.until_phrase("Երրորդ")
         self.fan = p.arc(45, 90, 1.0, INK, 5.0)
-        self.fan_ask = p.tag(tex("?", 40), p.low(ray(68, 1.0))[0], (0.12, 0.22))
+        self.fan_ask = p.tag(tex("?", 40), p.low(ray(72, 1.0))[0], (0.06, 0.3))
         self.fan.op.set_value(1.0)
         self.play(FadeIn(c.rows[2], shift=UP * 0.08), self.fan.grow(), self.fan_ask.show(), run_time=0.7)
         self.until_phrase("Դադար տվեք")
@@ -338,7 +337,7 @@ class MaGradientNarrated(Film):
         self.options = [put(label(f"{a}  {o}", SMALL), PX, y) for a, o, y in zip(LETTERS, SHORT, (2.3, 1.92, 1.54))]
         self.play(*self.clear(), *[FadeOut(m) for m in c.mobs()], *[FadeIn(m) for m in self.options], *[i.hide() for i in self.known], self.fan.hide(), self.fan_ask.hide(),
                   self.north.hide(), self.east.hide(), self.ne.to(0.6), run_time=0.7)
-        t = self.t = Track(self, 1.25)                                   # the length of the example step
+        t = self.t = Track(self, 1.2)                                    # the length of the example step
         s = self.s = lambda: ray(STEP, t())
         flat = lambda q: 2 * q[0] + 4 * q[1]
         self.until_phrase("Լանջի այս կտորը")
@@ -347,16 +346,20 @@ class MaGradientNarrated(Film):
         straight = self.straight = p.seg((0, 0, 0), lambda: np.array([*s(), flat(s())]), ORANGE, 5.0, 0.6)
         gap = self.gap = p.seg(lambda: p.up(s())[0], lambda: np.array([*s(), flat(s())]), INK, 2.6)
         self.play(p.net.show(), p.plane.show(), self.circle.to(0.6), run_time=0.8)
-        self.play(real.show(), end.show(), straight.show(), gap.show(), run_time=0.7)
+        off = p.tag(label(W["rest"], SMALL), lambda: p.up(s())[0], (0.62, 0.02))
+        self.play(real.show(), end.show(), straight.show(), gap.show(), off.show(), run_time=0.7)
         self.until_phrase("որքան խոշորացնում ենք", lead=0.15)
         name = label(W["zoom"], 25).move_to([-5.9, 3.3, 0])
         size = LiveNumber(lambda: 0.8 / self.c(), [name.get_right()[0] + 0.25, 3.3, 0], r"\times", 40, INK, 0, left=True)
         self.add(size)
         self.c.go(0.08, max(4.0, self.cue("Հարթության վրա")), delay=0.3)
-        self.play(FadeIn(name), size.show(), self.top.hide(), self.top_name.hide(), run_time=0.7)
+        rate = put(label(W["ratio"], 26), PX, 0.65)
+        much = LiveNumber(lambda: self.c() * t() * (ray(STEP)[0] ** 2 + 2 * ray(STEP)[1] ** 2), [rate.get_right()[0] + 0.25, 0.64, 0], "=", 42, INK, 2, left=True)
+        self.add(much)
+        self.play(FadeIn(name), size.show(), FadeIn(rate), much.show(), self.top.hide(), self.top_name.hide(), run_time=0.7)
         self.until_phrase("քայլը կարելի է բաժանել")
         step = self.step = p.seg(self.foot(), lambda: p.low(s())[0], INK, 8.0, band=LOW)
-        self.play(step.grow(), real.to(0.35), end.to(0.6), gap.hide(), self.ne.to(0.25), FadeOut(name), size.hide(), run_time=0.8)
+        self.play(step.grow(), real.to(0.35), end.to(0.6), gap.hide(), self.ne.to(0.25), FadeOut(name), size.hide(), off.hide(), run_time=0.8)
         self.until_phrase("իքսերի առանցքի")
         corner = lambda: np.array([s()[0], 0.0])
         a1 = p.seg(self.foot(), lambda: p.low(corner())[0], INK, 3.4, band=LOW)
@@ -373,7 +376,7 @@ class MaGradientNarrated(Film):
         ta = p.tag(tex("2a", 34, ORANGE), lambda: (q0() + q1()) / 2, (0.3, -0.02))
         tb = p.tag(tex("4b", 34, ORANGE), lambda: (q2() + q3()) / 2, (0.32, 0.02))
         ex = put(tex_parts(["f(-1+a,\\,-1+b)=", "7+2a+4b", r"-\,(a^2+2b^2)"], 38), PX, 0.65)
-        self.play(straight.to(0.5), up[0].show(), up[1].grow(), ta.show(), *self.rows(ex[0]), run_time=0.7)
+        self.play(FadeOut(rate), much.hide(), straight.to(0.5), up[0].show(), up[1].grow(), ta.show(), *self.rows(ex[0]), run_time=0.7)
         n1 = label(W["plane"], SMALL, MUTED).next_to(ex[1], DOWN, buff=0.16)
         self.play(up[2].show(), up[3].grow(), tb.show(), *self.rows(ex[1], n1), run_time=0.7)
         n2 = label(W["rest"], SMALL, MUTED)
@@ -492,14 +495,14 @@ class MaGradientNarrated(Film):
         self.beat("largest_ask")
         p = self.p
         self.until_phrase("Երկու թեքությունից")
-        d = put(tex_parts([r"f'_x(P_0)=", "2", r",\qquad f'_y(P_0)=", "4"], 36, MUTED), PX, 2.95)
+        d = put(tex_parts([r"f'_x(P_0)=", "2", r",\qquad f'_y(P_0)=", "4"], 36, MUTED), PX, 3.05)
         self.play(*self.clear(self.fn, self.sum, *self.options, *self.marks), FadeIn(d), self.fan_ask.hide(), self.fan.to(0.4), self.north.hide(), self.up.to(0.5), self.up_post.to(0.5), run_time=0.7)
         self.until_phrase("կազմենք վեկտոր")
-        g = put(tex_parts(["g=(", "2", ",", "4", ")"], 44), PX, 2.2)
+        g = put(tex_parts(["g=(", "2", ",", "4", ")"], 44), PX, 2.35)
         g.set_color(ORANGE)
         self.play(FadeIn(g, shift=UP * 0.08), *pulse(d[1], d[3], s=1.3), run_time=0.8)
         self.until_phrase("սկալյար արտադրյալն է")
-        r1 = put(tex_parts([r"\frac{\partial f}{\partial v}(P_0)=2v_1+4v_2", "=(g,v)"], 38), PX, 1.35)
+        r1 = put(tex_parts([r"\frac{\partial f}{\partial v}(P_0)=2v_1+4v_2", "=(g,v)"], 38), PX, 1.55)
         self.play(FadeIn(r1[0]), run_time=0.5)
         self.play(FadeIn(r1[1]), run_time=0.5)
         self.add(r1)
@@ -508,7 +511,7 @@ class MaGradientNarrated(Film):
         sk = VGroup(flat_arrow(o, far, ORANGE), flat_arrow(o, near, INK, 4.0), Arc_(o, -4, 38, 0.5), tex("g", 32, ORANGE).move_to([*(far + [0.02, 0.24]), 0]),
                     tex("v", 32).move_to([*(near + [0.2, -0.12]), 0]), tex(r"\varphi", 30).move_to([*(o + ray(17, 0.72)), 0]))
         self.until_phrase("Սլաքի երկարությունը")
-        r2 = put(tex_parts(["(g,v)=|g|\\cdot", "|v|", r"\cdot\cos\varphi", r",\quad |v|=1"], 38), PX, 0.55)
+        r2 = put(tex_parts(["(g,v)=|g|\\cdot", "|v|", r"\cdot\cos\varphi", r",\quad |v|=1"], 38), PX, 0.78)
         r2[3].set_color(MUTED)
         self.play(FadeIn(r2), run_time=0.6)
         off = Line(r2[1].get_corner(DOWN + LEFT) + np.array([-0.04, -0.03, 0]), r2[1].get_corner(UP + RIGHT) + np.array([0.04, 0.03, 0]), color=INK, stroke_width=3)
@@ -517,8 +520,8 @@ class MaGradientNarrated(Film):
         self.until_phrase("անկյան կոսինուսով")
         self.play(FadeIn(sk), run_time=0.6)
         self.until_phrase("ամենամեծ արժեքը")
-        one = self.one = put(tex(r"\frac{\partial f}{\partial v}(P_0)=|g|\cdot\cos\varphi", 42), PX, -0.4)
-        ask = put(line(label(W["largest"], 26), tex(r"=\ ?", 42), label(W["exact"], SMALL, MUTED), buff=0.25), PX, -1.3)
+        one = self.one = put(tex(r"\frac{\partial f}{\partial v}(P_0)=|g|\cdot\cos\varphi", 42), PX, -0.15)
+        ask = VGroup(put(line(label(W["largest"], 28), tex(r"=\ ?", 44), buff=0.25), PX, -1.15), put(label(W["exact"], SMALL, MUTED), PX, -1.6))
         self.play(FadeIn(one), FadeIn(ask), *[m.animate.set_opacity(0.3) for m in (d, r1, r2, off)], self.up.to(0.25), self.up_post.to(0.25), run_time=0.8)
         self.until_phrase("Դադար տվեք")
         self.pause(COMPUTE)
@@ -549,7 +552,7 @@ class MaGradientNarrated(Film):
         r3[0].set_color(ORANGE)
         self.play(FadeIn(r3), FadeIn(name), run_time=0.8)
         self.until_phrase("ամենամեծ թեքությունը գրադիենտի")
-        r4 = put(line(label(W["largest"], 25), tex(r"=|\mathrm{grad}\,f(P_0)|=\sqrt{20}", 36), buff=0.2), PX, -0.75)
+        r4 = put(line(label(W["largest"], 26), tex(r"=|\mathrm{grad}\,f(P_0)|", 38), buff=0.2), PX, -0.75)
         p.flash(p.low(ray(BEST, TOP_SLOPE / 3))[0], ORANGE, 0.5)
         self.play(FadeIn(r4), run_time=0.7)
         self.until_phrase("Սլաքը հյուսիսի")
@@ -659,11 +662,13 @@ class MaGradientNarrated(Film):
         p.eye = q
         p.seen = Track(self, 0.7)
         p.net.now()
-        fog = p.fog(tuple((0.75 * a + 0.3, b + 0.7, s) for a, b, s in FOG)).now()
+        fog = Fog(self, clear=tuple(p.at([*q, 5.0])[:2]), size=1.1, strength=0.72, speed=26.0, seed=510)
+        fog.op.set_value(1.0)
         self.moving(self.renderer.time, self.renderer.time + 3.6)
         p.seen.go(6.0, 2.8, delay=0.5)
         self.back(seconds=0.45)
-        self.play(fog.hide(), fog.grown.animate.set_value(0.0), self.peak.show(), self.top_name.show(), run_time=1.9)
+        self.play(fog.hide(), self.peak.show(), self.top_name.show(), run_time=2.0)
+        self.remove(fog)
         self.until_phrase("Նայենք վերևից", lead=0.1)
         p.view.fly(2.3, **VIEWS["T"], **AT_HILL, zoom=1.0)
         p.tall.go(0.0, 2.3)
@@ -898,14 +903,14 @@ class MaGradientNarrated(Film):
         self.until_phrase("ուրիշ կետում է")
         self.me = p.dot(p.low((-2, -1))[0], INK, 0.09, 0.8, band=LAST)
         self.p1 = p.tag(tex("P_1", 34), p.low((-2, -1))[0], (-0.38, 0.0))
-        at = put(tex("P_1=(-2,-1)", 40), PX, 1.05)
+        at = put(tex("P_1=(-2,-1)", 40), PX, 1.12)
         self.play(self.me.show(), self.p1.show(), FadeIn(at), run_time=0.7)
         p.flash(p.low((-2, -1))[0], size=0.6)
         self.until_phrase("Ո՞ր ուղղությամբ")
-        g = self.gq = put(tex(r"\mathrm{grad}\,f(P_1)=(\ \,?\ \,;\ \,?\ \,)", 40), PX, 0.3)
+        g = self.gq = put(tex(r"\mathrm{grad}\,f(P_1)=(\ \,?\ \,;\ \,?\ \,)", 40), PX, 0.42)
         self.play(FadeIn(g, shift=UP * 0.08), run_time=0.6)
         self.until_phrase("որքա՞ն է թեքությունը")
-        m = self.mq = put(line(tex(r"|\mathrm{grad}\,f(P_1)|=\ ?", 40), label(W["exact"], SMALL, MUTED), buff=0.35), PX, -0.4)
+        m = self.mq = put(line(tex(r"|\mathrm{grad}\,f(P_1)|=\ ?", 40), label(W["exact"], SMALL, MUTED), buff=0.35), PX, -0.28)
         self.play(FadeIn(m, shift=UP * 0.08), run_time=0.6)
         self.until_phrase("Արդյո՞ք այդ ուղղությունը")
         t = self.tq = put(words(W["to_top?"], 26), PX, -1.2)
@@ -927,11 +932,11 @@ class MaGradientNarrated(Film):
         no = cross_mark(0.16).next_to(self.tq, RIGHT, buff=0.35)
         self.play(away.grow(), FadeIn(no, scale=1.4), run_time=0.7)
         self.until_phrase("Գրադիենտը չորս")
-        g = put(tex_parts([r"\mathrm{grad}\,f(P_1)=", "(4,4)"], 40), PX, 0.3)
+        g = put(tex_parts([r"\mathrm{grad}\,f(P_1)=", "(4,4)"], 40), PX, 0.42)
         g[1].set_color(ORANGE)
         self.play(FadeOut(self.gq), FadeIn(g), run_time=0.6)
         self.until_phrase("թեքությունը՝ արմատ")
-        m = put(tex_parts([r"|\mathrm{grad}\,f(P_1)|=", r"\sqrt{32}=4\sqrt2\approx5{,}66"], 40), PX, -0.4)
+        m = put(tex_parts([r"|\mathrm{grad}\,f(P_1)|=", r"\sqrt{32}=4\sqrt2\approx5{,}66"], 40), PX, -0.28)
         self.play(FadeOut(self.mq), FadeIn(m), run_time=0.6)
         self.until_phrase("երկու միավոր դեպի արևելք")
         l1 = p.seg(p.low(q)[0], p.low((0, -1))[0], INK, 2.6, dashes=8, band=LOW)
@@ -947,7 +952,7 @@ class MaGradientNarrated(Film):
         old = [p.dot(p.low(a)[0], INK, 0.08, 0.6, band=LAST), p.arrow(p.low(a)[0], p.low(a + np.array([2, 4]) / 5)[0], ORANGE, 5.5, 0.2, glow=0.3, band=LOW),
                p.seg(p.low(a)[0], p.low((-0.05, -0.05))[0], INK, 3.4, band=LOW)]
         self.p0 = p.tag(tex("P_0", 34), p.low(a)[0], (0.3, -0.24))
-        cols = (PX + 2.1, PX + 4.5)
+        cols = (PX + 1.95, PX + 4.65)
         top = VGroup(put(label(W["north_east"], 27), PX, 3.05), label(W["leads"], 25, MUTED).move_to([cols[0], 2.4, 0]), label(W["steepest"], 25, MUTED).move_to([cols[1], 2.4, 0]))
         bar = Line([PX, 2.1, 0], [PX + PW, 2.1, 0], color=MUTED, stroke_width=2)
         n0, n1 = tex("P_0", 38).move_to([PX + 0.4, 1.7, 0]), tex("P_1", 38).move_to([PX + 0.4, 1.1, 0])

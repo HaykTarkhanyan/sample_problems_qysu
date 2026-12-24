@@ -25,7 +25,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from manim import CapStyleType, LineJointType, ValueTracker, VGroup, VMobject  # noqa: E402
+from manim import CapStyleType, ImageMobject, LineJointType, ValueTracker, VGroup, VMobject  # noqa: E402
 
 from _la3d import (  # noqa: E402,F401  (re-exported for the scene file)
     BG, BLUE, INK, MUTED, ORANGE, RED, Item, Pool, View, _call, _rgb, fit, label, tex,
@@ -550,18 +550,6 @@ class Picture:
             return [stroke(self.on(self.low(ray(t, r) + np.asarray(centre))), color, width, a, soft=True)]
         return self._add(build, LOW)
 
-    def fog(self, places, size=0.95, band=TOP):
-        """Slow soft clouds (screen offsets from the walker's place on the map); they drift and never come back to a place."""
-        t0 = self.scene.renderer.time
-
-        def build(a, g):
-            x, c, out = self.scene.renderer.time - t0, self.at(self.low((0, 0))[0]), []
-            for i, (px, py, s) in enumerate(places):
-                q = c[:2] + [px + 0.22 * np.sin(0.23 * x + 1.7 * i) + 1.6 * (1 - g) * np.sign(px or 1), py + 0.1 * np.sin(0.31 * x + 2.3 * i)]
-                out += [disc(q, size * s * k, MUTED, 0.040 * a, soft=True) for k in (1.0, 0.88, 0.76, 0.63, 0.5, 0.36)]
-            return out
-        return self._add(build, band)
-
     def flash(self, p, color=INK, size=1.0):
         """Two rings run out from p, starting now."""
         t0, gp = self.scene.renderer.time, _call(p)
@@ -631,7 +619,7 @@ PIECE = dict(half=(1.52, 1.52), U=1.25, V=0.1875, below=2.1, sheet=(1.6, 1.6), r
 HILL = dict(half=(np.sqrt(8), 2.0), U=1.1, V=0.31, below=0.0, sheet=(3.0, 2.2), rings=np.sqrt(np.arange(1, 9) / 8), rim=0.04)
 CLAIM = dict(half=(1.25, 1.25), U=1.75, V=1.75, below=0.0, sheet=(1.35, 1.35), rings=5, rim=0.055)
 AT_PIECE, AT_HILL, AT_CLAIM = dict(x=-3.25, y=0.55), dict(x=-3.4, y=0.15), dict(x=-3.25, y=0.2)
-HILL_M = dict(x=-3.4, y=-0.25, zoom=0.85)                             # the hill seen from M: the whole sheet of the map stays in the picture
+HILL_M = dict(x=0.0, y=-0.75, zoom=1.2)                              # the hill seen from M, alone in the middle of the screen
 
 
 def small_map(centre, unit, round_=False, heights=(8, 6, 4), color=MUTED):
@@ -726,6 +714,53 @@ class Cosine:
         return Plot(scene, lambda: spark(self.at(float(get()), val()), tone(val(), 0.6), 1.0, r, 0.5), 26)
 
 
+class Fog(ImageMobject):
+    """Fog over the whole screen as one see-through picture (many soft discs on top of each other turned violet and green: 8-bit colours are
+    rounded at every layer). It drifts to the right; `clear` is a place of the screen where it is thin, with its size; show(), hide(), to(0.5)."""
+    H, W = 270, 480
+
+    def __init__(self, scene, clear=(0.0, 0.0), size=1.6, strength=0.62, speed=14.0, seed=509, title=False):
+        rng = np.random.default_rng(seed)
+        y, x = np.mgrid[0:self.H, 0:3 * self.W].astype(float)
+        cloud = np.zeros_like(x)
+        for _ in range(170):
+            r = rng.uniform(24, 75)
+            cloud += rng.uniform(0.4, 1.0) * np.exp(-(((x - rng.uniform(0, 3 * self.W)) / (1.7 * r)) ** 2 + ((y - rng.uniform(0, self.H)) / (0.75 * r)) ** 2))
+        lo, hi = np.percentile(cloud, (3, 97))
+        cloud = 0.12 + 0.88 * np.clip((cloud - lo) / (hi - lo), 0, 1)
+        X, Y = np.meshgrid(np.linspace(-7.11, 7.11, self.W), np.linspace(4, -4, self.H))
+        edge = smooth(np.clip((3.3 - Y) / 2.2, 0, 1)) if title else 1.0      # thin behind the title
+        mask = strength * edge * (1 - 0.86 * np.exp(-(((X - clear[0]) / size) ** 2 + ((Y - clear[1]) / size) ** 2)))
+        data = np.zeros((self.H, self.W, 4), dtype=np.uint8)
+        data[..., :3] = [150, 162, 176]
+        super().__init__(data)
+        self.height = 7.99
+        self.op, t0 = ValueTracker(0.0), scene.renderer.time
+
+        def drift(m):
+            a = self.op.get_value()
+            if a < 0.003:
+                m.pixel_array[..., 3] = 0
+                return
+            u = max(0.0, 1.9 * self.W - speed * (scene.renderer.time - t0))      # enough for a minute at the slow speed
+            k = int(np.floor(u))
+            f = u - k
+            part = (1 - f) * cloud[:, k:k + self.W] + f * cloud[:, k + 1:k + 1 + self.W]
+            m.pixel_array[..., 3] = np.round(255 * a * mask * part).astype(np.uint8)
+        drift(self)
+        self.add_updater(drift)
+        scene.add(self)
+
+    def to(self, v, **kw):
+        return self.op.animate(**kw).set_value(v)
+
+    def show(self, **kw):
+        return self.to(1.0, **kw)
+
+    def hide(self, **kw):
+        return self.to(0.0, **kw)
+
+
 # ---------------------------------------------------------------- the narrated scene
 
 class Film(VoiceFilm):
@@ -781,7 +816,8 @@ def check():
         X = pic._grid(np.arange(0, 360, 5.0), np.linspace(pic.rim, 1, 12)).reshape(-1, 3)
         x, y = pic.sheet
         S = np.vstack([pic.on(X), pic.on(pic.low([[-x, -y], [x, -y], [x, y], [-x, y]]))])
-        assert S[:, 0].min() > -6.95 and S[:, 0].max() < 0.5 and S[:, 1].min() > -3.1 and S[:, 1].max() < 3.45, (name, S.min(axis=0), S.max(axis=0))
+        right = 6.95 if name == "hill" else 0.5                          # the hill has the screen for itself
+        assert S[:, 0].min() > -6.95 and S[:, 0].max() < right and S[:, 1].min() > -3.7 and S[:, 1].max() < 3.45, (name, S.min(axis=0), S.max(axis=0))
         print(f"{name:11s} x {S[:, 0].min():.2f} to {S[:, 0].max():.2f}, y {S[:, 1].min():.2f} to {S[:, 1].max():.2f}")
     pic = Picture(clock, hill, **HILL, **VIEWS["T"], **AT_HILL)
     for h in range(2, 10):

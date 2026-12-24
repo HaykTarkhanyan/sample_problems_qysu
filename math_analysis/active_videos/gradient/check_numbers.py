@@ -115,7 +115,8 @@ def numbers():
         "slopes": {"f(x, y) = 10 - x² - 2y²": True, "P₀ = (-1, -1)": True, "f(P₀) = 10 - 1 - 2 = 7": at(f, P0) == 10 - 1 - 2 == 7,
                    "f'_x = -2x": grad(f)[0] == -2 * x, "f'_y = -4y": grad(f)[1] == -4 * y,
                    "f'_x(P₀) = 2": grad(f, P0)[0] == 2 == slope(f, P0, EAST), "f'_y(P₀) = 4": grad(f, P0)[1] == 4 == slope(f, P0, NORTH)},
-        "plane": {"f(-1 + a, -1 + b) = 7 + 2a + 4b - (a² + 2b²)": same(f.subs(moved, simultaneous=True), 7 + 2 * a + 4 * b - (a**2 + 2 * b**2))},
+        "plane": {"deviation / step: 1,2 → 0,12": all(same(c * Q(12, 10) * (Q(3, 4) + 2 * Q(1, 4)), v) for c, v in ((Q(8, 10), Q(12, 10)), (Q(8, 100), Q(12, 100)))),   # a step of 1,2 at 30° from the east
+                  "f(-1 + a, -1 + b) = 7 + 2a + 4b - (a² + 2b²)": same(f.subs(moved, simultaneous=True), 7 + 2 * a + 4 * b - (a**2 + 2 * b**2))},
         "formula": {"v = (v₁, v₂)": True, "abs(v) = √(v₁² + v₂²) = 1": True, "t → 0": True, "t ≠ 0": True,
                     "(f(P₀ + tv) - f(P₀))/t = 2v₁ + 4v₂ - t(v₁² + 2v₂²)": same(quotient, 2 * v1 + 4 * v2 - t * (v1**2 + 2 * v2**2)),
                     "∂f/∂v(P₀) = lim (f(P₀ + tv) - f(P₀))/t = 2v₁ + 4v₂": same(sp.limit(sp.expand(quotient), t, 0), 2 * v1 + 4 * v2)
