@@ -3,7 +3,8 @@
 The script of the video `ma_extremes`: what is said (complete English narration; the Armenian text that will be voiced is
 `animations/narration/ma_extremes.hy.json`, same keys) and what happens on screen at which words. Version 1 was written on 2026-12-24 from
 `BRIEF.md`; version 2 (same day) applies the Codex review with the decisions of the coordinating session, see
-`reviews/2026-12-24_codex_script.md`. Not seen by the owner yet.
+`reviews/2026-12-24_codex_script.md`. Built the same day as `animations/scenes/ma_extremes_narrated.py` (drawing layer `ma_extremes_stage.py`); the on-screen column
+below is what the scene shows. The silent draft is a little shorter than the length below, because its clips run at 750 characters a minute. Not seen by the owner yet.
 
 `python -I math_analysis/active_videos/extremes/check_numbers.py` (about 1 s) computes every number of the last column and every
 number word of the Armenian text, looks up all anchors, and checks the stops, the pauses, the big moves and the length.
