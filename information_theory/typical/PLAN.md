@@ -172,6 +172,9 @@ in `typical_stage.py`. The voice is as above; these things on screen are not as 
   go to the last few numbers of positives before 81.
 - `takeaway`: a card of five lines with small pictures; the big picture is not on the screen.
 - `closing`: where to write the answer is on the card from the start; the probability of the report is shown as `0,99^n → 0`.
+- all beats (round of 24 December 2026): the picture answers the voice. What is named gets light for a moment, a light runs along a curve, a
+  row or a strip that is already there, two equal things light up together. Helpers `halo`, `walk`, `comet`, `flight`, `nod`, `moment` in
+  `typical_stage.py`; nothing new stands on the screen afterwards. In `task_ask` each line of the second question comes with its words.
 
 ## Notes for the build
 
