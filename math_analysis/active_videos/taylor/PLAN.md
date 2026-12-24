@@ -127,6 +127,24 @@ minus infinity at -1); do not point at that wall in `slip_why`, it would lead st
   at 1,5 too, a little (0,584 becomes 0,541); from degree 2 on the error grows there. The statement is about n → ∞.
 - Degree 20 of the logarithm leaves the frame shortly behind x = 1: cut it there and give the value only in the table.
 
+### What answers the voice (round of 24 December: nothing stands still for long)
+
+Things light up, swell or move at the word that names them; no new words, numbers or stops.
+
+- `hook`: "the error is small" the tolerance, "the right answer" the display and the question mark.
+- `hug_answer`: the point walks to 1/2; cosine and its number, second parabola and its number, then the two numbers together.
+- `why`: "how sharply" the steep parabola, the cosine and the flat one, one after the other; at the values the graph they belong to.
+- `peano`: "the error near zero" the numerator, and the RED gap runs towards 0 and closes; "the n-th power of x" the denominator.
+- `sin_ask`: the start point and a short dashed line of slope 1; the line is gone before the task.
+- `sin_run`: the flag starts at 0 and walks to 0,85 while the voice says "up to where".
+- `lagrange_sin`: a thin copy of the sine slides through cos, -sin, -cos and never leaves the strip; then the zero term, P_3, the gap in the glass, 1/5!, 1/120.
+- `degree_answer`: the factorials one after the other up to 11!; the bound at "belongs to the next term"; 9! at "nine factorial".
+- `slip_ask`: x/1, x^2/2, x^3/3, x^4/4 on the right, one with each number, denominators INK; they swell at "the denominators grow"; the third and
+  the fourth stay last, then the task takes their place. No graph.
+- `flat`: the gap opens on the way out to x = 1; the polynomial lights up with each new degree.
+- `takeaway`: the line that is spoken about is bright, the others are quiet; the three parts of the last line at their words.
+- `closing`: the card becomes narrow and as tall as the frame allows, so that its formulas stay larger.
+
 ## Words on screen (Armenian)
 
 | where | text |

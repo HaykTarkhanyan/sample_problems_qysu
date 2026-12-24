@@ -298,6 +298,11 @@ def win(v, a, b, rate=smooth):
     return (v, a, b, rate)
 
 
+def pulse(v=1.0, a=0.0, b=1.0):
+    """The target v and back again, between the shares a and b of the play."""
+    return (v, a, b, there_and_back)
+
+
 # ---------------------------------------------------------------- words and formulas
 
 def tex(s, size=36, color=INK):
@@ -834,9 +839,14 @@ class TaylorBase(NarratedScene, HouseScene):
         self.temporary.append(r)
         return r.animate(rate_func=ease_out_sine).scale(size / 0.1).set_stroke(width=0.4, opacity=0)
 
-    def swell(self, *mobs, s=1.14):
-        """A swell and back of things that stand still (whole Shown objects, never a part of one)."""
-        return [m.animate(rate_func=there_and_back).scale(s) for m in mobs]
+    def swell(self, *mobs, s=1.14, left=False):
+        """A swell and back of things that stand still (whole Shown objects, never a part of one); `left`: the left edge stays (beside a bracket)."""
+        return [m.animate(rate_func=there_and_back).scale(s, **({"about_point": m.get_left()} if left else {})) for m in mobs]
+
+    def cascade(self, *mobs, s=1.2, width=0.4):
+        """One swell after the other, each over the share `width` of the play."""
+        step = (1 - width) / max(1, len(mobs) - 1)
+        return [m.animate(rate_func=squish_rate_func(there_and_back, i * step, i * step + width)).scale(s) for i, m in enumerate(mobs)]
 
     def beat_of(self, knob, t=0.8, high=1.0, *more):
         """A knob goes up and comes back."""
