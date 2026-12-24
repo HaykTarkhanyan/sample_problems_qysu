@@ -376,7 +376,7 @@ MOVES = [
     ("predict_answer", "Թեք հարթությունը", "միակ թեկնածուն", 4.0),                   # the tilted sheet
     ("diagonal_answer", "որքան էլ փոքր", "սխալանքը հենց այս", 5.0),               # h from 2 to 0,02
     ("microscope", "Բացենք", "Տասն անգամ", 3.5),                                     # mask off, net grows, the zoom starts
-    ("microscope", "Տասն անգամ", "Թվերը փոխվում են", 3.0),                         # 10, 100, 1000
+    ("microscope", "Տասն անգամ", "իսկ պատկերը՝ ոչ", 4.0),                           # 10, 100, 1000
     ("microscope", "Հարթություն չի ստացվում", "խոսում էին միայն երկու", 3.3),     # camera M to S, 2,3 s, then rest
     ("definition", "նույնիսկ հեռավորության", None, 3.8),                             # zoom 1 to 10 with the live ratio
     ("tangent", "Առանցքի ուղղությամբ", "աճերից մեկը", 2.0),                        # P moves onto the axis line

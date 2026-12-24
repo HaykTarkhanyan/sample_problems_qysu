@@ -163,6 +163,7 @@ class MaPlaneNarrated(Film):
         name = label(W["step"], SMALL, MUTED)
         name.move_to([x0 - 0.14 - name.width / 2, TOP_Y - 0.02, 0])
         self.scale_ = [zoom, step, bar, name]
+        self.big_zoom = LiveText(lambda: two_digits(10 ** lens.z()), PX + 0.4, 1.15, lead=r"\times", size=96)
         self.run_beats()
 
     # ---------- helpers
@@ -281,11 +282,13 @@ class MaPlaneNarrated(Film):
         lens.net.op.set_value(1.0)
         self.play(lens.net.grow(), run_time=1.3)
         self.until_phrase("Խոշորացնենք")
+        self.add(self.big_zoom)
         lens.z.go(1.0, 2.3)
+        self.play(self.big_zoom.show(), run_time=0.5)
         self.until_phrase("Հարյուր անգամ")
         lens.z.go(2.0, 2.4)
         self.until_phrase("Ո՞ր հարթությունն")
-        ask = put(label(W["which"], 34), PX + 0.6, 0.6)
+        ask = put(label(W["which"], 34), PX + 0.45, -0.3)
         self.play(*self.rows(ask), run_time=0.7)
         self.finish_beat()
 
@@ -294,7 +297,7 @@ class MaPlaneNarrated(Film):
         lens = self.l
         fn = self.fn = put(line(tex("z=x^2+y^2", 46), label(W["surface"], 24, MUTED), buff=0.45), PX, FN_Y)
         self.until_phrase("Այս մակերևույթի բարձրությունը")
-        self.dark(seconds=0.3)
+        self.dark(self.big_zoom.hide(), seconds=0.3)
         self.show_surface(bowl)
         lens.net.now()
         self.half = self.note_half()
@@ -344,10 +347,10 @@ class MaPlaneNarrated(Film):
         zl = self.zl = put(tex(r"z=1{,}21+1{,}44=2{,}65", 42), PX, -0.1)
         self.play(FadeIn(zl, shift=UP * 0.08), run_time=0.7)
         self.until_phrase("Ի՞նչ է տալիս")
-        a1 = self.a1 = put(tex_parts(["Z=", "?"], 46, ORANGE), PX, -0.85)
+        a1 = self.a1 = put(tex_parts(["Z=", r"\ ?"], 46, ORANGE), PX, -0.85)
         self.play(FadeIn(a1, shift=UP * 0.08), run_time=0.6)
         self.until_phrase("որքա՞ն է սխալանքը")
-        a2 = self.a2 = put(tex_parts(["z-Z=", "?"], 46, RED), PX, -1.6)
+        a2 = self.a2 = put(tex_parts(["z-Z=", r"\ ?"], 46, RED), PX, -1.6)
         self.play(FadeIn(a2, shift=UP * 0.08), run_time=0.6)
         self.until_phrase("Դադար տվեք")
         self.pause(COMPUTE)
@@ -394,10 +397,10 @@ class MaPlaneNarrated(Film):
         self.beat("ratio")
         lens = self.l
         self.play(*self.clear(), run_time=0.3)
-        xs, ys = (PX, 1.0, 3.55, 5.3), (0.75, 0.05, -0.6)
-        e = put(tex("E=z-Z", 44, RED), PX, 1.5)
-        heads = [put(m, x, ys[0]) for m, x in zip((line(label(W["distance"], SMALL, MUTED), tex(r"\rho", 34, MUTED), buff=0.12), line(label(W["error"], SMALL, MUTED), tex("E", 34, MUTED), buff=0.12),
-                                                   tex(r"E/\rho", 36, MUTED)), xs[1:])]
+        xs, ys = (PX, 1.6, 3.6, 5.4), (0.75, 0.05, -0.6)
+        e = VGroup(line(label(W["error"], 24, MUTED), tex("E=z-Z", 44, RED), buff=0.25), line(label(W["distance"], 24, MUTED), tex(r"\rho", 44), buff=0.25)).arrange(RIGHT, buff=0.9)
+        put(e, PX, 1.5)
+        heads = [put(tex(s, 38, MUTED), x + 0.35, ys[0]) for s, x in zip((r"\rho", "E", r"E/\rho"), xs[1:])]
         rule = Line([PX, ys[0] - 0.32, 0], [6.8, ys[0] - 0.32, 0], color=MUTED, stroke_width=1.8)
         cell = lambda s, i, j, c=INK: put(tex(s, 38, c), xs[j], ys[i])
         r1 = [cell(r"(1{,}1;\ 1{,}2)", 1, 0), cell(r"\approx 0{,}22", 1, 1), cell(r"0{,}05", 1, 2, RED), cell(r"\approx 0{,}22", 1, 3, RED)]
@@ -558,15 +561,20 @@ class MaPlaneNarrated(Film):
             r = VGroup(put(tex(f"h={a}", 36), PX, 0), put(tex(rf"f(h;\,h)={b}", 36), 0.9, 0), put(tex(r"f(h;\,h)/\rho\approx 0{,}354", 36), 3.9, 0)).shift(DOWN * (1.62 + 0.48 * i))
             r[2].set_color(RED)
             rows.append(r)
+        self.ghosts = [lens.post(k, k, RED, 4.5, glow=0.2) for k in (2.0, 1.5, 1.05, 0.65, 0.35)]
+        self.full = lens.seg((0, 0, 0), lambda: lens.S(MARK, MARK), INK, 3.0, glow=0.3)
+        self.ghosts[0].op.set_value(0.6)
+        self.full.op.set_value(1.0)
+        self.h.go(MARK / 10, 2.6)
         self.play(FadeIn(rows[0], shift=UP * 0.08), *[t.hide() for t in self.leg_tags], run_time=0.5)
-        self.h.go(MARK / 10, 1.7)
-        self.wait(1.2)
+        for g in self.ghosts[1:]:
+            self.play(g.to(0.6), run_time=0.4)
         self.play(FadeIn(rows[1], shift=UP * 0.08), run_time=0.5)
-        self.h.go(MARK / 100, 1.2, delay=0.1)
+        self.h.go(MARK / 100, 1.0)
         self.play(FadeIn(rows[2], shift=UP * 0.08), run_time=0.5)
         self.until_phrase("սխալանքը հենց այս")
         e = put(tex(r"E=f(h;\,h)-0=f(h;\,h)", 40, RED), 2.9, 0.5, 3.9)
-        self.h.go(MARK, 1.4)
+        self.h.go(MARK, 1.6)
         self.play(FadeIn(e, shift=UP * 0.08), run_time=0.7)
         self.until_phrase("նույն արագությամբ")
         self.play(*pulse(*[r[2] for r in rows], s=1.1), run_time=1.0)
@@ -580,17 +588,18 @@ class MaPlaneNarrated(Film):
         lens.unfold = Track(self, 0.0)
         lens.net.op.set_value(1.0)
         lens.unfold.go(1.0, 1.9, delay=0.2)
-        self.play(*self.clear(), *[FadeOut(self.asks[i]) for i in (1, 3)], lens.mask.hide(), *[i.hide() for i in (*self.legs_, self.lift)], run_time=0.8)
+        self.play(*self.clear(), *[FadeOut(self.asks[i]) for i in (1, 3)], lens.mask.hide(), *[i.hide() for i in (*self.legs_, self.lift, self.full, *self.ghosts)], run_time=0.8)
         for i in (0, 2):
             self.remove(self.asks[i])
         self.slits_done()
-        big = LiveText(lambda: two_digits(10 ** lens.z()), PX + 0.4, 1.15, lead=r"\times", size=96)
+        big = self.big_zoom
         here = LiveText(lambda: two_digits(MARK * lens.s()), PX, -0.1, lead="h=", size=42)
         self.add(big, here)
         share = put(self.way_ratio(46, about=True), PX, -0.95)
         self.play(big.show(), here.show(), FadeIn(share), run_time=0.7)
         self.until_phrase("նույն մանրադիտակի")
-        self.legs(lens.z, *[(k, self.cue(s, lead=-0.5)) for k, s in ((1, "Տասն անգամ"), (2, "Հարյուր անգամ"), (3, "Հազար անգամ"))])
+        # 10 and 100 at their words; the last factor of ten runs on under "the numbers change" and rests at "but the picture does not"
+        self.legs(lens.z, (1, self.cue("Տասն անգամ", lead=-0.5)), (2, self.cue("Հարյուր անգամ", lead=-0.7)), (3, self.cue("իսկ պատկերը՝ ոչ", lead=0.1)))
         self.play(lens.fence.show(), run_time=0.8)
         self.until_phrase("բարձրությունը փոքրանում է")
         why = put(tex(r"f(tx;\,ty)=t\cdot f(x;\,y),\quad t>0", 42), PX, -1.95)
@@ -761,7 +770,7 @@ class MaPlaneNarrated(Film):
         k = FAR / np.sqrt(2)
         self.diag = lens.seg((-k, -k, 0), (k, k, 0), INK, 5.0, glow=0.8)
         self.diag_tag = lens.tag(tex("y=x", 34), (-k, -k, 0), (0.42, 0.34))
-        c = self.q1 = put(line(tex_parts([r"f'_x(h;\,h)=", "?"], 46), tex(r"h\neq 0", 36, MUTED), buff=0.6), PX, -0.2)
+        c = self.q1 = put(line(tex_parts([r"f'_x(h;\,h)=", r"\ ?"], 46), tex(r"h\neq 0", 36, MUTED), buff=0.6), PX, -0.2)
         self.play(self.diag.grow(), self.diag_tag.show(), lens.net.to(0.5), FadeIn(c, shift=UP * 0.08), run_time=0.8)
         self.until_phrase("Ի՞նչ խնդիր ունի")
         d = self.q2 = put(words(W["problem"], 30), PX, -1.15)
@@ -889,8 +898,8 @@ class MaPlaneNarrated(Film):
         self.add(f)
         ys = self.ty = (0.85, 0.1, -0.7)
         n = [put(tex(f"{i}.", 40), PX, y) for i, y in zip((1, 2, 3), ys)]
-        t1 = VGroup(label(W["t1"], 27), tex_parts(["Z=", "?"], 44, ORANGE)).arrange(RIGHT, buff=0.3)
-        t2 = VGroup(label(W["t2"], 27), tex_parts([r"0\le p\le", "?"], 44)).arrange(RIGHT, buff=0.3)
+        t1 = VGroup(label(W["t1"], 27), tex_parts(["Z=", r"\ ?"], 44, ORANGE)).arrange(RIGHT, buff=0.3)
+        t2 = VGroup(label(W["t2"], 27), tex_parts([r"0\le p\le", r"\ ?"], 44)).arrange(RIGHT, buff=0.3)
         t3 = fit(label(W["t3"], 27), 6.6)
         self.tn, self.ts = n, [put(m, PX + 0.5, y, PW - 0.5) for m, y in zip((t1, t2, t3), ys)]
         self.until_phrase("Գտեք թեկնածուն")
