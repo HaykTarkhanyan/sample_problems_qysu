@@ -309,7 +309,7 @@ class TypicalNarrated(TypicalBase):
         chance = self.new(at_mid(tex(r"\approx 0{,}35", 48, RED), 0, -1.58))
         self.go(strip.write("-" * 10, {"-": RED}, a=0.0, b=1.0), {m.op: win(1.0, 0.05 * i, 0.05 * i + 0.4) for i, m in enumerate(strip.red)},
                 off(*strip.plain), t=1.3)
-        self.go(off(name), {chance.op: win(1.0, 0.4, 1.0)}, t=0.7)
+        self.go({name.op: win(0.0, 0.0, 0.4), chance.op: win(1.0, 0.45, 1.0)}, t=0.7)
 
         # ten become a thousand: the ten signs of the strip are the first ones of the block
         col, rows, pitch = 40, 25, 0.15
