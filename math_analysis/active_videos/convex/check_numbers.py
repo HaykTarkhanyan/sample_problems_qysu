@@ -17,7 +17,7 @@ import re
 import sys
 import time
 from fractions import Fraction as F
-from math import isclose, pi, sin, sqrt
+from math import exp, isclose, log, pi, prod, sin, sqrt
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -30,7 +30,7 @@ HOLD = {"many": 1, "line_answer": 2, "task_answer": 1, "closing": 2}            
 PAD = 0.35                                                  # NarratedScene.PAD, after every beat
 UNIT = 5.6 / 19                                             # height of the plot over its range -2 ... 17, in manim units
 FOUR = (-2, 0, 2, 4)
-WALK = [(25, 25, 25, 25), (5, 5, 10, 80), (80, 10, 5, 5), (1, 49, 49, 1), (1, 97, 1, 1), (25, 25, 25, 25)]
+WALK = [(25, 25, 25, 25), (5, 5, 10, 80), (80, 10, 5, 5), (1, 49, 49, 1), (2, 90, 4, 4), (25, 25, 25, 25)]
 ROLL = [(25, 25, 25, 25), (5, 5, 10, 80), (80, 10, 5, 5), (25, 25, 25, 25)]
 fails, done, shown = [], [0], {}
 rng = random.Random(509)
@@ -81,17 +81,12 @@ def first_picture():
           all(centre((1, w, 1), (-2, 1, 4)) == (1, F(20 + w, w + 2)) and F(20 + w, w + 2) > 1 for w in range(1, 61)))
     gap = F(20, 11) - 1
     check("predict_answer", f"at w = 20 it is {dec(gap, 2)} above the graph, {dec(float(gap) * UNIT, 2)} units on the screen", (dec(gap, 2), dec(float(gap) * UNIT, 2)) == ("0,82", "0,24"))
-    ok = True
-    for t in range(51):                                     # the two left beads slide from -2, 1 to 0, 3
-        x, y = centre((1, 1, 1), (-2 + F(2 * t, 50), 1 + F(2 * t, 50), 4))
-        ok = ok and y > x * x
-    check("predict_answer", "beads slide to 0, 3, 4: the centre stays above, at the end (7/3; 25/3) against 49/9",
-          ok and centre((1, 1, 1), (0, 3, 4)) == (F(7, 3), F(25, 3)) and F(7, 3) ** 2 == F(49, 9))
     show("centre", "f(x) = x^2")
     show("centre", "x̄ = (-2 + 1 + 4)/3 = 1", F(-2 + 1 + 4, 3) == 1 == centre((1, 1, 1), (-2, 1, 4))[0])
     show("centre", "ȳ = (4 + 1 + 16)/3 = 7", F(4 + 1 + 16, 3) == 7 == centre((1, 1, 1), (-2, 1, 4))[1])
     show("centre", "x̄ = (-2 + 2·1 + 4)/4 = 1", centre((1, 2, 1), (-2, 1, 4))[0] == F(-2 + 2 * 1 + 4, 4) == 1)
     show("centre", "ȳ = (4 + 2·1 + 16)/4 = 5,5", centre((1, 2, 1), (-2, 1, 4))[1] == F(4 + 2 * 1 + 16, 4) == F(55, 10))
+    show("centre", "ȳ - 1 = 18/(w + 2) > 0", all(centre((1, w, 1), (-2, 1, 4))[1] - 1 == F(18, w + 2) > 0 for w in range(1, 200)))
 
 
 def two_beads():
@@ -100,8 +95,9 @@ def two_beads():
     show("compute_ask", "(4; 16)", square(4) == 16)
     show("compute_ask", "w_1 = 1")
     show("compute_ask", "w_2 = 3")
-    show("compute_ask", "x̄ = (w_1 x_1 + w_2 x_2)/(w_1 + w_2)")
+    show("compute_ask", "x̄ = (w_1 x_1 + w_2 x_2)/(w_1 + w_2) = ?")
     show("compute_ask", "ȳ = ?")
+    show("compute_ask", "f(x̄) = ?")
     show("compute_answer", "x̄ = (1·0 + 3·4)/4 = 3", c[0] == F(1 * 0 + 3 * 4, 4) == 3)
     show("compute_answer", "ȳ = (1·0 + 3·16)/4 = 12", c[1] == F(1 * 0 + 3 * 16, 4) == 12)
     show("compute_answer", "(2; 8)", centre((1, 1), (0, 4)) == (2, 8))
@@ -132,18 +128,21 @@ def walk(path, steps=40):
 
 
 def four_beads():
+    show("many", "α_i = w_i/(w_1 + ... + w_n)")
     show("many", "α_1 + α_2 + α_3 + α_4 = 1", all(sum(p) == 100 for p in WALK + ROLL))
     show("many", "25 %", F(1, 4) == F(25, 100))
     check("many", "no share is ever 0", min(min(p) for p in WALK + ROLL) >= 1)
     stations = [centre(p, FOUR) for p in WALK]
-    check("many", "stations (1; 6), (3,3; 13,4), (-1,3; 4,2), (1; 2,16), (0,04; 0,24), (1; 6); graph 10,89; 1,69; 1; 0,0016",
-          stations == [(1, 6), (F(33, 10), F(134, 10)), (F(-13, 10), F(42, 10)), (1, F(216, 100)), (F(4, 100), F(24, 100)), (1, 6)]
-          and [square(x) for x, _ in stations[1:5]] == [F(1089, 100), F(169, 100), 1, F(16, 10**4)])
+    check("many", "stations (1; 6), (3,3; 13,4), (-1,3; 4,2), (1; 2,16), (0,2; 0,88), (1; 6); graph 10,89; 1,69; 1; 0,04",
+          stations == [(1, 6), (F(33, 10), F(134, 10)), (F(-13, 10), F(42, 10)), (1, F(216, 100)), (F(20, 100), F(88, 100)), (1, 6)]
+          and [square(x) for x, _ in stations[1:5]] == [F(1089, 100), F(169, 100), 1, F(4, 100)])
     gaps = [y - x * x for x, y in walk(WALK)]
-    check("many", f"smallest gap of the walk {float(min(gaps))}, never under the graph", min(gaps) == F(2384, 10**4))
+    check("many", f"smallest gap of the walk {dec(min(gaps), 2)}, {dec(float(min(gaps)) * UNIT, 2)} units on the screen", min(gaps) == F(84, 100) and dec(float(min(gaps)) * UNIT, 2) == "0,25")
     check("many", "under the lower side of the polygon the graph is at most 1 lower, a visible " + dec(UNIT, 2) + " units",
           all(centre((1, 1), (a, a + 2))[1] - square(F(2 * a + 2, 2)) == 1 for a in (-2, 0, 2)) and UNIT > 0.29)
     x, y = centre((1, 1, 1, 1), FOUR)
+    show("line_ask", "ℓ(x) = kx + b")
+    show("line_ask", "Σα_i ℓ(x_i) = kx̄ + b = ℓ(x̄)", all(mean_of_line() for _ in range(100)))
     show("line_ask", "ȳ - ℓ(x̄) = Σα_i(f(x_i) - ℓ(x_i)) >= 0", all(mean_gap_rule() for _ in range(100)))
     show("line_ask", "x̄ = 1", x == 1)
     show("line_ask", "ȳ = 6", y == 6)
@@ -166,13 +165,24 @@ def four_beads():
           ok and [centre(p, FOUR)[0] for p in ROLL] == [1, F(33, 10), F(-13, 10), 1])
     for item in ("x̄ = α_1 x_1 + ... + α_n x_n", "ȳ = α_1 f(x_1) + ... + α_n f(x_n)", "α_i > 0", "α_1 + ... + α_n = 1"):
         show("jensen", item)
-    tests = []
+    tests, between = [], []
     for _ in range(200):
         n = rng.randint(2, 6)
-        x, y = centre([rng.randint(1, 9) for _ in range(n)], fractions(n))
+        places = fractions(n)
+        x, y = centre([rng.randint(1, 9) for _ in range(n)], places)
         tests.append(y >= x * x)
+        between.append(min(places) <= x <= max(places))
+    show("jensen", "min x_i <= x̄ <= max x_i", all(between))
     show("jensen", "f(x̄) <= ȳ", all(tests))
     show("jensen", "f(α_1 x_1 + ... + α_n x_n) <= α_1 f(x_1) + ... + α_n f(x_n)", all(tests))
+
+
+def mean_of_line():
+    """The mean of the heights of a line is its height at the mean place."""
+    n = rng.randint(2, 6)
+    w, places, (k, b) = [rng.randint(1, 9) for _ in range(n)], fractions(n), fractions(2)
+    mean = lambda values: sum(a * v for a, v in zip(w, values)) / sum(w)
+    return mean([k * p + b for p in places]) == k * mean(places) + b
 
 
 def mean_gap_rule():
@@ -203,10 +213,21 @@ def cubes():
     check("changes", f"with -1 and 0 the gap would be 3/8, {dec(3 / 8 * 5.6 / 16, 2)} units on a plot from -8 to 8; with -2 and 0 it is 3",
           gap(F(-1), F(0)) == F(-3, 8) and gap(F(-2), F(0)) == -3 and dec(3 / 8 * 5.6 / 16, 2) == "0,13")
     show("second", "f''(x) >= 0")
-    show("second", "f(x) = f(x̄) + f'(c)(x - x̄) >= f(x̄) + f'(x̄)(x - x̄)", lagrange_step())
+    show("second", "x ≠ x̄")
+    show("second", "f(x) - f(x̄) = f'(c)(x - x̄)", lagrange_step())
+    show("second", "f(x) - ℓ(x) = (f'(c) - f'(x̄))(x - x̄) >= 0", lagrange_step())
+    show("second", "f((1 - λ)x + λy) <= (1 - λ)f(x) + λf(y)")
     second = lambda p, h=F(1, 1000): (cube(p + h) - 2 * cube(p) + cube(p - h)) / h**2                      # exact for a cube
-    show("second", "(x^3)'' = 6x", all(second(p) == 6 * p for p in fractions(50)))
-    show("second", "6x < 0", all((6 * p < 0) == (p < 0) for p in fractions(50)))
+    show("concave", "f''(x) <= 0")
+    show("concave", "(x^3)'' = 6x <= 0", all(second(p) == 6 * p and (6 * p <= 0) == (p <= 0) for p in fractions(50)))
+    show("concave", "(-f)'' >= 0")
+    ok = True
+    for _ in range(200):                                    # x^3 on x <= 0: -f is convex, the centre is not above the graph
+        n = rng.randint(2, 6)
+        x, y = centre([rng.randint(1, 9) for _ in range(n)], fractions(n, -5, 0), cube)
+        ok = ok and -cube(x) <= -y and cube(x) >= y
+    show("concave", "-f(x̄) <= -ȳ", ok)
+    show("concave", "f(x̄) >= ȳ", ok)
 
 
 def lagrange_step():
@@ -218,6 +239,8 @@ def lagrange_step():
         c = (x + m) / 2                                     # x^2: f' = 2x
         c2 = (x * x + x * m + m * m) / 3                    # x^3: c^2, f' = 3c^2
         if not (min(x, m) < c < max(x, m) and x * x == m * m + 2 * c * (x - m) >= m * m + 2 * m * (x - m)):
+            return False
+        if x * x - (m * m + 2 * m * (x - m)) != (2 * c - 2 * m) * (x - m) or (c - m) * (x - m) <= 0:              # both factors have one sign
             return False
         if not (min(x, m) ** 2 < c2 < max(x, m) ** 2 and x**3 == m**3 + 3 * c2 * (x - m) >= m**3 + 3 * m * m * (x - m)):
             return False
@@ -232,8 +255,11 @@ def means():
     show("means_ask", "x^2")
     show("means_ask", "e^x")
     show("means_ask", "1/x")
-    show("means_answer", "x_1 = ln 2")
-    show("means_answer", "x_2 = ln 8")
+    show("means_ask", "x > 0")
+    for item in ("√2", "√8", "ln 2", "ln 8"):                 # their squares and exponentials are 2 and 8
+        show("means_ask", item)
+    show("means_ask", "1/2", 1 / F(1, 2) == 2)
+    show("means_ask", "1/8", 1 / F(1, 8) == 8)
     show("means_answer", "(ln 2 + ln 8)/2 = ln 4", 2 * 8 == 4**2)                                          # ln 16 = 2 ln 4
     show("means_answer", "(e^x)'' = e^x > 0")
     show("means_answer", "e^{ln 4} = 4 <= 5", 4 <= 5)
@@ -247,9 +273,12 @@ def means():
         for v in a:
             product *= v
         ok = ok and product <= (sum(a) / len(a)) ** len(a)
+    show("means_answer", "e^{(ln a_1 + ... + ln a_n)/n} = (a_1·...·a_n)^{1/n}", all(
+        isclose(exp(sum(log(v) for v in a) / len(a)), prod(a) ** (1 / len(a))) for a in ([2, 8], [1, 5, 9], [3, 3, 7, 11])))
     show("means_answer", "(a_1·...·a_n)^{1/n} <= (a_1 + ... + a_n)/n", ok)
-    show("means_answer", "((√2 + √8)/2)^2 = 4,5", F(2 + 8 + 2 * 4, 4) == F(45, 10) <= 5)                   # √2·√8 = 4
-    show("means_answer", "1/((1/2 + 1/8)/2) = 3,2", 1 / ((F(1, 2) + F(1, 8)) / 2) == F(32, 10) <= 5)
+    show("means_answer", "4,5", F(2 + 8 + 2 * 4, 4) == F(45, 10) <= 5)                                     # ((√2 + √8)/2)^2 with √2·√8 = 4
+    show("means_answer", "4", 4**2 == 2 * 8)
+    show("means_answer", "3,2", 1 / ((F(1, 2) + F(1, 8)) / 2) == F(32, 10) <= 5)
     check("means_answer", "only e^x gives 4", F(45, 10) != 4 and F(32, 10) != 4)
 
 
@@ -267,12 +296,12 @@ def triangle():
     show("task_answer", "0 < x < π")
     grid = [d(a) + d(b) + d(180 - a - b) for a in range(2, 178, 2) for b in range(2, 180 - a, 2)]
     show("task_answer", "(sin A + sin B + sin C)/3 <= sin 60°", max(grid) <= best + 1e-12)
-    show("task_answer", "1 + √2/2 + √2/2 = 1 + √2 ≈ 2,414", isclose(d(90) + 2 * d(45), right) and dec(right, 3) == "2,414" and right < best)
+    check("task_answer", "the likely wrong answer 1 + √2 ≈ 2,414 is smaller, 3 is larger", isclose(d(90) + 2 * d(45), right) and dec(right, 3) == "2,414" and right < best < 3)
     show("task_answer", "A = B = C = 60°", isclose(max(grid), best))
     check("task_answer", f"{len(grid)} triangles: none above, only the equilateral one reaches it", sum(isclose(g, best, abs_tol=1e-9) for g in grid) == 1)
     check("task_answer", "every right triangle stays at or under 1 + √2", all(1 + d(b) + d(90 - b) <= right + 1e-12 for b in range(1, 90)))
-    check("task_answer", "the triangles of the picture have 180 degrees", all(sum(t) == 180 for t in ((30, 40, 110), (90, 45, 45), (60, 60, 60))))
-    for item in ("f(α_1 x_1 + ... + α_n x_n) <= α_1 f(x_1) + ... + α_n f(x_n)", "α_i > 0", "α_1 + ... + α_n = 1", "f''(x) >= 0", "f''(x) <= 0", "f(x̄) >= ȳ"):
+    check("task_answer", "the triangles of the picture have 180 degrees", all(sum(t) == 180 for t in ((30, 40, 110), (20, 70, 90), (45, 60, 75), (60, 60, 60))))
+    for item in ("α_i > 0", "α_1 + ... + α_n = 1", "f(x̄) <= ȳ", "f(x̄) >= ȳ", "x̄ = Σα_i x_i", "ȳ = Σα_i f(x_i)", "f'' >= 0", "f'' <= 0"):
         show("takeaway", item)
 
 
@@ -288,7 +317,7 @@ NOT_A_NUMBER = {"մեկնաբանություններում"}                   
 
 def spoken(text):
     """The numbers of a text in the order they are said; a number word that is not read raises."""
-    t = text.lower().replace("՞", "").replace("՛", "")
+    t = text.lower().replace("՞", "").replace("՛", "").replace("մինուս ֆունկցիան", "")                       # -f, no number
     left = [w for w in NUMBERISH.findall(READ.sub(" ", t)) if w not in NOT_A_NUMBER]
     if left:
         raise ValueError(f"number words not read: {left}")
@@ -304,7 +333,7 @@ def voice(text):
         "predict_ask": [], "predict_answer": [],            # "first", "second", "third" are not numbers here
         "centre": [2, 2],
         "compute_ask": [2, 0, 1, 4, 3],
-        "compute_answer": [x, y, 1 + 3, 2, 1 + 3, *middle, square(x), y - square(x)],
+        "compute_answer": [x, y, 2, 1 + 3, *middle, square(x), y - square(x)],
         "chord": [F(1, 2), F(1, 2), 2],
         "convex": [2],
         "many": [len(FOUR)],
@@ -313,12 +342,13 @@ def voice(text):
         "jensen": [],
         "break_ask": [2],
         "break_answer": [-2, 0, m[1], cube(m[0]), 2, 0],
-        "second": [6, 0],
+        "second": [],
+        "concave": [0],
         "means_ask": [2, 2, 8, F(2 + 8, 2), 4, 1],          # 1 over x
-        "means_answer": [2, 8, 4, 4, 5, 2],
+        "means_answer": [2, 8, 4, 4, 5],
         "task_ask": [180, 3],
-        "task_answer": [3, F(180, 3), 3, F(180, 3)],
-        "takeaway": [],
+        "task_answer": [3, F(180, 3), 3, F(180, 3), 3, 1],
+        "takeaway": [2],                                    # "the two cases"
         "closing": [1, 3],
     }
     for beat, t in text.items():
@@ -387,12 +417,12 @@ def plan_against_voice(text):
 
 
 # what would answer a stop, and the beat that may say or show it first
-SPOILERS = [("մոտենում է հենց", "predict_answer"), ("տասներկու", "compute_answer"), ("շոշափ", "line_ask"), ("ճիշտ կենտրոնի տակ", "line_answer"),
-            ("մինուս", "break_answer"), ("բացասական է", "break_answer"), ("լոգարիթմ", "means_answer"), ("գոգավոր", "task_answer"), ("վաթսուն", "task_answer"),
+SPOILERS = [("մոտենում է այդ", "predict_answer"), ("տասներկու", "compute_answer"), ("շոշափ", "line_ask"), ("ճիշտ կենտրոնի տակ", "line_answer"),
+            ("մինուս", "break_answer"), ("բացասական է", "break_answer"), ("լոգարիթմ", "means_answer"), ("գոգավոր", "concave"), ("վաթսուն", "task_answer"),
             ("հավասարակողմ", "task_answer"), ("Յենսեն", "jensen")]
 SCREEN_SPOILERS = [("12", "compute_answer"), ("f(3)", "compute_answer"), ("(1; 1)", "line_answer"), ("x̄^2", "line_answer"), ("-4 <", "break_answer"),
-                   ("a + b < 0", "break_answer"), ("ln 2", "means_answer"), ("4,5", "means_answer"), ("3,2", "means_answer"), ("concave", "task_answer"),
-                   ("= 60°", "task_answer"), ("equilateral", "task_answer"), ("2,414", "task_answer")]
+                   ("a + b < 0", "break_answer"), ("ln 4", "means_answer"), ("4,5", "means_answer"), ("3,2", "means_answer"), ("concave", "concave"),
+                   ("= 60°", "task_answer"), ("equilateral", "task_answer"), ("2,598", "task_answer")]
 
 
 def seconds(s):
@@ -432,20 +462,19 @@ def stops_and_length(text):
 # (beat, the move starts at this phrase, it must be over at this one (None: the end of the beat with its hold), seconds it needs)
 MOVES = [
     ("hook", "երեք ուլունք", "Որտե՞ղ", 6.0),                                 # beads slide on, then change their weights
-    ("predict_answer", "Ծանրացնենք ամենացածր", "հենց այդ ուլունքին", 6.0),   # the weight 1 to 20, the centre comes down
-    ("predict_answer", "Տեղերը փոխելն", None, 3.0),                          # two beads slide, the centre follows
-    ("centre", "երկու անգամ ծանր", None, 4.0),                               # weight 2, both sums change
+    ("predict_answer", "Ծանրացնենք ամենացածր", "մոտենում է այդ", 6.0),       # the weight 1 to 20, the centre comes down
+    ("centre", "ընդհանուր կշռի վրա", None, 4.0),                             # weight 2, both fractions change, then the general line
     ("chord", "Կենտրոնը սահում", "կշռի կեսը", 4.5),                          # the centre slides along the chord to its middle
     ("chord", "կշռի կեսը", "Գրաֆիկի երկու", 4.0),                            # and on, almost to the left bead
     ("many", "փոխենք բոլոր", "Ի՞նչն է պահում", 14.5),                        # high point 1
-    ("line_ask", "բարձրությունները հաշվենք", "Կշիռները հիմա", 4.0),          # arrows from the line to the beads
-    ("line_answer", "նորից փոխենք", None, 11.0),                             # high point 2: the tangent rolls
+    ("line_ask", "բարձրությունները հաշվենք", "Հիմա կենտրոնի", 4.0),          # arrows from the line to the beads
+    ("line_answer", "Շոշափողը գլորվում", None, 11.0),                            # high point 2: the tangent rolls
     ("break_answer", "Միայն դրական", "Զրոյից ձախ", 3.0),                     # the beads go to the right half
-    ("second", "շոշափման կետից", "Իսկ իքս", 4.0),                            # the graph leaves the tangent on both sides
-    ("means_answer", "Մյուս երկու գրաֆիկներն", None, 5.0),                   # three small graphs
+    ("second", "Ուրեմն շոշափման", None, 8.0),                               # the product of the two factors on both sides, then two beads
+    ("concave", "մինուս ֆունկցիան", "Այսպիսի", 4.0),                         # the picture is mirrored and comes back
+    ("means_answer", "Ցանկացած դրական", None, 9.0),                          # the step with the logarithms, then the finished line
     ("task_answer", "չի փոխվում", "երկրորդ ածանցյալը", 5.0),                 # the triangle changes, the centre stays at 60 degrees
-    ("task_answer", "Ով վերցրեց", "Ամենամեծ գումարը", 4.0),                  # the right angle
-    ("task_answer", "Ամենամեծ գումարը", None, 4.0),                          # the beads run together
+    ("task_answer", "հավասարակողմ", None, 5.0),                              # the beads run together
 ]
 
 
