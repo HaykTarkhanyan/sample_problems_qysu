@@ -1,6 +1,7 @@
 """Subtitles of the video on Euler's formula in short entries (the .srt of the render has one entry of up to 350 characters per beat).
 
-One entry per sentence; a sentence of more than 90 characters is cut at a comma, at the marks "՝" and "." or before «և». The text is exactly the
+One entry per sentence; a sentence of more than 90 characters is cut at a comma, at the marks "՝" and "." or before «և», and one without any
+of these after «դեպքում», «համար» or «հետո». The text is exactly the
 narration. Times: the share of the characters inside a beat. That is exact for the silent draft, whose scene is timed the same way;
 for the voiced version use the pauses of the clips instead, as linear_algebra/elimination/subtitles.py does.
 
@@ -28,9 +29,9 @@ def cut(sentence):
     """The sentence in the fewest pieces of at most LONGEST characters, as even as possible, after a comma, the mark ՝ or a mijaket, or before «և»."""
     if len(sentence) <= LONGEST:
         return [sentence]
-    spots = [m.end() for m in re.finditer(r"[,՝.] | (?=և )", sentence)]
+    spots = [m.end() for m in re.finditer(r"[,՝.] | (?=և )", sentence)] or [m.end() for m in re.finditer(r"(?:դեպքում|համար|հետո) ", sentence)]
     if not spots:
-        raise ValueError(f"no place to cut: {sentence}")
+        raise ValueError(f"no place to cut: {sentence!a}")
     best = min(spots, key=lambda i: (max(0, max(i, len(sentence) - i) - LONGEST), abs(2 * i - len(sentence))))
     return cut(sentence[:best]) + cut(sentence[best:])
 
