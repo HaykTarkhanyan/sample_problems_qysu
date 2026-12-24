@@ -9,8 +9,9 @@ Prints one line per check, writes no file, exits 1 if any check fails.
 2. PLAN.md: every formula and every decimal of the last column belongs to its beat (FORMULAS, DECIMALS) and nothing listed is
    missing there; decimals in the "on screen" column are from the same list;
 3. the numbers spoken in Armenian words (SPOKEN) are in the text and equal the computed ones after rounding;
-4. every anchor stands in both languages in the order of the plan; no answer stands before its stop (EARLY); the pauses; the stops;
-   the length.
+4. every anchor stands in both languages in the order of the plan, and the first match in the Armenian text is the meant one: until_phrase
+   takes the first match, so «սինուսի» would be found inside «կոսինուսի»; the same for every until_phrase / due of the scene;
+5. no answer stands before its stop (EARLY); the pauses; the stops; the length.
 """
 import json
 import logging
@@ -26,9 +27,10 @@ import sympy as sp
 ROOT = Path(__file__).resolve().parents[3]
 PLAN = Path(__file__).with_name("PLAN.md")
 NARRATION = ROOT / "animations" / "narration" / "ma_euler.hy.json"
+SCENE = ROOT / "animations" / "scenes" / "ma_euler_narrated.py"
 RATE = 710                                                                   # characters a minute, natural pauses included
 STOPS = {"ten_ask": 6, "one_ask": 7, "slip_ask": 8, "double_ask": 8, "task_ask": 8}      # seconds of thinking time
-SILENT = {"ten_walk": 2, "breathe": 4, "euler": 1, "double_answer": 1, "task_answer": 1, "closing": 2}   # stated in the plan: seconds without words
+SILENT = {"ten_walk": 1, "breathe": 1, "euler": 1, "double_answer": 1, "task_answer": 1, "closing": 2}   # stated in the plan: seconds without words
 RING_GOES, BEAT_GAP = 0.3, 0.35                                              # after every thinking time; after every beat
 I, PI = sp.I, sp.pi
 p, s, u, v = sp.symbols("p s u v", real=True)
@@ -108,6 +110,9 @@ def one():
     r2 = pts[3][0] ** 2 + pts[3][1] ** 2
     check("one_answer", f"(1/2)^2 + (5/6)^2 = 34/36 < 1, distance {math.sqrt(r2):.3f}", r2 == Q(34, 36) < 1)
     check("one_answer", "steps 5 and 6: 1/24 to the right, 1/120 up", pts[4] == (pts[3][0] + Q(1, 24), pts[3][1]) and pts[5] == (pts[4][0], pts[4][1] + Q(1, 120)))
+    d = [dist(q) for q in pts]
+    check("one_answer", f"S_4 and S_5 are inside the circle, S_6 and S_7 outside: {d[5]:.4f}, {d[6]:.4f}", d[3] < d[4] < 1 < d[6] < d[5] and shown(d[5], 4) == "1,0009" and shown(d[6], 4) == "1,0002")
+    check("one_answer", "from S_2 on every point is closer to the circle than the one before (up to S_12)", all(abs(a - 1) > abs(b - 1) for a, b in zip(d[1:11], d[2:12])))
     check("one_answer", "the end is (cos 1; sin 1)", dist(pts[-1], (math.cos(1), math.sin(1))) < 1e-12)
 
 
@@ -161,6 +166,8 @@ def product():
     pair = sp.expand((sp.cos(p) + I * sp.sin(p)) * (sp.cos(s) + I * sp.sin(s)))
     check("multiply", "the same with cos and sin: the angles are added", sp.simplify(sp.re(pair) - sp.cos(p + s)) == 0 and sp.simplify(sp.im(pair) - sp.sin(p + s)) == 0)
     check("multiply", "i = e^(i pi/2)", sp.exp(I * PI / 2) == I)
+    check("multiply", "the diagonal of degree 2: w^2/2! + z w + z^2/2! = (z + w)^2/2!; the period: e^(2 pi i) = 1, so e^(z + 2 pi i) = e^z",
+          sp.expand(w**2 / 2 + z * w + z**2 / 2 - (z + w) ** 2 / 2) == 0 and sp.exp(2 * PI * I) == 1 and sp.simplify(sp.exp(z + 2 * PI * I) - sp.exp(z)) == 0)
     q = sp.Rational(3, 5) + sp.Rational(4, 5) * I
     sq = sp.expand(q**2)
     check("double_ask", "3/5 + 4/5 i is on the circle", sp.Abs(q) == 1 == sp.Rational(3, 5) ** 2 + sp.Rational(4, 5) ** 2)
@@ -198,38 +205,39 @@ FORMULAS = {
     "ten_walk": ["|S_{10}|≈2056", "|z|=1"],
     "ten_answer": ["≈22026,47", "1"],
     "one_ask": ["e^i=1+i+i^2/2!+i^3/3!+...", "1;1;1/2;1/6", "S_4=(?;?)"],
-    "one_answer": ["1-1/2=1/2", "1-1/6=5/6", "1+1/6=7/6", "(1/2)^2+(5/6)^2=34/36<1", "1/24", "1/120", "≈(0,540;0,841)"],
+    "one_answer": ["1-1/2=1/2", "1-1/6=5/6", "1+1/6=7/6", "(1/2)^2+(5/6)^2=34/36<1", "|S_6|≈1,0009", "S_n→(cos1;sin1)≈(0,540;0,841)"],
     "breathe": ["e^{iφ}", "φ>0", "φ^k/k!", "φ=π", "≈5,04", "-1"],
-    "split": ["1-1/2", "1-1/6", "1-φ^2/2!+φ^4/4!-...", "=cosφ", "φ-φ^3/3!+φ^5/5!-...", "=sinφ"],
-    "euler": ["(cosφ;sinφ)", "e^{iφ}=cosφ+isinφ", "φ∈R", "cos^2φ+sin^2φ=1", "|e^{iφ}|=1", "π=180°"],
-    "slip_ask": ["e^{iφ}=cosφ+isinφ", "e^{2πi}=1", "e^0=1", "e^{2πi}=e^0", "2πi=0"],
-    "slip_answer": ["cos2π+isin2π=1", "e^x=e^y⇒x=y", "x,y∈R", "e^{i(φ+2π)}=e^{iφ}", "e^{iφ}=e^{iψ}⇔φ-ψ=2πk", "φ,ψ∈R", "k∈Z", "10-2π≈3,72", "e^{10i}≈-0,839-0,544i"],
-    "multiply": ["e^z·e^w=e^{z+w}", "z,w∈C", "Σ_{k=0}^{n}z^k/k!·w^{n-k}/(n-k)!=(z+w)^n/n!", "e^{iφ}·e^{iψ}=e^{i(φ+ψ)}", "i=e^{iπ/2}"],
-    "double_ask": ["p=3/5+4/5·i", "(3/5)^2+(4/5)^2=1", "p=e^{iφ}", "e^{i·2φ}=(?;?)"],
+    "split": ["1-1/2", "1-1/6", "S_n=A_n+iB_n", "A_n=1-φ^2/2!+φ^4/4!-...", "A_n→cosφ", "B_n=φ-φ^3/3!+φ^5/5!-...", "B_n→sinφ"],
+    "euler": ["S_n→cosφ+isinφ", "e^{iφ}=cosφ+isinφ", "φ∈R", "cos^2φ+sin^2φ=1", "|e^{iφ}|=1", "π=180°"],
+    "slip_ask": ["e^{iφ}=cosφ+isinφ", "e^{2πi}=1", "e^0=1", "e^{2πi}=e^0"],
+    "slip_answer": ["2πi≠0", "cos2π+isin2π=1", "x,y∈R", "e^x=e^y⇒x=y", "e^{iφ}=e^{iψ}⇔φ-ψ=2πk", "φ,ψ∈R", "k∈Z", "10-2π≈3,72", "e^{10i}≈-0,839-0,544i"],
+    "multiply": ["e^z·e^w=e^{z+w}", "z,w∈C", "w^2/2!+z·w+z^2/2!=(z+w)^2/2!", "Σ_{n≥0}(z+w)^n/n!=e^{z+w}", "e^{z+2πi}=e^z·e^{2πi}=e^z", "e^{iφ}·e^{iψ}=e^{i(φ+ψ)}", "i=e^{iπ/2}"],
+    "double_ask": ["p=3/5+4/5·i", "(3/5)^2+(4/5)^2=1", "p=e^{iφ}", "e^{i·2φ}=(?;?)", "e^{iφ}·e^{iψ}=e^{i(φ+ψ)}"],
     "double_answer": ["e^{iφ}·e^{iφ}=e^{i·2φ}", "p^2=9/25-16/25+2·12/25·i=-7/25+24/25·i", "(4/5·i)^2=-16/25", "(cosφ+isinφ)^2=cos^2φ-sin^2φ+2isinφcosφ",
                       "cos2φ=cos^2φ-sin^2φ", "sin2φ=2sinφcosφ", "2p=6/5+8/5·i"],
-    "polar": ["2p=2·e^{iφ}", "z=r·e^{iφ}", "r=|z|", "z≠0", "r_1e^{iφ_1}·r_2e^{iφ_2}=r_1r_2·e^{i(φ_1+φ_2)}"],
-    "task_ask": ["(1+i)^{10}=?"],
+    "polar": ["2p=2·e^{iφ}", "z=r·e^{iφ}", "r=|z|>0", "z_1,z_2≠0", "z_1z_2=r_1r_2·e^{i(φ_1+φ_2)}"],
+    "task_ask": ["1+i", "r=?", "φ=?", "(1+i)^{10}=?"],
     "task_answer": ["(1+i)^{10}=32i", "r=√(1^2+1^2)=√2", "φ=45°=π/4", "(r·e^{iφ})^n=r^n·e^{inφ}", "(√2)^{10}=2^5=32", "10·45°=450°=360°+90°", "32", "1^{10}+i^{10}=1-1=0"],
-    "closing": ["i=e^?", "i^i=(e^?)^i=?"],
+    "closing": ["i^i=?", "e^w=i", "i^i=e^{iw}"],
 }
 # decimals of each beat as they are shown, all rounded: value and digits after the comma
 DECIMALS = {
     "hook": {"22026,47": math.exp(10)},
     "line": {"22026,47": math.exp(10)},
     "ten_answer": {"22026,47": math.exp(10)},
-    "one_answer": {"0,540": math.cos(1), "0,841": math.sin(1)},
+    "one_answer": {"0,540": math.cos(1), "0,841": math.sin(1), "1,0009": dist(walk(Q(1), 6)[0][5])},
     "breathe": {"5,04": math.hypot(1 - math.pi**2 / 2, math.pi)},
     "slip_answer": {"3,72": 10 - 2 * math.pi, "0,839": -math.cos(10), "0,544": -math.sin(10)},
 }
-PLACES = {"breathe": {"0,3"}}                                                # where a motion turns round, not a result
+PLACES = {"breathe": {"2,3", "0,7"}}                                               # where a motion turns round, not a result
 # numbers the voice says in words: (beat, words, number said, exact value, "=" exactly equal, "~" nearest at this size, ">" more than)
 SPOKEN = [
     ("hook", "մեծ է քսաներկու հազարից", 22000, math.exp(10), ">"),
     ("line", "մեկ, տասը, հիսուն", 50, Q(10**2, 2), "="),
     ("turn", "իննսուն աստիճանով", 90, sp.arg(I) * 180 / PI, "="),
     ("ten_walk", "Տասներորդ քայլից հետո զրոյից հեռու ենք ավելի քան երկու հազարով", 2000, dist(walk(Q(10), 10)[0][-1]), ">"),
-    ("ten_answer", "Քսաներկու հազարից մնում է մեկը", 1, sp.Abs(sp.exp(10 * I)), "="),
+    ("ten_answer", "Ճանապարհը քսաներկու հազարից երկար է", 22000, float(sum(walk(Q(10), 60)[1])), ">"),
+    ("ten_answer", "վերջը զրոյից մեկ հեռավորության վրա է", 1, sp.Abs(sp.exp(10 * I)), "="),
     ("one_ask", "մեկ, մեկ, մեկ երկրորդ, մեկ վեցերորդ", Q(1, 6), Q(1, math.factorial(3)), "="),
     ("one_answer", "մնում է մեկ երկրորդ", Q(1, 2), walk(Q(1), 4)[0][-1][0], "="),
     ("one_answer", "մնում է հինգ վեցերորդ", Q(5, 6), walk(Q(1), 4)[0][-1][1], "="),
@@ -238,17 +246,18 @@ SPOKEN = [
     ("double_ask", "երեք հինգերորդ և չորս հինգերորդ", 1, Q(3, 5) ** 2 + Q(4, 5) ** 2, "="),
     ("double_answer", "մինուս յոթ քսանհինգերորդ", Q(-7, 25), Q(3, 5) ** 2 - Q(4, 5) ** 2, "="),
     ("double_answer", "քսանչորս քսանհինգերորդ", Q(24, 25), 2 * Q(3, 5) * Q(4, 5), "="),
-    ("task_answer", "Երեսուներկու ի", 32, sp.im(sp.expand((1 + I) ** 10)), "="),
-    ("task_answer", "արմատ երկու է", 2, sp.Abs(1 + I) ** 2, "="),
+    ("polar", "հեռավորությունը զրոյից դառնում է երկու", 2, sp.Abs(sp.Rational(6, 5) + sp.Rational(8, 5) * I), "="),
+    ("task_answer", "պատասխանը երեսուներկու ի է", 32, sp.im(sp.expand((1 + I) ** 10)), "="),
+    ("task_answer", "Հեռավորությունն արմատ երկու է", 2, sp.Abs(1 + I) ** 2, "="),
     ("task_answer", "քառասունհինգ աստիճան", 45, sp.arg(1 + I) * 180 / PI, "="),
-    ("task_answer", "մեկ լրիվ պտույտ է՝ գումարած իննսուն աստիճան", 90, 10 * 45 - 360, "="),
+    ("task_answer", "մեկ լրիվ պտույտ և իննսուն աստիճան", 90, 10 * 45 - 360, "="),
 ]
 # what gives an answer away: must not stand in the beats before the answer, neither in the formulas nor in the voice
 EARLY = {
-    "ten_walk": (["|z|=1", "=cosφ", "|e^{iφ}|=1"], ["շրջանագ", "կոսինուս"]),
+    "ten_walk": (["|z|=1", "cosφ", "|e^{iφ}|=1"], ["շրջանագ", "կոսինուս"]),
     "one_answer": (["1-1/2", "5/6", "34/36"], ["հինգ վեցերորդ"]),
-    "slip_answer": (["2πk", "e^{i(φ+2π)}", "cos2π"], ["պարբերական", "լրիվ պտույտ", "կրկնվում"]),
-    "double_answer": (["p^2", "-7/25", "cos2φ", "e^{iφ}·e^{iφ}"], ["ինքն իրենով", "կրկնակի"]),
+    "slip_answer": (["2πk", "2πi=0", "2πi≠0", "cos2π"], ["պարբերական", "լրիվ պտույտ", "կրկնվում"]),
+    "double_answer": (["p^2", "-7/25", "cos2φ", "e^{iφ}·e^{iφ}"], ["ինքն իրենով", "կրկնակի", "կրկնապատկ"]),
     "task_answer": (["32", "√2", "45°", "π/4"], ["երեսուներկու", "քառասունհինգ", "արմատ"]),
 }
 
@@ -301,6 +310,39 @@ def early(rows, text):
               and any(w in text[b].lower() for w in words for b in order[order.index(answer):]))
 
 
+def check_first(beat, phrase, text, meant):
+    """until_phrase and due take the first match: it has to be the meant place and the beginning of a word."""
+    i = text.find(phrase)
+    if i >= 0 and i != meant:
+        check(beat, f"anchor «{phrase}» is found first at character {i}, but character {meant} is meant", False)
+    if i > 0 and text[i - 1].isalpha():
+        check(beat, f"anchor «{phrase}» is found inside the word «{re.search(r'[^ ]*$', text[:i])[0]}{phrase.split()[0]}»", False)
+
+
+def scene_anchors(text):
+    """The same for the phrases of the scene, in the order of the code; `due` looks ahead, so only until_phrase has to go forward."""
+    if not SCENE.exists():
+        log.info("no scene yet")
+        return
+    code = SCENE.read_text(encoding="utf-8")
+    n = 0
+    for m in re.finditer(r"^    def b_(\w+)\(self\):\n(.*?)(?=^    def |^class |\Z)", code, re.M | re.S):
+        beat, at = m[1], -1
+        for call, phrase in re.findall(r'\b(until_phrase|due|run_to)\("([^"]+)"', m[2]):
+            n += 1
+            i = text[beat].find(phrase)
+            if i < 0:
+                check(beat, f"phrase of the scene missing in the narration: «{phrase}»", False)
+                continue
+            later = text[beat].find(phrase, max(at, 0)) if call != "due" else i
+            check_first(beat, phrase, text[beat], later if later >= 0 else i)
+            if call != "due":
+                if i < at:
+                    check(beat, f"«{phrase}» stands before the phrase the scene has already waited for", False)
+                at = i
+    check("scene", f"{n} phrases of the scene: each is found at the meant place first, at the beginning of a word", n > 90)
+
+
 def anchors(rows, text):
     check("plan", f"the {len(rows)} beats of PLAN.md are the beats of the narration, in the same order", [r[0] for r in rows] == list(text))
     pairs = 0
@@ -309,6 +351,7 @@ def anchors(rows, text):
         for en, hy in re.findall(r'"([^"]+)" \[([^\]]+)\]', screen):
             pairs += 1
             i, j = english.find(en, at_en + 1), text.get(beat, "").find(hy, at_hy + 1)
+            check_first(beat, hy, text.get(beat, ""), j)
             if i < 0 or j < 0:
                 check(beat, f'anchor "{en}" [{hy}]{" missing or out of order in the English" if i < 0 else ""}'
                             f'{" missing or out of order in the Armenian" if j < 0 else ""}', False)
@@ -332,6 +375,12 @@ def pauses(rows, text):
         check(beat, "the words of the pause are the last sentence in both languages, so the ring starts after the last syllable",
               re.split(r"[.?] ", english)[-1].startswith("Pause the video") and text[beat].split("։ ")[-1].startswith("Դադար տվեք"))
     check("stops", "5 to 8 s each", all(5 <= q <= 8 for q in STOPS.values()))
+    if SCENE.exists():
+        scene = SCENE.read_text(encoding="utf-8")
+        think = {k: int(q) for k, q in re.findall(r'"(\w+)": (\d+)', re.search(r"^THINK = \{(.*?)\}", scene, re.M)[1])}
+        check("stops", f"the scene gives the same thinking times: {think}", think == STOPS)
+        check("stops", "every stop of the scene ends with the sign, then the ring (self.think)", all(
+            re.search(rf'def b_{k}\(.*?until_phrase\("Դադար տվեք"\)\s+stop = self\.stop_sign\(.*?self\.think\(THINK\["{k}"\]\)', scene, re.S) for k in STOPS))
 
 
 def length(text):
@@ -374,6 +423,7 @@ def main():
     spoken_numbers(text)
     early(rows, text)
     anchors(rows, text)
+    scene_anchors(text)
     pauses(rows, text)
     length(text)
     for beat, what in fails:
