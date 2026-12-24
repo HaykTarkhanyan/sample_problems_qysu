@@ -178,6 +178,7 @@ no vertical line, the graph from about -9 to 9 so that nothing special happens a
 that the scene adds: 0,6 s after `polys`, 2 s after `jump`, 2,5 s after `plane`, 3 s after `disc`, 0,5 s after `left`, 1 s each after `why` and
 `breathe`, 1,5 s after `larger`, 2 s at the end, 0,3 s in which each ring goes and 0,35 s after every beat. 9:00 is passed below 698 characters a minute (the two finished
 standalone videos had 711 and 741). The first things to go: "As if a wall stood here", then the hold after `breathe`.
+The silent draft of 2026-12-24 is 8:35 long, because its placeholder clips run at 12,5 characters a second.
 
 **Cut from version 1:** the spoken list of values at 1/2, the derivatives at 0 in `hook` (on screen), "and the function is smooth everywhere" and
 "let us check" in `slip_answer`, the spoken formula of the remainder and the exponents 8 and 10 in `rest`, the sums at i, the old radius as a dashed
