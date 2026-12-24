@@ -577,22 +577,23 @@ class MaUniformNarrated(UniformBase):
             f = parts(*what, size=38)
             w = label(word, 22, MUTED)
             body = VGroup(f.move_to([0, 0.17, 0]), w.move_to([0, -0.28, 0]))
-            out.append(Movable(frame(-1.42, 1.42, -0.52, 0.50, c, 2.6 if c != INK else 1.8, fill=0.0), body, at=(self.SLOT[i], y)))
+            edge = frame(-1.42, 1.42, -0.52, 0.50, c, 2.6 if c != INK else 1.8).set_fill(BG, opacity=1)      # solid: cards pass over each other
+            out.append(Movable(edge, body, at=(self.SLOT[i], y)))
         return out
 
     def b_order_ask(self):
         # some function on some set (not 1/x: for that one the lower definition fails); delta = 0,1 suits all its points for eps = 0,2
         self.mini = m = Plot(SQUARE, -5.95, 1.72, 6.2, 1.80, numbers_y=False, lo_in=True, p=0.30, d=0.1, e=0.2, top=1.2)
-        name_f = self.new(at_mid(tex("f", 34, BLUE), 0.62, 3.30))
+        name_f = self.new(at_mid(tex("f", 34, BLUE), 0.80, 3.28))
         k = m.k
         A = self.cards(self.ROW_A)
         self.A = A
         X = self.new(at_left(row(tex("X:", 36), label(W["domain"], 24, MUTED), buff=0.2), PANEL - 0.6, 3.35))
         name_a = self.new(at_left(label(W["def_a"], 22, MUTED), -6.04, 1.22))
         near = self.new(parts(("|x''-x'|<", INK), (r"\delta", BLUE), size=38))
-        at_left(near, -6.04, -2.38)
+        at_left(near, -6.04, -2.46)
         far = self.new(parts((r"\Rightarrow\quad |f(x'')-f(x')|<", INK), (r"\varepsilon", ORANGE), size=38))
-        at_left(far, near.get_right()[0] + 0.35, -2.38)
+        at_left(far, near.get_right()[0] + 0.35, -2.46)
         slots = self.new(*[self.dashed(x, self.ROW_B) for x in self.SLOT])
         name_q = self.new(at_left(label(W["def_q"], 22, MUTED), -6.04, -0.40))
         q = self.new(at_left(label(W["ask3"], 26), -6.04, -3.20))
@@ -635,7 +636,7 @@ class MaUniformNarrated(UniformBase):
         s = self.SLOT
         name_b = self.new(at_left(label(W["def_b"], 24, INK), -6.04, -0.40))
         wrong = self.new(cross((6.55, self.ROW_B), 0.2, 7))
-        who = self.new(*[at_mid(label(W[w], 22, c), x, self.ROW_B - 0.76) for w, c, x in zip(("you", "we", "you", "you"), (MUTED, BLUE, MUTED, MUTED), s)])
+        who = self.new(*[at_mid(label(W[w], 22, c), x, self.ROW_B - 0.72) for w, c, x in zip(("you", "we", "you", "you"), (MUTED, BLUE, MUTED, MUTED), s)])
         ex1 = self.new(at_left(tex(r"f(x)=x,\quad \delta=1,\ \ \varepsilon=\tfrac12", 32), PANEL - 0.6, 2.60))
         ex2 = self.new(at_left(tex(r"x'=0,\ x''=\tfrac34:\quad \tfrac34<1,\ \ \tfrac34>\tfrac12", 32), PANEL - 0.6, 1.95))
         self.beat("order_answer")
@@ -656,8 +657,8 @@ class MaUniformNarrated(UniformBase):
         self.until_phrase("Սա հավասարաչափ")
         self.go(on(name_b), {who.op: win(1.0, 0.5, 1.0)}, t=0.9)
         self.until_phrase("Եթե տանեինք ամենասկիզբ")
-        self.go({B[2].cx: s[0], B[0].cx: s[1], B[2].cy: self.ROW_B, B[0].cy: self.ROW_B}, t=1.1)
-        self.go(on(wrong, ex1), {name_b.op: 0.0, who.op: 0.0}, t=0.5)
+        self.go({B[2].cx: s[0], B[0].cx: s[1], name_b.op: win(0.0, 0.0, 0.35), who.op: win(0.0, 0.0, 0.35)}, t=1.1)
+        self.go(on(wrong, ex1), t=0.5)
         self.until_phrase("պետք է հարմար լիներ")
         self.go(on(ex2), t=0.6)
         self.wait(1.2)
@@ -1086,9 +1087,9 @@ class MaUniformNarrated(UniformBase):
         self.until_phrase("նույն հատվածի մասն է")
         self.go({f9.op: win(0.0, 0.0, 0.45), inside.op: win(1.0, 0.45, 1.0)}, t=0.8)
         self.until_phrase("Ամբողջ առանցքի վրա՝ ոչ")
-        self.go(on(marks[2]), off(unit), t=0.6)
+        self.go(on(marks[2]), off(unit, inside), t=0.6)
         self.until_phrase("Վերցնենք հաշը")
-        self.go({T["h"].op: win(0.0, 0.0, 0.45), h.op: win(1.0, 0.45, 1.0)}, off(inside), on(pairs), t=0.7)
+        self.go({T["h"].op: win(0.0, 0.0, 0.45), h.op: win(1.0, 0.45, 1.0)}, on(pairs), t=0.7)
         for i in range(3):
             self.go({pairs.k.u: i + 1.0}, {names[i].op: win(1.0, 0.4, 1.0)}, t=0.7)
         self.until_phrase("բայց քառակուսիները")

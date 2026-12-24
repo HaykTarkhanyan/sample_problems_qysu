@@ -270,8 +270,9 @@ class Live(VGroup):
         self.pool = Pool(14)
         self.sign = sign
         if sign is not None:
-            y0 = sign.get_center()[1]
-            sign.move_to([at[0] + sign.width / 2, at[1] + (sign.get_center()[1] - y0), 0])
+            sign.move_to([at[0] + sign.width / 2, at[1], 0])
+            if isinstance(sign, MathTex):                           # the middle of "=" and of the digits on one height
+                sign.shift(np.array([0, at[1] - sign[0][-1].get_center()[1], 0]))
         self.x = at[0] + (sign.width + gap if sign is not None else 0.0)
         self.y = at[1] - 0.115 * size / 36
         self.add(self.pool, *([sign] if sign is not None else []))
