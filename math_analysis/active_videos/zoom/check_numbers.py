@@ -27,11 +27,11 @@ NARRATION = ROOT / "animations" / "narration" / "ma_zoom.hy.json"
 KEY = "ma_zoom"
 RATE = 710                                                  # characters a minute
 PAUSE = {"predict_ask": 7, "read_ask": 7, "line_ask": 8, "glue_ask": 8, "task_ask": 8}
-HOLD = {"zoom": 2, "predict_answer": 1, "line_answer": 1, "task_answer": 1, "closing": 2}      # silence after the voice
+HOLD = {"zoom": 2, "predict_answer": 1, "line_answer": 1, "task_answer": 2, "closing": 2}      # silence after the voice
 PAD = 0.35                                                  # NarratedScene.PAD, after every beat
 ZOOMS = [1, 10, 100, 1000]
 STEPS = [F(1, z) for z in ZOOMS]
-LENS_UP = F(33, 10)                                         # the lens shows 3 steps to each side, 3.3 up and down
+LENS_UP = F(315, 100)                                       # the lens shows 3 steps to each side, 3.15 up and down
 PX = 135                                                    # one step is one manim unit: 1080 / 8 pixels
 fails, done, shown = [], [0], {}
 
@@ -93,41 +93,50 @@ def parabola():
     show("lens", "y = x^2")
     show("lens", "x_0 = 1")
     show("lens", "× 1")
-    for h, value in zip(STEPS, ("1", "0,1", "0,01")):
+    show("lens", "s = 1", STEPS[0] == 1)
+    for h, value in zip(STEPS[1:], ("0,1", "0,01")):
         show("lens", value, exact(h) == value)
     for z, h in zip(ZOOMS[1:], STEPS[1:]):
         show("zoom", f"× {z}", h * z == 1)
         show("zoom", exact(h))
-    check("zoom", "one step right the parabola is 2 + h steps up: 2 at zoom 1000 to 0,001 step", quotient(square, 1, STEPS[3]) == 2 + F(1, 1000))
+    check("zoom", "one step right the parabola is 2 + s steps up: 2 at zoom 1000 to 0,001 step", quotient(square, 1, STEPS[3]) == 2 + F(1, 1000))
     seen = []
-    for h in STEPS:
-        t = next(F(k, 1000) for k in range(3001) if 2 * F(k, 1000) + h * F(k, 1000) ** 2 >= LENS_UP)      # leaves the lens at the top
-        seen.append(float(h * t * t * PX))
-    check("zoom", "largest gap to the tangent inside the lens, pixels at 1080p: " + "; ".join(f"x{z}: {s:.2f}" for z, s in zip(ZOOMS, seen)), True)
+    for h in STEPS:                                          # both halves of the lens, where graph and tangent are both inside it
+        inside = [F(k, 1000) for k in range(-3000, 3001) if abs(2 * F(k, 1000)) <= LENS_UP and abs(2 * F(k, 1000) + h * F(k, 1000) ** 2) <= LENS_UP]
+        seen.append(float(max(h * t * t for t in inside) * PX))
+    check("zoom", "largest vertical gap to the tangent inside the lens, pixels at 1080p: " + "; ".join(f"x{z}: {q:.2f}" for z, q in zip(ZOOMS, seen)), True)
     check("zoom", "x10 clearly bent (over 20 px), x100 barely (2 to 5 px), x1000 below one pixel", seen[1] > 20 and 2 < seen[2] < 5 and seen[3] < 1)
+    check("zoom", "PLAN.md names these pixels", f"is {seen[1]:.0f} pixels at zoom 10, {dec(F(seen[2]), 1)} at 100 and {dec(F(seen[3]), 1)} at 1000" in " ".join(PLAN.read_text(encoding="utf-8").split()))
 
-    show("quotient", "(1 + h)^2 - 1 = 2h + h^2", same(lambda h: (1 + h) ** 2 - 1, lambda h: 2 * h + h * h))
+    show("quotient", "f(1 + h) - f(1) = 2h + h^2", same(lambda h: square(1 + h) - 1, lambda h: 2 * h + h * h))
     show("quotient", "(2h + h^2)/h = 2 + h", same(lambda h: (2 * h + h * h) / h, lambda h: 2 + h))
-    for h, right in zip(STEPS, ("3", "2,1", "2,01", "2,001")):
+    show("quotient", "h = s")
+    show("quotient", "h = -s")
+    for h, right, left in zip(STEPS, ("3", "2,1", "2,01", "2,001"), ("1", "1,9", "1,99", "1,999")):
         show("quotient", right, exact(quotient(square, 1, h)) == right)
-    for h, left in zip(STEPS[1:3], ("1,9", "1,99")):
         show("quotient", left, exact(quotient(square, 1, -h)) == left)
 
     show("definition", "f'(x_0) = lim_{h→0} (f(x_0 + h) - f(x_0))/h")
     show("definition", "f'(1) = 2", abs(quotient(square, 1, F(1, 10**12)) - 2) == F(1, 10**12))
+    show("definition", "h|h|/h = |h| → 0", all(h * abs(h) / h == abs(h) for q in STEPS for h in (q, -q)))
     show("definition", "|h|/h = 1", all(abs(h) / h == 1 for h in STEPS))
     show("definition", "|h|/h = -1", all(abs(-h) / -h == -1 for h in STEPS))
 
-    show("gap", "(1 + h)^2 - (1 + 2h) = h^2", same(lambda h: (1 + h) ** 2 - (1 + 2 * h), lambda h: h * h))
-    show("gap", "h^2/h = h")
+    show("gap", "(1 + s)^2 - (1 + 2s) = s^2", same(lambda h: (1 + h) ** 2 - (1 + 2 * h), lambda h: h * h))
+    show("gap", "s^2/s = s → 0")
     for h, share in zip(STEPS[:3], ("1", "0,1", "0,01")):
         show("gap", share, exact((square(1 + h) - (1 + 2 * h)) / h) == share)
 
-    show("formula", "f(x_0 + h) - f(x_0) = f'(x_0)·h + α(h)·h")
+    show("formula", "f(x_0 + h) - f(x_0) = A·h + α(h)·h")
     show("formula", "α(h) → 0")
+    show("formula", "(f(x_0 + h) - f(x_0))/h = A + α(h) → A")
     show("formula", "A = f'(x_0)")
+    show("formula", "α(h) = (f(x_0 + h) - f(x_0))/h - f'(x_0) → 0")
     show("formula", "df(x_0) = f'(x_0)·h")
-    show("formula", "2h + h^2 = 2·h + h·h")
+    check("formula", "for the parabola at 1: A = 2, α(h) = h, on both sides", all(quotient(square, 1, h) - 2 == h for q in STEPS for h in (q, -q)))
+    show("window", "|t·α(st)| → 0", all(abs((square(1 + q * t) - 1) / q - 2 * t) == abs(t * (q * t)) <= 9 * q for q in STEPS for t in (F(-3), F(-1, 2), F(2), F(3))))
+    show("window", "|t| <= 3")
+    show("window", "A·h + α(h)·h → 0")
 
 
 def three_graphs():
@@ -137,16 +146,15 @@ def three_graphs():
     for h, share in zip(STEPS, ("1", "0,1", "0,01", "0,001")):
         ok = h * abs(h) / h == h and exact(h) == share and -h * abs(-h) == -(h * h)
         check("predict_answer", f"x|x| one step from 0 is {share} step high, on the left the same below the axis", ok)
-    show("predict_answer", "h^2/h = h")
-    show("predict_answer", "0,1", exact(STEPS[1]) == "0,1")
+    show("predict_answer", "s^2/s = s", same(lambda h: h * h / h, lambda h: h))
     show("predict_answer", "0,001", exact(STEPS[3]) == "0,001")
     show("predict_answer", "1", all(abs(h) / h == 1 for h in STEPS))
     show("predict_answer", "-1", all(abs(-h) / -h == -1 for h in STEPS))
-    check("predict_answer", "|x|: |ht|/h = |t| for every h > 0, so the picture is the same at every zoom", all(abs(h * t) / h == abs(t) for h in STEPS for t in (F(-2), F(-1, 3), F(1, 7), F(3))))
-    show("predict_answer", "∛h/h")
+    check("predict_answer", "|x|: |st|/s = |t| for every s > 0, so the picture is the same at every zoom", all(abs(h * t) / h == abs(t) for h in STEPS for t in (F(-2), F(-1, 3), F(1, 7), F(3))))
+    show("predict_answer", "∛s/s")
     show("predict_answer", "100", F(1, 10) ** 3 == STEPS[3] and F(1, 10) / STEPS[3] == 100)
-    check("predict_answer", "∛h/h grows: 1, 4, 100 at h = 1, 1/8, 1/1000", [F(1, c) / F(1, c**3) for c in (1, 2, 10)] == [1, 4, 100])
-    check("predict_answer", "at zoom 1000 ∛x leaves the small lens (2 steps up) within a pixel of the vertical", (2 * STEPS[3]) ** 3 / STEPS[3] * PX < 1)
+    show("predict_answer", "f'(0) = +∞", [F(1, c) / F(1, c**3) for c in (1, 2, 10, 100)] == [1, 4, 100, 10000])
+    check("predict_answer", "at zoom 1000 ∛x leaves the small lens (1,8 steps up) within a pixel of the vertical", (F(18, 10) * STEPS[3]) ** 3 / STEPS[3] * PX < 1)
 
 
 def read_off():
@@ -156,36 +164,36 @@ def read_off():
     show("read_ask", "f'(4) ≈ ?")
     for cells, up in ((4, 1), (-4, -1)):
         off = (root(4 + cells * cell) - 2) / Decimal("0.01") - up
-        check("read_ask", f"{cells} cells to the side the root is {up} cell up, off by {float(off):.4f} cell (below 0,005)", abs(off) < Decimal("0.005"))
-    show("read_answer", "0,01/0,04 = 1/4", F(1, 100) / F(4, 100) == F(1, 4))
+        check("read_ask", f"{cells} cells to the side the root is about {up} cell up, off by {float(off):.4f} cell (below 0,005)", 0 < abs(off) < Decimal("0.005"))
+    show("read_answer", "Δy/Δx ≈ 0,01/0,04 = 1/4", F(1, 100) / F(4, 100) == F(1, 4))
+    show("read_answer", "0,04/0,01 = 4", F(4, 100) / F(1, 100) == 4)
     show("read_answer", "f(x) = √x")
     pairs = [F(9, 1) - 4, F(25, 4) - 4, F(1) - 4, F(81, 16) - 4]                                    # 4 + h is a square of a fraction
     r = {h: F(int(root((4 + h) * 16)), 4) for h in pairs}
     show("read_answer", "(√(4 + h) - 2)/h = 1/(√(4 + h) + 2)", all(r[h] ** 2 == 4 + h and (r[h] - 2) / h == 1 / (r[h] + 2) for h in pairs))
     show("read_answer", "f'(4) = 1/4", F(1, 2 + 2) == F(1, 4))
-    check("read_answer", "the likely wrong ones: 4 is the inverse, 0,0025 is a quarter times the cell", 1 / F(1, 4) == 4 and F(1, 4) * cell == F(25, 10000))
+    check("read_ask", "the likely wrong 0,0025 is a quarter times the cell", F(1, 4) * cell == F(25, 10000))
 
     line, true = 2 + F(1, 4) * F(4, 100), root(F(404, 100))
     show("root", "√4,04 ≈ 2 + 1/4 · 0,04 = 2,01", line == F(201, 100))
-    show("root", "2,01^2 = 4,0401", line**2 == F(40401, 10000) and line**2 > F(404, 100))
-    show("root", "√4,04 ≈ 2,009975", round(true, 6) == Decimal("2.009975"))
+    show("root", "2,01^2 = 4,0401 > 4,04", line**2 == F(40401, 10000) and line**2 > F(404, 100))
     error = Decimal("2.01") - true
-    show("root", "0,000025", round(error, 6) == Decimal("0.000025") == Decimal("2.01") - Decimal("2.009975"))
-    show("gap", "0,000025/0,04 ≈ 0,0006", dec(F(str(error)) / F(4, 100), 4) == "0,0006" == dec(F(25, 10**6) / F(4, 100), 4))
-    check("root", "the tangent is above the root for every h > 0: (2 + h/4)^2 = 4 + h + h^2/16", same(lambda h: (2 + h / 4) ** 2, lambda h: 4 + h + h * h / 16))
+    show("root", "2,01 - √4,04 = 0,0001/(2,01 + √4,04) ≈ 0,000025", abs(error - Decimal("0.0001") / (Decimal("2.01") + true)) < Decimal("1e-30")
+         and round(error, 6) == Decimal("0.000025") and line**2 - F(404, 100) == F(1, 10000))
 
 
 def friend():
-    show("line_ask", "2h + h^2")
-    show("line_ask", "3h")
+    show("line_ask", "× 100", STEPS[2] * 100 == 1)
     show("line_ask", "h = 0,01", exact(STEPS[2]) == "0,01")
-    show("line_answer", "3h - (2h + h^2) = h - h^2", same(lambda h: 3 * h - (2 * h + h * h), lambda h: h - h * h))
-    show("line_answer", "(h - h^2)/h = 1 - h", same(lambda h: (h - h * h) / h, lambda h: 1 - h))
+    show("line_ask", "2 + h")
+    show("line_ask", "3")
+    show("line_answer", "3 - 2,01 = 0,99", 3 - quotient(square, 1, STEPS[2]) == F(99, 100) and exact(quotient(square, 1, STEPS[2])) == "2,01")
+    show("line_answer", "3 - (2 + s) = 1 - s → 1", same(lambda h: 3 - (2 + h), lambda h: 1 - h))
     for h, share in zip(STEPS[:3], ("0", "0,9", "0,99")):
         show("line_answer", share, exact((3 * h - (2 * h + h * h)) / h) == share)
-    show("line_answer", "|(2 + h) - k| → |2 - k|", all(abs(abs(2 + h - k) - abs(2 - k)) <= h for h in STEPS for k in (0, 1, 2, 3, F(5, 2))))
+    show("line_answer", "|(2 + s) - k| → |2 - k|", all(abs(abs(2 + h - k) - abs(2 - k)) <= h for h in STEPS for k in (0, 1, 2, 3, F(5, 2))))
     check("line_ask", "at zoom 1 the friend's line meets the parabola one step to the right, at (2, 4)", 1 + 3 * 1 == 2**2)
-    check("line_ask", "both distances go to 0: h - h^2 and h^2 at h = 0,01 are 0,0099 and 0,0001", (F(1, 100) - F(1, 10**4), F(1, 10**4)) == (F(99, 10**4), F(1, 10**4)))
+    check("line_ask", "both differences go to 0: at s = 0,01 they are 0,0099 and 0,0001", (F(1, 100) - F(1, 10**4), F(1, 10**4)) == (F(99, 10**4), F(1, 10**4)))
 
 
 def glue():
@@ -195,35 +203,33 @@ def glue():
     show("glue_ask", "k = ?")
     show("glue_ask", "b = ?")
     k = 2
-    b = 1 - k
+    show("glue_answer", "y = 1 + k(x - 1)", 1 + k * (1 - 1) == square(1))                            # passes through (1, 1) for every k
     show("glue_answer", "k = 2", all(quotient(square, 1, -h) == 2 - h for h in STEPS))                # slope from the left
-    show("glue_answer", "1 = 2·1 + b", 2 * 1 + b == 1)
-    show("glue_answer", "b = -1", b == -1)
-    show("glue_answer", "y = 2x - 1", same(lambda x: k * x + b, lambda x: 2 * x - 1))
+    show("glue_answer", "y = 2x - 1", same(lambda x: 1 + k * (x - 1), lambda x: 2 * x - 1))
     show("glue_answer", "y = x", 1 == square(1) and 1 != 2)                                          # meets the point, slope 1
     show("glue_answer", "y = 2x", 2 * 1 != square(1))                                                # slope 2, value 2 at the point
-    show("glue_answer", "y = f(x_0) + f'(x_0)(x - x_0)", same(lambda x: 1 + 2 * (x - 1), lambda x: 2 * x - 1))
 
 
 def cube():
     h = F(2, 100)
     show("task_ask", "f(x) = x^3")
-    show("task_ask", "x_0 = 1")
+    show("task_ask", "y = 1 + k(x - 1)", 1**3 == 1)
     show("task_ask", "h = 0,02", exact(h) == "0,02")
     show("task_ask", "(1 + h)^3 = 1 + 3h + 3h^2 + h^3", same(lambda h: (1 + h) ** 3, lambda h: 1 + 3 * h + 3 * h**2 + h**3))
     show("task_ask", "1,02^3 ≈ ?")
-    show("task_answer", "f'(1) = 3", same(lambda h: ((1 + h) ** 3 - 1) / h - 3, lambda h: 3 * h + h * h))
+    show("task_answer", "(f(1 + h) - f(1))/h = 3 + 3h + h^2 → 3", same(lambda h: ((1 + h) ** 3 - 1) / h, lambda h: 3 + 3 * h + h * h))
     show("task_answer", "1 + 3·0,02 = 1,06", 1 + 3 * h == F(106, 100))
     show("task_answer", "3h^2 + h^3 > 0", 3 * h**2 + h**3 > 0)
-    show("task_answer", "1,02^3 = 1,061208", exact((1 + h) ** 3) == "1,061208")
-    show("task_answer", "0,001208", exact(3 * h**2 + h**3) == "0,001208" and (1 + h) ** 3 - (1 + 3 * h) == 3 * h**2 + h**3)
+    show("task_answer", "1,061208 - 1,06 = 0,001208", exact((1 + h) ** 3) == "1,061208" and exact(3 * h**2 + h**3) == "0,001208" and (1 + h) ** 3 - (1 + 3 * h) == 3 * h**2 + h**3)
+    check("task_ask", "likely wrong ones: with 3h^2 1,0612; with slope 1 1,02; with slope 2 1,04", (1 + 3 * h + 3 * h**2, 1 + h, 1 + 2 * h) == (F(10612, 10**4), F(102, 100), F(104, 100)))
 
 
 def cards():
     show("takeaway", "f'(x_0) = lim_{h→0} (f(x_0 + h) - f(x_0))/h")
-    show("takeaway", "f(x_0 + h) = f(x_0) + f'(x_0)h + α(h)h")
+    show("takeaway", "f(x_0 + h) = f(x_0) + A·h + α(h)·h")
     show("takeaway", "α(h) → 0")
-    show("takeaway", "f(x_0 + h) ≈ f(x_0) + f'(x_0)h")
+    show("takeaway", "A = f'(x_0)")
+    show("takeaway", "f(x_0 + h) ≈ f(x_0) + f'(x_0)·h")
     show("closing", "f(x) = x^2 sin(1/x)")
     show("closing", "f(0) = 0")
     signs = [sin(k / 10) > 0 for k in range(30, 10000)]                                             # 1/x from 3 to 1000
@@ -262,19 +268,20 @@ def voice(text):
         "zoom": [10, 100, 1000, 1, 2],                      # one step right, two up
         "predict_ask": [3, 0, 1],                           # three functions; the point 0; "none", literally "not one"
         "predict_answer": [0, 1, 2],                        # one step from 0; two pieces
-        "quotient": [2, 1, 2, 2, 10, slope(h1), 100, slope(h2), 2],
-        "definition": [0, 0, 1, -1],
+        "quotient": [2, 2, 2, 1, slope(F(1)), 10, slope(h1), 2],
+        "definition": [0, 0, 0, 1, -1],                     # h to 0; at 0 it is 0
         "read_ask": [1, 4, 2, F(1, 100)],                   # one more graph; x = 4; two directions; the cell
-        "read_answer": [F(1, 4), 4, 1, 4, F(1, 4)],
-        "root": [F(404, 100), 4, 4, 1, 2, 2 + F(1, 4) * F(4, 100), F(25, 10**6)],
+        "read_answer": [F(1, 4), 4, 1, 0, F(1, 4)],
+        "root": [F(404, 100), 4, 4, 1, 2 + F(1, 4) * F(4, 100), F(25, 10**6)],
         "gap": [1, 10, h1**2 / h1, 100, h2**2 / h2, 0],     # one step right; shares of the step
         "line_ask": [3, 0, 100, 1],
         "line_answer": [1, 1 - h2, 0, 0, 1],
-        "formula": [2, 0, 2, 0],
+        "formula": [2, 0],
+        "window": [0, 2, 0, 0],
         "glue_ask": [1],
-        "glue_answer": [2, 1, 2, 1, 2],                     # 2x - 1; slope 2; value 1; 2x
+        "glue_answer": [2, 1, 1, 2, 2, 2],                  # 2x - 1; value 1; slope 2 on both sides; 2x
         "task_ask": [F(102, 100), 1],
-        "task_answer": [1 + 3 * F(2, 100), 1, 3, 3, 3 * F(2, 100), 3],
+        "task_answer": [1 + 3 * F(2, 100), 0, 3, 1, 3, 3],
         "takeaway": [0, 0],
         "closing": [1, 0, 0, 0, 0],                         # 1/x; at 0 take 0; near 0; at 0
     }
@@ -339,8 +346,8 @@ def plan_against_voice(text):
 # what would answer a stop, and the beat that may say or show it first
 SPOILERS = [("պառկում", "predict_answer"), ("անկյուն", "predict_answer"), ("քառորդ", "read_answer"), ("քառակուսի արմատ", "read_answer"),
             ("իննսունինը", "line_answer"), ("Երկու իքս", "glue_answer"), ("վեց հարյուրերորդական", "task_answer"), ("տատանվում", "closing")]
-SCREEN_SPOILERS = [("lies down", "predict_answer"), ("1/4", "read_answer"), ("√", "read_answer"), ("0,99", "line_answer"), ("1 - h", "line_answer"),
-                   ("2x - 1", "glue_answer"), ("k = 2", "glue_answer"), ("1,06", "task_answer"), ("f'(1) = 3", "task_answer"), ("sin(1/x)", "closing")]
+SCREEN_SPOILERS = [("lies down", "predict_answer"), ("1/4", "read_answer"), ("√", "read_answer"), ("0,99", "line_answer"), ("1 - s", "line_answer"),
+                   ("2x - 1", "glue_answer"), ("1 + k(x - 1)", "glue_answer"), ("1,06", "task_answer"), ("→ 3", "task_answer"), ("sin(1/x)", "closing")]
 
 
 def seconds(s):
@@ -379,18 +386,19 @@ MOVES = [
     ("zoom", "Խոշորացնենք և հետևենք", "Հազար անգամ", 10.5),                 # the high point: three decades at one speed, 3.5 s each
     ("zoom", "Գծենք այդ ուղիղը", None, 1.5 + 2.0),                           # the tangent runs under the curve, 2 s for the picture
     ("predict_answer", "Զրոյից մեկ քայլ", "Այն կազմված է", 6.0),             # x|x| from 1 to 1000
-    ("predict_answer", "Մոդուլի գրաֆիկն", "Իսկ խորանարդ", 5.0),              # |x| from 1 to 1000
-    ("predict_answer", "Իսկ խորանարդ", None, 5.0),                           # the cube root from 1 to 1000
-    ("quotient", "Տասն անգամ", None, 5.0),                                   # the second point runs in, 0,1 and 0,01
-    ("definition", "Դրա սահմանը", "Եթե ածանցյալը", 3.0),                     # the secant turns into the tangent
-    ("read_answer", "Չորս վանդակ աջ", "Վանդակի չափը", 2.5),                  # the stairs through the cells
-    ("root", "Չորսից գնում ենք", "երկուսից մինչև", 3.5),                     # the same stairs again
+    ("predict_answer", "Մոդուլի գրաֆիկն", "Իսկ խորանարդ", 4.5),              # |x| from 1 to 1000
+    ("predict_answer", "Իսկ խորանարդ", None, 6.0),                           # the cube root from 1 to 1000, then the vertical line
+    ("quotient", "տասն անգամ", None, 7.0),                                   # the zoom to 1000, both rows of the table
+    ("definition", "Հատողը մոտենում է", "Մեր երկրորդ", 3.0),                 # the secant turns into the tangent
+    ("read_answer", "Չորս վանդակ աջ", "Վանդակի չափը", 2.0),                  # the stairs through the cells, one motion
+    ("root", "Չորսից գնում ենք", "մինչև երկու", 3.5),                        # the same stairs along the tangent
     ("gap", "Վերադառնանք պարաբոլին", "Մեկ քայլ աջ", 2.5),                    # back from 1000 to 1, the curve opens
     ("gap", "տասն անգամ խոշորացնելիս", "հարյուր անգամ", 2.5),                # 1 to 10
     ("gap", "հարյուր անգամ", "Այսինքն", 2.0),                                # 10 to 100
-    ("line_answer", "Հեռավորությունն իսկապես", "իսկ մանրադիտակը", 4.0),      # 1 to 100 with the friend's line
-    ("glue_answer", "Իգրեկ հավասար իքս", "Երկու իքսի", 3.0),                 # the wrong line with its corner
-    ("glue_answer", "Երկու իքսի", "Պատասխանը հենց", 3.0),                    # the wrong line with its break
+    ("line_answer", "Տարբերությունն իսկապես", "իսկ մանրադիտակը", 4.0),       # 1 to 100 with the friend's line
+    ("window", "ձգտում է զրոյի, դրա", "Աճի երկու", 4.0),                     # the RED area closes
+    ("glue_answer", "Իգրեկ հավասար իքսն", "երկու իքսի դեպքում", 2.5),        # the wrong line with its corner
+    ("glue_answer", "երկու իքսի դեպքում", None, 2.0),                        # the wrong line with its break
 ]
 
 
