@@ -307,7 +307,7 @@ class Picture:
         self.mob.add_updater(lambda m: m.draw(self.shapes()))
         scene.add(self.mob)
         self.names = [self.tag(tex(s, 30 if unit_ > 1.5 else 26, MUTED), [*(1.27 * R * np.array(e)), 0.0], (0.0, 0.0), follow=self.floor.op,
-                               dim=lambda i=i: float(smooth((np.linalg.norm(self.view.rot()[:2, i]) - 0.44) / 0.14)))
+                               dim=lambda i=i: float(smooth((np.linalg.norm(self.view.rot()[:2, i]) - 0.44) / 0.14)) if self.tall == 1.0 else 0.0)
                       for i, (s, e) in enumerate((("x", (1.0, 0.0)), ("y", (0.0, 1.0))))]
 
     def set_surface(self, fn, slopes=()):

@@ -567,7 +567,7 @@ class MaTwoVarsNarrated(Film):
         marks = [p.tag(tex(s, 32, MUTED), (lambda z=z: foot(z)), (-0.3, 0.0)) for s, z in (("0", 0.0), (r"\tfrac15", 0.2), (r"\tfrac25", 0.4))]
         marks.append(p.tag(label(W["height"], 22, MUTED), lambda: foot(0.53), (0.42, 0.24)))
         marks += [p.tag(tex(s, 32), np.array([*-ray(a, 0.86), z]), (0.0, 0.27)) for s, a, z in (("y=2x", SLOPE2, 0.4),)]
-        marks.append(p.tag(tex("y=0", 32), np.array([*-ray(0.0, 0.86), 0.0]), (0.0, -0.27)))
+        marks.append(p.tag(tex("y=0", 32), np.array([*-ray(0.0, 0.86), 0.0]), (0.0, -0.4)))
         for i in axis:
             i.now()
         for m in marks:
@@ -588,9 +588,8 @@ class MaTwoVarsNarrated(Film):
         self.play(p.layer.show(), a_tag.show(), *self.rows(e1, own), run_time=0.8)
         self.until_phrase("լայնությունը մեկ հինգերորդ է")
         wide = p.measure(lambda: p.side(p.A() - p.eps(), 1), lambda: p.side(p.A() + p.eps(), 1), ORANGE)
-        w_tag = p.tag(tex(r"\tfrac15", 34, ORANGE), lambda: p.side(p.A() + 0.48 * p.eps(), 1), (-0.26, 0.0))
         e2 = tex(r"2\varepsilon=\tfrac15", 40, ORANGE).next_to(e1, RIGHT, buff=0.7)
-        self.play(wide.show(), w_tag.show(), *self.rows(e2), run_time=0.7)
+        self.play(wide.show(), *self.rows(e2), run_time=0.7)
 
         self.until_phrase("Ցանկացած շրջանի մեջ")
         out = lambda z: abs(z - p.A()) >= p.eps() - 1e-9
@@ -618,7 +617,7 @@ class MaTwoVarsNarrated(Film):
         self.play(*self.subtitle(W["two_ways"]), *pulse(f0, f2_, s=1.1), run_time=0.8)
         self.finish_beat()
         self.leave(f0, f2_, *t.mobs()[:4])
-        self.leave_items(p.layer, p.round, a_tag, w_tag, wide, gap, post, *dots, *axis, *marks, self.wx, self.w2)
+        self.leave_items(p.layer, p.round, a_tag, wide, gap, post, *dots, *axis, *marks, self.wx, self.w2)
 
     # ================================================================ all lines at once
 
