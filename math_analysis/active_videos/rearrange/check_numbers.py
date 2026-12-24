@@ -28,8 +28,8 @@ PLAN = Path(__file__).with_name("PLAN.md")
 NARRATION = ROOT / "animations" / "narration" / "ma_rearrange.hy.json"
 RATE = 710                                                                   # characters a minute, natural pauses included
 GAP = 0.35                                                                   # seconds after each beat
-STOPS = {"reorder_ask": 6, "steer_ask": 8, "hundred_ask": 6, "slip_ask": 8, "task_ask": 8}      # seconds of thinking time
-HOLDS = {"run": 5, "riemann": 1.5, "closing": 2.5}                           # seconds without words
+STOPS = {"reorder_ask": 6, "steer_ask": 8, "hundred_ask": 7, "slip_ask": 8, "task_ask": 8}      # seconds of thinking time
+HOLDS = {"reorder_answer": 2, "run": 2, "riemann": 1, "closing": 2.5}        # seconds without words
 log = logging.getLogger("check_numbers")
 fails, done = [], [0]
 
@@ -100,6 +100,10 @@ def orders():
     check("walker", "the first partial sums are 1, 1/2, 5/6, 7/12; the sum of the series is ln 2",
           [usual(n) for n in (1, 2, 3, 4)] == [1, F(1, 2), F(5, 6), F(7, 12)]
           and sp.summation((-1) ** (k + 1) / k, (k, 1, sp.oo)) == sp.log(2))
+    a = [usual(n) for n in range(1, 402)]
+    check("walker", "the odd partial sums fall, the even ones rise, every even one is below every odd one, distance 1/(2n+1) (n up to 200)",
+          all(x > y for x, y in zip(a[0::2], a[2::2])) and all(x < y for x, y in zip(a[1::2], a[3::2])) and max(a[1::2]) < min(a[0::2])
+          and all(a[2 * n] - a[2 * n - 1] == F(1, 2 * n + 1) for n in range(1, 201)))
     row = new_order(200)
     check("reorder_ask", "the new row starts 1 - 1/2 - 1/4 + 1/3 - 1/6 - 1/8", row[:6] == [1, F(-1, 2), F(-1, 4), F(1, 3), F(-1, 6), F(-1, 8)])
     check("reorder_ask", "after 200 groups exactly the first 200 plus and the first 400 minus terms have been used, each once",
@@ -112,9 +116,13 @@ def orders():
           and all(s == usual(2 * n) / 2 for n, s in enumerate(sums(row)[2::3][:60], 1)) and sums(row)[-1] == usual(400) / 2)
     check("stops", "two minuses together are smaller than the plus before them: 1/(2k-1) - 1/(4k-2) - 1/(4k) = 1/(4k(2k-1)) > 0",
           sp.simplify(group - 1 / (4 * k * (2 * k - 1))) == 0)
-    n30 = [sum(t > 0 for t in new_order(10)), sum(t < 0 for t in new_order(10))]
-    check("same_terms", "the first 30 terms: 15 plus and 15 minus in the usual order, 10 and 20 in the new one",
-          n30 == [10, 20] and [sum(n % 2 == r for n in range(1, 31)) for r in (1, 0)] == [15, 15])
+    s = [F(0)] + sums(row)
+    check("reorder_answer", "after n whole groups the next one or two terms add 1/(2n+1) or 1/(4n+2) (n up to 199), so all of A'_n goes to A/2",
+          all(s[3 * n + 1] - s[3 * n] == F(1, 2 * n + 1) and s[3 * n + 2] - s[3 * n] == F(1, 4 * n + 2) for n in range(1, 200)))
+
+
+def s400(walk, i):
+    return walk[i][1]
 
 
 def steering():
@@ -141,9 +149,12 @@ def steering():
             last = abs(walk[i][0])
         ok &= last is None or abs(walk[i][1] - F(3, 2)) <= last
     check("overshoot", "from step 3 on the distance to 1,5 is at most the last step that crossed it (400 steps, exact)", ok and crossed[0] == 2)
-    inside = [F(7, 5) < v < F(8, 5) for _, v in walk]
-    check("run", "from step 23 on every position lies between 1,4 and 1,6, at step 22 not yet", all(inside[22:]) and not inside[21])
-    check("overshoot", "step 9: 1/15 > A'_9 - 3/2 > 0; step 10 is 1/4 long", F(1, 15) > s[8] - F(3, 2) > 0 and WALK[9][0] == F(-1, 4))
+    check("overshoot", "step 9: 1/15 > A'_9 - 3/2 > 0; step 10: 1/4 > 3/2 - A'_10 > 0", F(1, 15) > s[8] - F(3, 2) > 0
+          and WALK[9][0] == F(-1, 4) and F(1, 4) > F(3, 2) - s[9] > 0)
+    eps = F(1, 10)
+    start = next(i for i in range(1, 400) if (s400(walk, i) > F(3, 2)) != (s400(walk, i - 1) > F(3, 2)) and all(abs(a) < eps for a, _ in walk[i:]))
+    check("why_all", f"with eps = 1/10 the crossing at step {start + 1} is the first after which all steps are shorter: every later row ends in the strip",
+          start + 1 == 33 and all(abs(v - F(3, 2)) < eps for _, v in walk[start:]))
 
     zero = steer(F(0), odd, even, 400)
     check("riemann", "steering to 0 starts 1 - 1/2 - 1/4 - 1/6 - 1/8 + 1/3 and repeats one plus, four minus (400 steps)",
@@ -171,6 +182,9 @@ def supplies():
     minus = [[even(n) for n in range(2**m + 1, 2 ** (m + 1) + 1)] for m in range(10)]
     check("why_all", "the same for the negative ones: 1/6 + 1/8 > 1/4 and every later group", minus[1] == [F(1, 6), F(1, 8)]
           and F(1, 6) + F(1, 8) > F(1, 4) and all(sum(g) > F(1, 4) for g in minus[1:]))
+    P_, Q_ = sums([odd(n) for n in range(1, 402)]), sums([even(n) for n in range(1, 401)])
+    check("why_all", "term by term 1/(2j) > 1/(2j+1), so Q_m > P_(m+1) - 1 (m up to 400)", all(even(n) > odd(n + 1) for n in range(1, 401))
+          and all(Q_[m - 1] > P_[m] - 1 for m in range(1, 401)))
     guess = lambda n: math.log(n) / 2 + math.log(2) + float(sp.EulerGamma) / 2
     exact = float(sum(odd(n) for n in range(1, 401)))
     power = float((200 - 2 * sp.log(2) - sp.EulerGamma) / sp.log(10))
@@ -192,6 +206,17 @@ def squares():
     check("stops", "the likely wrong answer of stop 4, '0,23 is left', would say yes: 0,86 + 0,23 > 1", 31 / 36 + (P - 1) > 1)
 
 
+    order = [2, 0, 5, 1, 3, 7, 4, 6]                                         # the order in which the strip lights up (scene)
+    lit, K = [], 4
+    for i in order:
+        lit.append(i)
+        if set(range(K)) <= set(lit):
+            part = sum(odd(j + 1) ** 2 for j in lit)
+            check("dirichlet", f"strip: after {len(lit)} of its steps the first {K} are lit, P_K <= P'_n <= P", len(lit) >= 5
+                  and sum(odd(j + 1) ** 2 for j in range(K)) <= part <= P)
+            break
+
+
 def task():
     first = steer(F(3, 2), lambda n: F(1, 4 * n - 3), lambda n: F(1, 4 * n - 1), 60)
     check("task_answer", "series 1 (1/(2n-1)) to 1,5: over the mark at step 7, then back by 1/3", signs(first)[:8] == "+++++++-"
@@ -206,28 +231,31 @@ def task():
     third = steer(F(3, 2), lambda n: F(1), lambda n: F(1), 60)
     check("task_answer", "series 3 by the rule: 1, 2, 1, 2, ..., always 1/2 away from 1,5",
           [int(s) for _, s in third] == [1, 2] * 30 and all(abs(s - F(3, 2)) == F(1, 2) for _, s in third))
+    check("task_answer", "in any order its partial sums are whole numbers, and no whole number is nearer to 3/2 than 1/2",
+          min(abs(z - F(3, 2)) for z in range(-50, 51)) == F(1, 2))
 
 
 # formulas in backticks each beat may show in the last column (spaces removed); each is the subject of a check above, a definition
 # or a question
 FORMULAS = {
     "hook": "1-1/2+1/3-...-1/10",
-    "walker": "a_n=(-1)^{n-1}/n a_n→0 A_n=a_1+a_2+...+a_n A_n→A A=ln2",
+    "walker": "A_{2n+1}-A_{2n}=1/(2n+1)→0 A_n=a_1+a_2+...+a_n A_n→A A=ln2",
     "reorder_ask": "1-1/2+1/3-1/4+... 1-1/2-1/4+1/3-1/6-1/8+...",
-    "reorder_answer": "1-1/2=1/2 1/3-1/6=1/6 1/5-1/10=1/10 1/2-1/4+1/6-1/8+... A'_{3n}=A_{2n}/2 A'=A/2",
+    "reorder_answer": "1-1/2=1/2 1/3-1/6=1/6 1/5-1/10=1/10 1/2-1/4+1/6-1/8+... A'_{3n}=A_{2n}/2 A'_{3n+1}-A'_{3n}=1/(2n+1)→0 "
+                      "A'_{3n+2}-A'_{3n}=1/(4n+2)→0 A'=A/2",
     "same_terms": "A=ln2 A'=A/2",
-    "steer_ask": "A'_n<=3/2:+ A'_n>3/2:-",
+    "steer_ask": "3/2 A'_n<=3/2:+ A'_n>3/2:- A'_2=4/3",
     "steer_answer": "4/3<=3/2",
-    "overshoot": "1/15>A'_9-3/2 |A'_n-3/2|<=|c_n|→0 A'=3/2",
-    "hundred_ask": "1 1/19 1/199 1/1999",
-    "hundred_answer": "1/3>1/4 1/5+1/7>2/8=1/4 1/9+1/11+1/13+1/15>4/16=1/4 P_k=1+1/3+...+1/(2k-1) P_k→+∞ ≈10^86",
-    "why_all": "1/6+1/8>2/8=1/4 Q_m=1/2+1/4+...+1/(2m) Q_m→+∞ a_n→0",
-    "riemann": r"A_n→A |a_1|+|a_2|+...=+∞ A_n=P_k-Q_m P_k+Q_m→+∞ P_k→+∞ Q_m→+∞ \forallα\inR A'=α 1-1/2-1/4-1/6-1/8+1/3-... A'=0",
-    "slip_ask": "1-1/4+1/9-1/16+...",
-    "slip_answer": "P-1-1/9 1-31/36=5/36 P>1",
-    "dirichlet": "P=1+1/9+1/25+... Q=1/4+1/16+1/36+... A'_n=P'_k-Q'_m→P-Q P-Q |a_1|+|a_2|+...=P+Q<+∞ A'=A",
+    "overshoot": "1/15>A'_9-3/2 1/4>3/2-A'_{10} |A'_n-3/2|<=|c_n| a_n→0",
+    "hundred_ask": "p_1=1 p_{10}=1/19 p_{100}=1/199 p_{1000}=1/1999 1/5+1/7?1/4",
+    "hundred_answer": "1/3>1/4 1/5+1/7>2/8=1/4 1/9+1/11+1/13+1/15>4/16=1/4 P_k=1+1/3+...+1/(2k-1)→+∞ ≈10^86",
+    "why_all": "1/2>1/3,1/4>1/5,... Q_m=1/2+1/4+...+1/(2m)>P_{m+1}-1→+∞ 3/2±ε c_n→0 A'=3/2",
+    "riemann": r"A_n=P_k-Q_m→A |a_1|+...+|a_n|=P_k+Q_m→+∞ P_k→+∞ Q_m→+∞ \forallα\inR A'=α -1/24 1-1/2-1/4-1/6-1/8+1/3-... A'=0",
+    "slip_ask": "1-1/4+1/9-1/16+... P 1+1/9 1+1/9-1/4",
+    "slip_answer": "P-1-1/9 1-31/36=5/36 P>1 P<+∞",
+    "dirichlet": "P=1+1/9+1/25+... Q=1/4+1/16+1/36+... P_K<=P'_n<=P P'_n→P P-Q |a_1|+|a_2|+...=P+Q<+∞ A'=A",
     "task_ask": "1-1/3+1/5-1/7+... P=+∞ Q=+∞ 1-1/2+1/4-1/8+... P=4/3 Q=2/3 1-1+1-1+... A'=3/2",
-    "task_answer": "1/(2n-1)→0 4/3<3/2 4/3-2/3=2/3 |A'_n-3/2|=1/2",
+    "task_answer": r"1/(2n-1)→0 4/3<3/2 4/3-2/3=2/3 A'_n\inZ |A'_n-3/2|>=1/2",
     "closing": "1-1/2+1/3-1/4+... A'_n→+∞",
 }
 # decimals of each beat as they are shown
@@ -235,15 +263,16 @@ DECIMALS = {
     "hook": "0,646",
     "walker": "0,5 0,833 0,583 0,693",
     "same_terms": "0,693 0,347 0,646",
-    "steer_ask": "0,333 0,2 0,143 0,5 0,25",
+    "steer_ask": "1,333 0,2 0,143 0,5 0,25",
     "steer_answer": "1,333 1,533 1,033 1,176",
-    "run": "1,176 1,287 1,378 1,455 1,522 1,272 1,514 1,348 0,022 0,014",
+    "run": "1,176 1,287 1,378 1,455 1,522 1,272 1,514 1,348 0,022",
+    "overshoot": "0,022 0,228",
     "slip_ask": "1,23 1,11 0,86",
     "slip_answer": "0,12 0,14 0,98",
     "dirichlet": "1,23 0,41 0,82",
 }
 # marks on the axis, not results; 1,5 is the wanted number
-PLACES = {"run": {"1,4", "1,5", "1,6"}, "overshoot": {"1,5"}, "task_ask": {"1,5"}, "task_answer": {"1,5"}}
+PLACES = {"overshoot": {"1,5"}, "why_all": {"1,5"}}
 
 
 def values():
@@ -253,9 +282,10 @@ def values():
         "hook": [usual(10)],
         "walker": [usual(2), usual(3), usual(4), math.log(2)],
         "same_terms": [math.log(2), math.log(2) / 2, usual(10)],
-        "steer_ask": [odd(2), odd(3), odd(4), even(1), even(2)],
+        "steer_ask": [s[1], odd(3), odd(4), even(1), even(2)],
         "steer_answer": s[1:5],
-        "run": [*s[4:10], s[14], s[15], s[8] - F(3, 2), s[14] - F(3, 2)],
+        "run": [*s[4:10], s[14], s[15], s[8] - F(3, 2)],
+        "overshoot": [s[8] - F(3, 2), F(3, 2) - s[9]],
         "slip_ask": [P, F(10, 9), F(31, 36)],
         "slip_answer": [P - 10 / 9, F(5, 36), F(31, 36) + P - 10 / 9],
         "dirichlet": [P, Q, P - Q],
@@ -265,7 +295,7 @@ def values():
 # numbers the voice says in words: (beat, words, number said, exact value, places it is rounded to; None: exactly equal)
 SPOKEN = [
     ("hook", "տասը թիվ՝ մեկ, մինուս մեկ երկրորդ, մեկ երրորդ", 10, 10, None),
-    ("walker", "լոգարիթմ երկու է՝ մոտ զրո ամբողջ վաթսունինը հարյուրերորդական", 0.69, math.log(2), 2),
+    ("walker", "լոգարիթմ երկու, մոտ զրո ամբողջ վաթսունինը հարյուրերորդական", 0.69, math.log(2), 2),
     ("reorder_answer", "Մեկ հանած մեկ երկրորդ՝ մեկ երկրորդ", F(1, 2), 1 - F(1, 2), None),
     ("reorder_answer", "Մեկ երրորդ հանած մեկ վեցերորդ՝ մեկ վեցերորդ", F(1, 6), F(1, 3) - F(1, 6), None),
     ("run", "այս անգամ մոտ երկու հարյուրերորդականով", 0.02, WALK[8][1] - F(3, 2), 2),
@@ -284,26 +314,31 @@ SPOKEN = [
 
 # what must not be seen or heard before a stop is over: (first beat where it may come, Armenian words, entries of the last column)
 SPOILERS = [
-    ("reorder_answer", ["երկու անգամ", "կիսով"], ["0,347", "A'=A/2"]),
-    ("steer_answer", ["չորրորդը", "անցավ մեկուկեսից"], ["1,333", "1,533", "1,033", "4/3<=3/2"]),
+    ("reorder_answer", ["երկու անգամ", "կիսով", "բաժանած երկուսի"], ["0,347", "A'=A/2"]),
+    ("steer_answer", ["Միայն չորրորդը", "անցնում է մեկուկեսից"], ["1,533", "1,033", "4/3<=3/2"]),
+    ("why_all", ["ճիշտ մեկուկես", "անվերջ շատ անգամ"], ["A'=3/2", "c_n→0"]),
     ("hundred_answer", ["անսպառ", "ցանկացած թվից"], ["+∞", "1/3>1/4", "10^86"]),
     ("slip_answer", ["տասներկու", "տասնչորս", "վերջավոր է"], ["0,12", "0,14", "0,98", "5/36"]),
-    ("task_answer", ["թակարդ", "չեն կարճանում"], ["4/3<3/2", "|A'_n-3/2|=1/2", "1/(2n-1)→0"]),
+    ("task_answer", ["թակարդ", "չեն կարճանում"], ["4/3<3/2", "|A'_n-3/2|>=1/2", "1/(2n-1)→0"]),
     ("closing", ["պլյուս անվերջ"], ["A'_n→+∞", "A'=+∞", "±∞"]),
 ]
 
 # the moves with the most to show: (beat, from these words, to these words; None: to the end with the hold, seconds they need)
 MOVES = [
-    ("walker", "աջ մեկով", "Քայլերը ձգտում են", 4),                  # four steps in step with the voice
-    ("walker", "Քայլերը ձգտում են", "դրանց սահմանն է", 5),           # twelve quick steps
+    ("walker", "աջ մեկով", "Աջ կանգառները նվազում են", 4),           # four steps in step with the voice
+    ("walker", "Աջ կանգառները նվազում են", "դրանց հեռավորությունը", 3),     # twelve quick steps
+    ("reorder_answer", "բաժանած երկուսի", None, 3),                  # the extra terms of a group, then the conclusion
+    ("steer_ask", "Առաջին երկու քայլն", "Հաջորդ երեք քայլից", 2),    # two tiles fly
     ("run", "Եվս չորս քայլ աջ", "նորից անցանք", 1.6),                # four even steps
     ("run", "Հինգ քայլ աջ", "Նայեք՝ կետը", 2.1),                    # six even steps
-    ("run", "Նայեք՝ կետը", None, 10),                               # closer, then 44 steps, quicker and quicker
-    ("overshoot", "Հետո շրջվում է","քայլերը ձգտում են զրոյի", 3),
-    ("riemann", "զրոյի դեպքում", None, 8),                          # three rounds of one plus, four minus
+    ("run", "Նայեք՝ կետը", None, 7),                                # the funnel closes, 24 steps
+    ("overshoot", "ամենաշատն իր վերջին քայլի", "քայլերը ձգտում են զրոյի", 6),       # two brackets, five rows
+    ("why_all", "մեկուկեսից անցնում է", "ճիշտ մեկուկես", 8),
+    ("riemann", "զրոյի դեպքում", None, 7),                          # two rounds of one plus, four minus
     ("slip_ask", "Երեք քայլ", "Որքա՞ն է մնացել", 1.5),
     ("slip_answer", "մեկից այլևս չի անցնի", "հաջորդ բացասականի հերթը", 1.5),
-    ("task_answer", "երկու պաշարն էլ անսպառ են", "Երկրորդում", 4),   # eight steps
+    ("dirichlet", "Ինչ հերթականությամբ էլ", "դրանց տարբերությունն է", 3),
+    ("task_answer", "երկու պաշարն էլ անսպառ են", "Երկրորդում", 4),   # ten steps
     ("task_answer", "Երրորդը թակարդ է", "չեն կարճանում", 3),        # 1, 2, 1, 2
 ]
 
