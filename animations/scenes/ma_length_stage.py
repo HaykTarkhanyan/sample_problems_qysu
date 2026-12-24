@@ -576,6 +576,25 @@ class Broken(Drawn):
         s["dots"].put(discs(q[:, 0], q[:, 1], small), fill=(self.color_, v.a))
 
 
+class Roaming(Broken):
+    """An inscribed broken line whose vertices slide along the curve from one division to the next: `way` runs from 0 to the last row
+    of `table` (one row of parameters per division). sizes(w) gives its lengths up to that point, for the trace on the ruler."""
+
+    def __init__(self, plot, curve, table, **kw):
+        self.table, self.way = np.asarray(table, float), ValueTracker(0.0)
+        super().__init__(plot, curve, self.table[0], **kw)
+
+    def row(self, w):
+        i = int(np.clip(w, 0, len(self.table) - 1.000001))
+        return mix(self.table[i], self.table[i + 1], smooth(min(1.0, w - i)))
+
+    def data(self, u=None):
+        return self.curve(self.row(self.way.get_value()))
+
+    def sizes(self, w, step=0.04):
+        return np.array([np.linalg.norm(np.diff(self.curve(self.row(q)), axis=0), axis=1).sum() for q in np.arange(0.0, w + 1e-9, step)])
+
+
 # ---------------------------------------------------------------- the ruler of lengths
 
 class Ruler:

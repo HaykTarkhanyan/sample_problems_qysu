@@ -24,7 +24,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from ma_length_stage import (  # noqa: E402
-    BG, BLUE, INK, LEFT, LENS, LENS_R, MUTED, NOTHING, ORANGE, RED, UP, Broken, Drawn, LengthBase, Plot, Ruler, Shown, Stairs, VGroup, arc,
+    BG, BLUE, INK, LEFT, LENS, LENS_R, MUTED, NOTHING, ORANGE, RED, UP, Broken, Drawn, LengthBase, Plot, Roaming, Ruler, Shown, Stairs, VGroup, arc,
     around, arrow, clipped, corners, cross_at, dashes, diagonal, discs, ease_in_out_sine, fit, frame, left_at, lens, linear, lit_line, mix,
     number, off, on, part_of, parts, power, still, strokes, tangent_ends, tex, win, words,
 )
@@ -80,7 +80,8 @@ R2, HALF_PI = np.sqrt(2.0), np.pi / 2
 PANEL = 2.60                                               # left edge of the formulas beside the lens
 WIDE = 4.20                                                # their width
 SIDE = 1.15                                                # left edge of what stands beside the ruler
-UNEVEN = np.array([0, 0.2, 0.55, 0.8, 1.0])
+# divisions of the arc as shares of its angle: their lengths are 1,4771 to 1,5607; the last one is used for the angles
+ROAM = np.array([[0, 0.25, 0.5, 0.75, 1], [0, 0.04, 0.09, 0.16, 1], [0, 0.45, 0.52, 0.6, 1], [0, 0.82, 0.88, 0.95, 1], [0, 0.2, 0.55, 0.8, 1]])
 
 
 def hump(t):
@@ -544,9 +545,16 @@ class MaLengthNarrated(LengthBase):
     def b_definition(self):
         pl, ru, blue = self.pl, self.ruler, self.blue
         self.beat("definition")
-        many = R2 + (HALF_PI - R2) * (1 - np.linspace(1, 0.02, 24) ** 1.6)
-        cloud = Drawn(lambda s, v: s["l"].put(strokes([[ru.x + 0.05, ru.y(q)] for q in many], [[ru.x + 0.34, ru.y(q)] for q in many]), stroke=(BLUE, 2.4, 0.8 * v.a)), shapes=("l",))
-        self.go(off(*self.grow_things, self.m_red, self.m_blue, self.m_arc, self.n_arc), on(cloud), t=0.7)
+        # "all inscribed broken lines": the vertices slide along the arc, the mark goes up and down and leaves a trace of all lengths
+        self.blue = uneven = Roaming(pl, arc, HALF_PI * ROAM)
+
+        def trace(s, v):
+            y = [float(ru.y(q)) for q in uneven.sizes(uneven.way.get_value())]
+            s["l"].put(strokes([[ru.x + 0.06, q] for q in y], [[ru.x + 0.40, q] for q in y]), stroke=(BLUE, 2.0, 0.55 * v.a))
+        cloud = Drawn(trace, shapes=("l",))
+        self.layers(cloud)
+        self.go(off(blue, *self.grow_things, self.m_red, self.m_arc, self.n_arc), on(uneven, cloud), t=0.5)
+        self.run_to("ճշգրիտ վերին եզրը", {uneven.way: len(ROAM) - 1.0}, rate=linear, least=2.0)
         self.until_phrase("ճշգրիտ վերին եզրը")
         x = SIDE + 0.15
         pis = self.put(words(W["p_is"], 24, MUTED), x, 3.40, 5.4)
@@ -562,15 +570,14 @@ class MaLengthNarrated(LengthBase):
         self.go(on(val, rect, ring), t=0.6)
 
         self.until_phrase("Մեր աղեղի համար")
-        ts = UNEVEN * HALF_PI
-        self.blue = uneven = Broken(pl, arc, ts)
+        ts = ROAM[-1] * HALF_PI
         ends = arc(ts)
         radii = self.new(still(np.vstack([dashes(pl.at(0, 0), pl.at(*q)) for q in ends[1:-1]]), stroke=(MUTED, 2.6)))
         mid = arc((ts[1] + ts[2]) / 2)
         angle = np.linspace(ts[1], ts[2], 30)
         bow = self.new(still(corners(pl.at(*(0.30 * arc(angle)).T)), stroke=(INK, 3)), tex(r"\Delta\theta_i", 32).move_to([*pl.at(*(0.45 * mid)), 0]))
         self.under(radii, self.curve)
-        self.go(off(cloud, blue), on(uneven, radii, bow, self.m_blue, self.n_arc), t=0.7)
+        self.go(off(cloud), on(radii, bow, self.n_arc), t=0.7)
         self.until_phrase("ամեն լար իր աղեղից")
         any_ = self.put(tex(r"p=\sum 2\sin\frac{\Delta\theta_i}{2}<\sum\Delta\theta_i=\frac{\pi}{2}", 36), x, 0.45, 5.5)
         self.go(on(any_), {uneven.k.lit: 1.0}, t=0.6)
@@ -851,9 +858,12 @@ class MaLengthNarrated(LengthBase):
         self.go(on(r1, floor, names), {bars["area"].op: win(1.0, 0.0, 0.05), bars["area"].k.up: 1.0}, t=0.7)
         self.until_phrase("Իսկ երկարության սխալանքը")
         self.go(on(r2), {bars["size"].op: win(1.0, 0.0, 0.05), bars["size"].k.up: 1.0}, t=0.7)
+        self.until_phrase("ցանկացած էն-ի դեպքում")
+        self.refine(1.6)
         self.until_phrase("Մեկ աստիճանի սխալանքը")
-        for t in (1.2, 1.1, 1.0):
-            self.refine(t)
+        self.refine(1.5)
+        self.until_phrase("աստիճաններն էլ են")
+        self.refine(1.4)
         self.until_phrase("Կարևորը դրանց գումարն է")
         word = self.claim[2]
         strike = self.new(still(strokes([[word.get_left()[0] - 0.05, word.get_center()[1] - 0.16]], [[word.get_right()[0] + 0.02, word.get_center()[1] + 0.16]]), stroke=(INK, 6)))

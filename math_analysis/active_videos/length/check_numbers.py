@@ -196,6 +196,9 @@ def the_arc():
     show("definition", "sup p < +∞")
     show("definition", "l = sup p")
     uneven = [[0, .2, .55, .8, 1], [0, .5, 1], [0, .01, .02, .97, 1], [k / 37 for k in range(38)]]    # shares of the angle π/2
+    roam = [[0, .25, .5, .75, 1], [0, .04, .09, .16, 1], [0, .45, .52, .6, 1], [0, .82, .88, .95, 1], [0, .2, .55, .8, 1]]            # as in the scene
+    check("definition", "the lines whose vertices slide are between √2 and π/2 long", all(
+        2 ** 0.5 < sum(2 * sin((v - u) * pi / 4) for u, v in zip(c, c[1:])) < pi / 2 for c in roam))
     show("definition", "p = Σ 2·sin(Δθ_i/2) < Σ Δθ_i = π/2", all(
         sum(2 * sin((v - u) * pi / 4) for u, v in zip(c, c[1:])) < pi / 2 for c in uneven))
     # n chords: p_n = 2n sin(π/(4n)); s - s³/6 < sin s < s bounds the difference to π/2
@@ -467,7 +470,10 @@ MOVES = [
     ("definition", "մանրացնելիս", "Իսկ անկյունագծին", 2.4),
     ("piece_answer", "Լարի բանաձևում", "Այստեղ թեքությունը", 5.0),
     ("integral", "տրոհումը մանրացնելիս", "Մանրացնելիս ոչ", 3.0),
-    ("slip_answer", "Մեկ աստիճանի սխալանքը", "Կարևորը", 4.0),              # three doublings
+    ("slip_answer", "ցանկացած էն-ի", "Մեկ աստիճանի սխալանքը", 1.6),        # one doubling each
+    ("slip_answer", "Մեկ աստիճանի սխալանքը", "աստիճաններն էլ", 1.5),
+    ("slip_answer", "աստիճաններն էլ", "Կարևորը", 1.4),
+    ("definition", "Եթե բոլոր", "ճշգրիտ վերին եզրը", 2.5),                 # the vertices slide
     ("task_number", "Արմատի տակ գրվածը", "Մնում է արմատի", 7.0),          # first screen, to be read
     ("task_number", "Մնում է արմատի", None, 9.0),                          # second screen, to be read
     ("task_check", "առաջին ֆունկցիայի", "Գումարի արմատն", 5.0),
