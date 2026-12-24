@@ -110,6 +110,7 @@ def parabola():
 
     show("quotient", "f(1 + h) - f(1) = 2h + h^2", same(lambda h: square(1 + h) - 1, lambda h: 2 * h + h * h))
     show("quotient", "(2h + h^2)/h = 2 + h", same(lambda h: (2 * h + h * h) / h, lambda h: 2 + h))
+    show("quotient", "2 + h → 2")
     show("quotient", "h = s")
     show("quotient", "h = -s")
     for h, right, left in zip(STEPS, ("3", "2,1", "2,01", "2,001"), ("1", "1,9", "1,99", "1,999")):
@@ -168,6 +169,7 @@ def read_off():
     show("read_answer", "Δy/Δx ≈ 0,01/0,04 = 1/4", F(1, 100) / F(4, 100) == F(1, 4))
     show("read_answer", "0,04/0,01 = 4", F(4, 100) / F(1, 100) == 4)
     show("read_answer", "f(x) = √x")
+    show("read_answer", "(4, 2)", 2 * 2 == 4)
     pairs = [F(9, 1) - 4, F(25, 4) - 4, F(1) - 4, F(81, 16) - 4]                                    # 4 + h is a square of a fraction
     r = {h: F(int(root((4 + h) * 16)), 4) for h in pairs}
     show("read_answer", "(√(4 + h) - 2)/h = 1/(√(4 + h) + 2)", all(r[h] ** 2 == 4 + h and (r[h] - 2) / h == 1 / (r[h] + 2) for h in pairs))

@@ -38,10 +38,10 @@ W = {
     # secant and derivative
     "delta": "$h$-ը դասընթացի $\\Delta x$-ն է", "right": "մեկ քայլ աջ", "left": "մեկ քայլ ձախ",
     "secant": "հատող", "tangent": "շոշափող", "around": "$f$-ը որոշված է $x_0$ կետի շրջակայքում, $h\\neq0$", "no_limit": "գոյություն չունի",
-    "about": "Մոտավորապես որքա՞ն է",
+    "slopes": "թեքությունը՝ $-1$ և $1$", "about": "Մոտավորապես որքա՞ն է",
     # the difference, the friend's line
     "vertical": ("ուղղաձիգ", "տարբերություն"), "the_step": "քայլը", "the_gap": "տարբերությունը",
-    "slip": "Գտեք սխալը", "claim_1": "Տարբերությունը ձգտում է զրոյի", "claim_2": "Ուրեմն կմիաձուլվեն",
+    "slip": "Գտեք սխալը", "claim_1": "«Տարբերությունը ձգտում է զրոյի,", "claim_2": "ուրեմն կմիաձուլվեն»",
     "in_steps": "Մեկ քայլ աջ՝ քայլերով", "parabola": "պարաբոլը", "line": "ուղիղը", "steps": "քայլ", "slope_3": "թեքությունը՝ $3$",
     # differentiable
     "differentiable_if": "$f$-ը դիֆերենցելի է $x_0$ կետում, եթե", "remainder": "մնացորդ", "differential": "դիֆերենցիալ",
@@ -133,7 +133,7 @@ class MaZoomNarrated(ZoomBase):
         """The lenses and everything that lives in them, bottom first; all of it is invisible until it is needed."""
         a = self.a = Lens(BIG, corner=(1, 1))                                 # x^2 at 1
         self.glass, self.scale = a.glass(), a.scale(W["step"])
-        self.tangent = a.line(2, ORANGE, 15.0, 0.25)                          # under the curve and wider than it
+        self.tangent = a.line(2, ORANGE, 15.0, 0.0)                          # under the curve and wider than it
         self.chord = a.chord(square)
         self.curve = a.graph(square)
         self.guide = a.upright(1, -3.15, 2, MUTED, 2.4, dashed=True)
@@ -153,13 +153,13 @@ class MaZoomNarrated(ZoomBase):
         self.small_glass = [q.glass() for q in self.small]
         self.small_scale = [q.scale(size=32) for q in self.small]
         self.small_curve = [m.graph(modulus), g.graph(glued), c.graph(cube_root_place, by_height=True)]
-        self.flat, self.stands = g.line(0, ORANGE, 14.0, 0.25), c.line(None, ORANGE, 14.0, 0.25)
+        self.flat, self.stands = g.line(0, ORANGE, 14.0, 0.0), c.line(None, ORANGE, 14.0, 0.0)
         self.marks = [q.upright(1, -0.16, 0.16, INK, 5.0, 0.3) for q in self.small]
         self.layers(*self.small_glass, self.flat, self.stands, *self.small_curve, *self.marks, *[s for q in self.small_scale for s in q])
 
         q = self.q = Lens(BIG, unit=0.5)                                      # the square root at 4: one step is one cell of 0,01
         self.cells = q.glass(cells=1)
-        self.root_tangent = q.line(0.25, ORANGE, 14.0, 0.25)
+        self.root_tangent = q.line(0.25, ORANGE, 14.0, 0.0)
         self.root_curve = q.graph(root_cells)
         self.root_rise, self.root_climb = q.stairs(4, root_cells), q.stairs(4, 1)
         self.root_point = q.dot()
@@ -307,8 +307,9 @@ class MaZoomNarrated(ZoomBase):
 
     def b_zoom(self):
         a = self.a
+        large = live_text(lambda: two_digits(10.0 ** a.z.get_value()), 4.25, -1.95, 84, watch=a.now, also=tex(r"\times", 84).move_to([3.8, -1.98, 0]))
         self.beat("zoom")
-        self.go(off(self.later), {a.z: 0.0}, t=0.25)
+        self.go(off(self.later), on(large), t=0.3)
         self.run_to("Հազար անգամ", {a.z: 3.0}, rate=linear)                   # the high point: one speed, no stop
         self.until_phrase("Հազար անգամ")
         self.wait(0.5)
@@ -320,7 +321,7 @@ class MaZoomNarrated(ZoomBase):
         self.until_phrase("Գծենք այդ ուղիղը")
         self.tangent.k.u.set_value(0.0)
         self.go({self.tangent.op: win(1.0, 0.0, 0.05), self.tangent.k.u: 1.0}, t=1.6)
-        self.beat_of(self.tangent.k.lit, 1.2)
+        self.beat_of(self.tangent.k.more, 1.2, 0.45)
         self.finish_beat()
 
     # ================================================================ three graphs at zero
@@ -379,7 +380,8 @@ class MaZoomNarrated(ZoomBase):
         self.until_phrase("Մոդուլի գրաֆիկն")
         no_1 = self.new(cross_at(x1 + 1.72, y))
         arms = [self.new(tex(s, 38).move_to([*m.at(q, 0.55), 0])) for s, q in (("-1", -1.45), ("1", 1.45))]
-        self.run_to("Իսկ խորանարդ", {m.z: win(3.0, 0.08, 1.0, linear)}, {q.op: win(1.0, 0.0, 0.15) for q in arms}, {no_1.op: win(1.0, 0.8, 1.0)})
+        both = self.new(left_at(words(W["slopes"], 27), x1 - 1.6, -1.95))
+        self.run_to("Իսկ խորանարդ", {m.z: win(3.0, 0.08, 1.0, linear)}, {q.op: win(1.0, 0.0, 0.15) for q in (*arms, both)}, {no_1.op: win(1.0, 0.8, 1.0)})
         self.until_phrase("խորանարդ արմատն")
         slope = left_at(tex(r"\frac{\sqrt[3]{s}}{s}=", 38), x3 - 1.6, -1.95)
         steep = live_text(lambda: two_digits(c.s() ** (1 / 3 - 1)), slope.get_right()[0] + 0.15, -1.95, 38, watch=c.now)
@@ -389,7 +391,7 @@ class MaZoomNarrated(ZoomBase):
         infinite = self.new(left_at(tex(r"f'(0)=+\infty", 38, ORANGE), x3 - 1.6, -2.95))
         self.run_to("դրա թեքությունն", {c.z: 3.0}, rate=linear, least=3.4)
         self.go(on(self.stands, infinite, no_3), t=0.7)
-        self.beat_of(self.stands.k.lit, 1.0)
+        self.beat_of(self.stands.k.more, 1.0, 0.45)
         self.finish_beat()
 
     # ================================================================ secant and derivative
@@ -410,7 +412,7 @@ class MaZoomNarrated(ZoomBase):
         two = self.new(tex("2", 34).move_to([x + 0.62, y + 0.40, 0]))
         self.go(on(*self.lens_x2, old, two), t=0.6)
         self.until_phrase("ուղղի թեքությունը")
-        why = self.new(tex("?", 48).move_to([x - 1.15, y - 0.35, 0]))
+        why = self.new(tex("?", 46).move_to([x - 0.45, y + 0.50, 0]))
         self.go(on(why), *self.swell(two, s=1.5), t=0.9)
         self.until_phrase("Իքսի աճը")
         h_right = self.in_lens(tex("h", 40), 0.5, -0.32)
@@ -467,12 +469,14 @@ class MaZoomNarrated(ZoomBase):
         self.go(on(tangent, name_2, value), off(self.chord, name, self.second), t=0.7)
         self.until_phrase("Մեր երկրորդ գրաֆիկի")
         g, m = Lens((1.62, -1.45), half=(1.45, 1.2), unit=0.7, corner=(0, 0)), Lens((5.15, -1.45), half=(1.45, 1.2), unit=0.7, corner=(0, 0))
-        glasses, flat, graphs = (g.glass(), m.glass()), g.line(0, ORANGE, 11.0, 0.25), (g.graph(glued, width=4.5), m.graph(modulus, width=4.5))
+        glasses, flat, graphs = (g.glass(), m.glass()), g.line(0, ORANGE, 11.0, 0.0), (g.graph(glued, width=4.5), m.graph(modulus, width=4.5))
+        zooms = [q.scale(size=26, gap=0.26)[0] for q in (g, m)]
+        self.add(glasses[0], flat, graphs[0], zooms[0])
         to_zero = self.new(tex(r"\frac{h\,|h|}{h}=|h|\to0", 34).move_to([1.62, -3.25, 0]))
-        self.go(on(glasses[0]), {graphs[0].op: win(1.0, 0.3, 1.0), to_zero.op: win(1.0, 0.3, 1.0)}, t=0.7)
+        self.go(on(glasses[0], zooms[0]), {graphs[0].op: win(1.0, 0.3, 1.0), to_zero.op: win(1.0, 0.3, 1.0)}, t=0.7)
         self.go({g.z: 2.0}, {flat.op: win(1.0, 0.8, 1.0)}, t=1.6)
         self.until_phrase("մոդուլի համար")
-        self.go(on(glasses[1], graphs[1]), t=0.6)
+        self.go(on(glasses[1], graphs[1], zooms[1]), t=0.6)
         self.until_phrase("գոյություն չունի")
         none = self.new(label(W["no_limit"], 26).move_to([5.15, -3.25, 0]))
         self.go(on(none), t=0.5)
@@ -521,7 +525,7 @@ class MaZoomNarrated(ZoomBase):
         self.go({m.op: win(0.0, 0.0, 0.4) for m in (*self.gone, self.what)}, {first.op: win(1.0, 0.4, 1.0)}, t=0.8)
         self.until_phrase("Չորս վանդակ աջ")
         self.root_rise.k.u.set_value(0.0)
-        four, one = self.in_lens(tex(r"0{,}04", 34), 2.0, -0.62, q), self.in_lens(tex(r"\approx0{,}01", 34), 5.05, -0.35, q)
+        four, one = self.in_lens(tex(r"0{,}04", 34), 2.0, -0.62, q), self.in_lens(tex(r"\approx0{,}01", 32), 4.0, 2.0, q)
         four.layout_ok = one.layout_ok = True
         self.go(on(self.root_rise), {self.root_rise.k.u: 2.0, four.op: win(1.0, 0.4, 0.8), one.op: win(1.0, 0.7, 1.0)}, off(self.cell), t=1.8)
         self.until_phrase("դեր չի խաղում")
@@ -532,7 +536,9 @@ class MaZoomNarrated(ZoomBase):
         self.go(on(turned), t=0.6)
         self.until_phrase("Գրաֆիկը քառակուսի")
         name = self.new(col(tex(r"f(x)=\sqrt{x}", 44, BLUE), 0.15))
-        self.go(on(name), t=0.6)
+        self.high = self.in_lens(tex(r"(4,\,2)", 34), -1.3, 1.0, q)
+        self.high.layout_ok = True
+        self.go(on(name, self.high), t=0.6)
         self.until_phrase("երբ հաշը ձգտում է")
         exact = self.new(col(tex(r"\frac{\sqrt{4+h}-2}{h}=\frac{1}{\sqrt{4+h}+2}", 42), -1.10))
         self.go(on(exact), t=0.7)
@@ -544,7 +550,7 @@ class MaZoomNarrated(ZoomBase):
 
     def b_root(self):
         self.beat("root")
-        kept = (self.cells, self.root_curve, self.root_point, self.x4)
+        kept = (self.cells, self.root_curve, self.root_point, self.x4, self.high)
         self.wipe(keep=(*kept, self.quarter), t=0.6)
         self.play(self.quarter.animate.shift([0, 5.35, 0]), run_time=0.8)
         self.until_phrase("արմատ չորս ամբողջ")
@@ -554,7 +560,7 @@ class MaZoomNarrated(ZoomBase):
         self.until_phrase("Չորսից գնում ենք")
         self.root_tangent.k.u.set_value(0.0)
         self.root_climb.k.u.set_value(0.0)
-        four, one = self.in_lens(tex(r"0{,}04", 34), 2.0, -0.62, self.q), self.in_lens(tex(r"0{,}01", 34), 4.95, -0.35, self.q)
+        four, one = self.in_lens(tex(r"0{,}04", 34), 2.0, -0.62, self.q), self.in_lens(tex(r"0{,}01", 32), 4.0, 2.0, self.q)
         four.layout_ok = one.layout_ok = True
         self.go(on(self.root_tangent), {self.root_tangent.k.u: 1.0}, t=0.9)
         self.go(on(self.root_climb), {self.root_climb.k.u: 1.0, four.op: win(1.0, 0.4, 1.0)}, t=1.0)
@@ -601,7 +607,7 @@ class MaZoomNarrated(ZoomBase):
         self.until_phrase("Վերադառնանք պարաբոլին")
         self.run_to("Մեկ քայլ աջ", {a.z: 0.0}, rate=ease_in_out_sine)          # backwards: the curve opens
         self.until_phrase("դրանց տարբերությունը")
-        tag = self.new(lines(W["vertical"], 22, RED, 0.34).shift([a.at(1.22, 0)[0], a.at(0, 1.72)[1], 0]))
+        tag = self.new(lines(W["vertical"], 23, RED, 0.36).shift([a.at(-1.62, 0)[0], a.at(0, 2.66)[1], 0]))
         tag.layout_ok = True
         formula = self.new(col(parts(("(1+s)^2", BLUE), ("-", INK), ("(1+2s)", ORANGE), ("=", INK), ("s^2", RED), size=42), 2.75))
         self.gap.k.u.set_value(0.0)
@@ -634,7 +640,7 @@ class MaZoomNarrated(ZoomBase):
         self.go(on(self.friend), {self.friend.k.u: 1.0}, t=1.0)
         self.go(on(slope), t=0.5)
         self.until_phrase("Ասում է")
-        card = self.new(bracket(CARD[0], -0.05, 2.45))
+        card = self.new(bracket(CARD[0], 0.62, 2.45))
         claims = [self.new(col(label(W[k], 28), y, dx=0.25)) for k, y in (("claim_1", 1.95), ("claim_2", 1.15))]
         self.go(on(card, claims[0]), t=0.6)
         self.until_phrase("ուրեմն մանրադիտակի")
@@ -645,7 +651,7 @@ class MaZoomNarrated(ZoomBase):
         zoom = self.new(left_at(tex(r"\times100", 46), x0 + 0.4, 2.2), left_at(tex(r"h=0{,}01", 46), x0 + 3.0, 2.2))
         self.wipe(on(edge, zoom), keep=(head, card, *claims), t=0.9)
         self.until_phrase("Մեկ քայլ աջ")
-        xn = x0 + 3.75
+        xn = x0 + 3.95
         rise = [self.new(left_at(label(W["in_steps"], 27, MUTED), x0 + 0.4, 1.2)),
                 self.new(left_at(label(W["parabola"], 30), x0 + 0.4, 0.35), left_at(tex("2+h", 48, BLUE), xn, 0.35)),
                 self.new(left_at(label(W["line"], 30), x0 + 0.4, -0.55), left_at(tex("3", 48), xn, -0.55))]
@@ -743,7 +749,7 @@ class MaZoomNarrated(ZoomBase):
         self.until_phrase("Պատուհանի բոլոր կետերում")
         self.wipe(on(self.any_area, gone, *self.any_scale), keep=(*lens, *self.law), t=0.9)
         self.until_phrase("ձգտում է զրոյի, դրա")
-        self.run_to("Աճի երկու", {f.z: 3.0}, rate=linear)
+        self.run_to("Աճի երկու", {f.z: win(3.0, 0.0, 0.85, linear), self.any_tangent.k.more: win(1.8, 0.8, 1.0)})
         self.until_phrase("Աճի երկու մասն")
         zeros = [self.new(path_mob(arrow([q.get_center()[0], 2.12], [q.get_center()[0], 1.62], 0.14), k, 3.5), tex("0", 36, k).move_to([q.get_center()[0], 1.38, 0]))
                  for q, k in ((self.law[2], ORANGE), (self.law[4], RED))]
@@ -810,19 +816,19 @@ class MaZoomNarrated(ZoomBase):
         good, turning = self.ray(p, ORANGE), self.ray(p, INK, True, 4.5)
         self.until_phrase("Երկու իքս հանած մեկ")
         good.k.u.set_value(0.0)
-        answer = self.new(col(tex("y=2x-1", 50, ORANGE), -0.95, dx=0.25))
+        answer = self.new(col(tex("y=2x-1", 50, ORANGE), -0.85, dx=0.25))
         self.go({q.op: win(0.0, 0.0, 0.4) for q in self.gone}, {answer.op: win(1.0, 0.3, 0.9), good.op: win(1.0, 0.1, 0.2), good.k.u: win(1.0, 0.2, 1.0)}, t=1.2)
         self.until_phrase("խզում չպետք է")
         x_yes = 5.2
         yes_1 = self.new(check_at(x_yes, 0.62, 44))
-        form = self.new(col(tex("y=1+k(x-1)", 44), -1.85, dx=0.25))
+        form = self.new(col(tex("y=1+k(x-1)", 44), -1.65, dx=0.25))
         self.go(on(yes_1, form, turning), {good.op: 0.0}, t=0.5)
         self.go({turning.k.m: 0.7}, t=1.0, rate=ease_in_out_sine)
         self.go({turning.k.m: 3.4}, t=1.4, rate=ease_in_out_sine)
         self.until_phrase("անկյուն չպետք է")
         yes_2 = self.new(check_at(x_yes, -0.02, 44))
-        slopes = self.new(col(side_by_side(label(W["from_left"], 26), tex("2", 42, BLUE), label(W["from_right"], 26), tex("k", 42), buff=0.22), -2.70, dx=0.25))
-        k = self.new(left_at(tex(r"\Rightarrow\ k=2", 44, ORANGE), 4.25, -2.70))
+        slopes = self.new(col(side_by_side(label(W["from_left"], 26), tex("2", 42, BLUE), label(W["from_right"], 26), tex("k", 42), buff=0.22), -2.40, dx=0.25))
+        k = self.new(left_at(tex(r"\Rightarrow\ k=2", 44, ORANGE), 4.25, -2.40))
         self.go(on(yes_2, slopes), {turning.k.m: 2.0}, t=1.2, rate=ease_in_out_sine)
         self.until_phrase("ուրեմն աջից էլ")
         self.go(off(turning), on(good, k), t=0.6)
@@ -833,22 +839,21 @@ class MaZoomNarrated(ZoomBase):
         near = (glass.glass(), glass.line(2, BLUE, 5.0, hi=0), glass.line(1, INK, 4.5, dashed=True, lo=0), glass.dot())
         back = path_mob(frame(-3.18, -0.78, -2.8, -0.7, radius=0.16).points, BG, 0).set_fill(BG, opacity=1)
         base = self.new(back)
-        name_1 = self.new(tex("y=x", 40), place=p.spot(2.18, 1.78))
-        no_1 = self.new(cross_at(*(p.at(2.18, 1.78) + np.array([0.62, 0])), 0.13, 5))
+        name_1 = self.new(tex("y=x", 40), place=p.spot(1.98, 1.52))
+        no_1, no_2 = (self.new(cross_at(x_yes, y, 0.14, 5)) for y in (-0.02, 0.62))
         self.go({good.op: 0.0}, on(bad, name_1), t=0.5)
         self.go(on(base, *near), t=0.4)
-        self.go(on(no_1), t=0.3)
+        self.go(on(no_1), {yes_2.op: 0.0}, t=0.3)
         self.until_phrase("երկու իքսի դեպքում")
         ends = p.seg(lambda v: ((1, 2), (1.405, 2.81)), INK, 4.5, dashed=True)
         hole = p.dot(lambda v: (1, 2), INK, 0.095, hollow=True)
         name_2 = self.new(tex("y=2x", 40), place=p.spot(0.52, 2.35))
-        no_2 = self.new(cross_at(*(p.at(0.52, 2.35) + np.array([-0.78, 0])), 0.13, 5))
         broken = p.seg(lambda v: ((1, 1.06), (1, 1.94)), INK, 3.0, dashed=True)
         self.go(off(bad, name_1, no_1, base, *near), on(ends, hole, name_2, broken), t=0.5)
-        self.go(on(no_2), t=0.4)
+        self.go(on(no_2, yes_2), {yes_1.op: 0.0}, t=0.4)
         self.wait(0.7)
         name = self.new(label(W["tangent"], 28, ORANGE), place=p.spot(2.02, 1.72))
-        self.go(off(ends, hole, name_2, no_2, broken), on(good, name), t=0.6)
+        self.go(off(ends, hole, name_2, no_2, broken), on(good, name, yes_1), t=0.6)
         self.finish_beat()
 
     # ================================================================ the last task
@@ -928,7 +933,7 @@ class MaZoomNarrated(ZoomBase):
         rest = self.new(law[3], left_at(tex(r"\alpha(h)\to0", 42, RED), law.get_right()[0] + 0.6, 0.05))
         first = self.new(law[0], law[1], law[2])
         name = self.new(left_at(tex("A=f'(x_0)", 44, ORANGE), x + 0.5, -0.75), left_at(label(W["take_2b"], 30), x + 3.05, -0.75))
-        three = self.new(left_at(words(W["take_3"], 31), x, -1.72), left_at(tex(r"f(x_0+h)\approx f(x_0)+f'(x_0)\cdot h", 44), x + 4.05, -1.72))
+        three = self.new(left_at(words(W["take_3"], 31), x, -1.72), left_at(tex(r"f(x_0+h)\approx f(x_0)+f'(x_0)\cdot h", 44), x + 4.35, -1.72))
         four = self.new(left_at(words(W["take_4"], 31), x, -2.75))
         corner = self.new(path_mob(corners([[4.75, -2.45], [5.1, -3.05], [5.45, -2.45]]), BLUE, 6))
         self.until_phrase("Ածանցյալն աճերի")
@@ -947,7 +952,7 @@ class MaZoomNarrated(ZoomBase):
     def b_closing(self):
         self.beat("closing")
         self.until_phrase("Մի հարց տանը")
-        s, to = 0.68, np.array([-3.05, 0.35, 0])                              # the card stays, small, until the last frame
+        s, to = 0.68, np.array([-3.05, 0.72, 0])                              # the card stays, small, until the last frame
         self.play(*[m.animate.scale(s, about_point=np.zeros(3)).shift(to) for m in self.takeaway], run_time=1.2)
         x = 1.15
         home = self.new(left_at(fit(label(W["home"], 29), 5.75), x, 3.3))

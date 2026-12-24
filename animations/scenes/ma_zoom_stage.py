@@ -626,21 +626,25 @@ class Lens:
         return (a, m * a), (b, m * b)
 
     def line(self, m, color=ORANGE, width=5.0, glow=0.35, dashed=False, lo=None, hi=None):
-        """The line through the point with the slope m (its knob; "secant" of the graph: a function of s). The knob u draws it."""
+        """The line through the point with the slope m (its knob; "secant" of the graph: a function of s). The knob u draws it, the
+        knob `more` makes it wider (1: twice as wide). Its round ends stay inside the lens."""
         fixed = None if callable(m) or m is None else float(m)
 
         def draw(s, v):
             slope = m(self.s()) if callable(m) else None if m is None else v.m
             p, q = self.through(slope, lo, hi)
             a, b = self.at(*p), self.at(*q)
+            w = width * (1 + v.more)
+            e = (b - a) / np.linalg.norm(b - a) * 0.0055 * w
+            a, b = a + e * (lo is None), b - e * (hi is None)
             b = a + (b - a) * v.u
             if v.u < 0.002:
                 s["dash" if dashed else "line"].clear()
             elif dashed:
                 s["dash"].put(dashes(a, b, 0.16, 0.11), stroke=(color, width, v.a))
             else:
-                s["line"].put(strokes([a], [b]), color, width, v.a, glow=glow + v.lit)
-        return Drawn(draw, shapes=("dash",) if dashed else (), glows=() if dashed else ("line",), watch=self.now, u=1.0, lit=0.0, m=fixed or 0.0)
+                s["line"].put(strokes([a], [b]), color, w, v.a, glow=glow + v.lit)
+        return Drawn(draw, shapes=("dash",) if dashed else (), glows=() if dashed else ("line",), watch=self.now, u=1.0, lit=0.0, more=0.0, m=fixed or 0.0)
 
     def chord(self, f, t=1.0, color=MUTED, width=3.6):
         """The secant through the point and the point of the graph t steps to the side (its knob, not 0), as long as the lens."""
@@ -661,7 +665,7 @@ class Lens:
 
     # ---------- points, stairs, the difference
 
-    def dot(self, t=0.0, v=0.0, color=INK, r=0.085, glow=0.8, **knobs):
+    def dot(self, t=0.0, v=0.0, color=INK, r=0.085, glow=0.45, **knobs):
         """A dot t steps to the right (its knob); the height v may be a function of (t, s)."""
         def draw(s, k):
             y = v(k.t, self.s()) if callable(v) else v
