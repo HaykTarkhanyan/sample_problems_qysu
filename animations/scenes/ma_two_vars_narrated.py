@@ -171,7 +171,7 @@ class Card:
     """A question with three lettered options in the right column, under the function and the table."""
 
     def __init__(self, question, options, top, size=25, low=-2.52):
-        x0, x1 = PX - 0.22, PX + PW + 0.18
+        x0, x1 = PX - 0.22, PX + PW + 0.12
         self.frame = box(x1 - x0, top - low).move_to([(x0 + x1) / 2, (top + low) / 2, 0])
         self.question = put(question, PX, 0, PW - 0.1)
         self.rows = VGroup(*[label(f"{a}  {o}", size) for a, o in zip(LETTERS, options)])      # one text: one baseline

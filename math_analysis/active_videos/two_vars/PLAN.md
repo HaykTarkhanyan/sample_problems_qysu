@@ -206,5 +206,7 @@ bisectors in `task_answer`; the walk down from the ridge in `crest`; the two val
 "whichever way we come" in `cones` (they now run under its last sentence); eight of the trails in `hook`; "and delta is again
 equal to epsilon" in `task_answer` (written, not said).
 
+The silent draft (12.5 characters a second, 2026-12-24) is 8:49,6 long, pauses and holds included.
+
 If it runs over, the first things to go: "the direction decides everything" in `turn`, then "Remember: two ways were enough" in
 `no_limit`.
