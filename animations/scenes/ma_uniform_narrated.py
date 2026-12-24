@@ -12,7 +12,7 @@ Steps (from animations/; PY = the main checkout's .venv python, every run throug
     NARRATION_DRAFT=1 PY tools/non_essential/layout_check.py scenes/ma_uniform_narrated.py MaUniformNarrated
     NARRATION_DRAFT=1 MA_FROM=hook MA_TO=game PY tools/render_check.py scenes/ma_uniform_narrated.py MaUniformNarrated
 MA_FROM / MA_TO show only those beats: the scene starts at the beginning of their chapter with skipped animations.
-Length follows the narration: about 8.5 min. The graph with window, band and lens is in ma_uniform_stage.py.
+Length follows the narration: 8:54 in the silent draft. The graph with window, band and lens is in ma_uniform_stage.py.
 """
 import os
 import sys
