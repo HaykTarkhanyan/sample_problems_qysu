@@ -117,6 +117,11 @@ def lit_arrow(a, b, color, width=8, head=0.26):
     return lit_line(strokes([a], [b]), color, width, 0.9), still(arrow(a, b, head), stroke=(color, width))
 
 
+def box_path(x0, x1, y0, y1):
+    """A closed rectangle as a path; nothing when it is flat."""
+    return corners([[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]) if y1 - y0 > 1e-6 else NOTHING
+
+
 def swap(old, new):
     """The new amount takes the place of the old one in the second half of a play."""
     return {old.op: win(0.0, 0.45, 0.7)}, {new.op: win(1.0, 0.65, 1.0)}
@@ -790,12 +795,17 @@ class MaLengthNarrated(LengthBase):
         self.red = Stairs(pl, diagonal, 2)
 
         def fill(s, v):
-            q = self.red.vertices()
-            p, c = pl.at(*q[::2].T), pl.at(*q[1::2].T)
+            # while a horizontal leg rises, the columns under it rise with it: what is left above them is the error at that moment
+            h = self.red.k.h.get_value()
+            p, m = pl.at(*self.red.on_curve().T), pl.at(*self.red.on_curve(self.red.level + 1)[1::2].T)
             floor = float(pl.Y(0))
-            s["columns"].put(np.vstack([corners([[u[0], floor], [w[0], floor], [w[0], u[1]], [u[0], u[1]], [u[0], floor]]) for u, w in zip(p[:-1], p[1:]) if u[1] > floor + 1e-6]),
-                             fill=(RED, 0.16 * v.a * v.columns))
-            s["gaps"].put(np.vstack([corners([u, k, w, u]) for u, k, w in zip(p[:-1], c, p[1:])]), fill=(MUTED, 0.75 * v.a * v.gaps))
+            columns, gaps = [], []
+            for u, k, w in zip(p[:-1], m, p[1:]):
+                y = mix(u[1], k[1], h)
+                columns += [box_path(u[0], w[0], floor, u[1]), box_path(k[0], w[0], u[1], y)]
+                gaps += [corners([u, [k[0], u[1]], k, u]), corners([k, [w[0], k[1]], w, k]), box_path(k[0], w[0], y, k[1])]
+            s["columns"].put(np.vstack(columns), fill=(RED, 0.16 * v.a * v.columns))
+            s["gaps"].put(np.vstack(gaps), fill=(MUTED, 0.75 * v.a * v.gaps))
         self.areas = Drawn(fill, shapes=("columns", "gaps"), columns=0.0, gaps=0.0)
         self.layers(self.box, self.areas, self.diag, self.red)
         self.n_name, self.n_live = self.count(pl.at(0.08, 0.84), size=38)
@@ -848,8 +858,10 @@ class MaLengthNarrated(LengthBase):
                 h = height() * v.up
                 s["bar"].put(corners([[cx - 0.36, base], [cx + 0.36, base], [cx + 0.36, base + h], [cx - 0.36, base + h], [cx - 0.36, base]]), fill=(color, 0.85 * v.a))
             return Drawn(draw, shapes=("bar",), up=0.0)
-        share = lambda: 4.0 / 2.0 ** (self.red.level + self.red.k.h.get_value())  # noqa: E731
-        bars["area"] = bar(-0.30, MUTED, lambda: (top - base) * share())
+        # one scale for both: 2 - √2 is the full height; the error of the area is the grey area of this moment
+        scale = (top - base) / (2 - R2)
+        error = lambda: (1 - self.red.k.h.get_value() / 2) / (2 * self.red.n)  # noqa: E731
+        bars["area"] = bar(-0.30, MUTED, lambda: scale * error())
         bars["size"] = bar(1.50, RED, lambda: top - base)
         floor = self.new(still(strokes([[-0.85, base]], [[2.10, base]]), stroke=(MUTED, 3)))
         names = self.new(words(W["area"], 22).move_to([-0.30, base - 0.32, 0]), words(W["size"], 22).move_to([1.50, base - 0.32, 0]))
@@ -857,7 +869,7 @@ class MaLengthNarrated(LengthBase):
         r1, r2 = self.new(r1), self.put(tex(r"=2-\sqrt2\approx0{,}59", 40), PANEL + 0.42, -1.02)
         # the amounts stand on the bars; that of the area rides down with its bar
         size = self.new(tex(r"\approx0{,}59", 34, RED).move_to([1.50, top + 0.30, 0]))
-        amounts = [Shown(tex(rf"\tfrac{{1}}{{{2 * n}}}", 36), place=lambda: (-0.30, base + (top - base) * share() * bars["area"].k.up.get_value() + 0.36)) for n in (4, 8, 16, 32)]
+        amounts = [Shown(tex(rf"\tfrac{{1}}{{{2 * n}}}", 36), place=lambda: (-0.30, base + scale * error() * bars["area"].k.up.get_value() + 0.36)) for n in (4, 8, 16, 32)]
         nd = [self.new(e1[0].copy()), self.new(e2[0].copy())]
         self.go(off(*self.slip_things, *self.times), on(*nd), off(*self.lens_things), t=0.5)
         self.until_phrase("մակերեսի ընդհանուր")

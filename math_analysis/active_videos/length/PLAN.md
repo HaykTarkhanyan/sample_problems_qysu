@@ -143,6 +143,19 @@ meaning since `definition`: the exact upper bound is finite.
 - **`slip_ask`:** the staircase of the diagonal lies under it, so its columns are the lower sum; the area under it is 1/2 - 1/(2n).
 - **The chord of x√x lies above the graph** (convex). Shorter does not mean lower: the ruler compares the lengths.
 
+## Settled in the code
+
+`animations/scenes/ma_length_narrated.py`, drawing layer `ma_length_stage.py`; where the picture differs from the table or says more:
+
+- **A cross-fade keeps the old n until its middle,** then the new one; in a refinement n changes when the way is whole again.
+- **`stairs_ask`:** the question stands over the whole width, the options lie at their heights along the ruler, c at a bracket between √2 and 2.
+- **`lens`:** the beat starts with four steps, not with 1024; at "however much we refine" n runs up to 1024. The lens picture is one still object.
+- **`definition`:** four sliding vertices, five divisions one after another (their lengths are 1,4771 to 1,5607); the last one serves for the angles Δθ_i.
+- **`piece_answer`:** the result 0,005 moves to the top before the general formula comes, so that the two equal results stand above and below it.
+- **`slip_answer`:** both bars have one scale; the left one is at every moment the grey area in the plot, also while the legs move.
+- **`task_ask`:** the enlarged piece shows dx and f'(x) dx and no hypotenuse; it comes only with the answer.
+- **The card** is drawn once with letters of size 22 and shown 1,32 times larger in `takeaway`; at the end it has its own size.
+
 ## Words on screen (Armenian)
 
 They stand together at the top of `animations/scenes/ma_length_narrated.py` (the dictionary `W`).
