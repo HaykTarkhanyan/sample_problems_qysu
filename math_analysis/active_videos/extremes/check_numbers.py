@@ -103,6 +103,7 @@ def box():
     show("box_ask", "V'(s) = 12(6 - s)(2 - s)", zero(minus(slope(V), times([12], times([6, -1], [2, -1])))))
     show("box_answer", "s = 2", [s for s in range(1, 6) if at(slope(V), s) == 0] == [2])
     show("box_answer", "V(2) = 2 · 8 · 8 = 128", SIDE - 2 * 2 == 8 and 2 * 8 * 8 == at(V, 2) == 128)
+    show("box_answer", "V = 128", at(V, 2) == 128)
     show("box_answer", "0 < 2 < 6", 0 < 2 < 6)
     check("box_ask", "the likely wrong ones: 2 · 10 · 10 = 200, 2 · 12 · 12 = 288; 6 is a zero of the formula too", 2 * (SIDE - 2) ** 2 == 200 and 2 * SIDE**2 == 288 and at(slope(V), 6) == 0)
     check("box_answer", "128 - V(s) = 4 (s - 2)^2 (8 - s), so V <= 128 on [0; 6], equal only at 2",
@@ -126,6 +127,7 @@ def line():
     show("climb", "f(x) = x < 1")
     nines = [F(10**k - 1, 10**k) for k in range(1, 15)]
     check("climb", "finitely many nines: one more nine is larger, and all are below 1", all(a < b < 1 for a, b in zip(nines, nines[1:])))
+    show("climb", "0,9…9 < 1", all(a < 1 for a in nines))
     show("climb", "0,(9) = 1", F(9, 10) / (1 - F(1, 10)) == 1)                                     # geometric series
     show("theorem", "f(1) = 1")
     show("theorem", "m = f(d) <= f(x) <= f(c) = M", all(0 <= F(k, 100) <= 1 for k in range(101)))  # in the picture d = 0, c = 1
@@ -141,6 +143,9 @@ def jump():
     check("break_ask", "f(1) >= 1 gives a largest value, f(1) itself: 1 and 2 among them", all(max(g(p, w) for p in grid) == w for w in (1, F(3, 2), 2, 5)))
     check("break_ask", "f(1) < 1 gives none: (x + 1)/2 lies above every value x, and above f(1) as soon as x > 2 f(1) - 1",
           all(g((p + 1) / 2, w) > g(p, w) for w in (-1, 0, F(1, 2), F(99, 100)) for p in grid[:-1]) and all(2 * F(w) - 1 < 1 for w in (-1, 0, F(1, 2), F(99, 100))))
+    show("break_answer", "f(1) < 1", all(max(g(p, F(1, 2)) for p in grid[:k]) < max(g(p, F(1, 2)) for p in grid[:k + 1]) for k in (500, 700, 999)))
+    show("break_answer", "f(1) = 1", max(g(p, 1) for p in grid) == 1)
+    show("break_answer", "f(1) = 2", max(g(p, 2) for p in grid) == 2)
     show("break_answer", "f(1) = 0", g(1) == 0)
     show("break_answer", "f([0; 1]) = [0; 1)", all(0 <= g(p) < 1 for p in grid) and {g(p) for p in grid} == set(grid[:-1]))
     points = [F(n, n + 1) for n in range(1, 400)]
@@ -152,6 +157,8 @@ def jump():
     check("step_ask", "f(x_n) > 1 - 1/n for x_n = n/(n + 1), so these are points the proof may choose", all(g(p) > 1 - F(1, n) for n, p in enumerate(points, 1)))
     show("step_answer", "c = 1")
     show("step_answer", "n/(n + 1) → 1 ≠ 0 = f(1)", all(1 - p == F(1, n + 1) for n, p in enumerate(points, 1)) and g(1) == 0)
+    show("step_answer", "c ∈ (0; 1)")
+    show("step_answer", "c ∈ R")
     show("step_answer", "1 ∉ (0; 1)", not 0 < 1 < 1)
     show("step_answer", "0 ∉ (0; 1]", not 0 < 0 <= 1)
     show("step_answer", "arctan x < π/2", all(atan(k) < pi / 2 for k in range(-400, 400)))

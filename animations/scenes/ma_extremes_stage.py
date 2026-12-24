@@ -498,15 +498,16 @@ class Carton(Drawn):
             flaps = {"back": [f(a, b), f(b, b), f(b, b + out, up), f(a, b + out, up)], "left": [f(a, a), f(a, b), f(a - out, b, up), f(a - out, a, up)],
                      "right": [f(b, a), f(b, b), f(b + out, b, up), f(b + out, a, up)], "front": [f(a, a), f(b, a), f(b, a - out, up), f(a, a - out, up)]}
             line = (INK, 3.0, v.a * v.lines)
-            s["base"].put(self.closed([f(a, a), f(b, a), f(b, b), f(a, b)]), fill=(MUTED, 0.34 * v.a), stroke=line)
+            whole = float(v.lines < 0.5)
+            s["base"].put(self.closed([f(a, a), f(b, a), f(b, b), f(a, b)]), fill=(MUTED, 0.34 * v.a * (1 - whole)), stroke=line)
             for name, p in flaps.items():
-                s[name].put(self.closed(p), fill=(MUTED, (0.34 - 0.10 * v.fold) * v.a), stroke=line)
+                s[name].put(self.closed(p), fill=(MUTED, (0.34 - 0.10 * v.fold) * v.a * (1 - whole)), stroke=line)
             c, squares = 1.3 * v.cut, []
             for sx, sy in ((0, 0), (1, 0), (1, 1), (0, 1)):
                 x0, y0 = (b if sx else 0) + c * (1 if sx else -1), (b if sy else 0) + c * (1 if sy else -1)
                 squares.append(self.closed([f(x0, y0), f(x0 + a, y0), f(x0 + a, y0 + a), f(x0, y0 + a)]))
-            s["corners"].put(np.vstack(squares), fill=(MUTED, 0.34 * v.a * (1 - v.cut)), stroke=(INK, 3.0, v.a * v.lines * (1 - v.cut)))
-            s["sheet"].put(self.closed([f(0, 0), f(12, 0), f(12, 12), f(0, 12)]), stroke=(INK, 3.0, v.a * (1 - v.lines)))
+            s["corners"].put(np.vstack(squares), fill=(MUTED, 0.34 * v.a * (1 - v.cut) * (1 - whole)), stroke=(INK, 3.0, v.a * v.lines * (1 - v.cut)))
+            s["sheet"].put(self.closed([f(0, 0), f(12, 0), f(12, 12), f(0, 12)]), fill=(MUTED, 0.34 * v.a * whole), stroke=(INK, 3.0, v.a * (1 - v.lines)))
         knobs = {"s": 2.5, "lines": 0.0, "cut": 0.0, "tilt": 0.0, "fold": 0.0, **start}
         super().__init__(draw, shapes=("base", "back", "left", "right", "front", "corners", "sheet"), **knobs)
 
