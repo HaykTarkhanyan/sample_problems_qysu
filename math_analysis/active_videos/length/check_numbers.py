@@ -4,11 +4,12 @@ Run from anywhere (about 1 s, standard library only, writes no file):
     python -I math_analysis/active_videos/length/check_numbers.py
 Prints one line per check and exits 1 if any check fails. Four parts:
   1. the mathematics: every number shown is computed here (fractions where it is rational, 50 digits where it is not),
-     `show()` registers the string a screen may carry;
+     `show()` registers the string a screen may carry; general statements are tried on the cases named in the line;
   2. PLAN.md, last column: every item in backticks is one that `show()` registered for its beat, and the other way round;
   3. the Armenian narration: every number word is read by `spoken()` and compared with a computed list;
   4. PLAN.md against the narration: the same beats, all anchors in order in both languages, the stops, the big moves, the
      length at 710 characters a minute with every pause, every hold and the short silence after each beat.
+Whether the last frame answers the closing question by accident is not checked here; that needs a look at the frame.
 """
 import json
 import re
@@ -25,8 +26,9 @@ PLAN = Path(__file__).with_name("PLAN.md")
 NARRATION = ROOT / "animations" / "narration" / "ma_length.hy.json"
 RATE = 710                                                  # characters a minute
 PAUSE = {"stairs_ask": 6, "rule_ask": 7, "piece_ask": 7, "slip_ask": 8, "task_ask": 8}
-HOLD = {"stairs_run": 6, "integral": 1.5, "task_answer": 1.5, "closing": 2}   # silence after the voice, for the picture alone
+HOLD = {"stairs_answer": 6, "integral": 1.5, "task_number": 1, "closing": 2}  # silence after the voice, for the picture alone
 PAD = 0.35                                                  # NarratedScene.PAD, after every beat
+GAP = 120                                                   # seconds between two stops at most
 PI = D("3.14159265358979323846264338327950288419716939937510")
 TINY = D(10) ** -40
 fails, done, shown = [], [0], {}
@@ -123,25 +125,26 @@ def the_staircase():
     show("hook", "1")
     show("hook", "√2 ≈ 1,41", dec(r2, 2) == "1,41")
     show("hook", "2", legs(stairs(1)) == 2)
+    show("hook", "n = 2")
+    show("hook", "n = 4")
     far = lambda n: max((x - y) ** 2 / 2 for x, y in stairs(n))          # squared distance from the line y = x
     for n, item in ((1, "0,71"), (2, "0,35"), (4, "0,18")):
         show("hook", item, dec(root(far(n)), 2) == item)
+    show("stairs_ask", "n = 4")
     show("stairs_ask", "n = 1024")
-    show("stairs_ask", "√2")
-    show("stairs_ask", "2")
-    check("stairs_ask", "option b is right: the staircase with 1024 steps has the length 2", legs(stairs(1024)) == 2)
+    show("stairs_ask", "→ √2")
+    show("stairs_ask", "= 2")
+    show("stairs_ask", "√2 < L < 2", r2 < 2)
 
     runs = [2**k for k in range(11)]
-    for n in (1, 2, 4):
+    check("stairs_ask", "option b is right for n = 1, 2, 4, ..., 1024: the length is 2", all(legs(stairs(n)) == 2 for n in runs))
+    for n in runs:
         show("stairs_answer", f"n = {n}", legs(stairs(n)) == 2)
-    show("stairs_answer", "2,000", dec(legs(stairs(4)), 3) == "2,000")
+    show("stairs_answer", "2,000", all(dec(legs(stairs(n)), 3) == "2,000" for n in runs))
     show("stairs_answer", "1/2 + 1/2 + 1/2 + 1/2 = 2",
          [abs(a[0] - b[0]) + abs(a[1] - b[1]) for a, b in zip(stairs(2), stairs(2)[1:])] == [F(1, 2)] * 4)
     check("stairs_answer", "moving every corner inside turns n steps into 2n steps, n = 1, 2, 4, ..., 512",
           all(moved_inside(stairs(n)) == stairs(2 * n) for n in runs[:-1]))
-    for n in runs[3:]:
-        show("stairs_run", f"n = {n}", legs(stairs(n)) == 2)
-    show("stairs_run", "2,000", all(dec(legs(stairs(n)), 3) == "2,000" for n in runs))
 
     show("paradox", "√2 = 2", r2 != 2 and D(2) ** 2 != 2)                # stands under an INK cross
     show("paradox", "1/(n√2) → 0", all(far(n) == F(1, 2 * n * n) for n in runs))
@@ -163,32 +166,37 @@ def the_arc():
     show("arc", "2π/4 = π/2", same(2 * PI / 4, PI / 2))
     show("arc", "π/2 ≈ 1,57", dec(PI / 2, 2) == "1,57")
 
+    show("rule_ask", "0,001")
+    fine = arc_stairs(2048)
+    longest = max(abs(a[0] - b[0]) + abs(a[1] - b[1]) for a, b in zip(fine, fine[1:]))
+    away = max((x * x + y * y).sqrt() - 1 for x, y in fine[1::2])
+    show("rule_answer", "≈ 0,0008 < 0,001", dec(longest, 4) == "0,0008" and longest < D("0.001"))
+    show("rule_answer", "≈ 0,0004 < 0,001", dec(away, 4) == "0,0004" and away < D("0.001"))
+    show("rule_answer", "2", same(legs(fine), 2))
     on = [same(x * x + y * y, 1) for x, y in st]
     check("rule_answer", "four steps on the arc: five vertices on it, four outside, every second one", on == [True, False] * 4 + [True])
-    check("rule_answer", "the outer ones lie above the arc", all(x * x + y * y > 1 for (x, y), o in zip(st, on) if not o))
+    check("rule_answer", "option c fails for n = 1, 2, 4, ..., 2048: every outer vertex lies outside the circle", all(
+        x * x + y * y > 1 + TINY for n in [2**k for k in range(12)] for x, y in arc_stairs(n)[1::2]))
     check("rule_answer", "without the outer vertices the four chords of `grow` are left", st[::2] == arc_points(4))
-    show("rule_answer", "2048 · 1/1024 = 2", len(stairs(1024)) - 1 == 2048 and 2048 * F(1, 1024) == 2)
-    show("rule_ask", "0,001")
-    show("rule_answer", "1/1024 < 0,001", F(1, 1024) < F(1, 1000))
-    show("rule_answer", "1/(1024√2) ≈ 0,0007 < 0,001", dec(root(F(1, 2 * 1024**2)), 4) == "0,0007")
-    check("rule_answer", "option c fails for n = 1, 2, 3, 4, 64, 1024: every outer vertex of the staircase is off the diagonal",
-          all(x != y for n in (1, 2, 3, 4, 64, 1024) for x, y in stairs(n)[1::2]))
 
     p = {n: length(arc_points(n)) for n in (1, 2, 4, 8, 16, 256)}
     show("grow", "√2 ≈ 1,4142", same(p[1], root(2)) and dec(p[1], 4) == "1,4142")
     for n, item in ((2, "1,5307"), (4, "1,5607"), (8, "1,5683")):
         show("grow", f"≈ {item}", dec(p[n], 4) == item)
-    check("grow", "the lengths grow and stay below π/2, which is below 2", sorted(p.values()) == list(p.values()) and p[256] < PI / 2 < 2)
+    check("grow", "p for 1, 2, 4, 8, 16, 256 equal chords grows and stays below π/2, which is below 2",
+          sorted(p.values()) == list(p.values()) and p[256] < PI / 2 < 2)
     a, m, b = arc_points(2)
     show("grow", "AB < AM + MB", length([a, b]) < length([a, m, b]))
     show("grow", "√(a² + b²) < a + b", all(x * x + y * y < (x + y) ** 2 for x in range(1, 20) for y in range(1, 20)))
     show("grow", "2")
     check("grow", "every chord is shorter than its step, n = 1, 2, 4, 8", all(
         length([u, w]) < legs([u, v, w]) for n in (1, 2, 4, 8) for s in [arc_stairs(n)] for u, v, w in zip(s[::2], s[1::2], s[2::2])))
-    check("grow", "p for two chords is 2√(2 - √2)", same(p[2], 2 * root(2 - root(2))))
 
-    show("definition", "sup p < +∞", all(v < 2 for v in p.values()))
+    show("definition", "sup p < +∞")
     show("definition", "l = sup p")
+    uneven = [[0, .2, .55, .8, 1], [0, .5, 1], [0, .01, .02, .97, 1], [k / 37 for k in range(38)]]    # shares of the angle π/2
+    show("definition", "p = Σ 2·sin(Δθ_i/2) < Σ Δθ_i = π/2", all(
+        sum(2 * sin((v - u) * pi / 4) for u, v in zip(c, c[1:])) < pi / 2 for c in uneven))
     # n chords: p_n = 2n sin(π/(4n)); s - s³/6 < sin s < s bounds the difference to π/2
     show("definition", "2n·sin(π/(4n)) → π/2", all(
         2 * n * (s - s**3 / 6) < v < 2 * n * s and same(2 * n * s, PI / 2) for n, v in p.items() for s in [PI / (4 * n)]))
@@ -207,6 +215,7 @@ def one_piece():
     ends = [(t * d(x) + k * d(h) * d(F(3, 5)), t * d(y) - k * d(h) * d(F(4, 5))) for k in (-1, 1)]
     check("piece_ask", "both ends of the chord lie on the circle", all(same(u * u + v * v, 1) for u, v in ends))
     check("piece_ask", "their difference is (0,003; -0,004)", same(ends[1][0] - ends[0][0], dx) and same(ends[1][1] - ends[0][1], dy))
+    check("piece_ask", "the gap between chord and arc is about 3·10^-6: not visible in the lens", D("3e-6") < 1 - t < D("3.2e-6"))
     show("piece_answer", "√(0,003² + 0,004²) = 0,005", dx**2 + dy**2 == F(5, 1000) ** 2 and same(length(ends), F(5, 1000)))
     show("piece_answer", "0,003 + 0,004 = 0,007", dx + abs(dy) == F(7, 1000))
     show("piece_answer", "√(Δx² + Δy²) = √(1 + (Δy/Δx)²)·Δx", all(
@@ -216,9 +225,11 @@ def one_piece():
     show("piece_answer", "5/3 · 0,003 = 0,005", F(5, 3) * dx == F(5, 1000))
     check("piece_answer", "stop 3, root forgotten: 0,000025", dx**2 + dy**2 == F(25, 10**6))
     show("slope", "Δy/Δx = f'(c)")
+    show("slope", "x_1 < c < x_2", ends[0][0] < d(x) < ends[1][0])
+    show("slope", "x_1 ≈ 0,7985", dec(ends[0][0], 4) == "0,7985")
+    show("slope", "x_2 ≈ 0,8015", dec(ends[1][0], 4) == "0,8015")
     show("slope", "f(x) = √(1 - x²)", F(1) - x * x == y * y)
-    show("slope", "f'(0,8) = -4/3", -x / y == F(-4, 3))                  # f'(x) = -x/√(1 - x²)
-    check("slope", "c = 0,8 lies between the ends of the piece", ends[0][0] < d(x) < ends[1][0])
+    show("slope", "f'(0,8) = -4/3", -x / y == F(-4, 3) == dy / dx)       # f'(x) = -x/√(1 - x²)
 
 
 def f(x):
@@ -227,9 +238,9 @@ def f(x):
 
 def the_integral():
     b, whole = F(4, 3), d(F(56, 27))
-    slope2 = lambda c: 1 + F(9, 4) * c                                   # 1 + f'(c)², with f'(c) = (3/2)√c
+    under = lambda c: 1 + F(9, 4) * c                                    # 1 + f'(c)², with f'(c) = (3/2)√c
     sums = []
-    for n in (6, 12, 24, 48):
+    for n in (3, 6, 12, 24, 48):
         xs = [b * i / n for i in range(n + 1)]
         chords = length([(x, f(x)) for x in xs])
         riemann = D(0)
@@ -240,32 +251,39 @@ def the_integral():
                 check("integral", f"c outside its part for n = {n}", False)
             riemann += (1 + k * k).sqrt() * d(v - u)
         sums.append((chords, riemann))
+    ps = [p for p, _ in sums]
     show("integral", "p = Σ √(1 + f'(c_i)²)·Δx_i", all(same(p, r) for p, r in sums))
-    show("integral", "λ = max Δx_i → 0")
-    show("integral", "l = ∫_a^b √(1 + f'(x)²) dx", all(abs(p - whole) < D(1) / n**2 for (p, _), n in zip(sums, (6, 12, 24, 48))))
-    show("integral", "p ≤ l", [p for p, _ in sums] == sorted(p for p, _ in sums) and sums[-1][0] < whole)
+    show("integral", "I = ∫_a^b √(1 + f'(x)²) dx")
+    show("integral", "p(P) ≤ p(P_k)", ps == sorted(ps))                  # refinements by halving, on the graph of x√x
+    show("integral", "p(P_k) → I", all(0 < whole - p < D(1) / n**2 for p, n in zip(ps, (3, 6, 12, 24, 48))))
+    show("integral", "p(P) ≤ I", max(ps) < whole)
+    show("integral", "l = sup p = I")
 
-    show("task_ask", "f(x) = x√x = x^(3/2)", all(same(f(x) ** 2, d(x) ** 3) for x in (F(0), F(1, 3), F(1), b)))
+    show("task_ask", "f(x) = x√x", all(same(f(x) ** 2, d(x) ** 3) for x in (F(0), F(1, 3), F(1), b)))
     show("task_ask", "0 ≤ x ≤ 4/3")
     eps = D(10) ** -12
     show("task_ask", "f'(x) = (3/2)√x", all(
         abs((f(d(x) + eps) - f(d(x) - eps)) / (2 * eps) - D("1.5") * root(x)) < D(10) ** -10 for x in (F(1, 9), F(1, 2), F(1), b)))
-    show("task_ask", "l = ∫_a^b √(1 + f'(x)²) dx")
-    show("task_ask", "l = ∫_0^(4/3) √( ? ) dx")
-    show("task_answer", "((3/2)√x)² = (9/4)x", F(3, 2) ** 2 == F(9, 4))
-    show("task_answer", "1 + (9/4)x")
-    show("task_answer", "u = 1 + (9/4)x")
-    show("task_answer", "dx = (4/9) du", 1 / F(9, 4) == F(4, 9))
-    show("task_answer", "x = 0: u = 1", slope2(F(0)) == 1)
-    show("task_answer", "x = 4/3: u = 4", slope2(b) == 4)
-    show("task_answer", "(4/9)∫_1^4 √u du = (8/27)(8 - 1) = 56/27", F(4, 9) * F(2, 3) == F(8, 27) and 4 * 2 == 8 and F(8, 27) * 7 == F(56, 27))
-    show("task_answer", "56/27 ≈ 2,07", dec(F(56, 27), 2) == "2,07")
+    show("task_ask", "1 + (3/2)√x")
+    show("task_ask", "√(1 + (9/4)x)")
+    show("task_answer", "1 + ((3/2)√x)² = 1 + (9/4)x", F(3, 2) ** 2 == F(9, 4))
+    check("task_answer", "the first function is greater than the second for 0 < x ≤ 4/3: leg + leg against hypotenuse", all(
+        1 + D("1.5") * root(b * k / 50) > root(under(b * k / 50)) for k in range(1, 51)))
+    show("task_number", "l = ∫_0^(4/3) √(1 + (9/4)x) dx")
+    show("task_number", "u = 1 + (9/4)x")
+    show("task_number", "dx = (4/9) du", 1 / F(9, 4) == F(4, 9))
+    show("task_number", "x = 0: u = 1", under(F(0)) == 1)
+    show("task_number", "x = 4/3: u = 4", under(b) == 4)
+    show("task_number", "l = (4/9)∫_1^4 √u du = (8/27)·u√u, u from 1 to 4", F(4, 9) * F(2, 3) == F(8, 27))
+    show("task_number", "(8/27)(8 - 1) = 56/27", 4 * 2 == 8 and F(8, 27) * 7 == F(56, 27))
+    show("task_number", "56/27 ≈ 2,07", dec(F(56, 27), 2) == "2,07")
 
     chord, up = length([(F(0), D(0)), (b, f(b))]), d(b) + f(b)
     check("task_check", "the chord squared is 16/9 + 64/27 = 112/27", same(chord**2, b**2 + b**3) and b**2 + b**3 == F(112, 27))
+    check("task_check", "between the ends the chord lies above the graph (49 places)", all(f(b * k / 50) < f(b) * k / 50 for k in range(1, 50)))
     show("task_check", "√(112/27) ≈ 2,04", dec(chord, 2) == "2,04")
     show("task_check", "2,04 < 2,07 < 2,87", chord < whole < up)
-    # ∫ (3/2)√x dx = x√x, so the false root gives the way along the axis and up: the staircase
+    # ∫ (3/2)√x dx = x√x, so the first function gives the way along the axis and up: the staircase
     show("task_check", "∫_0^(4/3) (1 + (3/2)√x) dx = 4/3 + f(4/3) ≈ 2,87", dec(up, 2) == "2,87")
     show("task_check", "√(a² + b²) < a + b")
     check("task_check", "a staircase on the graph has the same length, 1 to 40 steps", all(
@@ -275,24 +293,19 @@ def the_integral():
 
 def the_slip():
     gap = 2 - root(2)
-    under = lambda n: sum(F(1, n) * F(i, n) for i in range(n))
-    ns = (1, 2, 3, 10, 100, 1024)
-    show("slip_ask", "1/(2n²)", all((F(1, 2) - under(n)) / n == F(1, 2 * n * n) for n in ns))
+    area = lambda n: sum(F(1, n) * F(i, n) for i in range(n))            # under the staircase
+    ns = (1, 2, 3, 4, 8, 16, 32, 1024)
+    show("slip_ask", "1/(2n²)", all((F(1, 2) - area(n)) / n == F(1, 2 * n * n) for n in ns))
     show("slip_ask", "(2 - √2)/n ≈ 0,59/n", dec(gap, 2) == "0,59")
-    show("slip_answer", "n · 1/(2n²) = 1/(2n) → 0", all(F(1, 2) - under(n) == F(1, 2 * n) for n in ns))
+    show("slip_answer", "n · 1/(2n²) = 1/(2n)", all(F(1, 2) - area(n) == F(1, 2 * n) for n in ns))
     show("slip_answer", "n · (2 - √2)/n = 2 - √2 ≈ 0,59", all(same(d(legs(stairs(n))) - length([(0, 0), (1, 1)]), gap) for n in ns))
-    for n, one, every, step in ((10, "0,005", "0,05", "0,059"), (100, "0,00005", "0,005", "0,0059")):
-        show("slip_answer", one, dec(F(1, 2 * n * n), len(one) - 2) == one and F(one.replace(",", ".")) == F(1, 2 * n * n))
-        show("slip_answer", every, F(every.replace(",", ".")) == F(1, 2 * n))
-        show("slip_answer", f"≈ {step}", dec(gap / n, len(step) - 2) == step)
-        show("slip_answer", "≈ 0,59", dec(gap, 2) == "0,59")
+    for n in (4, 8, 16, 32):
+        show("slip_answer", f"n = {n}", F(1, 2 * 2 * n) == F(1, 2 * n) / 2)    # doubling n halves the area error
 
 
 def the_cards():
-    show("takeaway", "2")
-    show("takeaway", "√2")
-    show("takeaway", "l = sup p")
-    show("takeaway", "l = ∫_a^b √(1 + f'(x)²) dx")
+    for item in ("2", "√2", "sup p < +∞", "l = sup p", "l = ∫_a^b √(1 + f'(x)²) dx"):
+        show("takeaway", item)
     show("closing", "f(x) = x·sin(π/(2x)), 0 < x ≤ 1")
     show("closing", "f(0) = 0")
     show("closing", "-x ≤ f(x) ≤ x", all(abs(k / 5000 * sin(pi / (2 * k / 5000))) <= k / 5000 for k in range(1, 5001)))
@@ -304,21 +317,22 @@ R2, PI2 = "√2", "π/2"
 WORDS = {HUNDREDTHS.format("մեկ", "քառասունմեկ"): F(141, 100), HUNDREDTHS.format("մեկ", "հիսունյոթ"): F(157, 100),
          HUNDREDTHS.format("զրո", "հիսունինը"): F(59, 100), HUNDREDTHS.format("երկու", "յոթ"): F(207, 100),
          HUNDREDTHS.format("երկու", "չորս"): F(204, 100), HUNDREDTHS.format("երկու", "ութսունյոթ"): F(287, 100),
-         "մեկ հազարերորդական": F(1, 1000), "երեք հազարերորդական": F(3, 1000), "չորս հազարերորդական": F(4, 1000), "հինգ հազարերորդական": F(5, 1000),
-         "հիսունվեց քսանյոթերորդ": F(56, 27), "մինուս չորս երրորդ": F(-4, 3), "չորս երրորդ": F(4, 3), "հինգ երրորդ": F(5, 3),
-         "երեք երկրորդ": F(3, 2), "ինը քառորդ": F(9, 4), "շրջանագծի քառորդ": F(1, 4), "արմատ երկու": R2, "պի երկրորդ": PI2,
-         "հազար քսանչորս": F(1024), "տասնվեց": F(16), "կրկնակի": F(2),
+         "մեկ հազարերորդական": F(1, 1000), "երեք հազարերորդական": F(3, 1000), "չորս հազարերորդական": F(4, 1000),
+         "հինգ հազարերորդական": F(5, 1000), "հիսունվեց քսանյոթերորդ": F(56, 27), "մինուս չորս երրորդ": F(-4, 3),
+         "չորս երրորդ": F(4, 3), "հինգ երրորդ": F(5, 3), "չորս իններորդ": F(4, 9), "շրջանագծի քառորդ": F(1, 4),
+         "արմատ երկու": R2, "պի երկրորդ": PI2, "երկու հազար քառասունութ": F(2048), "հազար քսանչորս": F(1024), "կրկնակի": F(2),
          "զրո": F(0), "մեկ": F(1), "երկու": F(2), "երեք": F(3), "չորս": F(4), "յոթ": F(7), "ութ": F(8)}
 ENDING = r"(?:սը|սն|սի|սին|սով|ը|ն|ի|ով|ից|յից|յի)?"
 READ = re.compile(r"(?<!\w)(" + "|".join(sorted(WORDS, key=len, reverse=True)) + r")" + ENDING + r"(?!\w)")
 NUMBERISH = re.compile(r"(?<!\w)(?:զրո|մեկ|երկու|երեք|չորս|հինգ|վեց|յոթ|ութ|ինը|տաս|քսան|երեսուն|քառասուն|հիսուն|վաթսուն|"
-                       r"յոթանասուն|ութսուն|իննսուն|հարյուր|հազար|միլիոն|կես|քառորդ|կրկնակի)\w*")
-NOT_A_NUMBER = {"մեկնաբանություններում"}                    # "in the comments"
+                       r"յոթանասուն|ութսուն|իննսուն|հարյուր|հազար|միլիոն|կես|քառորդ|կրկնակի|կրկնապատ|կիսվ|կկիսվ)\w*")
+NOT_A_NUMBER = {"մեկնաբանություններում",                    # "in the comments"
+                "կկիսվի", "կրկնապատկենք"}                    # "is halved", "we double": checked in slip_answer
 
 
 def spoken(text):
     """The numbers of a text in the order they are said; a number word that is not read raises."""
-    t = text.lower().replace("՞", "").replace("՛", "")
+    t = text.lower().replace("՞", "").replace("՛", "").replace("ոչ մեկի", " ")      # "of none" is not a number
     left = [w for w in NUMBERISH.findall(READ.sub(" ", t)) if w not in NOT_A_NUMBER]
     if left:
         raise ValueError(f"number words not read: {left}")
@@ -328,27 +342,26 @@ def spoken(text):
 def voice(text):
     about = lambda v: F(dec(v, 2).replace(",", "."))
     dx, dy = F(3, 1000), F(4, 1000)
-    chord = F(5, 1000)
     b = F(4, 3)
+    top = 1 + F(9, 4) * b
     want = {
         "hook": [1, R2, about(root(2)), legs(stairs(1)), 2, 4],
         "stairs_ask": [1024, R2, 2],
         "stairs_answer": [legs(stairs(1024)), 2],                       # exactly two; twice as many
-        "stairs_run": [8, 16],
-        "paradox": [2, R2, 2],
+        "paradox": [2, R2, 2, 0],
         "lens": [R2],
         "arc": [1, F(1, 4), 1, 1, 2, PI2, about(PI / 2)],
         "rule_ask": [F(1, 1000), F(1, 1000)],
-        "rule_answer": [1024, 2, legs(stairs(1024)), 1],                # the first two conditions; the length; one chord is left
+        "rule_answer": [2048, 2, 2, 1],                                 # steps; the first two conditions; the length; one chord
         "grow": [1, R2, 1, 1, 2, 2, 4, 8, 2],                           # one chord; one more vertex; one side, two sides; ...
-        "definition": [PI2, R2],
+        "definition": [PI2, 0, R2],
         "piece_ask": [dx, dy],
-        "piece_answer": [chord, dx * 1000, dy * 1000, (dx + dy) * 1000, 1, -dy / dx, F(5, 3), dx, F(5, 3) * dx],
-        "integral": [1],                                                # one plus the square
-        "slip_ask": [0, 1, 2],                                          # to zero; one step; two errors
-        "slip_answer": [1, 2, 0, about(2 - root(2)), 1],                # one over two n; to zero; 0,59; one step
-        "task_ask": [0, b],
-        "task_answer": [1, F(3, 2) ** 2, F(9, 4), F(3, 2), 1, 1 + F(9, 4) * b, F(56, 27), about(F(56, 27))],
+        "piece_answer": [F(5, 1000), dx * 1000, dy * 1000, (dx + dy) * 1000, 1, -dy / dx, F(5, 3), F(5, 3) * dx],
+        "slip_ask": [1, 0, 1, 2],                                       # one step; to zero; one step, two errors
+        "slip_answer": [0, about(2 - root(2)), 1],                      # to zero; 0,59; one step
+        "task_ask": [0, b, 2, 1],                                       # the segment; of two functions one
+        "task_answer": [1],                                             # one plus the square
+        "task_number": [1, top, 1, top, F(4, 9), F(56, 27), about(F(56, 27))],
         "task_check": [about(root(b**2 + b**3)), about(d(b) + f(b))],
         "closing": [0, 1, 2],
     }
@@ -361,7 +374,7 @@ def voice(text):
         good = [v if isinstance(v, str) else F(v) for v in want.get(beat, [])]
         check(beat, f"voice: {', '.join(map(str, got)) or 'no number'}", got == good)
     for word in ("անվերջ", "ուղղելի", "տարամետ"):
-        check("closing", f"the closing question is not answered by the voice: no «{word}» anywhere", word not in " ".join(text.values()))
+        check("closing", f"the word «{word}» is nowhere in the voice", word not in " ".join(text.values()))
 
 
 # ---- the plan against the narration
@@ -424,8 +437,8 @@ def stops_and_length(text):
         check(key, "the voice asks to pause in its last sentence" if key in PAUSE else "no pause is asked for", asks == (key in PAUSE)
               and s.count("Դադար տվեք") == (key in PAUSE))
         if key in PAUSE:
-            check(key, f"stop {gap:.0f} s after the last one (PLAN.md: {rows.get(key, (0,))[0]}), at most 150",
-                  gap <= 150 and abs(gap - rows.get(key, (0,))[0]) < 1)
+            check(key, f"stop {gap:.0f} s after the last one (PLAN.md: {rows.get(key, (0,))[0]}), at most {GAP}",
+                  gap <= GAP and abs(gap - rows.get(key, (0,))[0]) < 1)
             t += PAUSE[key]
             last = t
         t += HOLD.get(key, 0)
@@ -440,21 +453,21 @@ def stops_and_length(text):
 MOVES = [
     ("hook", "երկու աստիճան", "Սանդուղքը գնալով", 1.6),                    # two cross-fades
     ("stairs_answer", "հորիզոնական կտորը", "Կտորները նույնն են", 2.8),     # two glides
-    ("stairs_answer", "Նույնն անենք", None, 2.0),                          # two corners at once
-    ("stairs_run", "Ութ աստիճան", "Տասնվեց", 1.0),
-    ("stairs_run", "Տասնվեց", "Հետևեք միայն", 0.7),
-    ("stairs_run", "Հետևեք միայն", None, 1.0 + 0.9 + 0.8 + 0.7 + 0.6 + 0.6 + 1.5),   # six refinements and a still look
-    ("lens", "Նույն ուղիղ անկյունն", "Աստիճանը գնում է", 3.0),             # n runs back, the picture in the lens stays
+    ("stairs_answer", "Նույնն անենք", "Հետևեք միայն", 2.4),               # n = 4, n = 8
+    ("stairs_answer", "Հետևեք միայն", None, 1.0 + 0.9 + 0.8 + 0.7 + 0.6 + 0.6 + 0.6 + 1.5),   # seven refinements and a still look
+    ("lens", "որքան էլ", None, 1.6),                                       # n runs back, the picture in the lens stays
     ("arc", "մեկ միավոր աջ", "ուրեմն սանդուղքի", 2.4),                    # both groups of pieces, 1,2 s each
+    ("rule_answer", "Երկու հազար", "բայց երկարությունը", 4.0),             # nine refinements
     ("rule_answer", "մնացածները հերթով", None, 4 * 0.6 + 1.0),
     ("grow", "Եռանկյան մեկ", "Երկու լար, չորս", 3.0),
     ("grow", "Երկու լար, չորս", "բայց երկուսին", 2.4),
-    ("definition", "Մեր աղեղի", "Իսկ անկյունագծին", 2.5),
+    ("definition", "մանրացնելիս", "Իսկ անկյունագծին", 2.4),
     ("piece_answer", "Լարի բանաձևում", "Այստեղ թեքությունը", 5.0),
-    ("integral", "տրոհումը մանրացնելիս", "Դա էլ գրաֆիկի", 3.0),
-    ("slip_answer", "Մեկ աստիճանի սխալանքը", "Մակերեսի համար", 5.0),      # the table for 10 and 100
-    ("task_answer", "Հատվածի սկզբում", None, 9.0),                         # substitution and integral, to be read
-    ("task_check", "հենց սանդուղքի", None, 6.0),
+    ("integral", "տրոհումը մանրացնելիս", "Մանրացնելիս ոչ", 3.0),
+    ("slip_answer", "Մեկ աստիճանի սխալանքը", "Կարևորը", 4.0),              # three doublings
+    ("task_number", "Արմատի տակ գրվածը", "Մնում է արմատի", 7.0),          # first screen, to be read
+    ("task_number", "Մնում է արմատի", None, 9.0),                          # second screen, to be read
+    ("task_check", "առաջին ֆունկցիայի", "Գումարի արմատն", 5.0),
     ("closing", "Այն անընդհատ է", "Այս կորն", 3.0 + 1.0),
 ]
 
