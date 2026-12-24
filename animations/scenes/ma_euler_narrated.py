@@ -50,7 +50,7 @@ W = {
     "so": "ուրեմն", "said_3": "Ուրեմն ցուցիչները հավասար են",
     "slip_q": ("Ո՞ր նախադասությունից", "է սկսվում սխալը,", "և ինչո՞ւ"),
     "real_exponents": "իրական ցուցիչների դեպքում",
-    "grouping": ("Շարքերը բացարձակ զուգամետ են,", "ուստի անդամները կարելի է խմբավորել"),
+    "grouping": ("Շարքերը բացարձակ զուգամետ են,", "անդամները կարելի է խմբավորել"),
     "period": "պարբերությունը՝ $2\\pi i$",
     "polar": "բևեռային ներկայացում",
     "last": "Վերջին խնդիրը", "angle": "անկյունը",
@@ -206,9 +206,9 @@ class MaEulerNarrated(EulerBase):
         self.go(on(path, far, length, mids[0]), {steps: 1.0}, t=1.0, rate=ease_in_out_sine)
         self.until_time(self.due("տասը, հիսուն", 0.7))
         self.go({steps: 2.0}, {mids[1].op: win(1.0, 0.4, 1.0)}, t=0.75, rate=ease_in_out_sine)
-        self.go({steps: 3.0}, {mids[0].op: win(0.0, 0.0, 0.35), mids[2].op: win(1.0, 0.4, 1.0)}, t=0.75, rate=ease_in_out_sine)
+        self.go({steps: 3.0}, {mids[0].op: win(0.0, 0.0, 0.35), mids[2].op: win(1.0, 0.1, 0.5)}, t=0.75, rate=ease_in_out_sine)
         self.until_phrase("Սկզբում քայլերը")
-        self.run_to("հետո ֆակտորիալը", {steps: 11.0}, {mids[1].op: win(0.0, 0.0, 0.15), mids[2].op: win(0.0, 0.1, 0.35)}, rate=linear)
+        self.run_to("հետո ֆակտորիալը", {steps: 11.0}, {mids[1].op: win(0.0, 0.0, 0.15), mids[2].op: win(0.0, 0.25, 0.45)}, rate=linear)
         self.until_phrase("հետո ֆակտորիալը")
         long = self.new(tex(r"\approx2756", 38, BLUE), place=n.spot(along(10, 10, 0)[1], 0, 0.0, 0.46))
         marks = [self.new(*self.equal_marks((0, 0), upright=True), place=n.spot(along(10, q, 0)[1], 0)) for q in (9.5, 10.5)]
@@ -301,7 +301,7 @@ class MaEulerNarrated(EulerBase):
 
     def option(self, i, y, color=INK, size=28):
         text = words(W["ten_options"][i], size, color)
-        return self.new(plate(i + 1, COL + 0.4, y, color), left_at(fit(text, 3.72 if color == INK and size == 28 else 3.15), COL + 0.88, y))
+        return self.new(plate(i + 1, COL + 0.4, y, color), left_at(fit(text, 3.50 if color == INK and size == 28 else 3.15), COL + 0.88, y))
 
     def b_ten_ask(self):
         self.beat("ten_ask")
@@ -399,7 +399,9 @@ class MaEulerNarrated(EulerBase):
         self.until_phrase("ընտրեց երկրորդը")
         self.go(on(*no[1]), t=0.6)
         self.until_phrase("Ճանապարհը քսաներկու")
-        self.go(*self.swell(self.live[0], s=1.10), t=1.0)
+        length = self.new(left_at(tex(r"\approx22\,026{,}47", 52), COL, 2.30))
+        self.go({self.live[1].op: win(0.0, 0.0, 0.4), length.op: win(1.0, 0.4, 1.0)}, t=0.6)
+        self.go(*self.swell(length, s=1.10), t=0.9)
         self.until_phrase("իսկ վերջը զրոյից")
         exact = self.new(left_at(tex("1", 60), COL, 0.70))
         name = self.new(col(label(W["distance_end"], 25, MUTED), 1.30))
@@ -633,6 +635,8 @@ class MaEulerNarrated(EulerBase):
         self.beat("slip_answer")
         self.until_phrase("Երրորդից")
         no, not_zero = self.new(cross_at(0.86, y3, 0.20, color=RED)), self.new(left_at(tex(r"2\pi i\ne0", 54), x, y3))
+        rows = [self.new(plate(i + 1, x + 0.26, y), left_at(tex(q, 42), x + 0.75, y), check_at(x + 3.05, y, 40) if i < 2 else cross_at(x + 3.05, y, 0.16, color=RED))
+                for i, (q, y) in enumerate(((r"e^{2\pi i}=1", 1.65), (r"e^{2\pi i}=e^0", 0.90), (r"2\pi i=0", 0.15)))]
         self.go(off(stop, ask, plates, card), on(no, not_zero), t=0.5)
         self.until_phrase("Առաջինը ճիշտ է")
         good = self.new(check_at(0.88, y1, 46), check_at(0.88, y2, 46))
@@ -642,7 +646,7 @@ class MaEulerNarrated(EulerBase):
         self.set(path, phi=0.02, n=44.0, low=0.0, side=0.0, spots=1.0, tip=0.0, faint=1.0, keep=99.0)
         self.set(self.trace, a0=0.0, a1=0.0)
         full = self.new(left_at(tex(r"\cos2\pi+i\sin2\pi=1", 46), x, 2.75))
-        self.wipe(on(*self.plane, self.ring, self.end_, full), {path.op: win(0.75, 0.4, 0.8)}, t=0.7)
+        self.wipe(on(*self.plane, self.ring, self.end_, full, *rows), {path.op: win(0.75, 0.4, 0.8)}, t=0.7)
         self.trace.op.set_value(0.9)
         self.run_to("Իրական ցուցիչների", {phi: 2 * PI, self.trace.k.a1: 2 * PI}, rate=ease_in_out_sine, least=2.6)
         self.go(self.ripple(s.at(1, 0)), {path.op: 0.0}, t=0.5)
@@ -650,7 +654,7 @@ class MaEulerNarrated(EulerBase):
         axes, curve = f.axes(), f.curve(lambda q, v: np.exp(q), INK, 5.0, 0.4)
         rule = self.new(left_at(fit(label(W["real_exponents"], 25, MUTED), 4.4), x, 1.90), left_at(tex(r"e^x=e^y\ \Rightarrow\ x=y", 46), x, 1.25), left_at(tex(r"x,y\in\mathbb{R}", 38, MUTED), x, 0.62))
         curve.k.u.set_value(0.0)
-        self.go(on(axes), {curve.op: win(1.0, 0.0, 0.1), curve.k.u: 1.0}, t=0.9)
+        self.go(off(*rows), on(axes), {curve.op: win(1.0, 0.0, 0.1), curve.k.u: 1.0}, t=0.9)
         self.until_phrase("ֆունկցիան աճող է")
         level = f.seg(lambda v: ((-2.2, 2.4), (1.7, 2.4)), MUTED, 2.6, dashed=True)
         hit = f.dot(lambda v: (math.log(2.4), 2.4), INK, 0.085, glow=0.0)
@@ -692,7 +696,7 @@ class MaEulerNarrated(EulerBase):
         names = self.new(*[tex(q, 38, MUTED).move_to([x0, spot(k, 0)[1], 0]) for k, q in enumerate(z)], *[tex(q, 38, MUTED).move_to([spot(0, j)[0], y0, 0]) for j, q in enumerate(w)],
                          path_mob(strokes([r[0] for r in rule], [r[1] for r in rule]), MUTED, 2.4))
         product = {(0, 0): "1", (0, 1): "w", (1, 0): "z", (0, 2): w[2], (1, 1): r"z\cdot w", (2, 0): z[2], (0, 3): w[3], (1, 2): r"z\cdot\frac{w^2}{2!}", (2, 1): r"\frac{z^2}{2!}\cdot w", (3, 0): z[3]}
-        cells = [self.new(*[tex(q, 38 if min(k, j) == 0 or k + j == 2 else 30).move_to([*spot(k, j), 0]) for (k, j), q in product.items() if k + j == m]) for m in range(4)]
+        cells = [self.new(*[tex(q, 40 if "frac" not in q else 32 if min(k, j) == 0 else 29).move_to([*spot(k, j), 0]) for (k, j), q in product.items() if k + j == m]) for m in range(4)]
         self.wipe(on(names, head), t=0.8)
         self.until_phrase("ցուցիչները գումարվում են")
         self.go({c.op: win(1.0, 0.15 * i, 0.15 * i + 0.5) for i, c in enumerate(cells)}, t=1.3)
@@ -714,7 +718,7 @@ class MaEulerNarrated(EulerBase):
         self.go(on(two), t=0.6)
         self.until_phrase("երկանդամի աստիճան է տալիս", 0.0)
         whole = self.new(left_at(fit(tex(r"\sum_{n\ge0}\frac{(z+w)^n}{n!}=e^{z+w}", 46), 4.45), x, 0.05))
-        note = self.new(left_at(fit(lines(W["grouping"], 23, MUTED, step=0.42), 4.45), x, -1.05))
+        note = self.new(left_at(lines(W["grouping"], 25, MUTED, step=0.46), -5.0, -3.08))
         self.go(on(*bands, *cells, whole), t=0.7)
         self.go(on(note), t=0.5)
         self.until_phrase("երկու պի ի գումարելիս")
@@ -839,18 +843,20 @@ class MaEulerNarrated(EulerBase):
         self.until_phrase("հեռավորությունը զրոյից")
         two = self.new(left_at(tex(r"2p=2\cdot e^{i\varphi}", 52), x, 2.75))
         self.go(on(two), {self.angle.k.lit: 0.0}, t=0.6)
-        self.until_phrase("որպես հեռավորության")
-        core = left_at(tex(r"z=r\cdot e^{i\varphi}", 58), x + 0.2, 1.55)
-        form = self.new(core, around(core, 0.22), left_at(tex(r"r=|z|>0", 44), x, 0.55), left_at(label(W["polar"], 26, MUTED), x, -0.05))
-        self.go(on(form), t=0.7)
+        self.until_phrase("Զրոյից տարբեր ցանկացած")
         z = s.dot(lambda v: (v.m * np.cos(v.q), v.m * np.sin(v.q)), INK, 0.09, glow=0.0, m=2.0, q=PHI_P)
         z_ray = s.seg(lambda v: ((0, 0), (v.m * np.cos(v.q), v.m * np.sin(v.q))), INK, 3.6, 0.3, m=2.0, q=PHI_P)
         z_name = self.new(tex("z", 44), place=lambda: tuple(s.at(z.k.m.get_value() * np.cos(z.k.q.get_value()), z.k.m.get_value() * np.sin(z.k.q.get_value())) + np.array([0.30, 0.02])))
         self.go(off(far, name, ray, self.p, self.p_name, self.ray, self.angle, self.angle_name), on(z, z_ray, z_name), t=0.4)
-        self.go({z.k.m: 0.6, z_ray.k.m: 0.6}, t=0.9, rate=ease_in_out_sine)
-        self.go({z.k.m: 1.25, z_ray.k.m: 1.25}, t=0.7, rate=ease_in_out_sine)
+        self.go({z.k.m: 0.6, z_ray.k.m: 0.6}, t=1.3, rate=ease_in_out_sine)
+        self.go({z.k.q: 2.2, z_ray.k.q: 2.2}, t=1.3, rate=ease_in_out_sine)
+        self.go({z.k.m: 1.25, z_ray.k.m: 1.25}, t=1.0, rate=ease_in_out_sine)
+        self.until_phrase("որպես հեռավորության")
+        core = left_at(tex(r"z=r\cdot e^{i\varphi}", 58), x + 0.2, 1.55)
+        form = self.new(core, around(core, 0.22), left_at(tex(r"r=|z|>0", 44), x, 0.55), left_at(label(W["polar"], 26, MUTED), x, -0.05))
         A, B, r1, r2 = math.radians(25), math.radians(50), 1.25, 1.2
-        self.go({z.k.q: A, z_ray.k.q: A}, t=0.9, rate=ease_in_out_sine)
+        self.go(on(form), t=0.7)
+        self.go({z.k.q: A, z_ray.k.q: A}, t=1.2, rate=ease_in_out_sine)
         self.until_phrase("Երկու այդպիսի թիվ")
         w_ray = s.seg(lambda v: ((0, 0), (r2 * np.cos(B), r2 * np.sin(B))), INK, 3.6, 0.3)
         w = s.dot(lambda v: (r2 * np.cos(B), r2 * np.sin(B)), INK, 0.09, glow=0.0)
@@ -953,7 +959,7 @@ class MaEulerNarrated(EulerBase):
         s, path, x = self.sheet, self.path, -6.35
         self.beat("takeaway")
         self.wipe(t=0.5)
-        s.jump(u=1.35, ox=4.95, oy=-0.55, box=(3.35, 6.85, -2.3, 2.55))
+        s.jump(u=1.32, ox=4.92, oy=-0.55, box=(3.38, 6.48, -2.25, 2.50))
         self.set(path, phi=2.0, n=44.0, low=0.0, side=0.0, spots=0.0, tip=0.0, faint=1.0, keep=99.0)
         card = self.new(frame(-6.75, 3.05, -3.55, 3.60))
         one = self.new(left_at(label(W["take_1"], 27), x, 3.15), left_at(tex(r"e^z=1+z+\frac{z^2}{2!}+\frac{z^3}{3!}+\dots,\ \ z\in\mathbb{C}", 42), x, 2.38))

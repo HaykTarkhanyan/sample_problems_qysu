@@ -19,7 +19,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from manim import TAU, ValueTracker, VGroup  # noqa: E402
+from manim import TAU, MathTex, Text, ValueTracker, VGroup, logger  # noqa: E402
 
 from ma_radius_stage import (  # noqa: E402
     BG, BLUE, INK, MUTED, NOTHING, ORANGE, Digits, Drawn, Field, RadiusBase, Shape, Ticks, arrow, corners, discs, mix, strokes, tex,
@@ -374,6 +374,14 @@ def number(get, x, y, digits=2, size=44, color=INK):
 
 class EulerBase(RadiusBase):
     """As the base of the radius video; `due` takes the first match of a phrase, so it refuses one that starts inside a longer word."""
+
+    def new(self, *mobs, place=None):
+        """Reports words below size 22 and formulas below size 28 (a formula or a line that `fit` had to shrink)."""
+        for m in (q for mob in mobs for q in mob.get_family() if isinstance(q, (Text, MathTex))):
+            least = 28 if isinstance(m, MathTex) else 22
+            if m.font_size < least - 0.5:
+                logger.warning(f"SMALL: {m.font_size:.1f} in {getattr(self, '_key', None)}: {getattr(m, 'original_text', None) or m.tex_string!r}")
+        return super().new(*mobs, place=place)
 
     def due(self, phrase, lead=0.3):
         text = self._beats[self._key]["text"]
