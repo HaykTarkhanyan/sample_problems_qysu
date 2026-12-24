@@ -151,8 +151,9 @@ def the_staircase():
     show("paradox", "n = 1024")
     show("paradox", "≈ 0,0007", dec(root(far(1024)), 4) == "0,0007")
 
-    for n in (4, 64, 1024):
-        show("lens", f"1/{n}", stairs(n)[1][0] == F(1, n))
+    show("lens", "1/n", all(stairs(n)[1][0] == F(1, n) for n in runs))
+    show("lens", "n = 4")
+    show("lens", "n = 1024")
     show("lens", "2/n : √2/n = √2", all(same(d(F(2, n)) / (r2 / n), r2) for n in runs))
     check("lens", "a step has legs 1/n and 1/n, its piece of the diagonal is √2/n",
           all(same(length([stairs(n)[0], stairs(n)[2]]), r2 / n) for n in runs))
