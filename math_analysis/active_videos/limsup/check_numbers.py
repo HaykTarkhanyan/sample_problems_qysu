@@ -24,7 +24,7 @@ PLAN = Path(__file__).with_name("PLAN.md")
 NARRATION = ROOT / "animations" / "narration" / "ma_limsup.hy.json"
 RATE = 710                                                  # characters a minute
 PAUSE = {"up_ask": 6, "ceiling_ask": 8, "rise_ask": 7, "slip_ask": 7, "count_ask": 8, "task_ask": 10}
-HOLD = {"curtain": 2, "largest": 1, "meet": 1.5, "task_answer": 1.5, "closing": 2}   # silence after the voice
+HOLD = {"curtain": 2, "largest": 2.5, "meet": 1.5, "task_answer": 1.5, "closing": 2}   # silence after the voice
 PAD = 0.35                                                  # NarratedScene.PAD, after every beat
 SHOWN = 24                                                  # terms on the plot
 FAR = 200                                                   # window for the checks of monotony
@@ -114,6 +114,7 @@ def first_part():
     check("up_answer", "3/2 is reached only once", [n for n in range(1, FAR) if x(n) >= F(3, 2)] == [2])
     show("up_answer", "x_n - 1 = 1/n, n = 2, 4, 6, ...", all(x(n) - 1 == F(1, n) for n in range(2, FAR, 2)))
     show("up_answer", "1/n → 0")
+    show("partial", "x_2, x_4, x_6, ...")
     show("partial", "n_1 < n_2 < n_3 < ...")
     show("partial", "x_{2k} → 1", A.groups[0][1] == 1)
     show("partial", "x_{2k-1} → -1", A.groups[1][1] == -1)
@@ -133,9 +134,9 @@ def first_part():
     for n in range(1, n_end + 1):
         tops += [A.sup(n)] if A.sup(n) not in tops else []
         bottoms += [A.inf(n)] if A.inf(n) not in bottoms else []
-    for n, item in ((1, "3/2"), (3, "5/4")):
+    for n, item in ((1, "3/2"), (2, "3/2"), (3, "5/4")):
         show("curtain", f"y_{n} = {item}", A.sup(n) == F(item))
-    for n, item in ((1, "-2"), (2, "-4/3")):
+    for n, item in ((1, "-2"), (2, "-4/3"), (3, "-4/3")):
         show("curtain", f"z_{n} = {item}", A.inf(n) == F(item))
     check("curtain", "at the end of the run the room is still open: y_17 = 19/18, z_17 = -18/17",
           (A.sup(n_end), A.inf(n_end)) == (F(19, 18), F(-18, 17)) == (tops[-1], bottoms[-1]))

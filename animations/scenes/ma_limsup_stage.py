@@ -383,20 +383,20 @@ class Plot(Drawn):
     """
     R = 0.075
 
-    def __init__(self, seq, unit=1.4, mid=0.0, ticks=(), ones=(), numbers=(5, 10, 15, 20), low_numbers=False, count=N, group=None, **start):
+    def __init__(self, seq, unit=1.4, mid=0.0, ticks=(), later=(), numbers=(5, 10, 15, 20), low_numbers=False, count=N, group=None, **start):
         self.seq, self.count, self.low_numbers = seq, count, low_numbers
         self.group = np.array([(group or (lambda n: n % 2))(n) for n in range(1, count + 1)])
         self.xs = np.array([seq(n) for n in range(1, count + 1)], float)
         self.tops = np.array([seq.sup(n) for n in range(1, count + 1)] + [seq.sup(count)], float)
         self.bots = np.array([seq.inf(n) for n in range(1, count + 1)] + [seq.inf(count)], float)
-        self.ticks = [(v, tex(t, 28, MUTED), False) for v, t in ticks] + [(v, tex(t, 28, MUTED), True) for v, t in ones]
+        self.ticks = [(v, tex(t, 28, MUTED), False) for v, t in ticks] + [(v, tex(t, 28, MUTED), True) for v, t in later]
         self.numbers = [(n, tex(str(n), 26, MUTED)) for n in numbers]
         self.n_name = tex("n", 32, MUTED)
         knobs = dict(mid=mid, lnu=np.log(unit), shown=count, dots=1.0, s0=1.0, s1=1.0, s2=1.0, l0=0.0, l1=0.0, l2=0.0, wave=0.0, red=0.0, level=9.0, after=0.0,
                      e=NOTHING_COVERED, cloth=0.0, top=0.0, bot=0.0, lift=0.0, sink=0.0, room=0.0, stairs=0.0, share=1.0, only=1.0, axes=1.0, ones=0.0, named=1.0)
         layers = [("shapes", "room", 0.4), ("shapes", "axes", 1.0), ("shapes", "folda", 2.0), ("shapes", "foldb", 2.01), ("shapes", "hem", 2.02),
                   ("glows", "stairt", 2.8), ("glows", "stairb", 2.81), ("glows", "floor", 3.5), ("glows", "ceiling", 3.6)]
-        layers += [("shapes", f"{kind}{n}", z) for kind, z in (("g", 3.0), ("h", 3.05), ("d", 3.2)) for n in range(1, count + 1)]
+        layers += [("shapes", f"{kind}{n}", z) for kind, z in (("g", 3.7), ("h", 3.75), ("d", 3.8)) for n in range(1, count + 1)]
         super().__init__(self.picture, layers, extra=[m for _, m, _ in self.ticks] + [m for _, m in self.numbers] + [self.n_name], **{**knobs, **start})
 
     # ---- places
@@ -499,7 +499,7 @@ class Level(Drawn):
 
     def __init__(self, plot, v, name=None, width=2.6, dashed=False, start=0.0):
         self.plot, self.tag, self.width_, self.dashed = plot, name, width, dashed
-        super().__init__(self.line, [("shapes", "l", 2.6)], extra=[name] if name is not None else [], v=v, g=1.0, a0=start, named=1.0)
+        super().__init__(self.line, [("shapes", "l", 2.6)], extra=[name] if name is not None else [], layout_ok=False, v=v, g=1.0, a0=start, named=1.0)
 
     def line(self, s, v):
         y = float(self.plot.y(v.v))
