@@ -71,7 +71,7 @@ W = {
     # use, task
     "constant": "$f$-ը հաստատուն է",
     "last": "Վերջին խնդիրը", "cont_03": "$f$-ն անընդհատ է $[0,3]$-ում", "how_large": "Ամենաշատը որքա՞ն է $f(3)$-ը",
-    "at_70": "ամենաշատը 70 կմ/ժ", "proved": "Ապացուցված է", "some_moment": "ինչ-որ $c$ պահի",
+    "if_70": "Եթե միշտ $s'(t)\\le 70$, ապա", "proved": "Ապացուցված է", "some_moment": "ինչ-որ $c$ պահի",
     # takeaway
     "sum_up": "Ամփոփում",
     "take_1": "Եթե $f$-ն անընդհատ է $[a,b]$-ում և ունի վերջավոր ածանցյալ $(a,b)$-ում,",
@@ -727,7 +727,7 @@ class MaLagrangeNarrated(LagrangeBase):
         self.right_row = self.bound(W["from_right"], r"\le 0", -1.15)
         self.run_to("աջից՝ դրական", {self.sec[0].k.far: 0.12, self.left_row.op: win(1.0, 0.45, 0.8)}, rate=ease_in_out_sine)
         self.go(off(self.sec[0], self.sec_dots[0]), on(self.sec[1], self.sec_dots[1]), t=0.35)
-        self.run_to("ուրեմն ածանցյալը", {self.sec[1].k.far: 0.12, self.right_row.op: win(1.0, 0.35, 0.8)}, rate=ease_in_out_sine, least=1.0)
+        self.run_to("ածանցյալը զրո է։ Բայց", {self.sec[1].k.far: 0.12, self.right_row.op: win(1.0, 0.35, 0.8)}, rate=ease_in_out_sine, least=1.0)
         zero = self.new(z := left_at(tex("f'(x_0)=0", 40), COL + 0.15, -1.98), around(z, 0.13))
         self.go(off(self.sec[1], self.sec_dots[1], who), on(zero, self.flat), t=0.6)
         self.until_phrase("միշտ ներսո՞ւմ է")
@@ -1011,7 +1011,9 @@ class MaLagrangeNarrated(LagrangeBase):
         self.until_phrase("ամենուր զրո է")
         zero = tex("=0", 40).next_to(eq[2], DOWN, buff=0.28)
         zero.shift([eq[2].get_center()[0] - zero.get_center()[0], 0, 0])
-        ring = self.new(around(eq[2], 0.05), zero)
+        under = VMobject(stroke_color=INK, stroke_width=3.5)
+        under.points = strokes([eq[2].get_corner(DOWN + LEFT)[:2] + [0.03, -0.09]], [eq[2].get_corner(DOWN + RIGHT)[:2] + [-0.03, -0.09]])
+        ring = self.new(under, zero)
         self.go(on(ring, ax, dots), t=0.7)
         self.until_phrase("ցանկացած լար հորիզոնական է")
         for m in pairs:
@@ -1100,7 +1102,7 @@ class MaLagrangeNarrated(LagrangeBase):
         roof.k.u.set_value(0.0)
         exact = self.bracket(pl, 1, 7, "6")
         reach = self.new(col(tex(r"f(x)=1+2x", 40, ORANGE), -1.80))
-        self.go(off(wrong, rise, chord), {roof.op: win(1.0, 0.0, 0.1), roof.k.u: win(1.0, 0.0, 0.8), top.op: win(1.0, 0.75, 1.0), exact.op: win(1.0, 0.7, 1.0), reach.op: win(1.0, 0.2, 0.6)}, t=1.4)
+        self.go(off(rise, chord), {roof.op: win(1.0, 0.0, 0.1), roof.k.u: win(1.0, 0.0, 0.8), top.op: win(1.0, 0.75, 1.0), exact.op: win(1.0, 0.7, 1.0), reach.op: win(1.0, 0.45, 0.8), wrong.op: win(0.0, 0.0, 0.3)}, t=1.4)
 
         # the car: the same picture with the axes of the road
         self.until_phrase("Վարորդի խնդիրը")
@@ -1112,7 +1114,7 @@ class MaLagrangeNarrated(LagrangeBase):
         under = Drawn(lambda s, v: s["area"].put(corners(pl.at([0, 3 * v.u, 3 * v.u, 0], [0, 210 * v.u, 0, 0])) if v.u > 0.01 else NOTHING, fill=(ORANGE, 0.10 * v.a)), shapes=("area",), u=0.0)
         begin = pl.bead(lambda v: (0.0, 0.0), BLUE, 0.10)
         self.layers(under, ax, roof, begin)
-        rule = self.new(col(tex(r"s'(t)\le 70", 40), 2.60))
+        rule = self.new(col(words(W["if_70"], 27), 2.62))
         self.go(on(ax, begin), {rule.op: win(1.0, 0.3, 1.0)}, t=0.7)
         roof.k.u.set_value(0.0)
         roof.op.set_value(1.0)
@@ -1224,7 +1226,7 @@ class MaLagrangeNarrated(LagrangeBase):
         ball = Drawn(draw, shapes=("path", "mark", "arrow"), dots=("dot",), turn=0.0, speed=0.0)
         self.beat("closing")
         head = self.new(left_at(fit(words(W["home"], 32), 6.6), 0.10, 2.75))
-        text = [self.new(left_at(fit(words(s, 26), 6.7), 0.10, y)) for s, y in zip(W["home_q"], (1.45, 0.75, -0.35))]
+        text = [self.new(left_at(fit(words(s, size), 6.7), 0.10, y)) for s, size, y in zip(W["home_q"], (26, 26, 30), (1.50, 0.82, -0.40))]
         foot = self.new(left_at(fit(words(W["comments"], 24, MUTED), 6.7), 0.10, -1.75))
         # one steady speed from the first frame to the last; the dot passes its mark at «Կետը» and, a turn later, at «նույն տեղում»
         turn_time = self.due("նույն տեղում", 0) - self.due("Կետը շրջանագծով", 0)
