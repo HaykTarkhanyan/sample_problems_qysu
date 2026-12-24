@@ -194,7 +194,7 @@ said, and no other beat adds two sequences.
 
 21 beats, 5620 characters, 8:57 with 55.5 s of pauses and holds and 7.3 s after the beats. That is 46 s in the six stops, 9,5 s of
 holds (`curtain` 2, `largest` 2,5, `meet` 1,5, `task_answer` 1,5, `closing` 2) and 0,35 s after every beat, all on top of the voice at
-710 characters a minute.
+710 characters a minute. The silent draft of 2026-12-24 runs 8:40,5: its clips are made for 750 characters a minute.
 
 Cut from version 1 to make room for the missing steps of the proof: "all the same" in `hook`; "never comes back" in `up_answer`; the wrong
 first answer in `ceiling_answer` and the one of the final task are only on the screen; "only old ones are covered" and "comes down or stays"
