@@ -48,7 +48,7 @@ W = {
     "hint": "Հուշում՝", "p_k": "$p_k$՝ $k$-րդ դրական անդամը", "until_100": "մինչև $100$՝",
     "r_terms": "$r$ անդամ, յուրաքանչյուրը մեծ է $\\tfrac1{4r}$-ից", "endless": "անսպառ պաշար", "endless_1": "անսպառ", "steps": "քայլ",
     # Riemann
-    "conditional": "պայմանական զուգամետ", "riemann": "Թեորեմ 4.3 (Ռիման)", "if_cond": "Եթե շարքը պայմանական զուգամետ է,",
+    "k_m": "$k$ դրական, $m$ բացասական", "conditional": "պայմանական զուգամետ", "riemann": "Թեորեմ 4.3 (Ռիման)", "if_cond": "Եթե շարքը պայմանական զուգամետ է,",
     "for_any": "ցանկացած թվի համար", "exists": "գոյություն ունի տեղափոխություն", "whose": "որի գումարը՝",
     "zeros": ("Զրոյի հավասար անդամները, եթե կան,", "ավելացնում ենք հերթով. գումարը չի փոխվում"),
     # the slip
@@ -56,7 +56,7 @@ W = {
     "all_plus": "բոլոր դրականները՝", "taken": "արդեն վերցրել ենք՝", "point": "կետը՝", "rest": "մնացել է՝", "missing": "պակասում է՝",
     "no_rearr": "տեղափոխություն չէ",
     # Dirichlet
-    "same_q": "նույնը՝ $Q$-ի համար", "absolute": "բացարձակ զուգամետ", "dirichlet": "Թեորեմ 4.2 (Դիրիխլե)",
+    "same_q": "նույնը՝ $Q$-ի համար", "lit": "$P'_n$՝ լուսավորված անդամների գումարը", "absolute": "բացարձակ զուգամետ", "dirichlet": "Թեորեմ 4.2 (Դիրիխլե)",
     "if_abs": ("Բացարձակ զուգամետ շարքի ցանկացած տեղափոխություն", "նույնպես բացարձակ զուգամետ է, և $A'=A$"),
     # the task
     "last": "Վերջին խնդիրը", "col_p": "դրականները՝ $P$", "col_q": "բացասականների մոդուլները՝ $Q$",
@@ -70,7 +70,7 @@ W = {
     "take_3": ("Բացարձակ զուգամետ՝ $|a_1|+|a_2|+\\dots<+\\infty$,", "պաշարները վերջավոր են"),
     "take_3b": "միշտ նույն գումարը՝ $P-Q$",
     # closing
-    "home": "Մի հարց տանը մտածելու համար", "each_once": "ամեն անդամը ճիշտ մեկ անգամ",
+    "home": "Մի հարց տանը մտածելու համար", "in_order": "Ի՞նչ հերթականությամբ՝", "each_once": "ամեն անդամը ճիշտ մեկ անգամ",
     "comments": "Պատասխանը գրեք մեկնաբանություններում",
 }
 
@@ -466,7 +466,7 @@ class MaRearrangeNarrated(RearrangeBase):
         self.until_phrase("Առաջին երկու քայլն")
         w.k.fly.set_value(1.0)
         self.go({w.k.n: 2, self.read.op: win(1.0, 0.0, 0.2)}, t=max(2.2, self.left("Հաջորդ երեք քայլից", cut=0.1)), rate=linear)
-        exact = self.math(r"=\tfrac43", 4.98, 3.50, 40)
+        exact = self.math(r"A'_2=\tfrac43", 5.20, 3.50, 40)
         self.until_phrase("Հաջորդ երեք քայլից")
         self.q = [self.new(tex(rf"{i}.\ ?", 34).move_to([1.60, float(w.row(i)), 0])) for i in (3, 4, 5)]
         self.ask = self.text("left_steps", -6.45, -0.95, 30)
@@ -729,7 +729,8 @@ class MaRearrangeNarrated(RearrangeBase):
         self.beat("riemann")
         x = -6.5
         f1 = self.math(r"A_n=P_k-Q_m\ \to\ A", x, 3.25, 40)
-        self.go(on(f1), t=0.6)
+        km = self.new(left_at(words(W["k_m"], 22, MUTED), f1.get_right()[0] + 0.35, 3.25, 3.4))
+        self.go(on(f1, km), t=0.6)
         self.until_phrase("անդամների մոդուլների")
         f2 = self.math(r"|a_1|+\dots+|a_n|=P_k+Q_m\ \to\ +\infty", x, 2.50, 40, width=6.6)
         self.go(on(f2), t=0.7)
@@ -936,12 +937,13 @@ class MaRearrangeNarrated(RearrangeBase):
         light = {strip.a[k]: win(1.0, 0.12 + 0.09 * i, 0.22 + 0.09 * i) for i, k in enumerate(order[:6])}
         br = self.new(path(span(-5.92 - 0.46, -5.92 + 3.06 + 0.46, -0.18, 0.08), INK, 3), tex("K", 34).move_to([-5.92 + 1.53, -0.45, 0]))
         ineq = self.math(r"P_K\le P'_n\le P", 2.55, 0.62, 42)
+        lit = self.new(left_at(words(W["lit"], 22, MUTED), -2.25, -0.50, 4.6))
         lim = self.new(left_at(tex(r"K\to\infty:\ \ P'_n\to P", 38), 2.55, 0.0), left_at(words(W["same_q"], 24, MUTED), 2.55, -0.55))
-        self.go({strip.op: win(1.0, 0.0, 0.12), br.op: win(1.0, 0.5, 0.65), ineq.op: win(1.0, 0.62, 0.8), lim.op: win(1.0, 0.82, 1.0)}, light, t=t)
+        self.go({strip.op: win(1.0, 0.0, 0.12), br.op: win(1.0, 0.5, 0.65), lit.op: win(1.0, 0.45, 0.6), ineq.op: win(1.0, 0.62, 0.8), lim.op: win(1.0, 0.82, 1.0)}, light, t=t)
         self.until_phrase("դրանց տարբերությունն է")
         xd = x0 + u * (P - Q)
         diff = self.new(path(span(x0, xd, ya, 0.10), INK, 3.6), tex(r"P-Q\approx0{,}82", 42).move_to([(x0 + xd) / 2, ya - 0.42, 0]))
-        self.go(on(diff), {strip.op: 0.45, br.op: 0.45}, t=0.7)
+        self.go(on(diff), {strip.op: 0.45, br.op: 0.45, lit.op: 0.6}, t=0.7)
         self.until_phrase("այստեղ վերջավոր է")
         fin = self.math(r"|a_1|+|a_2|+\cdots=P+Q<+\infty", x0, -1.35, 42)
         self.go(on(fin), t=0.6)
@@ -1086,6 +1088,9 @@ class MaRearrangeNarrated(RearrangeBase):
         x0 = 0.60
         head = self.new(left_at(label(W["home"], 28), x0, 3.35, 6.1))
         self.go(on(head), t=0.6)
+        self.until_phrase("պատասխանը գրեք")
+        com = self.new(left_at(label(W["comments"], 25, MUTED), x0, -3.15, 6.1))
+        self.go(on(com), t=0.6)
         self.until_phrase("Ի՞նչ հերթականությամբ")
         chips = Chips([(term_tex(q, q % 2 == 1), BLUE if q % 2 else ORANGE) for q in range(1, 7)], w=0.86, h=0.76, size=40)
         xs = x0 + 0.43 + 0.94 * np.arange(6)
@@ -1100,12 +1105,9 @@ class MaRearrangeNarrated(RearrangeBase):
         self.allow_overlap(places)
         self.go(on(chips, dots), {places.op: win(1.0, 0.4, 1.0)}, t=1.0)
         self.until_phrase("ձգտեն պլյուս անվերջության")
-        goal = self.new(left_at(tex(r"A'_n\to+\infty", 54), x0, -0.45))
+        goal = self.new(left_at(label(W["in_order"], 27), x0, -0.10), left_at(tex(r"A'_n\to+\infty", 54), x0, -0.85))
         self.go(on(goal), t=0.6)
         self.until_phrase("ամեն անդամի հերթը")
-        once = self.new(left_at(label(W["each_once"], 27), x0, -1.45, 6.1))
+        once = self.new(left_at(label(W["each_once"], 27), x0, -1.70, 6.1))
         self.go(on(once), t=0.6)
-        self.until_phrase("նաև բոլոր")
-        com = self.new(left_at(label(W["comments"], 25, MUTED), x0, -3.15, 6.1))
-        self.go(on(com), t=0.6)
         self.finish_beat(hold=2.5)
