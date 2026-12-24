@@ -150,7 +150,7 @@ meaning since `definition`: the exact upper bound is finite.
 - **A cross-fade keeps the old n until its middle,** then the new one; in a refinement n changes when the way is whole again.
 - **`stairs_ask`:** the question stands over the whole width, the options lie at their heights along the ruler, c at a bracket between √2 and 2.
 - **`lens`:** the beat starts with four steps, not with 1024; at "however much we refine" n runs up to 1024. The lens picture is one still object.
-- **`definition`:** four sliding vertices, five divisions one after another (their lengths are 1,4771 to 1,5607); the last one serves for the angles Δθ_i.
+- **`definition`:** three sliding vertices between the fixed ends, five divisions one after another (their lengths are 1,4771 to 1,5607); the last one serves for the angles Δθ_i.
 - **`piece_answer`:** the result 0,005 moves to the top before the general formula comes, so that the two equal results stand above and below it.
 - **`slip_answer`:** both bars have one scale; the left one is at every moment the grey area in the plot, also while the legs move.
 - **`task_ask`:** the enlarged piece shows dx and f'(x) dx and no hypotenuse; it comes only with the answer.
