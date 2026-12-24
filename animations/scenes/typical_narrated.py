@@ -296,14 +296,14 @@ class TypicalNarrated(TypicalBase):
         self.go({m.op: win(1.0, 0.08 * i, 0.08 * i + 0.28) for i, m in enumerate(people)}, t=1.5)
         self.until_phrase("մեկ տասներորդ հավանականությամբ")
         self.go({m.op: win(1.0, 0.07 * i, 0.07 * i + 0.3) for i, m in enumerate(chances)}, t=1.4)
-        self.until_phrase("Հաշվետվության մեջ")
-        self.go({m.op: win(1.0, 0.06 * i, 0.06 * i + 0.4) for i, m in enumerate(strip.plain)}, on(name), t=0.9)
-        self.go(strip.write(EXAMPLE, a=0.0, b=1.0), self.walk(xs[0], xs[-1], -0.45, 0.96, 0.96, steps=10), t=2.0)
+        self.until_phrase("Հաշվետվության մեջ", lead=1.1)
+        self.go({m.op: win(1.0, 0.06 * i, 0.06 * i + 0.4) for i, m in enumerate(strip.plain)}, on(name), t=0.6)
+        self.go(strip.write(EXAMPLE, a=0.0, b=1.0), self.walk(xs[0], xs[-1], -0.45, 0.96, 0.96, steps=10), t=1.9)
         self.until_phrase("բոլորի արդյունքները")
         self.go(self.halo(VGroup(*strip.plain)), t=1.1)
         self.until_phrase("Ո՞ր հաշվետվությունն է")
         for text in ("----+-----", "+--+----+-", "------+---"):
-            self.go(strip.write(text), self.halo(*[strip.plain[i] for i, c in enumerate(text) if c == "+"]), t=0.85)
+            self.go(strip.write(text, a=0.0, b=0.45), self.halo(*[strip.plain[i] for i, c in enumerate(text) if c == "+"]), t=0.85)
         self.go(strip.write("?" * 10), t=0.5)
         self.until_phrase("բոլորը բացասական են")
         chance = self.new(at_mid(tex(r"\approx 0{,}35", 48, RED), 0, -1.58))
@@ -369,7 +369,7 @@ class TypicalNarrated(TypicalBase):
         self.until_phrase("ի՞նչ ենք ստանում")
         empty = self.new(frame(0.45, 6.45, 0.75 - 1.9, 0.75 + 1.9, INK, 2.6, 0.12), at_mid(tex("?", 90), 3.45, 0.75), at_mid(label(W["get"], 28), 3.45, -1.62))
         self.go(on(empty), self.ripple([3.45, 0.75], size=1.6), t=1.0)
-        self.finish_beat()
+        self.finish_beat(hold=0.6)
         self.clear_all()
 
     def phrase_time(self, phrase, lead=0.3):
@@ -455,7 +455,7 @@ class TypicalNarrated(TypicalBase):
 
         self.beat("ladder")
         red_name = self.red_name()
-        self.go({k.all: 1.0}, on(red_name, stack), t=0.5)
+        self.go({k.all: 1.0}, on(red_name, stack), t=0.3)
         self.until_phrase("նույն տասը պացիենտը")
         self.go({stack.k.b0: 1.0}, on(*strip.red), strip.write("-" * 10, {"-": RED}, a=0.0, b=1.0), t=0.8)
         self.go(on(*products[0]), t=0.5)
@@ -477,7 +477,7 @@ class TypicalNarrated(TypicalBase):
         self.go(self.halo(box, color=BLUE), self.halo(strip.plain[2]), t=1.1)
         self.until_phrase("այդպիսի հաշվետվությունները")
         for i in (5, 8, 0, 3):
-            self.go(strip.write("".join("+" if j == i else "-" for j in range(10))), self.halo(strip.plain[i]), t=0.5)
+            self.go(strip.write("".join("+" if j == i else "-" for j in range(10)), a=0.0, b=0.45), self.halo(strip.plain[i]), t=0.42)
         self.until_phrase("տասն են")
         self.go(off(nine, box), on(lists[1], products[1][0]), {stack.k.b1: win(10.0, 0.1, 1.0, linear), lists[1].k.front: win(10.0, 0.1, 1.0, linear)}, t=2.0)
         self.until_phrase("երեսունինը տոկոս")
@@ -571,10 +571,10 @@ class TypicalNarrated(TypicalBase):
         self.go({k.irise: 1.0, get.op: win(1.0, 0.4, 0.9)}, {red_name.op: win(1.0, 0.2, 0.7), chance.op: win(1.0, 0.7, 1.0)}, t=1.4)
         self.until_phrase("Ավելացնենք պացիենտների թիվը")
         self.go(off(chance), {k.cols: win(0.0, 0.0, 0.25), k.hull: win(1.0, 0.03, 0.28), k.logn: win(2.0, 0.12, 1.0, ease_in_out_sine)},
-                n.run(10, 100), t=3.0)
+                n.run(10, 100), t=2.6)
         self.go({k.cols: 1.0}, n.show(100), t=0.6)
-        self.wait(0.7)
-        self.go({k.cols: win(0.0, 0.0, 0.2), k.logn: win(3.0, 0.05, 1.0, ease_in_out_sine)}, n.run(100, 1000), t=2.8)
+        self.wait(1.4)
+        self.go({k.cols: win(0.0, 0.0, 0.2), k.logn: win(3.0, 0.05, 1.0, ease_in_out_sine)}, n.run(100, 1000), t=2.5)
         self.until_phrase("կարմիր սյունն անհետանում է")
         tiny = self.new(at_left(tex(r"\approx 1{,}7\cdot 10^{-46}", 32, RED), X0 + 1.05, BASE - 0.86))
         self.go({k.cols: 1.0, tiny.op: win(1.0, 0.4, 1.0)}, n.show(1000), t=0.8)
@@ -641,7 +641,7 @@ class TypicalNarrated(TypicalBase):
         self.until_phrase("մեկ երկրորդը")
         half = self.new(at_mid(tex(r"\tfrac12", 54), -0.15, 0.15))
         eighth = self.new(at_mid(tex(r"\tfrac18", 54), -0.15, 0.15))
-        self.go({scale.k.halves: 1.0, scale.k.level: 1.0}, on(half), t=0.9)
+        self.go({scale.k.halves: 1.0, scale.k.level: 1.0}, {half.op: win(1.0, 0.0, 0.5)}, t=0.9)
         self.until_phrase("մեկ ութերորդը")
         self.go({half.op: win(0.0, 0.0, 0.3), eighth.op: win(1.0, 0.6, 1.0)}, {scale.k.halves: 3.0, scale.k.level: 3.0}, t=1.8)
         self.until_phrase("լոգարիթմն է")
@@ -669,7 +669,7 @@ class TypicalNarrated(TypicalBase):
         def level(s, u, light):
             y = mix(high, top, float(soft((u - 0.15) / 0.65)))
             s["line"].put(corners([[1.0, y], [4.7, y]]), BLUE, 5.0, light, glow=1.4)
-        self.go(self.moment(level, glows=("line",)), t=2.2)
+        self.go(self.moment(level, glows=("line",)), t=1.9)
         self.until_phrase("հարյուրերորդական բիթ")
         self.go(self.halo(value, color=BLUE), self.nod(value), t=1.1)
         self.finish_beat()
@@ -739,13 +739,13 @@ class TypicalNarrated(TypicalBase):
                          at_left(label(W["bits"], 24, MUTED), xa + 0.15, BASE + V * 1.72))
         name = self.new(at_left(label(W["all_reports"], 26), 0.9, BASE + V * 1.05))
         n = Patients(self, N_TOP)
-        self.until_phrase("Երբ պացիենտները շատ են")
+        self.until_phrase("Երբ պացիենտները շատ են", lead=0.9)
         haze.k.show.set_value(1.0)
         self.go({m.op: win(0.0, 0.0, 0.45) for m in (*strip.every(), bars, tenth, random, scale, ticks)}, {m: win(v, 0.5, 1.0) for m, v in n.show(10).items()},
                 {haze.op: win(1.0, 0.5, 1.0), marks.op: win(1.0, 0.5, 1.0), name.op: win(1.0, 0.5, 1.0)}, t=1.1)
-        self.wait(0.2)
-        self.go({haze.k.cols: win(0.0, 0.0, 0.2), haze.k.hull: win(1.0, 0.03, 0.25), haze.k.logn: win(3.0, 0.08, 1.0, ease_in_out_sine)}, n.run(10, 1000), t=2.6)
-        self.go({haze.k.cols: 1.0}, n.show(1000), t=0.4)
+        self.wait(1.0)
+        self.go({haze.k.cols: win(0.0, 0.0, 0.2), haze.k.hull: win(1.0, 0.03, 0.25), haze.k.logn: win(3.0, 0.08, 1.0, ease_in_out_sine)}, n.run(10, 1000), t=1.9)
+        self.go({haze.k.cols: 1.0}, n.show(1000), t=0.3)
         self.until_phrase("մոտ է իր մաթսպասմանը")
         self.go({haze.k.flash: 0.9}, t=0.5)
         self.until_phrase("մեծ թվերի օրենքն է")
@@ -761,7 +761,7 @@ class TypicalNarrated(TypicalBase):
         self.finish_beat()
         low = self.new(at_left(row(label(" ".join(W["all_negative"]), 24, RED), tex(r"\approx 0{,}152", 32, RED), buff=0.2), xa + 2.2, BASE + V * S0 - 0.02))
         self.go({haze.k.red: 1.0}, on(low), t=0.7)
-        self.wait(1.0)
+        self.wait(1.8)
         self.clear_all()
 
     # ================================================================ how many: the arch and its roof
@@ -774,8 +774,9 @@ class TypicalNarrated(TypicalBase):
         possible = self.new(at_mid(label(W["possible"], 26, ORANGE), st.qx(0.5) + 0.4, BASE + 0.64 * PEAK1 + 0.42))
         get = self.new(at_left(label(W["get"], 26, INK), -3.55, BASE + PEAK1 - 0.25))
         n = Patients(self, N_TOP)
+        self.go({k.all: 1.0}, on(possible, get), n.show(1000), t=0.6)
+        self.wait(0.9)
         self.beat("roof")
-        self.go({k.all: 1.0}, on(possible, get), n.show(1000), t=0.4)
         self.until_phrase("քանի՞սն են հաշվետվությունները")
         self.go({k.strip: 1.0, k.up: 1.0}, off(possible, get), n.hide(), t=1.6)
         self.get_low = self.new(at_left(label(W["get"], 26, INK), -3.55, BASE + 0.66))
@@ -788,12 +789,10 @@ class TypicalNarrated(TypicalBase):
         spot = Drawn(lambda s, v: s["dot"].put(st.qx(0.5), v.y, 0.085, ORANGE, v.a, glow=1.0), dots=("dot",), y=top)
         fx, fy = 3.75, 2.85
         f1 = self.new(at_mid(parts((r"\frac{1}{2^{1000}}", MUTED), (r"\binom{1000}{500}", ORANGE), (r"\approx 0{,}025", INK), size=36), fx, fy))
-        f2 = self.new(at_mid(tex(r"\binom{1000}{500}", 36, ORANGE), fx, fy))
         f3 = self.new(at_mid(parts((r"\frac{1}{1000}\log_2", INK), (r"\binom{1000}{500}", ORANGE), (r"\approx 0{,}995", INK), size=36), fx, fy))
-        self.go(on(spot, f1), self.ripple([st.qx(0.5), top], ORANGE, 0.6), t=0.7)
+        self.go(on(spot), {f1.op: win(1.0, 0.0, 0.5)}, self.ripple([st.qx(0.5), top], ORANGE, 0.6), t=0.7)
         self.until_phrase("քանակի լոգարիթմը")
-        self.swap(f1, f2, 0.6)
-        self.swap(f2, f3, 0.7, {k.upv: 1.0, k.bits: 1.0, k.scale: 0.0})
+        self.swap(f1, f3, 0.9, {k.upv: 1.0, k.bits: 1.0, k.scale: 0.0})
         bits = self.bits = self.new(at_left(label(W["bits"], 22, MUTED), X0 + 0.2, TOP_Y))
         self.go({spot.k.y: UBASE + BIT * 0.9947}, on(bits), t=0.9)
         self.until_phrase("Յուրաքանչյուր մասնաբաժնի համար")
@@ -803,7 +802,7 @@ class TypicalNarrated(TypicalBase):
                  general.op: win(1.0, 0.4, 0.7), self.many.op: win(1.0, 0.75, 1.0), spot.op: win(0.0, 0.7, 1.0)}, t=2.4)
         self.until_phrase("նարնջագույն կետ")
         why = self.caption(W["see_points"], 28)
-        self.go({k.logn: win(2.0, 0.1, 1.0, ease_in_out_sine), k.dots: win(1.0, 0.55, 1.0), k.hull: win(1.0, 0.0, 1.0)}, on(why), n.run(1000, 100), t=1.4)
+        self.go({k.logn: win(2.0, 0.1, 1.0, ease_in_out_sine), k.dots: win(1.0, 0.55, 1.0), k.hull: win(1.0, 0.0, 1.0)}, on(why), n.run(1000, 100), t=1.2)
         self.go({k.cols: 1.0, k.org: 0.0}, n.show(100), t=0.3)
         self.until_phrase("ոչ մի կետ այս կորից վերև չէ")
         self.go({k.roof: 1.0}, t=1.5, rate=ease_in_out_sine)
@@ -875,7 +874,7 @@ class TypicalNarrated(TypicalBase):
         self.go({k.redline: 1.0, k.lit0: 1.0}, on(red_name, low), self.ripple(st.at(0, S0), RED, 0.5), t=0.8)
         self.until_phrase("ավելացնում է նույնքան բիթ")
         step = self.new(at_left(tex(r"+\tfrac1n\log_2 9", 36, BLUE), -4.75, 1.62))
-        self.go({k.stairs: 1.0}, on(step), t=2.2, rate=ease_in_out_sine)
+        self.go({k.stairs: 1.0}, {step.op: win(1.0, 0.0, 0.25)}, t=2.1, rate=ease_in_out_sine)
         self.until_phrase("սա ուղիղ է")
         rare = lines(W["rare_2"], 24, BLUE, 0.10)
         rare.shift(np.array([st.qx((1.40 - S0) / SLOPE) - 0.38, st.at(0, 1.40)[1], 0]) - rare[0].get_right())
@@ -918,7 +917,7 @@ class TypicalNarrated(TypicalBase):
         self.go(self.halo(result, times), self.nod(result), t=1.4)
         self.until_phrase("Ապացույցի համար")
         q = np.linspace(0, 1, 201)
-        self.go(self.comet(np.stack([st.qx(q), UBASE + BIT * entropy(q)], 1), ORANGE), t=1.8)
+        self.go(self.comet(np.stack([st.qx(q), UBASE + BIT * entropy(q)], 1), ORANGE), t=1.4)
         self.until_phrase("ավելի փոքր տարբերությունը")
         d2 = self.new(at_right(tex(r"0{,}064", 32), 4.20, 3.18))
         bound = self.new(tex(r"\le 2^{-64}", 36).next_to(result, RIGHT, buff=0.16).align_to(result, DOWN))
@@ -926,7 +925,7 @@ class TypicalNarrated(TypicalBase):
         times_2 = self.new(at_left(tex(r"1000\cdot 0{,}064\approx 64", 38), 1.25, -0.22))
         self.go({k.lto: 1.0, d1.op: win(0.0, 0.0, 0.4), d2.op: win(1.0, 0.5, 1.0), less.op: win(0.0, 0.0, 0.4), less_2.op: win(1.0, 0.5, 1.0)}, t=1.2)
         self.go({times.op: win(0.0, 0.0, 0.4), times_2.op: win(1.0, 0.4, 0.8), bound.op: win(1.0, 0.6, 1.0)}, t=1.1)
-        self.finish_beat()
+        self.finish_beat(hold=0.5)
         self.go(off(product, less_2, times_2, result, bound, d2, five), {k.lensa: 0.0, k.t2: 0.0}, t=0.7)
 
     # ================================================================ the high point: they touch
@@ -967,17 +966,17 @@ class TypicalNarrated(TypicalBase):
         self.go({k.thread: 1.0}, on(cap), t=1.1, rate=ease_in_out_sine)
         self.until_phrase("այս կետի շուրջն է")
         self.go({k.hit: 1.0}, self.ripple([st.qx(P), BASE + 0.5], INK, 0.9), t=0.6)
-        self.go({k.hit: 0.25}, t=1.4)
-        self.finish_beat(hold=1.2)
+        self.go({k.hit: 0.25}, t=1.2)
+        self.finish_beat(hold=0.8)
 
     # ================================================================ the band
 
     def b_band(self):
         st, k = self.st, self.st.k
-        self.beat("band")
         # closer: the shares 0 to 0,25 fill the axis, the bits grow
         self.go(off(self.around, self.many, self.rare, self.get_low), self.n.hide(), {k.thread: 2.0, k.name: 0.0, k.stra: 0.0}, t=0.4)
-        self.go({k.lq: float(np.log(0.25)), k.bit: 3.5, k.t2: win(1.0, 0.5, 1.0)}, t=1.9, rate=ease_in_out_sine)
+        self.beat("band")
+        self.go({k.lq: float(np.log(0.25)), k.bit: 3.5, k.t2: win(1.0, 0.5, 1.0)}, t=1.5, rate=ease_in_out_sine)
         self.until_phrase("շատ փոքր է")
         self.get_low = self.new(at_left(label(W["get"], 24, INK), X0 + 0.12, BASE + 0.66))
         self.n = Patients(self, (1.15, -1.00))
@@ -1023,19 +1022,19 @@ class TypicalNarrated(TypicalBase):
 
         # the band stays, the bell narrows: big, from ten patients on
         self.until_phrase("Շերտը մնում է տեղում")
-        self.go(off(g1, g2, delta, edges, self.bits), self.n.hide(), {self.get_low.op: 0.0, k.lensa: 0.0, k.ua: 0.0, k.ink: 0.0}, t=0.5)
+        self.go(off(g1, g2, delta, edges, self.bits), self.n.hide(), {self.get_low.op: 0.0, k.lensa: 0.0, k.ua: 0.0, k.ink: 0.0}, t=0.4)
         st.lens_source = True
         st.set(strip=0, logn=2, cols=1, hull=0, irise=0, scale=0)
-        self.go({k.ink: 1.0, k.irise: 1.0, k.scale: 1.0, k.bandy: BASE + PEAK1 + 0.45}, t=0.8)
+        self.go({k.ink: 1.0, k.irise: 1.0, k.scale: 1.0, k.bandy: BASE + PEAK1 + 0.45}, t=0.7)
         head = self.new(at_right(label(W["in_band"], 28), 6.25, 3.20))
         table = []
         for i, (m, share) in enumerate(((100, "76"), (1000, r"99{,}9"))):
             y = 2.45 - 0.78 * i
             table.append(self.new(at_right(tex(f"n={m}", 42, INK), 4.15, y), at_left(tex(rf"\approx {share}\,\%", 42), 4.50, y)))
-        self.go(on(head, table[0]), {k.hull: 1.0}, t=0.5)
+        self.go(on(head, table[0]), {k.hull: 1.0}, t=0.4)
         self.wait(0.6)
-        self.go({k.cols: win(0.0, 0.0, 0.25), k.logn: win(3.0, 0.05, 1.0, ease_in_out_sine)}, t=2.6)
-        self.go({k.cols: 1.0}, on(table[1]), t=0.5)
+        self.go({k.cols: win(0.0, 0.0, 0.25), k.logn: win(3.0, 0.05, 1.0, ease_in_out_sine)}, t=2.3)
+        self.go({k.cols: 1.0}, on(table[1]), t=0.4)
         self.until_phrase("ճիշտ հարյուր դրականի")
         exact = self.new(at_left(row(label(W["exactly"], 26), tex(r"\approx 4{,}2\,\%", 36), buff=0.2), st.qx(P + EPS_Q) + 0.2, 1.0))
         lead = VMobject(stroke_color=INK, stroke_width=2.0, stroke_opacity=0.8)
@@ -1091,7 +1090,7 @@ class TypicalNarrated(TypicalBase):
             y = BASE + st.unit() * mass(1000, q)
             s["area"].put(corners(np.vstack([np.stack([st.qx(q), y], 1), [[st.qx(q[-1]), BASE], [st.qx(q[0]), BASE], [st.qx(q[0]), y[0]]]])), fill=(INK, 0.45 * light))
             s["front"].put(upright(st.qx(q[-1]), BASE, y[-1] + 0.05), INK, 2.6, light, glow=0.8)
-        self.go(self.moment(adds_up, shapes=("area",), glows=("front",)), t=2.6)
+        self.go(self.moment(adds_up, shapes=("area",), glows=("front",)), t=2.4)
         self.until_phrase("իննսունինն ամբողջ ինը")
         share = self.new(at_left(tex(r"\approx 99{,}9\,\%", 38), 1.0, BASE + 0.75))
         thousand = self.new(at_left(tex("n=1000", 38), 3.6, BASE + 0.75))
@@ -1107,7 +1106,7 @@ class TypicalNarrated(TypicalBase):
         self.go(on(*far), t=0.6)
         self.go(on(both), t=0.5)
         self.until_phrase("իրար մոտ է միայն")
-        self.go(self.halo(numbers[0], letters[1], numbers[1]), t=1.2)
+        self.go(self.halo(numbers[0], letters[1], numbers[1]), t=1.0)
         self.until_phrase("միջին զարմանքը")
         self.go(self.comet([lo, hi], INK, length=0.5, width=10), t=1.2)
         self.until_phrase("«բոլորը բացասական» հաշվետվությունը")
@@ -1187,7 +1186,7 @@ class TypicalNarrated(TypicalBase):
         self.until_phrase("շատ փոքր է")
         against = self.new(at_left(parts((r"2^{569}", ORANGE), (r"\ll 2^{1000}", INK), size=46), -0.6, -1.95))
         self.go(on(against), t=0.7)
-        self.finish_beat()
+        self.finish_beat(hold=1.0)
         self.go(off(area, each, most, how, value, against), t=0.6)
 
     # ================================================================ the code
@@ -1251,7 +1250,7 @@ class TypicalNarrated(TypicalBase):
         t2 = self.new(at_left(tex(r"\approx 557{,}4", 34), x0 + wide * 0.5574 + 0.15, -1.825))
         self.go(on(word, mean), t=0.7)
         self.go(on(top, low), {top.x1: x0 + wide, low.x1: x0 + wide * 0.5574}, {t1.op: win(1.0, 0.6, 1.0), t2.op: win(1.0, 0.6, 1.0)}, t=1.2)
-        self.until_phrase("փոքր էպսիլոնի")
+        self.until_phrase("փոքր էպսիլոնի", lead=0.5)
         self.clear_all(t=0.6)
 
         # per patient: H + eps + 2/n + P(not typical), an upper bound that comes down
@@ -1274,12 +1273,12 @@ class TypicalNarrated(TypicalBase):
         unit = self.new(at_right(row(tex("1", 34, MUTED), label(W["bit"], 24, MUTED), buff=0.12), x0 + wide, y0 - 0.38))
         tags = [self.new(at_mid(tex(rf"\varepsilon={'0{,}1' if e > 0.05 else '0{,}01'},\quad n={m // 1000}\,000" if m >= 10000 else
                                     rf"\varepsilon={'0{,}1' if e > 0.05 else '0{,}01'},\quad n={m}", 40), 0.2, -1.95)) for e, m in states]
-        self.go(on(bound, title, hh, unit, tags[0]), t=0.7)
-        self.until_phrase("հաշվետվության դեպքում")
+        self.go(on(bound, title, hh, unit), {tags[0].op: win(1.0, 0.0, 0.5)}, t=0.7)
+        self.until_phrase("հաշվետվության դեպքում", lead=0.0)
         for i, t in ((1, 1.4), (2, 1.6)):
             e, m = states[i]
             self.go({bound.k.eps: e, bound.k.two: 2 / m, bound.k.rest: rests[i]}, {tags[i - 1].op: win(0.0, 0.0, 0.3), tags[i].op: win(1.0, 0.3, 0.6)}, t=t)
-            self.wait(0.6)
+            self.wait(1.0)
         self.finish_beat(hold=0.4)
         self.clear_all()
 
@@ -1314,14 +1313,14 @@ class TypicalNarrated(TypicalBase):
         many = self.new(at_mid(row(tex("2^{400}", 40, ORANGE), label(W["numbers"], 26, ORANGE), buff=0.14), (jx0 + jx1) / 2 - 0.1, jy1 + 0.52))
         self.go(on(jar, many), t=0.8)
         self.until_phrase("դրանք տալիս ենք")
-        self.go(self.halo(many, color=ORANGE), self.nod(many), t=1.2)
+        self.go(self.halo(many, color=ORANGE), self.nod(many), t=0.9)
         self.until_phrase("ամենահավանական հաշվետվություններին")
         u = np.linspace(0, 1, 60)[:, None]
         way = (1 - u) ** 2 * np.array([jx0 + 0.3, jy1 + 0.2]) + 2 * u * (1 - u) * np.array([0.6, 4.2]) + u ** 2 * np.array([X0, BASE + 0.1])
         self.go(*[self.comet(way, ORANGE, a, a + 0.6, length=0.18) for a in (0.0, 0.2, 0.4)], t=2.4)
         self.until_phrase("ձախից սկսած")
         k.covera.set_value(1.0)
-        t0, t1 = self.renderer.time, self.phrase_time("ութսունմեկ դրականի վրա", 0.0)
+        t0, t1 = self.renderer.time, self.phrase_time("ութսունմեկ դրականի վրա")
         self.go({k.cover: end}, t=max(2.0, t1 - t0), rate=ease_out_cubic)
         self.until_phrase("ութսունմեկ դրականի վրա")
         mark = VMobject(stroke_color=ORANGE, stroke_width=2.4)
@@ -1556,8 +1555,8 @@ class TypicalNarrated(TypicalBase):
             x = x[x + w < 4.4]
             s["row"].put(strokes(np.stack([x - w, 0 * x + 0.16], 1), np.stack([x + w, 0 * x + 0.16], 1)), stroke=(RED, 5.0, v.a * v.pale))
         many = Drawn(draw, shapes=("row",), count=12.0, pale=1.0)
-        self.go(on(many), t=0.5)
-        self.go({many.k.count: 110.0, many.k.pale: 0.6}, t=2.6, rate=ease_in_out_sine)
+        self.go(on(many), t=0.4)
+        self.go({many.k.count: 110.0, many.k.pale: 0.6}, t=2.1, rate=ease_in_out_sine)
         zero = at_mid(tex(r"0{,}99^{\,n}\to 0", 44, RED), 0, -0.32)[0]
         power, zero = self.new(zero[:-2]), self.new(zero[-2:])
         self.until_phrase("հաշվետվության հավանականությունը")
