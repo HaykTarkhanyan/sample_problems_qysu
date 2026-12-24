@@ -68,12 +68,12 @@ W = {
     "last": "Վերջին խնդիրը", "radians": "$x$-ը ռադիաններով է", "cos_cont": ("$\\cos x$ և $x$ ֆունկցիաներն", "անընդհատ են $[0,1]$-ում"),
     "which_half": ("Ո՞ր կեսում հաստատ", "գոյություն ունի լուծում"), "ours": "մեր օրինակը", "this": "այս խնդիրը",
     # takeaway and closing
-    "take_1": ("$f$-ն անընդհատ է $[a,b]$-ում, $\\ f(a)\\cdot f(b)<0$", "գոյություն ունի առնվազն մեկ $c$, $\\ a<c<b,\\ f(c)=0$"),
-    "take_2": ("Կիսում՝ եթե $f(m)=0$, ապա $c=m$,", "հակառակ դեպքում պահում ենք տարբեր նշաններով", "կեսը։ Երկարությունը՝ $(b-a)/2^n$"),
+    "take_1": ("$f$-ն անընդհատ է $[a,b]$-ում, $f(a)\\cdot f(b)<0$՝", "գոյություն ունի առնվազն մեկ $c\\in(a,b)$, $f(c)=0$"),
+    "take_2": ("Կիսում՝ եթե $f(m)=0$, ապա $c=m$,", "հակառակ դեպքում՝ տարբեր նշաններով կեսը,", "երկարությունը $n$ քայլից հետո՝ $(b-a)/2^n$"),
     "take_3": ("Պետք են՝ ֆունկցիայի անընդհատությունը", "և թվային ուղղի լրիվությունը"),
     "take_4": ("Երկու բան պետք է հանդիպեն՝", "նայեք տարբերության նշանին"),
     "home": ("Մի հարց տանը", "մտածելու համար"), "warm": ("Ջերմաստիճանը հասարակածի", "երկայնքով անընդհատ է"),
-    "home_q": ("Ինչո՞ւ այս պահին գոյություն ունի", "տրամագծորեն հակադիր կետերի զույգ՝", "նույն ջերմաստիճանով"),
+    "home_q": ("Այս պահին գոյություն ունի", "տրամագծորեն հակադիր կետերի զույգ՝", "նույն ջերմաստիճանով։"), "home_why": "Ինչո՞ւ",
     "comments": "Պատասխանը գրեք մեկնաբանություններում",
 }
 
@@ -1096,12 +1096,12 @@ class MaBisectNarrated(BisectBase):
     # ================================================================ takeaway and the open question
 
     def b_takeaway(self):
-        x = -4.55
+        x = -4.95                                                                 # lines of size 30, never shrunk: 20 on the last frame
         self.beat("takeaway")
         self.until_phrase("Ամփոփենք")
-        card = self.new(frame(-4.95, 4.95, -3.35, 3.45, MUTED))
-        items = [(1, "take_1", 2.62), (2, "take_2", 0.90), (3, "take_3", -0.84), (4, "take_4", -2.28)]
-        blocks = [self.new(plate(n, x + 0.23, y, MUTED, 0.25, 34), left_at(fit(lines(W[k], 30, step=0.62), 8.55), x + 0.75, y)) for n, k, y in items]
+        card = self.new(frame(-5.35, 5.35, -3.05, 3.40, MUTED))
+        items = [(1, "take_1", 2.68), (2, "take_2", 0.98), (3, "take_3", -0.76), (4, "take_4", -2.26)]
+        blocks = [self.new(plate(n, x + 0.23, y, MUTED, 0.25, 34), left_at(lines(W[k], 30, step=0.60), x + 0.75, y)) for n, k, y in items]
         self.wipe(on(card), t=0.6)
         self.until_phrase("Անընդհատությունն ու")
         self.go(on(blocks[0]), t=0.6)
@@ -1118,23 +1118,25 @@ class MaBisectNarrated(BisectBase):
     def b_closing(self):
         self.beat("closing")
         self.until_phrase("Մի հարց տանը մտածելու համար")
-        s, middle, to = 0.70, np.array([0.0, 0.05, 0]), np.array([-3.36, 0.05, 0])            # the card stays, small, until the last frame
+        s, middle, to = 0.67, np.array([0.0, 0.175, 0]), np.array([-3.24, 0.10, 0])            # the card stays, small, until the last frame
         self.play(*[m.animate.scale(s, about_point=middle).shift(to - middle) for m in self.takeaway], run_time=1.2)
-        x = 0.62
+        x = 0.72
         home = self.new(left_at(fit(lines(W["home"], 27), 3.3), x, 3.05))
         self.go(on(home), t=0.5)
         self.until_phrase("Ենթադրենք՝ հասարակածի")
-        ball, belt, two = globe(3.60, 1.10, 1.32)
+        ball, belt, two = globe(3.70, 1.15, 1.25)
         self.go(on(ball), t=0.5)
         self.until_phrase("ջերմաստիճանն անընդհատ")
-        warm = self.new(left_at(lines(W["warm"], 25, MUTED), x, -0.95))
+        warm = self.new(left_at(lines(W["warm"], 24, MUTED), x, -0.72))
         self.go(on(belt, warm), t=0.6)
         self.until_phrase("տրամագծորեն հակադիր")
-        self.go(on(two), t=0.6)
-        self.until_phrase("Ինչո՞ւ։", lead=1.2)
-        ask = self.new(left_at(fit(lines(W["home_q"], 26), 6.1), x, -2.20))
-        say = self.new(left_at(label(W["comments"], 22, MUTED), x, -3.25))
-        self.go(on(ask), t=0.6)
+        ask = left_at(fit(lines(W["home_q"], 24.5), 6.1), x, -1.98)
+        why = self.new(left_at(label(W["home_why"], 32), x, -2.85))
+        ask = self.new(ask)
+        self.go(on(two, ask), t=0.6)
+        self.until_phrase("Ինչո՞ւ։")
+        say = self.new(left_at(fit(label(W["comments"], 22, MUTED), 6.0), x, -3.42))
+        self.go(on(why), t=0.5)
         self.go(on(say), t=0.4)
         self.finish_beat()
 
