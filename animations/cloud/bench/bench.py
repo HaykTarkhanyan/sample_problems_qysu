@@ -1,0 +1,148 @@
+"""Client of the shared render bench (one cloud machine that stays on for some hours). Heavy work runs there, not on the laptop.
+How to start such a machine: README.md next to this file.
+
+    export BENCH_HOME=<folder outside the repo with bench_key, ip.txt and known_hosts>
+    B="python <repo>/animations/cloud/bench/bench.py"
+    $B push <key> <worktree>                     copy the worktree's animations/ (code, narration JSON, draft clips of <key>)
+    $B run  <key> [--cores N] "<command>"        run it in animations/ there, wait, print the end of its log (default 1 core)
+    $B wait <job id>                             go on waiting after a lost connection; the job itself keeps running
+    $B get  <job id> <path under animations/> <local folder>    what that job made, e.g. media/checks/<Scene>
+    $B load                                      who runs, who waits
+
+`python` in a command is the manim environment. --cores is what the job really uses: layout_check or one part 1, split_render --jobs 4 needs 4 (the most a job gets).
+The bench has 8 cores for everybody; a job waits in line until its cores are free. Every job works in its own copy of the code as pushed at its
+start, so several jobs of one video may run at once. NARRATION_DRAFT=1 is set (silent clips); for a voiced run start the command with NARRATION_DRAFT=.
+"""
+import argparse
+import io
+import os
+import re
+import subprocess
+import sys
+import tarfile
+import time
+from pathlib import Path
+
+if not os.environ.get("BENCH_HOME"):
+    raise SystemExit("set BENCH_HOME to the folder with bench_key and ip.txt (outside the repo)")
+HOME = Path(os.environ["BENCH_HOME"])                  # the private key never lies in the repo
+SSH_DIR = Path("C:/Program Files/Git/usr/bin")
+KEY = HOME / "bench_key"
+IP = HOME / "ip.txt"
+OPTS = ["-i", KEY.as_posix(), "-o", "StrictHostKeyChecking=accept-new", "-o", f"UserKnownHostsFile={(HOME / 'known_hosts').as_posix()}",
+        "-o", "ConnectTimeout=15", "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=4", "-o", "BatchMode=yes", "-o", "LogLevel=ERROR"]
+
+
+def host():
+    return "bench@" + IP.read_text(encoding="utf-8").strip()
+
+
+def ssh(command, data=None, tries=4, timeout=600):
+    """Run a command there; a lost connection (exit 255) is tried again."""
+    for i in range(tries):
+        r = subprocess.run([str(SSH_DIR / "ssh.exe"), *OPTS, host(), command], input=data, capture_output=True, timeout=timeout)
+        if r.returncode != 255:
+            return r.returncode, r.stdout.decode("utf-8", "replace"), r.stderr.decode("utf-8", "replace")
+        time.sleep(10 * (i + 1))
+    raise SystemExit("no connection to the bench: " + r.stderr.decode("utf-8", "replace")[-300:])
+
+
+def push(key, tree):
+    root = Path(tree) / "animations"
+    if not root.is_dir():
+        raise SystemExit(f"no animations/ in {tree}")
+    buf = io.BytesIO()
+    n = 0
+    with tarfile.open(fileobj=buf, mode="w:gz", compresslevel=3) as tar:
+        for sub in ("scenes", "narration", "tools", "pyproject.toml", "uv.lock"):
+            for f in ([root / sub] if (root / sub).is_file() else sorted((root / sub).rglob("*"))):
+                if f.is_file() and "__pycache__" not in f.parts:
+                    tar.add(f, arcname=f"animations/{f.relative_to(root).as_posix()}")
+                    n += 1
+        for kind in ("narration_draft", "narration"):
+            folder = root / "media" / kind / key
+            for f in sorted(folder.glob("*")) if folder.is_dir() else []:
+                tar.add(f, arcname=f"animations/media/{kind}/{key}/{f.name}")
+                n += 1
+    code, out, err = ssh(f"mkdir -p /work/{key} && rm -rf /work/{key}/animations && tar xzf - -C /work/{key}", data=buf.getvalue())
+    if code:
+        raise SystemExit("push failed: " + err[-400:])
+    print(f"pushed {n} files, {buf.tell() / 1e6:.1f} MB to /work/{key}")
+
+
+def wait(job, lines=40):
+    t0, said = time.time(), 0.0
+    while True:
+        code, out, err = ssh(f"cat /work/jobs/{job}.state 2>/dev/null || echo missing")
+        state = out.split()
+        if not state or state[0] == "missing":
+            raise SystemExit(f"job {job} is unknown")
+        if state[0] == "exit":
+            _, log, _ = ssh(f"tail -n {lines} /work/jobs/{job}.log")
+            print(log.rstrip())
+            print(f"[bench] job {job}: exit {state[1]} after {time.time() - t0:.0f} s; full log /work/jobs/{job}.log")
+            return int(state[1])
+        if time.time() - said > 120:
+            print(f"[bench] job {job} {state[0]}, {time.time() - t0:.0f} s", flush=True)
+            said = time.time()
+        time.sleep(6)
+
+
+def run(key, cores, command):
+    if not re.fullmatch(r"[a-z0-9_]+", key) or not 1 <= cores <= 8:
+        raise SystemExit("key: letters, digits, _; cores: 1 to 8")
+    if cores > 4:                                      # two big jobs side by side finish sooner than one that blocks the line
+        command = re.sub(r"--jobs [5-8]\b", "--jobs 4", command)
+        cores = 4
+        print("[bench] big jobs run with 4 cores and --jobs 4 now, two at a time")
+    job = f"{key}-{time.strftime('%H%M%S')}"
+    quoted = "'" + command.replace("'", "'\\''") + "'"
+    code, out, err = ssh(f"test -d /work/{key}/animations || exit 9; setsid nohup /work/bin/bench_job.sh {job} {cores} {key} {quoted} > /dev/null 2>&1 < /dev/null & sleep 0.5")
+    if code == 9:
+        raise SystemExit("push first")
+    print(f"[bench] job {job} started ({cores} core(s)); after a lost connection: bench.py wait {job}", flush=True)
+    return wait(job)
+
+
+def get(key, path, dest):
+    Path(dest).mkdir(parents=True, exist_ok=True)
+    for i in range(4):
+        r = subprocess.run([str(SSH_DIR / "scp.exe"), "-r", "-q", *OPTS, f"{host()}:/work/runs/{key}/animations/{path}", Path(dest).as_posix() + "/"],
+                           capture_output=True, timeout=1800)
+        if r.returncode == 0:
+            print(f"got {path} -> {dest}")
+            return 0
+        if b"No such file" in r.stderr:
+            break
+        time.sleep(10 * (i + 1))
+    raise SystemExit("get failed: " + r.stderr.decode("utf-8", "replace")[-300:])
+
+
+def load():
+    _, out, _ = ssh("uptime; free -g | sed -n 2p; df -h /work | tail -1; cd /work/jobs; for f in $(ls -t *.state 2>/dev/null | head -14); do echo \"${f%.state} $(cat $f)\"; done")
+    print(out.rstrip())
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="what", required=True)
+    p = sub.add_parser("push"); p.add_argument("key"); p.add_argument("tree")
+    p = sub.add_parser("run"); p.add_argument("key"); p.add_argument("--cores", type=int, default=1); p.add_argument("command")
+    p = sub.add_parser("wait"); p.add_argument("job")
+    p = sub.add_parser("get"); p.add_argument("key"); p.add_argument("path"); p.add_argument("dest")
+    sub.add_parser("load")
+    a = ap.parse_args()
+    if a.what == "push":
+        return push(a.key, a.tree)
+    if a.what == "run":
+        return run(a.key, a.cores, a.command)
+    if a.what == "wait":
+        return wait(a.job)
+    if a.what == "get":
+        return get(a.key, a.path, a.dest)
+    return load()
+
+
+if __name__ == "__main__":
+    sys.exit(main() or 0)

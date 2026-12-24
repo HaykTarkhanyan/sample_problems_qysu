@@ -2,6 +2,50 @@
 
 Newest first. Superseded entries stay, marked as such.
 
+## 53. One shared render machine per work session (the bench) instead of a machine per render
+
+- **Date / status:** 2026-12-24, active (owner: "I don't want the laptop to be on 100%, please"; Claude chose the form). Adds to the
+  rule "full videos render on Google Cloud"; `gce_render.sh` stays for a single final video.
+- **Decision:** while several videos are built, one `c2d-highcpu-8` stays on (at most 9 hours, deletes itself). Agents push code over ssh
+  and run layout checks, parts and drafts there through a queue with core slots; every job works in its own copy of the code. Tools and
+  recipe: `animations/cloud/bench/`. The other 8 vCPUs of the quota stay free for other sessions.
+- **Why:** seven video agents were sharing the laptop through a lock, and it stood at 100% for hours. A machine per render costs
+  about 2 minutes of setup, more than the 100 s a layout check takes, and the quota (16 vCPUs) allows two machines at most. On the
+  bench 69 jobs were done in the first 50 minutes; our share of the laptop's processor fell to about 0.1%.
+- **Alternatives rejected:** the lock on the laptop (`with_lock.py`: one render at a time, still 100%); a machine per job (setup time, quota);
+  one 16 vCPU machine (another session needs its half).
+- **What would change this:** a bigger quota (then a machine per final render again); fewer than about three videos at the same time.
+
+## 52. "Active" videos for Mathematical analysis 1: the student acts at least four times in each
+
+- **Date / status:** 2026-12-24, active (owner: "a lot more videos like this but with more action items for students and for topics that
+  really need an animation which will help - no need to do it for the sake of doing it"; then "u pick 5 topics", "pick more videos").
+- **Decision:** 14 topics of Musoyan's part 1, listed with the reason for each in `math_analysis/active_videos/README.md`. Every video has
+  at least four stops with a real pause (predict, compute, find the slip or break a condition, final task) and a closing question
+  that stays open; 7 to 9 minutes. One Claude agent per video: brief, script, Codex review, silent draft. No paid voice before the owner
+  has seen the drafts.
+- **Why:** of the 17 analysis narrations written before, 16 never ask the viewer to do anything. A topic is taken only when a motion
+  carries the argument and the book is silent about it: pages 29-342 have about 25 figures, the proofs of chapters 4 and 5 almost none.
+- **Alternatives rejected:** a video per section (arithmetic of limits, L'Hopital, integration techniques, the finer convergence tests: a
+  picture adds nothing to the calculation); adding pauses to the old videos (their texts were not written for them); working test shot by
+  test shot (the owner was not available and asked for no questions).
+- **What would change this:** the owner finding the stops too many or too long in the drafts; students skipping the pauses.
+
+## 51. Two information theory videos for A. Harutyunyan's course, with our own pictures
+
+- **Date / status:** 2026-12-23, active (owner: "pick one leture one exercise for ceraitng videos", "go throguh the same process as we did
+  for mikaelian"; both test shots approved: "Yes, build both").
+- **Decision:** `typical/` (the most likely report is one you will never see: typical sequences and entropy, his example of 10 patients)
+  and `evidence/` (can evidence make a judge less certain: conditional entropy and mutual information, his exercise "compute all
+  possible entropies"). His notation and words, our own story and pictures. 1080p60, all Armenian. Words fixed by the owner:
+  «զարմանք», «հաշվետվություն», «վկայություն», «մեղավոր».
+- **Why:** in both, a motion carries the argument. The idea of typical sequences is what happens while n grows, and his slides have a still
+  circle inside a circle. A segment under the entropy curve is the information; no slide of his uses the curve for that. One search per
+  topic found no animated video of either (still figures of the first exist).
+- **Alternatives rejected** (the backups offered to the owner): for the lecture the horse race (slides 9-10: strong story, moves less); for
+  the exercise the wrong bit in 1010111, Hamming code (very visual, but overlaps V4 of `standalone_videos/IDEAS.md`).
+- **What would change this:** Harutyunyan or the owner preferring the slides' own order.
+
 ## 50. Two linear algebra videos as a showcase for V. Mikaelian, on a new 3D base that draws the geometry itself
 
 - **Date / status:** 2026-12-22, active (owner: "select 2 videos which would be awesome if they were animated", "from
