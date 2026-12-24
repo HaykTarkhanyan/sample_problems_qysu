@@ -411,7 +411,8 @@ class MaSaddleNarrated(Film):
         tags = [p.tag(tex("r", 36), spot * 0.62, (0.02, 0.26)), p.tag(tex(r"\varphi", 34), np.array([*ray(15, 0.78), 0]), (0.0, 0.0))]
         end = p.dot(spot, INK, 0.07, 0.6)
         xy = put(tex(r"x=r\cos\varphi,\quad y=r\sin\varphi", 36, MUTED), PX, 2.3)
-        self.play(*self.clear(), p.net.to(0.45), *self.rows(xy), r.grow(), arc.show(), end.show(), *[t.show() for t in tags], run_time=0.9)
+        self.play(*self.clear(), p.net.to(0.45), run_time=0.35)
+        self.play(*self.rows(xy), r.grow(), arc.show(), end.show(), *[t.show() for t in tags], run_time=0.8)
         self.until_phrase("հեռավորության քառակուսին")
         f = put(tex_parts(["f=", "r^2", r"\cdot", r"k(\varphi)"], 44), PX, 1.68)
         self.play(*self.rows(f[:3]), run_time=0.6)
@@ -511,7 +512,7 @@ class MaSaddleNarrated(Film):
         self.play(FadeOut(sq), two.hide(), run_time=0.6)
         self.gone.remove(sq)
         self.until_phrase("դարձավ թամբ")
-        self.play(*self.rows(put(line(tex(r"0\le b\le2:", 36), label(W["min"], 25), tex(r"\quad b>2:", 36), label(W["saddle_point"], 25), buff=0.18), PX, -2.8)), run_time=0.6)
+        self.play(*self.rows(put(line(line(tex(r"0\le b\le2:", 34), label(W["min"], 24), buff=0.14), line(tex("b>2:", 34), label(W["saddle_point"], 24), buff=0.14), buff=0.5), PX, -2.8, 5.6)), run_time=0.6)
         self.finish_beat()
         self.wait(1.5)
         self.leave(*wave.flat, *s.flat)
