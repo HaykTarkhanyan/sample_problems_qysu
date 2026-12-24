@@ -1,0 +1,54 @@
+# Codex review of the script, version 1 (2026-12-24)
+
+15 findings. Decisions by the coordinating session; applied in version 2 of `PLAN.md` and `animations/narration/ma_lagrange.hy.json`.
+The Armenian sentences in the report are Codex's and were not used.
+
+| finding | what was done |
+|---------|---------------|
+| F1 the final task needs continuity on [0, 3] | accepted: said in one clause, on screen before the pause and beside the solution; the takeaway line about the bound stands under the same conditions |
+| F2 "slide until it touches" is not a recipe | accepted: line 1 of the takeaway is the result (at least one inner point with a parallel tangent), the slide is how we saw it |
+| F3 no verdict about a fine | accepted with a change: "can we prove that there was a violation?", at the end "at some moment the speed was greater than 70" |
+| F4 the dot must not stop | accepted: it passes its oblique starting mark and goes on until the last frame |
+| F5 place and value, one-sided bounds, the gap | accepted with a change: x₀ is the place, M and m the values, both bounds belong to f'(x₀), the flat case is m = M; the task stays a drawing, made smaller: "is the highest point always inside? draw an example" |
+| F6 the stop before the tilt decides nothing | accepted, with another question: subtract the height of the chord at every point; what are the values at the ends, and which theorem applies now? |
+| F7 the length | accepted: the hold at the end is counted; the reverse move, the last sentence of `touch`, the moving chord on the sine and the spoken decimal are gone |
+| F8 k, φ(b) and the two conditions in the proof | accepted, all three on screen, c in (a, b) on the line of Rolle's theorem |
+| F9 the road's assumptions; speed labels on the road only | accepted: continuous on [0, 3], differentiable on (0, 3) in `chord`; the card says "slope of the tangent / of the chord" |
+| F10 "through the two points", keep one condition | accepted |
+| F11 why exactly three; time for the slide down | accepted: `cos c = 0` with the three places; the line lands on "at one point", 4,6 s after it starts |
+| F12 f' = 2x before the pause, fill the numbers one by one | accepted |
+| F13 the midpoint claim, «ինն է», the decimal of √3 | in part: the claim is true for every parabola, so the general line for px² + qx + r is on screen; the two others accepted |
+| F14 rise ≤ 6 on the blue graph, exactly 6 on the ceiling | accepted; one blue graph instead of three |
+| F15 the axis of the road ends too early | accepted: it goes to 280 |
+
+---
+
+**F1 · critical · `task_ask`, `task_answer`, `takeaway`.** The final task omits continuity on \([0,3]\). With the stated interior derivative bound, \(f(x)=1\) for \(0\le x<3\) and \(f(3)=100\) satisfies the given data. The endpoint-jump example has just taught students how to construct this objection. **Fix:** Before the pause, show \(f\) continuous on \([0,3]\) and \(f'(x)\le2\) for \(0<x<3\). Keep the conditions beside the solution and explicitly apply them to the bound on the takeaway card. [Final task](math_analysis/active_videos/lagrange/PLAN.md:79)
+
+**F2 · critical · `takeaway`.** “Slide the chord until it touches” is presented as a general recipe for finding an interior \(c\). For the script’s own \(x^3\) example, sliding up immediately loses contact because the graph is below the chord. For an affine function, the chord already coincides with the graph. **Fix:** Make the first takeaway the parallel-tangent conclusion with \(a<c<b\) and «առնվազն մեկ». Keep the slide as a demonstration on the specific graphs.
+
+**F3 · critical · `hook`, `task_answer`.** The calculation establishes that the driver exceeded 70 km/h somewhere, assuming the stated limit applies throughout the route. The script turns that mathematical conclusion into an enforcement decision. **Fix:** Ask «Վարորդը գերազանցե՞լ է թույլատրելի արագությունը» and end with «Ինչ-որ պահի արագությունը գերազանցել է ժամում յոթանասուն կիլոմետրը» beside \(240>70\cdot3\).
+
+**F4 · critical · `closing`.** The dot is scripted to finish the lap and stop, then acquire a nonzero velocity arrow that is supposed to be present throughout the lap. A depicted stop conflicts with the question’s premise. **Fix:** Time one constant-speed lap to finish as the closing question appears. Bring in the tangent arrow on «արագությունը» while the dot is moving, then freeze the moving frame at the starting position without slowing the dot. Use an oblique starting position and keep the axes and projections absent.
+
+**F5 · major · `rolle_ask`, `slip_answer`.** The repair shows \(M\) and \(m\) as if they were locations, and the two secant signs visually “meet at 0” without showing that their limits equal the **same** derivative at an interior extremum. Musoyan separates the attainment of an interior extremum from that derivative argument in Theorems 4.1–4.2. The free sketch also asks students to diagnose and illustrate the gap in eight seconds. **Fix:** Ask «Մեծագույն արժեքը պարտադի՞ր է ընդունվում ներսում» with a yes/no choice. In the reveal, label the maximizing or minimizing location \(x_0\), show the opposite one-sided bounds on \(f'(x_0)\) once \(x_0\) is interior, and cut to the flat case with \(m\le f(x)\le M=m\). Label the pit’s endpoint slopes as one-sided. [Rolle beats](math_analysis/active_videos/lagrange/PLAN.md:71)
+
+**F6 · major · `tilt_ask`, `tilt`.** This is the decorative stop. `cube` has already supplied \(\sqrt3\), and the question restores the glowing dot and tangent at that exact option while saying each point is lowered vertically. The answer beat also removes the options before putting a cross on option 0. **Fix:** Ask for the tangent’s slope at the marked point halfway through subtracting \(9x\). Show \(x^3-\tfrac92x\) and offer \(9,\tfrac92,0\). Use \(\tfrac92\) on the shared slope readout halfway through the shear, then let it fall to 0.
+
+**F7 · major · `closing`, `tilt_why`, `touch`, `use`.** `python -I` printed **166 checks, 0 failures**, but the 8:59 estimate omits the closing hold. Counting that hold gives **9:01** at the script’s own rate, before any extra time for the reverse shear or per-beat padding. **Fix:** Count the closing hold, cut the reverse shear, and cut the last sentence and graph swap in `touch`. That sentence also makes a false claim: another admissible road graph can have the same \(c\), for example by halving the original graph’s vertical gap above its chord. Keep the sine inequality in `use` on a still plot and shorten its narration. Check the 9:00 ceiling against the eventual clip durations and actual holds. [Timing check](math_analysis/active_videos/lagrange/check_numbers.py:307)
+
+**F8 · major · `tilt_why`.** The general proof first shows \(\varphi(x)=f(x)-f(a)-k(x-a)\) without defining \(k\) on that screen. It then checks the endpoints while the plot still shows only the lowered cubic. A viewer has to supply the substitution that makes \(\varphi(b)=0\) and the reason the two regularity conditions survive. **Fix:** Show \(k=(f(b)-f(a))/(b-a)\) beside the auxiliary function. On the endpoint cue, show \(f(b)-f(a)-k(b-a)=0\) and label the two checks «տարբերությունը պահպանում է պայմանները». Put \(c\in(a,b)\) on the Rolle line. This makes explicit the application on Musoyan’s PDF page 110.
+
+**F9 · major · `chord`, `theorem`.** «Այն միշտ որոշված է» leaves the road model’s closed-interval continuity implicit. Then “On the left is the instantaneous speed, on the right the average one” sounds like a statement about the general function on the theorem card. **Fix:** On the road graph, show \(s\) continuous on \([0,3]\) and differentiable on \((0,3)\). On the theorem card, show \(a<b\), retain \(a=0,\ b=3\) beside the road example, and label the general formula «շոշափողի թեքություն» and «լարի թեքություն». Keep the speed labels on the road plot.
+
+**F10 · major · `break_ask`, `break_answer`.** “Join them” and «Միացրեք» suggest a continuous stroke, which steers students away from the endpoint jump. The prompt also asks which condition was broken without saying to preserve the other one. **Fix:** Ask for a graph **through** the two marked points, with no horizontal tangent in the interior, and ask students to keep one condition and name the one they drop. Give them one rising segment to finish during the eight seconds. In the jump reveal, show \(f(1)=0\) with the open circle above it and keep the vertical marker visibly dashed.
+
+**F11 · major · `count_answer`.** The slide exhibits three contacts, but the picture alone leaves out why there are exactly three horizontal tangents. The timing check also counts to the **end** of the reveal phrase. At 710 characters per minute, the two specified anchors for the downward slide start only **1.86 s** apart, below its own 2.5 s allowance. **Fix:** Land the downward slide and reveal the third dot on «մեկ կետ», then hold \(\cos x=0\) beside the three labelled abscissas in \((0,3\pi)\). Check the motion against the actual voiced anchors. [Count reveal](math_analysis/active_videos/lagrange/PLAN.md:66)
+
+**F12 · major · `middle_ask`, `middle_answer`.** Eight seconds asks students to compute a slope, recall the derivative rule and solve for \(c\). The answer then fills both blanks at «Թեքությունը վեց է», before \(c\) is named. **Fix:** Put \(f'(x)=2x\) under the question before the pause, leaving both requested numbers blank. Fill \(k=6\) at «Թեքությունը վեց է» and \(c=3\) at «ցե կետը՝ երեք». Save the midpoint arrows for the last sentence, where they set up the cubic comparison.
+
+**F13 · major · `cube`.** «Պարաբոլի համար» claims the midpoint result for parabolas generally, while the displayed calculation establishes it for \(x^2\). The same beat has the definite grammar error «ինը է». **Fix:** Say «Իքս քառակուսի ֆունկցիայի համար՝ ոչ» and keep the existing algebra. Change «ինը է» to «ինն է» and update the anchor. For the cubic, show \(3c^2=9,\ c>0\Rightarrow c=\sqrt3\). Leave \(1{,}73\) on screen and cut the spoken decimal.
+
+**F14 · major · `task_answer`.** The script shows an arbitrary blue graph and its chord, then asks for a rise marker labelled \(6\). All three proposed blue examples rise by **less** than 6, so a marker on any of those chords would show an incorrect equality. **Fix:** Label the actual rise \(\le6\). Put the exact rise \(6\) on \(y=1+2x\) when it is introduced as the function that attains the bound. Cut the three-curve overlay.
+
+**F15 · minor · `slide`.** The road axes end at 240 km, but at the top of the slide the line has height \(240+20\sqrt3\approx274{,}6\) km at \(t=3\). The instruction to draw it across the plot conflicts with that range. **Fix:** Reserve vertical headroom to 280 km while keeping 240 as the last labelled tick, or explicitly clip the moving line at the plot boundary.
