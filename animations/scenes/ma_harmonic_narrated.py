@@ -271,9 +271,10 @@ class MaHarmonicNarrated(HarmonicBase):
         self.go({self.push_q.op: win(0.0, 0.0, 0.4), quarter.op: win(1.0, 0.4, 1.0)}, t=0.6)
         self.until_phrase("ճիշտ մեջտեղում")
         self.means = [self.new(col(tex(r"\frac{1\cdot 0-\frac12}{2}=-\frac14", 40), 1.50))]
-        self.go({k.join: 1.0}, off(self.q), {self.means[0].op: win(1.0, 0.45, 1.0)}, t=1.2)
+        at = self.places()
+        self.go({k.join: 1.0}, off(self.q, self.dist), on(at), {self.means[0].op: win(1.0, 0.45, 1.0)}, t=1.2)
         self.until_phrase("Հրում ենք")
-        self.go({k.push: 1.0}, off(self.dist, self.push_arrow, quarter), t=1.4, rate=ease_in_out_sine)
+        self.go({k.push: 1.0}, off(at, self.push_arrow, quarter), t=1.4, rate=ease_in_out_sine)
         self.go(self.ripple([EX, TY + HB], ORANGE), t=0.6)
         self.until_phrase("Ելուստն արդեն")
         self.span = self.new(measure(EX, EX + 0.75 * B, TY - 0.47), tex("L_2", 38).move_to([EX + 0.375 * B, TY - 0.95, 0]))
@@ -286,6 +287,12 @@ class MaHarmonicNarrated(HarmonicBase):
         self.go({bad.k.u: 1.0}, t=1.1, rate=lambda u: u * u)
         self.finish_beat()
         self.bad = (bad, why)
+
+    def places(self):
+        """0 (the edge) and -1/2 (the centre of the new brick) under the table: the numbers of the formulas."""
+        m = dashed_line([EX - B / 2, TY + HB / 2 - 0.25], [EX - B / 2, TY - 0.62])
+        e = dashed_line([EX, TY], [EX, TY - 0.62])
+        return self.new(m, e, tex("0", 38).move_to([EX, TY - 0.92, 0]), tex(r"-\tfrac12", 38).move_to([EX - B / 2 - 0.10, TY - 0.98, 0]))
 
     def round(self, n):
         """The picture is the same, the knobs are those of the next brick."""
@@ -301,19 +308,20 @@ class MaHarmonicNarrated(HarmonicBase):
         self.until_phrase("ընդհանուր կենտրոնը եզրի")
         self.go(self.ripple([EX, TY + 2 * HB], ORANGE), t=0.7)
         self.until_phrase("նորինը՝")
-        self.go({k.c2: 1.0}, self.ripple([EX - B / 2, TY + HB / 2], ORANGE), t=0.7)
+        at = self.places()
+        self.go({k.c2: 1.0}, on(at), self.ripple([EX - B / 2, TY + HB / 2], ORANGE), t=0.7)
         self.until_phrase("Բաժանում ենք երեքի")
         self.means.append(self.new(col(tex(r"\frac{2\cdot 0-\frac12}{3}=-\frac16", 40), 0.42)))
         self.go(on(self.means[1]), t=0.6)
         self.run_to("այդքան էլ հրում", {k.join: 1.0}, rate=ease_in_out_sine, least=1.0)
-        self.go({k.push: 1.0}, t=1.3, rate=ease_in_out_sine)
+        self.go({k.push: 1.0}, off(at), t=1.3, rate=ease_in_out_sine)
         self.until_phrase("Չորրորդի դեպքում")
         self.round(4)
         self.means.append(self.new(col(tex(r"\frac{3\cdot 0-\frac12}{4}=-\frac18", 40), -0.66)))
-        self.go({k.come: 1.0, k.c2: win(1.0, 0.7, 1.0), self.means[1].op: 0.45}, t=1.6)
+        self.go({k.come: 1.0, k.c2: win(1.0, 0.7, 1.0), at.op: win(1.0, 0.7, 1.0), self.means[1].op: 0.45}, t=1.6)
         self.until_phrase("մեկ ութերորդ", lead=0.6)
         self.go({k.join: 1.0}, on(self.means[2]), t=0.7)
-        self.go({k.push: 1.0}, t=0.8, rate=ease_in_out_sine)
+        self.go({k.push: 1.0}, off(at), t=0.8, rate=ease_in_out_sine)
         self.until_phrase("Բոլոր տեղաշարժերը")
         self.go({k.drop: 1.0, k.c2: 0.0}, t=1.1, rate=ease_in_out_sine)
         ends = np.cumsum([0, 1 / 8, 1 / 6, 1 / 4, 1 / 2])
@@ -353,7 +361,9 @@ class MaHarmonicNarrated(HarmonicBase):
         self.until_phrase("դուրս բերենք մեկ", lead=0.0)
         names = self.new(*[(tex("1", 38, BLUE) if d == 1 else tex(rf"\tfrac{{1}}{{{d}}}", 36, BLUE)).move_to([xs[d - 1], g - 0.42, 0]) for d in (1, 2, 3, 4)])
         l_n = self.new(col(parts((r"L_n=", INK), (r"\tfrac12", INK), (r"\cdot H_n", INK), size=42), -0.72))
-        self.go({sb.k.d: 1.0, first.op: win(0.0, 0.0, 0.4), names.op: win(1.0, 0.5, 1.0)}, t=1.2)
+        front = self.new(col(tex(r"\tfrac12+\tfrac14+\tfrac16+\dots", 40), 0.45),
+                         col(parts((r"=\tfrac12\cdot", INK), (r"\left(1+\tfrac12+\tfrac13+\dots\right)", BLUE), size=40), -0.30, dx=0.25))
+        self.go({sb.k.d: 1.0, first.op: win(0.0, 0.0, 0.4), names.op: win(1.0, 0.5, 1.0), front.op: win(1.0, 0.2, 0.7)}, t=1.2)
         self.until_phrase("հարմոնիկ շարքը")
         head = self.new(left_at(label(W["harmonic"], 32), xs[0] - 0.28, 2.55))
         self.go(on(head), t=0.5)
@@ -366,7 +376,7 @@ class MaHarmonicNarrated(HarmonicBase):
         n = 6
         br = self.new(bracket(xs[0] - w / 2, xs[n - 1] + w / 2, g - 0.92), tex("H_n", 36).move_to([(xs[0] + xs[n - 1]) / 2, g - 1.24, 0]), tex(r"\tfrac1n", 36, BLUE).move_to([xs[n - 1], g - 0.42, 0]))
         h_n = self.new(left_at(words(W["partial"], 22, MUTED), COL, 0.72), col(tex(r"H_n=1+\tfrac12+\tfrac13+\dots+\tfrac1n", 38), 0.20))
-        self.go(on(br, h_n), t=0.7)
+        self.go({front.op: win(0.0, 0.0, 0.4), br.op: 1.0, h_n.op: win(1.0, 0.4, 1.0)}, t=0.8)
         self.until_phrase("ելուստը դրա կեսն է")
         self.go(on(l_n), t=0.6)
         self.until_phrase("սահմանափա՞կ են")
@@ -562,7 +572,9 @@ class MaHarmonicNarrated(HarmonicBase):
         ground = self.new(gl)
         grow = self.new(col(tex(r"H_{n+1}>H_n", 38), -1.10))
         inf = self.new(i_ := col(tex(r"H_n\to+\infty", 46), -1.85))
-        self.go(on(p, ground), {p.k.u: 3.0}, t=0.9)
+        size = [Shown(tex(s, 30, c), place=lambda i=i, x=x: (x, base + p.k.unit.get_value() * (ends[i] + ends[i + 1]) / 2)) for i, s, x, c in
+                ((0, "1", (x0 + x1) / 2, INK), (1, r"\ge 1/2", x1 + 0.62, INK), (2, r"\ge 1/2", x1 + 0.62, INK))]
+        self.go(on(p, ground), {p.k.u: 3.0}, {m.op: win(1.0, 0.6, 1.0) for m in size}, t=0.9)
         self.until_phrase("անվերջ է.")
         self.go(on(grow, inf), t=0.5)
         self.until_phrase("ինչ թիվ էլ ասեք")
@@ -583,8 +595,8 @@ class MaHarmonicNarrated(HarmonicBase):
         self.go(on(*card, no_a), t=0.5)
         self.until_phrase("երրորդ տարբերակը")
         no_b = self.new(cross_at(COL + 0.10, self.card_y[1], 0.13, 5))
-        ok = self.new(check_at(COL + 0.10, self.card_y[2], 40), around(card[2], 0.09, color=INK, width=3.4))
-        self.go(on(no_b, ok), t=0.6)
+        ok = self.new(check_at(COL + 0.12, self.card_y[2], 46))
+        self.go(on(no_b, ok), {card[0].op: 0.5, card[1].op: 0.5}, t=0.6)
         self.finish_beat()
 
     # ================================================================ how many bricks
@@ -596,7 +608,7 @@ class MaHarmonicNarrated(HarmonicBase):
         xa, xb = -5.05, -2.85
         rule = VMobject(stroke_color=MUTED, stroke_width=2.6)
         rule.points = strokes([[-6.05, 2.47], [-3.95, 3.15]], [[-1.35, 2.47], [-3.95, self.row_y[-1] - 0.32]])
-        head = self.new(rule, words(W["bricks"], 27).move_to([xa, 2.80, 0]), words(W["sum"], 27).move_to([xb + 0.1, 2.80, 0]))
+        head = self.new(rule, words(W["bricks"], 27).move_to([xa, 2.80, 0]), words(W["sum"], 27).move_to([xb + 0.28, 2.80, 0]))
         self.counts = [self.new(tex(str(2 ** (i + 1)), 40).move_to([xa, y, 0])) for i, y in enumerate(self.row_y)]
         self.rel = self.new(col(parts(("L_n=", INK), (r"\tfrac12", INK), (r"\cdot H_n", INK), size=44), 2.95))
         self.go(on(head, *self.counts, self.rel), t=0.8)
@@ -648,8 +660,8 @@ class MaHarmonicNarrated(HarmonicBase):
         self.go(off(self.counts[6]), t=0.3)
         self.until_phrase("Իսկ իրականում")
         big = zoom_tower(31, (EX, TY, B), (-3.35, -3.52, 0.86))
-        two = [self.new(left_at(label(W["guarantee"], 26), COL, 1.35), left_at(tex("64", 46), COL, 0.72)),
-               self.new(left_at(label(W["really"], 26), COL, -0.25), left_at(tex("31", 46), COL, -0.88), left_at(tex("L_{30}<2<L_{31}", 40), COL, -1.65))]
+        two = [self.new(col(label(W["guarantee"], 26), 1.35), left_at(tex("64", 46), COL, 0.72)),
+               self.new(col(label(W["really"], 25), -0.25), left_at(tex("31", 46), COL, -0.88), left_at(tex("L_{30}<2<L_{31}", 40), COL, -1.65))]
         self.go(off(self.head, *self.counts[:6], *self.sums.values(), self.one_group, *loops, box, self.q, need), {big.op: win(1.0, 0.4, 1.0)}, on(two[0]), t=0.8)
         self.run_to("Ահա այդ աշտարակը", {big.k.s: 1.0}, side=[("երեսունմեկը", on(two[1]), 0.6)], rate=ease_in_out_sine, least=2.0)
         ex, ty, b1 = -3.35, -3.52, 0.86
@@ -888,7 +900,7 @@ class MaHarmonicNarrated(HarmonicBase):
         for i in (1, 2, 3):
             self.go({lg: float(np.log10(i + 1))}, t=0.45)
         self.run_to("առաջինը մեկին էլ", {lg: float(np.log10(1001))}, rate=lambda u: u, least=1.5)
-        a = self.new(tex(r"\approx 0{,}75", 36, BLUE).move_to([float(line(0.7485)) + 0.15, ya - 0.46, 0]))
+        a = self.new(tex(r"\approx 0{,}75", 36, BLUE).move_to([float(line(0.7485)) - 0.22, ya - 0.48, 0]))
         self.until_phrase("մեկին էլ չի հասել")
         self.go(on(a), {self.runs[0].k.big: 1.0}, t=0.4)
         self.go({self.runs[0].k.big: 0.0}, t=0.3)
@@ -1013,10 +1025,10 @@ class MaHarmonicNarrated(HarmonicBase):
         self.allow_overlap(*strikes.get_family())
         self.go({nines.op: 0.65}, on(strikes), t=0.8)
         self.until_phrase("Մնացած անդամների")
-        without = self.new(left_at(label(W["without"], 26), -0.25, -0.72))
+        without = self.new(left_at(label(W["without"], 26), -0.25, -0.68))
         self.go(on(without), t=0.5)
         self.until_phrase("սահմանափա՞կ են")
-        q = self.new(left_at(lines(W["home_q"], 28), -0.25, -1.72))
+        q = self.new(left_at(lines(W["home_q"], 28), -0.25, -1.80))
         self.go(on(q), t=0.6)
         c = self.new(left_at(label(W["comments"], 24, MUTED), -0.25, -3.10))
         self.go(on(c), t=0.6)
