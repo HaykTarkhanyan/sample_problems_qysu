@@ -1,4 +1,4 @@
-# A shared render machine: two traps, one in media/, one in the queue
+# A shared render machine: three traps, in media/, in the queue and in the job numbers
 
 Both met in the first half hour of the render bench (`animations/cloud/bench/`, DECISIONS #53).
 
@@ -26,3 +26,12 @@ are capped at 4 cores, so two of them run side by side.
 **Trap while repairing it** To restart the waiting job under the new rule its command was read from `/proc/<pid>/cmdline`, and the first
 try restarted it with an empty command. The real one still stood in the command line of the waiting client on the laptop. Print and
 check a command before the old process is stopped, not after.
+
+## Two jobs with one number
+
+**Symptom** An agent started several parts at once; two of them had the same number, wrote into one folder and one log, and both waiting
+clients got the first one's result. It came back after the numbers had been made finer, from seconds to milliseconds.
+
+**Cause** A clock does not give unique numbers when several processes start together, however fine it is.
+
+**Fix** The machine gives out every number: `mkdir /work/jobs/<number>.taken` succeeds only once, and the client takes a new number when it fails.

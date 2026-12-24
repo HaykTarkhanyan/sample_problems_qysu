@@ -125,12 +125,21 @@ def run(key, cores, command, on=None):
     if len(named) > 1:
         raise SystemExit("the command names files of jobs on both machines; fetch one of them with get first")
     m = on or (named.pop() if named else None) or (shortest_line(cores) if len(machines()) > 1 else 1)
-    stamp = f"{time.strftime('%H%M%S')}{time.time_ns() // 1_000_000 % 1000:03d}"          # two starts in one second are two jobs
-    job = f"{key}-{'2' if m == 2 else ''}{stamp}"
     quoted = "'" + command.replace("'", "'\\''") + "'"
-    code, out, err = ssh(f"test -d /work/{key}/animations || exit 9; setsid nohup /work/bin/bench_job.sh {job} {cores} {key} {quoted} > /dev/null 2>&1 < /dev/null & sleep 0.5", m)
+    for _ in range(20):                                # mkdir gives every number once, also to two starts in the same millisecond
+        stamp = f"{time.strftime('%H%M%S')}{time.time_ns() // 1_000_000 % 1000:03d}"
+        job = f"{key}-{'2' if m == 2 else ''}{stamp}"
+        code, out, err = ssh(f"test -d /work/{key}/animations || exit 9; mkdir /work/jobs/{job}.taken 2>/dev/null || exit 8; "
+                             f"setsid nohup /work/bin/bench_job.sh {job} {cores} {key} {quoted} > /dev/null 2>&1 < /dev/null & sleep 0.5", m)
+        if code != 8:
+            break
+        time.sleep(0.05 + os.getpid() % 100 / 100)
+    else:
+        raise SystemExit("no free job number after 20 tries")
     if code == 9:
         raise SystemExit("push first")
+    if code:
+        raise SystemExit(f"the job did not start (exit {code}): " + err[-300:])
     print(f"[bench] job {job} started ({cores} core(s), machine {m}); after a lost connection: bench.py wait {job}", flush=True)
     return wait(job)
 
