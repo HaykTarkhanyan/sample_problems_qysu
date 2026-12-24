@@ -23,8 +23,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from ma_limsup_stage import (  # noqa: E402
-    ANY, BLUE, C_UP, END, FIRST, HIGH, INK, LEFT, LOW, MEETING, MUTED, NOTHING, NOTHING_COVERED, ORANGE, PANEL, RED, RISING, STEP, THREE, X0, YC, Drawn,
-    Level, LimsupBase, Mark, Plot, VGroup, around, arrow, boxes, check, clip01, cross, dashes, ease_in_out_sine, fit, frame, join, label, linear,
+    ANY, BLUE, C_UP, END, FIRST, HIGH, INK, LEFT, LOW, MEETING, MUTED, NOTHING_COVERED, ORANGE, PANEL, RED, RISING, THREE, X0, YC, Drawn,
+    Level, LimsupBase, Mark, Plot, VGroup, around, arrow, boxes, check, cross, dashes, discs, ease_in_out_sine, fit, frame, join, label, linear,
     lines, mix, off, on, parts, row, smooth, still, strike, strokes, tex, two_way, win,
 )
 
@@ -80,12 +80,12 @@ W = {
     "first_eight": "Առաջին ութ անդամը",
     "t1": ("1. Գտեք բոլոր մասնակի", "սահմանները"), "t2": ("2. Գտեք վերին և ստորին", "սահմանները"), "t3": ("3. Հատակը հպվո՞ւմ է", "որևէ անդամի"),
     "partials": "մասնակի սահմաններ",
-    "touches": "Հատակը հպվո՞ւմ է անդամի", "no": "ոչ",
+    "touches": "Հպվո՞ւմ է հատակը", "no": "Ոչ",
     # cards
     "c_iff": ("Սահմանը գոյություն ունի այն և միայն", "այն դեպքում, երբ"),
     "home": ("Մի հարց տանը", "մտածելու համար"),
     "comments": "Պատասխանը գրեք մեկնաբանություններում",
-    "two_bounded": ("Եթե երկու հաջորդականությունն էլ սահմանափակ են,", "ինչպե՞ս են կապված այս երկու թիվը"),
+    "two_bounded": ("Եթե երկուսն էլ սահմանափակ են,", "ինչպե՞ս են կապված այս երկու թիվը"),
     "credit": "Ըստ Վ. Մուսոյանի «Մաթեմատիկական անալիզ» դասագրքի, մաս 1",
 }
 
@@ -588,10 +588,11 @@ class MaLimsupNarrated(LimsupBase):
         half = Level(p, 1.5)
         least = self.new(at_mid(row(label(W["least_bound"], 25), tex(r"\frac32", 32), buff=0.2), -1.2, float(p.y(1.5)) + 0.50))
         upper = self.new(at_mid(row(label(W["the_upper"], 25), tex("1", 34), buff=0.2), -1.2, float(p.y(1.0)) - 0.38))
-        say = self.panel((tex(r"\forall\,\varepsilon>0", 42), 3.10), (tex(r"\exists\,N(\varepsilon)", 42), 2.38), (tex(r"\forall\,n>N(\varepsilon)", 42), 1.66), (tex(r"x_n<1+\varepsilon", 42), 0.94))
-        box = self.new(frame(PANEL - 0.18, PANEL + 3.3, 0.55, 3.48, color=INK, width=2.4))
+        right = PANEL + 0.30                                          # room for the name of the level
+        say = self.panel((tex(r"\forall\,\varepsilon>0", 42), 3.10), (tex(r"\exists\,N(\varepsilon)", 42), 2.38), (tex(r"\forall\,n>N(\varepsilon)", 42), 1.66), (tex(r"x_n<1+\varepsilon", 42), 0.94), x=right)
+        box = self.new(frame(right - 0.18, right + 3.1, 0.55, 3.48, color=INK, width=2.4))
         e4, e7, why = self.panel((tex(r"\varepsilon=\frac14:\quad N=4", 38), -0.98), (tex(r"\varepsilon=\frac17:\quad N=7", 38), -1.90),
-                                 (tex(r"n>N\ge\frac1\varepsilon\ \Rightarrow\ \frac1n<\varepsilon", 36), -2.95))
+                                 (tex(r"n>N\ge\frac1\varepsilon\ \Rightarrow\ \frac1n<\varepsilon", 36), -2.95), x=right)
         self.lift1 = lev = Level(p, 1.25, tex(r"1+\varepsilon", 30))
         self.beat("slip_answer")
         self.go(off(*self.paused, T["q"], T["who"]), on(yes, no), t=0.5)
@@ -695,8 +696,8 @@ class MaLimsupNarrated(LimsupBase):
             y0, y1 = (float(g.y(C_UP + q * v.eps)) for q in (-1, 1))
             s["b"].put(boxes(X0, END, y0, y1), fill=(INK, 0.13 * v.a))
         band = Drawn(light, [("shapes", "b", 0.55)], eps=E1)
-        head = self.panel((label(W["bounded_1"], 23, MUTED), 3.40))[0]
         right = PANEL + 0.28                                          # the names of the levels need some air
+        head = self.panel((label(W["bounded_1"], 23, MUTED), 3.40), x=right)[0]
         to_c, a1, b1, b2 = self.panel(
             (tex(r"y_n\to c", 42, ORANGE), 2.75), (tex(r"x_n\le y_n<c+\varepsilon,\ \ n>N(\varepsilon)", 34), 1.85),
             (tex(r"y_n\ge c>c-\varepsilon", 34), 0.0), (tex(r"x_k>c-\varepsilon,\ \ k\ge n", 34), -0.65), x=right)
@@ -710,6 +711,7 @@ class MaLimsupNarrated(LimsupBase):
         box = self.new(around(t33[1], 0.16, color=INK, width=2.4))
         turned = self.panel((tex(r"z_n(x)=-y_n(-x)", 36, ORANGE), -2.35), (tex(r"\varliminf x_n=\lim z_n", 38), -3.00), x=right)
         no = self.new(cross((END + 0.62, float(g.y(1.68))), 0.12))
+        few = self.new(at_mid(m_ := label(W["finitely"], 25), END - m_.width / 2 - 0.05, float(g.y(1.34)) + 0.34))
         self.beat("largest")
         self.go(old, self.late(g, head), t=0.8)
         self.go({k.share: 1.0}, t=1.4, rate=linear)
@@ -737,7 +739,8 @@ class MaLimsupNarrated(LimsupBase):
         self.until_phrase("հենց ամենամեծը", lead=0.6)
         k.level.set_value((C_UP + 1.68) / 2)
         self.go(off(band, hi, lo, m), on(d, mid), {k.red: 1.0}, t=0.7)
-        self.go(on(no, *t33, box), t=0.6)
+        self.go(on(few, no), t=0.5)
+        self.go(on(*t33, box), t=0.5)
         self.until_phrase("Հատակի դեպքում")
         self.go(on(turned[0]), t=0.6)
         self.go(on(turned[1]), t=0.6)
@@ -810,7 +813,7 @@ class MaLimsupNarrated(LimsupBase):
         lim = at_left(tex(r"\lim x_n", 40), PANEL + 2.75, 1.68, 1.5)
         no = self.new(lim, strike(lim))
         f1, f2 = self.panel((tex(r"-1+\frac2n>-1", 38), 0.42), (tex(r"-1+\frac2n\to -1", 38), -0.62))
-        touch = self.new(at_left(row(label(W["touches"], 25), label(W["no"], 30), buff=0.25), PANEL, -1.72))
+        touch = self.new(at_left(row(label(W["touches"], 26), label(W["no"], 31), buff=0.45), PANEL, -1.72))
         wrong = self.new(at_left(tex(r"-\frac57", 34), PANEL, -2.70), cross((PANEL + 0.95, -2.70), 0.14))
         eleven = self.new(at_left(tex(r"x_{11}=-\frac9{11}<-\frac57", 34), PANEL + 1.50, -2.70, 2.9))
         ring = self.ring(p.at(11))
@@ -884,13 +887,11 @@ class MaLimsupNarrated(LimsupBase):
         sx, sy = w / 16.5, h / 4.2
         px, py = x - w / 2 + sx * n, y + sy * np.array([FIRST(i) for i in n])
         edge, right = x - w / 2 + sx * 6.5, x + w / 2 + 0.1
-        t = np.linspace(0, 2 * np.pi, 25)
-        dots = [still(strokes(np.column_stack([a + 0.02 * np.cos(t), b + 0.02 * np.sin(t)])[:-1], np.column_stack([a + 0.02 * np.cos(t), b + 0.02 * np.sin(t)])[1:]),
-                      stroke=(BLUE if i > 6 else MUTED, 5.0)) for i, a, b in zip(n, px, py)]
+        dots = [still(discs(a, b, 0.05), fill=(BLUE if i > 6 else MUTED, 1.0)) for i, a, b in zip(n, px, py)]
         return [still(boxes(x - w / 2, edge, y - h / 2, y + h / 2), fill=(MUTED, 0.28)), still(boxes(edge, right, y + sy * FIRST.inf(7), y + sy * FIRST.sup(7)), fill=(ORANGE, 0.12)),
-                still(strokes([[x - w / 2, y]], [[right, y]]), stroke=(MUTED, 2.0)), *dots,
+                still(strokes([[x - w / 2, y]], [[right, y]]), stroke=(MUTED, 2.0)),
                 still(strokes([[edge, y + sy * FIRST.sup(7)]], [[right, y + sy * FIRST.sup(7)]]), stroke=(ORANGE, 5.0)),
-                still(dashes([edge, y + sy * FIRST.inf(7)], [right, y + sy * FIRST.inf(7)], 0.18), stroke=(ORANGE, 4.5))]
+                still(dashes([edge, y + sy * FIRST.inf(7)], [right, y + sy * FIRST.inf(7)], 0.18), stroke=(ORANGE, 4.5)), *dots]
 
     def b_closing(self):
         S = 0.74
@@ -900,7 +901,7 @@ class MaLimsupNarrated(LimsupBase):
         comments = self.new(at_left(label(W["comments"], 26, MUTED), x, 2.05, wide))
         u = self.new(at_left(tex("u_n=(-1)^n", 42), x, 1.05), at_left(tex("v_n=-(-1)^n", 42), x + 3.4, 1.05))
         lu = self.new(at_left(tex(r"\varlimsup u_n=1", 42), x, 0.20), at_left(tex(r"\varlimsup v_n=1", 42), x + 3.4, 0.20))
-        two = self.new(at_left(lines(W["two_bounded"], 26), x, -0.85, wide))
+        two = self.new(at_left(lines(W["two_bounded"], 28), x, -0.85, wide))
         asks = at_left(tex(r"\varlimsup(a_n+b_n)\ \ \mathbf{?}\ \ \varlimsup a_n+\varlimsup b_n", 44), x + 0.22, -2.00, wide - 0.44)
         ask = self.new(asks, around(asks, 0.22, color=INK, width=2.6))
         credit = self.new(at_left(label(W["credit"], 22, MUTED), x, -3.45, wide))

@@ -155,7 +155,21 @@ said, and no other beat adds two sequences.
 - The strip runs from 0,85 to 1,55. There x_8 = 1,125 is visibly above 1,1 and x_10 lies on it; on the full plot the two could not be told
   apart. `slip_answer` uses ε = 1/4 and 1/7, not 1/10: that would show the answer of stop 5.
 - Until `up_answer` nothing may show 1: no tick, no seventh term. In `rise_ask` the same.
-- The irregular sequence of `limit` and `largest` is made up (24 values in the stage file); its limits have no numbers on the screen, only c.
+- The irregular sequence of `partial`, `limit` and `largest` is made up (24 values in the stage file); its limits have no numbers on the
+  screen, only c.
+
+**Settled in the code** (`animations/scenes/ma_limsup_narrated.py`, pictures in `ma_limsup_stage.py`), where it differs from the table:
+
+- `partial`: at its last question the plot gives way to the irregular sequence of `limit`: there no groups can be seen. It shows why a
+  tool is needed that does not look for groups.
+- `ceiling_answer`: of the values at the dots only the one stays on which the ceiling lies; the others would stand on the line.
+- `limit`: the two students of the next beat get their plot from here: staircases and levels fade, the terms stay.
+- `slip_answer`: the frame round the statement comes with its last line, not with the first.
+- `rise_answer`: the ceiling pales while the trial level at 0,9 stands. A trial level is INK, so that the ceiling itself never goes down and up.
+- `largest`: the names of the levels stand between plot and panel, so the panel of this beat begins a little further to the right. Above the
+  level (c + d)/2 it says 'finitely many'.
+- `takeaway`: a small picture of the room at number 7 beside lines 1 and 2; it goes when the card moves to the left.
+- Terms are drawn over ceiling and floor, so that one sees on which term a line lies.
 
 ## Words on screen (Armenian)
 
@@ -172,9 +186,9 @@ said, and no other beat adds two sequences.
 | `count_ask`, `count_answer` | Ճիշտ քանի՞ անդամ է մեծ 1,1-ից / Դադար տվեք և հաշվեք / n-ը զույգ է / անվերջ թվով / Կենտ համարներով անդամները շատ ավելի ցածր են |
 | `largest` | վերջավոր քանակով / անվերջ թվով / Թեորեմ 3.2. c-ի ցանկացած շրջակայքում անվերջ թվով անդամներ կան / Թեորեմ 3.3 |
 | `meet` | Ե՞րբ գոյություն ունի սահմանը / Սահմանափակ հաջորդականություն |
-| `task_ask`, `task_answer` | Վերջին խնդիրը / 1. Բոլոր մասնակի սահմանները / 2. Վերին և ստորին սահմանները / 3. Հատակը հպվո՞ւմ է որևէ անդամի / Դադար տվեք և լուծեք / ոչ |
+| `task_ask`, `task_answer` | Վերջին խնդիրը / 1. Բոլոր մասնակի սահմանները / 2. Վերին և ստորին սահմանները / 3. Հատակը հպվո՞ւմ է որևէ անդամի / Դադար տվեք և լուծեք / Հպվո՞ւմ է հատակը / Ոչ |
 | takeaway card | Հաջորդականությունը սահմանափակ է / առաստաղը / հատակը / վերջավոր քանակով n / անվերջ թվով n / Սահմանը գոյություն ունի այն և միայն այն դեպքում, երբ |
-| closing card | Մի հարց տանը մտածելու համար / Երկու սահմանափակ հաջորդականության դեպքում / Պատասխանը գրեք մեկնաբանություններում / Ըստ Վ. Մուսոյանի «Մաթեմատիկական անալիզ» դասագրքի, մաս 1 |
+| closing card | Մի հարց տանը մտածելու համար / Եթե երկուսն էլ սահմանափակ են, ինչպե՞ս են կապված այս երկու թիվը / Պատասխանը գրեք մեկնաբանություններում / Ըստ Վ. Մուսոյանի «Մաթեմատիկական անալիզ» դասագրքի, մաս 1 |
 
 ## Length
 
