@@ -95,13 +95,17 @@ def numbers():
     D = a11 * a22 - a12**2
     general = {"D = a₁₁a₂₂ - a₁₂²": same(D, sp.Matrix([[a11, a12], [a12, a22]]).det())}
     flat = lambda d: abs(1 + 1.5 * math.sin(math.radians(2 * d)))
+    points = {"(1, 0)": slope0(u, 1, 0), "(-1, 0)": slope0(u, -1, 0)
+              and sorted(s[x] for s in sp.solve([sp.diff(u, x), sp.diff(u, y)], [x, y], dict=True)) == [-1, 1]}
+    alone = form.subs(a12, -a11 * sp.cos(p) / sp.sin(p))         # k(φ) in the direction where the first square is 0
     return {
-        "cross": {"f = x² + 3xy + y²": True, "f(0; 0) = 0": at(f, 0, 0) == 0, "y = 0: f = x²": f.subs(y, 0) == x**2,
+        "cross": {"f(x, y) = x² + 3xy + y²": True, "f(0, 0) = 0": at(f, 0, 0) == 0, "y = 0: f = x²": f.subs(y, 0) == x**2,
                   "x = 0: f = y²": f.subs(x, 0) == y**2},
-        "find_ask": {"f(x; y) < 0 ?": True, "x² ≥ 0": True, "y² ≥ 0": True},
+        "find_ask": {"f(x, y) < 0 ?": True, "x² ≥ 0": True, "y² ≥ 0": True, "f(1, y) = 1 + 3y + y²": same(f.subs(x, 1), 1 + 3 * y + y**2)},
         "find_answer": {
-            "f(1; -1) = 1 - 3 + 1 = -1": at(f, 1, -1) == 1 - 3 + 1 == -1, "f(1/2; -1/2) = -1/4": at(f, half, -half) == -Q(1, 4),
-            "f(tx; ty) = t²·f(x; y)": same(f.subs({x: t * x, y: t * y}, simultaneous=True), t**2 * f), "f(P) ≥ f(P₀)": True,
+            "f(1, -1) = 1 - 3 + 1 = -1": at(f, 1, -1) == 1 - 3 + 1 == -1, "0 < t < 1": True,
+            "f(tx, ty) = t²·f(x, y)": same(f.subs({x: t * x, y: t * y}, simultaneous=True), t**2 * f),
+            "∃δ > 0: f(P) ≥ f(P₀)": True, "P ∈ B(P₀, δ)": True,
         },
         "turn": {**{f"φ = {d}°": coef(f, d) == v for d, v in ((0, 1), (45, Q(5, 2)), (90, 1), (135, -half), (180, 1))},
                  "φ ≈ 110,9°": round(FLAT[0], 1) == 110.9 and flat(FLAT[0]) < 1e-12,
@@ -112,56 +116,88 @@ def numbers():
             "k(0°) = 1": coef(f, 0) == 1, "k(45°) = 5/2": coef(f, 45) == Q(5, 2), "k(90°) = 1": coef(f, 90) == 1,
             "k(135°) = -1/2": coef(f, 135) == -half,
         },
-        "family_ask": {"f = x² + bxy + y²": True, "b ≥ 0": True, "b = 0: f = x² + y²": fam.subs(b, 0) == x**2 + y**2, "y = -x": True,
+        "family_ask": {"f(x, y) = x² + bxy + y²": True, "b ≥ 0": True, "b = 0: f = x² + y²": fam.subs(b, 0) == x**2 + y**2, "y = -x": True,
+                       "k(φ) = 1 + (b/2)·sin 2φ": same(coef(fam), 1 + b / 2 * sp.sin(2 * p)),
                        "sin(2·135°) = -1": sp.sin(2 * sp.pi * Q(135, 180)) == -1},
         "bend": {
-            "f(x; -x) = x² - bx² + x² = (2 - b)x²": same(fam.subs(y, -x), (2 - b) * x**2) and same(x**2 - b * x**2 + x**2, (2 - b) * x**2),
+            "f(x, -x) = x² - bx² + x² = (2 - b)x²": same(fam.subs(y, -x), (2 - b) * x**2) and same(x**2 - b * x**2 + x**2, (2 - b) * x**2),
             "k(135°) = 1 - b/2": same(coef(fam, 135), 1 - b / 2),
-            "b = 1: f(x; -x) = x²": same(fam.subs({b: 1, y: -x}), x**2),
+            "b = 1: k(135°) = 1/2": coef(fam.subs(b, 1), 135) == half,
             "b = 2: f = (x + y)² ≥ 0": same(fam.subs(b, 2), (x + y)**2) and fam.subs({b: 2, y: -x}) == 0,
-            "b = 3: f(x; -x) = -x²": same(fam.subs({b: 3, y: -x}), -x**2),
+            "b = 3: k(135°) = -1/2": coef(fam.subs(b, 3), 135) == -half,
         },
         "general": {
             "f'_x(P₀) = f'_y(P₀) = 0": slope0(f, 0, 0), "f'_x = 2x + 3y": same(sp.diff(f, x), 2 * x + 3 * y),
-            "f'_y = 3x + 2y": same(sp.diff(f, y), 3 * x + 2 * y),
+            "f'_y = 3x + 2y": same(sp.diff(f, y), 3 * x + 2 * y), "r = √(Δx² + Δy²)": True,
             "Δf = f(P) - f(P₀) = r²·(k(φ) + ε)": rest_is_small(), "r → 0: ε → 0": rest_is_small(),
-            "k(φ) = (a₁₁cos²φ + 2a₁₂cos φ sin φ + a₂₂sin²φ)/2": same(coef((a11 * x**2 + 2 * a12 * x * y + a22 * y**2) / 2), form)
-            and same(coef(fam), form.subs(dict(zip((a11, a12, a22), second(fam))))),
             "a₁₁ = f''_xx(P₀)": True, "a₁₂ = f''_xy(P₀)": sp.diff(fam, x, y) == sp.diff(fam, y, x), "a₂₂ = f''_yy(P₀)": True,
         },
         "square_ask": {"f = (x + (3/2)y)² - (5/4)y²": same(f, square)},
         "square_answer": {
-            "3 + (3/2)·(-2) = 0": 3 + Q(3, 2) * -2 == 0, "f(3; -2) = 0 - (5/4)·4 = -5": at(f, 3, -2) == -Q(5, 4) * 4 == -5,
-            "y ≠ 0: -(5/4)y² < 0": same(f.subs(x, -Q(3, 2) * y), -Q(5, 4) * y**2),
+            "(3/2) + (3/2)·(-1) = 0": Q(3, 2) + Q(3, 2) * -1 == 0, "f(3/2, -1) = -5/4": at(f, Q(3, 2), -1) == -Q(5, 4),
+            "x = -(3/2)y, y ≠ 0: f = -(5/4)y² < 0": same(f.subs(x, -Q(3, 2) * y), -Q(5, 4) * y**2),
+            "k(φ) = (a₁₁cos²φ + 2a₁₂cos φ sin φ + a₂₂sin²φ)/2": same(coef((a11 * x**2 + 2 * a12 * x * y + a22 * y**2) / 2), form)
+            and same(coef(fam), form.subs(dict(zip((a11, a12, a22), second(fam))))),
             "2a₁₁·k(φ) = (a₁₁cos φ + a₁₂sin φ)² + D·sin²φ":
-                same(2 * a11 * form, (a11 * sp.cos(p) + a12 * sp.sin(p))**2 + D * sp.sin(p)**2), **general,
+                same(2 * a11 * form, (a11 * sp.cos(p) + a12 * sp.sin(p))**2 + D * sp.sin(p)**2),
+            "a₁₁cos φ + a₁₂sin φ = 0: k(φ) = D·sin²φ/(2a₁₁)":
+                sp.simplify(alone - (D * sp.sin(p)**2 / (2 * a11)).subs(a12, -a11 * sp.cos(p) / sp.sin(p))) == 0, **general,
         },
-        "rule": {"a₁₁ = 2, a₁₂ = b, a₂₂ = 2: D = 4 - b²": second(fam) == (2, b, 2) and same(det(second(fam)), 4 - b**2),
-                 "b = 1: D = 3": det(second(fam.subs(b, 1))) == 3, "b = 2: D = 0": det(second(fam.subs(b, 2))) == 0},
+        "rule": {
+            "m = min abs(k(φ)) > 0": rule_holds(), "0 < r < δ: abs(ε) < m": rest_is_small(),
+            "D < 0: k(0) = a₁₁/2": same(form.subs(p, 0), a11 / 2), "k = D·sin²φ/(2a₁₁)": rule_holds(),
+            "a₁₁ = 0: a₁₂ ≠ 0, directions (1, t) and (1, -t)": all(
+                (2 * B * s + C * s * s) * (-2 * B * s + C * s * s) < 0 for B in (Q(-3), half, Q(2)) for C in (Q(-5), Q(0), Q(4)) for s in (Q(1, 100),)),
+            "a₁₁ = 2, a₁₂ = b, a₂₂ = 2: D = 4 - b²": second(fam) == (2, b, 2) and same(det(second(fam)), 4 - b**2),
+            "b = 2: D = 0": det(second(fam.subs(b, 2))) == 0},
         "slip_ask": {"b = 2: f = (x + y)² ≥ 0": same(fam.subs(b, 2), (x + y)**2), "g = (x + y)² + x⁴": True, "h = (x + y)² - x⁴": True,
-                     "(0; 0): a₁₁ = a₁₂ = a₂₂ = 2, D = 0": second(g) == second(h) == (2, 2, 2) and det(second(g)) == 0
+                     "(0, 0): a₁₁ = a₁₂ = a₂₂ = 2, D = 0": second(g) == second(h) == (2, 2, 2) and det(second(g)) == 0
                      and slope0(g, 0, 0) and slope0(h, 0, 0)},
         "slip_answer": {
-            "g(x; -x) = x⁴": same(g.subs(y, -x), x**4), "h(x; -x) = -x⁴": same(h.subs(y, -x), -x**4),
-            "g ≥ 0, g = 0 only at (0; 0)": sp.solve([x + y, x], [x, y], dict=True) == [{x: 0, y: 0}],      # a sum of two squares
+            "g(x, -x) = x⁴": same(g.subs(y, -x), x**4), "h(x, -x) = -x⁴ < 0": same(h.subs(y, -x), -x**4), "x ≠ 0": True,
+            "g ≥ 0 = g(0, 0)": at(g, 0, 0) == 0 and same(g, (x + y)**2 + (x**2)**2),                      # a sum of two squares
             "b = 2: k(135°) = 0": coef(fam.subs(b, 2), 135) == 0,
             "Δf = r²·(0 + ε)": all(sp.limit(fn.subs({x: r / sp.sqrt(2), y: -r / sp.sqrt(2)}) / r**2, r, 0) == 0 for fn in (g, h)),
         },
-        "task_ask": {
-            "u = x³ - 3x + y²": True, "u'_x = 3x² - 3": same(sp.diff(u, x), 3 * x**2 - 3), "u'_y = 2y": same(sp.diff(u, y), 2 * y),
-            "a₁₁ = 6x, a₁₂ = 0, a₂₂ = 2": (sp.diff(u, x, x), sp.diff(u, x, y), sp.diff(u, y, y)) == (6 * x, 0, 2), **general,
-            "(1; 0)": slope0(u, 1, 0), "(-1; 0)": slope0(u, -1, 0)
-            and sorted(s[x] for s in sp.solve([sp.diff(u, x), sp.diff(u, y)], [x, y], dict=True)) == [-1, 1],
+        "task_example": {
+            "u(x, y) = x³ - 3x + y²": True, "u'_x = 3x² - 3": same(sp.diff(u, x), 3 * x**2 - 3), "u'_y = 2y": same(sp.diff(u, y), 2 * y), **points,
+            "a₁₁ = 6x, a₁₂ = 0, a₂₂ = 2": (sp.diff(u, x, x), sp.diff(u, x, y), sp.diff(u, y, y)) == (6 * x, 0, 2),
+            "D = 6·2 - 0² = 12": det(second(u, 1, 0)) == 6 * 2 - 0 == 12, "a₁₁ = 6": second(u, 1, 0)[0] == 6, "u(1, 0) = -2": at(u, 1, 0) == -2,
+            "u(-3, 0) = -18 < -2": at(u, -3, 0) == -27 + 9 == -18,
         },
+        "task_ask": {"u(-1 + s, 0) - u(-1, 0) = s²(s - 3)": same(u.subs({x: -1 + t, y: 0}) - at(u, -1, 0), t**2 * (t - 3)),
+                     "u(-1, y) - u(-1, 0) = y²": same(u.subs(x, -1) - at(u, -1, 0), y**2)},
         "task_answer": {
-            "D = 6·2 - 0² = 12": det(second(u, 1, 0)) == 6 * 2 - 0 == 12, "a₁₁ = 6": second(u, 1, 0)[0] == 6, "u(1; 0) = -2": at(u, 1, 0) == -2,
-            "u(-3; 0) = -27 + 9 = -18": at(u, -3, 0) == -27 + 9 == -18, "-18 < -2": -18 < -2,
-            "D = -6·2 - 0² = -12": det(second(u, -1, 0)) == -6 * 2 - 0 == -12, "a₁₁ = -6": second(u, -1, 0)[0] == -6,
-            "u(-1; 0) = 2": at(u, -1, 0) == 2, "u(-1; y) = 2 + y²": same(u.subs(x, -1), 2 + y**2),
+            "0 < abs(s) < 3: s²(s - 3) < 0": all(s * s * (s - 3) < 0 for s in (Q(n, 100) for n in range(-299, 300)) if s != 0), "y ≠ 0: y² > 0": True,
+            "D = -6·2 - 0² = -12": det(second(u, -1, 0)) == -6 * 2 - 0 == -12,
         },
         "takeaway": {"f'_x(P₀) = f'_y(P₀) = 0": True, **general, **{c: True for c in ("D > 0", "a₁₁ > 0", "a₁₁ < 0", "D < 0", "D = 0")}},
-        "closing": {"w = (y - x²)(y - 2x²)": True},
+        "closing": {"w(x, y) = (y - x²)(y - 2x²)": True},
     }
+
+
+def rule_holds():
+    """The rule for many triples (a11, a12, a22) and many directions, exactly: D > 0 gives k(φ) one sign, that of a11 (so by continuity
+    the smallest |k| is positive); D < 0 gives both signs, for a11 != 0 along x and where the first square is 0; D = 0 a direction with k = 0."""
+    grid = [Q(n, 2) for n in range(-4, 5)]
+    turn = [(Q(1 - s * s, 1 + s * s), Q(2 * s, 1 + s * s)) for s in (Q(n, 6) for n in range(-18, 19))] + [(-1, 0)]      # rational directions
+    twice = lambda A, B, C, c, s: A * c * c + 2 * B * c * s + C * s * s
+    bad = 0
+    for A in grid:
+        for B in grid:
+            for C in grid:
+                D = A * C - B * B
+                if D > 0:
+                    bad += not all(twice(A, B, C, *q) * A > 0 for q in turn)
+                elif D < 0:
+                    tiny = Q(1, 100)
+                    pair = ((1, 0), (-B, A)) if A != 0 else ((1, tiny), (1, -tiny))
+                    v = [twice(A, B, C, *q) for q in pair]
+                    bad += not v[0] * v[1] < 0
+                    bad += A != 0 and v[1] != D * A * A / A                  # 2k·(length²) = D sin²φ / a11 for the direction (-a12, a11)
+                else:
+                    bad += twice(A, B, C, *((-B, A) if A != 0 else (1, 0))) != 0
+    return bad == 0
 
 
 def rest_is_small():
@@ -181,9 +217,9 @@ def spoken():
     return [
         ("cross", "մնում է իքս քառակուսին, իգրեկների առանցքի վրա՝ իգրեկ քառակուսին", "x squared is left, on the y axis y squared",
          f.subs(y, 0) == x**2 and f.subs(x, 0) == y**2),
-        ("find_answer", "Մեկ հանած երեք գումարած մեկ՝ մինուս մեկ", "One minus three plus one is minus one", at(f, 1, -1) == -1),
-        ("find_answer", "մինուս մեկ քառորդ", "minus one quarter", at(f, half, -half) == -Q(1, 4)),
-        ("find_answer", "արժեքը կբազմապատկվի տե քառակուսով", "the value is multiplied by t squared",
+        ("find_answer", "երբ իգրեկը մինուս մեկ է. մեկ հանած երեք գումարած մեկ՝ մինուս մեկ",
+         "when y is minus one: one minus three plus one is minus one", at(f, 1, -1) == -1),
+        ("find_answer", "դրական տե թվով, արժեքը կբազմապատկվի տե քառակուսով", "by a positive number t, the value is multiplied by t squared",
          same(f.subs({x: t * x, y: t * y}, simultaneous=True), t**2 * f)),
         ("turn", "Կտրուկ է դառնում, նորից մեղմանում", "It becomes steep, then gentle again", coef(f, 45) > coef(f, 0) == coef(f, 90)),
         ("turn", "բացվում է, պառկում և շրջվում վար", "it opens, lies down and turns over", 90 < FLAT[0] < 135 and coef(f, 135) < 0),
@@ -191,34 +227,39 @@ def spoken():
         ("coefficient", "մեկ գումարած մեկուկես անգամ կրկնակի անկյան սինուսն է", "one plus one and a half times the sine of the double angle",
          same(coef(f), 1 + Q(3, 2) * sp.sin(2 * p))),
         ("coefficient", "Երկու առանցքի վրա էլ այն մեկ է", "On both axes it is one", coef(fam, 0) == coef(fam, 90) == 1),
-        ("family_ask", "միշտ նույն ուղղի վրա է՝ իգրեկը հավասար է մինուս իքսի", "always on the same line: y equals minus x",
+        ("family_ask", "նույն հեռավորության վրա ամենացածր կետերը միշտ այս ուղղի վրա են՝ իգրեկը հավասար է մինուս իքսի",
+         "at the same distance, the lowest points are always on this line: y equals minus x",
          same(coef(fam), 1 + b / 2 * sp.sin(2 * p)) and sp.sin(3 * sp.pi / 2) == -1),
         ("bend", "Երկուսից հետո", "After two", all((fam.subs({b: n, x: 1, y: -1}) < 0) == (n > 2) for n in (0, 1, 2, Q(201, 100), 3))
          and same(fam, (x + b * y / 2)**2 + (1 - b**2 / 4) * y**2)),                       # so for 0 <= b <= 2 it is never negative
         ("bend", "երկու հանած բե-ն է՝ բազմապատկած իքս քառակուսով", "two minus b, multiplied by x squared", same(fam.subs(y, -x), (2 - b) * x**2)),
         ("bend", "Մեկի դեպքում այն դեռ գնում է վեր", "At one it still goes up", coef(fam.subs(b, 1), 135) == half),
         ("bend", "ամբողջ ուղիղը զրո բարձրության վրա է", "the whole line is at height zero", fam.subs({b: 2, y: -x}) == 0),
-        ("general", "Բայց թամբի կետում էլ են զրո", "at the saddle point they are zero too", slope0(f, 0, 0)),
+        ("general", "Բայց մեր թամբի կետում էլ են զրո", "at our saddle point they are zero too", slope0(f, 0, 0)),
         ("square_ask", "մեկուկես իգրեկի գումարի քառակուսին է՝ հանած հինգ քառորդ իգրեկ քառակուսի",
          "one and a half y, minus five quarters of y squared", same(f, (x + Q(3, 2) * y)**2 - Q(5, 4) * y**2)),
-        ("square_answer", "երեք և մինուս երկու", "three and minus two", 3 + Q(3, 2) * -2 == 0),
-        ("square_answer", "մնում է մինուս հինգ", "minus five is left", at(f, 3, -2) == -5),
-        ("square_answer", "Այլ կետում թիվն ուրիշ է, բայց նշանը նույնն է", "the number is different, but the sign is the same",
-         same(f.subs(x, -Q(3, 2) * y), -Q(5, 4) * y**2)),
+        ("square_answer", "Բացասական։ Օրինակ՝ մեկուկես և մինուս մեկ", "Negative. For example one and a half and minus one", Q(3, 2) + Q(3, 2) * -1 == 0),
+        ("square_answer", "մնում է մինուս հինգ քառորդ", "minus five quarters is left", at(f, Q(3, 2), -1) == -Q(5, 4)),
+        ("square_answer", "Ձեր կետում էլ նշանը նույնն է", "At your point, too, the sign is the same", same(f.subs(x, -Q(3, 2) * y), -Q(5, 4) * y**2)),
+        ("rule", "գործակիցը ոչ մի ուղղությամբ զրո չի դառնում", "the coefficient does not become zero in any direction", rule_holds()),
+        ("rule", "փոքր մնացորդը նրա նշանը չի փոխում", "the small rest does not change its sign", rest_is_small()),
         ("rule", "չորս հանած բե քառակուսի", "four minus b squared", same(det(second(fam)), 4 - b**2)),
-        ("rule", "երբ բե-ն երկու է, այն զրո է", "when b is two, it is zero", det(second(fam.subs(b, 2))) == 0),
+        ("slip_ask", "եթե բե-ն երկու է, ֆունկցիան իքսի և իգրեկի գումարի քառակուսին է", "if b is two, the function is the square of the sum of x and y",
+         same(fam.subs(b, 2), (x + y)**2) and det(second(fam.subs(b, 2))) == 0),
         ("slip_ask", "որոշիչը դարձյալ զրո է", "the determinant is zero again", det(second(g)) == det(second(h)) == 0),
-        ("slip_answer", "Առաջին դեպքում մնում է իքսի չորրորդ աստիճանը", "In the first case x to the fourth is left", same(g.subs(y, -x), x**4)),
+        ("slip_answer", "Առաջին դեպքում մնում է իքսի չորրորդ աստիճանը. ֆունկցիան ոչ մի տեղ բացասական չէ",
+         "In the first case x to the fourth is left: the function is not negative anywhere", same(g.subs(y, -x), x**4) and same(g, (x + y)**2 + (x**2)**2)),
         ("slip_answer", "մինուս իքսի չորրորդ աստիճանը, և մինիմում չկա", "minus x to the fourth, and there is no minimum",
          same(h.subs(y, -x), -x**4) and at(h, 0, 0) == 0),
-        ("task_ask", "իգրեկը զրո է, իսկ իքսը՝ մեկ կամ մինուս մեկ", "y is zero, and x is one or minus one", slope0(u, 1, 0) and slope0(u, -1, 0)),
-        ("task_answer", "որոշիչը տասներկու է, իսկ ա մեկ մեկը՝ վեց", "the determinant is twelve, and a one one is six",
+        ("task_example", "իգրեկը զրո է, իսկ իքսը՝ մեկ կամ մինուս մեկ", "y is zero, and x is one or minus one", slope0(u, 1, 0) and slope0(u, -1, 0)),
+        ("task_example", "որոշիչը տասներկու է, իսկ ա մեկ մեկը՝ վեց", "the determinant is twelve, and a one one is six",
          det(second(u, 1, 0)) == 12 and second(u, 1, 0)[0] == 6),
-        ("task_answer", "հեռու ձախում ֆունկցիան ավելի փոքր է", "far to the left the function is less", at(u, -3, 0) < at(u, 1, 0)),
-        ("task_answer", "որոշիչը մինուս տասներկու է", "the determinant is minus twelve", det(second(u, -1, 0)) == -12),
-        ("task_answer", "հատույթն իսկապես գնում է վար, բայց իգրեկների ուղղությամբ՝ վեր", "really does go down, but in the direction of y, up",
+        ("task_example", "լոկալ մինիմում է՝ միայն մոտ կետերի մեջ", "a local minimum: only among the near points", at(u, -3, 0) < at(u, 1, 0)),
+        ("task_answer", "Իքսերի ուղղությամբ աճը բացասական է, իգրեկների ուղղությամբ՝ դրական",
+         "In the direction of x the increment is negative, in the direction of y positive",
          same(u.subs(x, -1 + t).subs(y, 0) - 2, t**2 * (t - 3)) and same(u.subs(x, -1) - 2, y**2)),
-        ("closing", "ցանկացած ուղղի վրա այս ֆունկցիան սկզբնակետում մինիմում ունի", "On any line through the origin this function has a minimum at the origin",
+        ("task_answer", "մինուս տասներկու", "minus twelve", det(second(u, -1, 0)) == -12),
+        ("closing", "ցանկացած ուղղի վրա սկզբնակետը լոկալ մինիմումի կետ է", "On every line through the origin the origin is a local minimum point",
          lines_go_up()),
     ]
 
@@ -234,8 +275,8 @@ def claims():
     lo, hi = (-3 - sp.sqrt(5)) / 2, (-3 + sp.sqrt(5)) / 2
     check("find_ask", "negative points: y/x between -(3+√5)/2 ≈ -2,62 and -(3-√5)/2 ≈ -0,38",
           set(sp.solve(1 + 3 * k + k**2, k)) == {lo, hi} and round(float(lo), 2) == -2.62 and round(float(hi), 2) == -0.38)
-    check("find_ask", "integer points with opposite signs: (1; -2), (2; -1), (2; -3) are negative, (1; -3) gives 1, (1; 1) gives 5",
-          all(at(f, *q) < 0 for q in ((1, -2), (2, -1), (2, -3))) and at(f, 1, -3) == 1 and at(f, 1, 1) == 5)
+    check("find_ask", "(1, -2) and (1, -1/2) are negative, (1, -3) gives 1, (1, 1) gives 5",
+          all(at(f, *q) < 0 for q in ((1, -2), (1, -half))) and at(f, 1, -3) == 1 and at(f, 1, 1) == 5)
     check("find_ask", "wrong answer -3: the square of -1 taken as -1", 1 - 3 - 1 == -3)
     deg = lambda q: math.degrees(math.atan2(q[1], q[0])) % 180
     check("turn", "every point a student may have found lies between the two flat directions",
@@ -243,30 +284,14 @@ def claims():
     check("turn", "half a turn draws the whole surface: f(-P) = f(P)", same(f.subs({x: -x, y: -y}, simultaneous=True), f))
     check("predict_ask", "all three terms have degree 2, so near the origin nothing changes: halving divides each by 4",
           all(same(m.subs({x: x / 2, y: y / 2}, simultaneous=True), m / 4) for m in (x**2, 3 * x * y, y**2)))
-    check("square_answer", "the direction of (3; -2) is one that goes down", FLAT[0] < deg((3, -2)) < FLAT[1])
-    check("square_ask", "wrong answer 31 at (3; 2), where the first square is 36", at(f, 3, 2) == 31 and (3 + Q(3, 2) * 2)**2 == 36)
-    grid = [Q(n, 2) for n in range(-4, 5)]
-    turn = [(Q(1 - s * s, 1 + s * s), Q(2 * s, 1 + s * s)) for s in (Q(n, 6) for n in range(-18, 19))] + [(-1, 0)]      # rational directions
-    bad = 0
-    for A in grid:
-        for B in grid:
-            for C in grid:
-                D = A * C - B * B
-                ks = [(A * c * c + 2 * B * c * s + C * s * s) / 2 for c, s in turn]
-                if D > 0:
-                    bad += not all(v * A > 0 for v in ks)
-                elif D < 0:                                      # two directions with different signs
-                    pair = ((1, 0), (-B, A)) if A != 0 else (((-C + B) / (2 * B), 1), ((-C - B) / (2 * B), 1))
-                    v = [A * c * c + 2 * B * c * s + C * s * s for c, s in pair]
-                    bad += not v[0] * v[1] < 0
-                else:                                            # one direction with k = 0
-                    c, s = (-B, A) if A != 0 else (1, 0)
-                    bad += A * c * c + 2 * B * c * s + C * s * s != 0
-    check("rule", f"the rule for {len(grid)**3} triples (a₁₁, a₁₂, a₂₂): D > 0 one sign, that of a₁₁; D < 0 both signs; D = 0 a direction with k = 0", bad == 0)
-    check("task_ask", "at (-1; 0) the two axes disagree: a₁₁ < 0 < a₂₂", second(u, -1, 0)[0] < 0 < second(u, -1, 0)[2])
-    check("task_answer", "local forms: u(1 + s; y) + 2 = 3s² + s³ + y², u(-1 + s; y) - 2 = -3s² + s³ + y²",
-          same(u.subs(x, 1 + t) + 2, 3 * t**2 + t**3 + y**2) and same(u.subs(x, -1 + t) - 2, -3 * t**2 + t**3 + y**2))
-    check("task_answer", "(1; 0) is lower than the near points: 3s² + s³ + y² > 0 for 0 < |s| < 3", same(3 * t**2 + t**3, t**2 * (3 + t)))
+    check("square_answer", "the direction of (3/2, -1) is one that goes down", FLAT[0] < deg((3, -2)) < FLAT[1])
+    check("square_ask", "wrong answer: at (3/2, 1) the first square is 9, the value positive", at(f, Q(3, 2), 1) > 0 and (Q(3, 2) + Q(3, 2))**2 == 9)
+    check("rule", "the rule for 729 triples (a₁₁, a₁₂, a₂₂) and 38 directions", rule_holds())
+    check("slip_ask", "wrong answer 'the square is larger near the origin': true off the line, e.g. at (x, 0) for |x| < 1", all(at(h, Q(n, 10), 0) > 0 for n in range(1, 10)))
+    check("task_ask", "at (-1, 0) the two axes disagree: a₁₁ < 0 < a₂₂", second(u, -1, 0)[0] < 0 < second(u, -1, 0)[2])
+    check("task_example", "local form: u(1 + s, y) + 2 = 3s² + s³ + y², positive for 0 < |s| < 3 and for s = 0, y ≠ 0",
+          same(u.subs(x, 1 + t) + 2, 3 * t**2 + t**3 + y**2) and same(3 * t**2 + t**3, t**2 * (3 + t)))
+    check("closing", "'local' is needed: on y = x the function is negative at x = 3/4", at(w, Q(3, 4), Q(3, 4)) == -Q(9, 128))
     check("closing", "at the origin D = 0, the rule is silent", slope0(w, 0, 0) and det(second(w)) == 0)
     check("closing", "the closing question has the answer of the brief (never shown or said)", same(w.subs(y, Q(3, 2) * x**2), -x**4 / 4))
     plain = re.sub(r"[\s·*]", "", PLAN.read_text(encoding="utf-8"))
@@ -278,29 +303,32 @@ def claims():
 # the picture -------------------------------------------------------------------------------------------------------------
 
 def inside_the_frame():
-    """Every surface over the floor disc, projected as View does it (persp left out), stays in the left part of the screen."""
-    X0, Y0, U, H = -2.9, -0.4, 1.75, 0.28
+    """Every surface over the floor disc, projected as View does it (persp left out), stays in the left part of the screen. The disc is
+    always 2,625 units wide on each side; heights: V units for 1."""
+    X0, HALF = -2.9, 2.625
     cams = {"C": (62, -100), "M": (56, -68)}
-    fs = [(f"b = {n}", lambda a, c, n=n: a * a + n * a * c + c * c, 1.5) for n in (0, 1, 2, 3)]
-    fs += [(f"(x + y)² {s}", lambda a, c, e=e: (a + c)**2 + e * a**4, 1.4) for s, e in (("+ x⁴", 1), ("- x⁴", -1))]
-    for name, fn, R in fs:
+    fs = [(f"b = {n}", lambda a, c, n=n: a * a + n * a * c + c * c, 1.5, 0.49) for n in (0, 1, 2, 3)]
+    fs += [("b = 3, up to 2", lambda a, c: a * a + 3 * a * c + c * c, 2.0, 0.49 * 2.25 / 4)]
+    fs += [(f"(x + y)² {s}", lambda a, c, e=e: (a + c)**2 + e * a**4, 1.4, 0.49 * 2.25 / 1.96) for s, e in (("+ x⁴", 1), ("- x⁴", -1))]
+    fs += [(f"u around ({n}, 0)", lambda s, c, n=n: 3 * n * s * s + s**3 + c * c, 1.0, 0.6) for n in (1, -1)]
+    for name, fn, R, V in fs:
         for cam, (phi, theta) in cams.items():
             if cam == "M" and name != "b = 3":
                 continue
-            ph, th = math.radians(phi), math.radians(theta)
+            ph, th, U, Y0 = math.radians(phi), math.radians(theta), HALF / R, 0.4 if name == "u around (-1, 0)" else -0.4
             pts = []
             for i in range(144):
                 q = math.radians(2.5 * i)
                 for d in (0.25 * R, 0.5 * R, 0.75 * R, R):
                     a, c = d * math.cos(q), d * math.sin(q)
-                    for z in (H * fn(a, c), 0.0):
+                    for z in (V * fn(a, c), 0.0):
                         side = -a * math.sin(th) + c * math.cos(th)
-                        up = z * math.sin(ph) - (a * math.cos(th) + c * math.sin(th)) * math.cos(ph)
-                        pts.append((X0 + U * side, Y0 + U * up))
+                        up = z * math.sin(ph) - U * (a * math.cos(th) + c * math.sin(th)) * math.cos(ph)
+                        pts.append((X0 + U * side, Y0 + up))
             xs, ys = zip(*pts)
             check("picture", f"{name} in {cam}: x {min(xs):.2f} to {max(xs):.2f}, y {min(ys):.2f} to {max(ys):.2f}",
-                  min(xs) > -6.8 and max(xs) < 0.6 and min(ys) > -2.6 and max(ys) < 3.3)
-    check("picture", "the point (1; -1) lies on the floor disc of radius 1,5, (3; -2) does not", 2 < 1.5**2 < 13)
+                  min(xs) > -6.8 and max(xs) < 0.6 and min(ys) > -2.6 and max(ys) < 3.4)
+    check("picture", "(1, -1) lies on the floor disc of radius 1,5, (3/2, -1) on the one of radius 2", 2 < 1.5**2 and Q(9, 4) + 1 < 4)
 
 
 # the plan and the narration ----------------------------------------------------------------------------------------------
@@ -317,11 +345,11 @@ def beats_of_plan():
 # what would give a stop away: words of the voice, entries of the last column. Looked for in every beat up to and with the stop
 SPOILERS = {
     "predict_ask": (("թամբ", "մինիմում", "մինուս"), ("-1", "< 0")),
-    "find_ask": (("թամբ", "մինիմումի կետ չէ", "մինուս"), ("f(1; -1)", "-1/4")),
+    "find_ask": (("թամբ", "մինիմումի կետ չէ", "մինուս"), ("f(1, -1)", "-1/4")),
     "family_ask": (("երկու հանած", "երկուսից", "երկուսի դեպքում"), ("(2 - b)", "1 - b/2", "(x + y)²")),
-    "square_ask": (("մինուս հինգ", "երեք և մինուս երկու", "որոշիչ"), ("f(3; -2)", "= -5", "D")),
+    "square_ask": (("մինուս հինգ", "մեկուկես և մինուս", "որոշիչ"), ("f(3/2, -1)", "-(5/4)y² < 0", "D")),
     "slip_ask": (("մինուս իքսի չորրորդ", "անհետանում", "կանոնը ոչինչ"), ("x⁴)", "= x⁴", "= -x⁴")),
-    "task_ask": (("տասներկու",), ("D = 6", "D = -6", "= 12", "= -12", "-18")),
+    "task_ask": (("մինուս տասներկու", "աճը բացասական"), ("D = -6", "= -12", "< 0: s", "s²(s - 3) < 0", "y² > 0")),
 }
 
 
@@ -402,21 +430,21 @@ def stops_and_length(beats, voice):
 # (beat, the move starts at these words, it has to be finished at the start of these, or at the end of the beat, seconds needed)
 MOVES = [
     ("hook", "Դեպի արևելք", "Մնացածը", 6.0),                                        # four pieces of ground
-    ("find_answer", "նշանը չի փոխվի", "ճիշտ է երրորդը", 1.8),                      # the RED dot runs to the origin
-    ("turn", "նման է թամբի", None, 2.5),                                             # camera C to M
+    ("find_answer", "մոտեցնենք սկզբնակետին", "ճիշտ է երրորդը", 4.0),               # the RED dot goes along its way
+    ("turn", "Ստացվեց թամբ", None, 2.5),                                             # camera C to M
     ("coefficient", "Որտեղ գործակիցը", "ահա թե ինչու", 7.0),                        # the same half turn, evenly, with the graph
     ("family_ask", "Ե՞րբ է կորչում", "Երեքի փոխարեն", 0.8),                         # the picture dissolves
     ("bend", "Նայեք՝ բե-ն աճում է", "Մեկի դեպքում", 3.5),                           # b from 0 to 1
-    ("bend", "երկու քառակուսի կա", "Երկուսի դեպքում", 2.4),                         # b from 1 to 2
+    ("bend", "Մեկի դեպքում", "Երկուսի դեպքում", 2.8),                               # a short rest at 1, then on to 2
     ("bend", "Իսկ հետո", "դարձավ թամբ", 2.8),                                        # b from 2 to 3
-    ("rule", "ոչ մի հատույթ չի շրջվում", "որոշիչը բացասական է", 7.0),               # one half turn in the bowl
+    ("rule", "մինիմում է", "որոշիչը բացասական է", 2.0),                             # the bowl upside down and back
     ("slip_answer", "մնում է իքսի չորրորդ", "Երկրորդ դեպքում", 3.0),                # x⁴ comes in
-    ("slip_answer", "մինուս իքսի չորրորդ", "Երբ որոշիչը զրո է", 3.5),               # from + x⁴ to - x⁴
-    ("task_answer", "Մինիմում է", "Երբ իքսը մինուս մեկ է", 3.0),
+    ("slip_answer", "Երկրորդ դեպքում", "մինուս իքսի չորրորդ", 0.6),                # cut to the other surface
+    ("task_example", "Սա լոկալ մինիմում է", None, 2.0),
 ]
 # the turning section: it is at this angle when the voice reaches these words
-TURN = [(0, "Կտրուկ է դառնում"), (90, "Իսկ հիմա բացվում"), (FLAT[0], "պառկում և"), (135, "Ձեր կետն այս մասում"), (FLAT[1], "նորից պառկում է"),
-        (180, "Ստացվածը")]
+TURN = [(0, "Կտրուկ է դառնում"), (90, "Իսկ հիմա բացվում"), (FLAT[0], "պառկում և"), (135, "Ձեր գտած կետն"), (FLAT[1], "նորից պառկում է"),
+        (180, "Ստացվեց թամբ")]
 
 
 def moves(voice):
