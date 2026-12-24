@@ -37,7 +37,7 @@ W = {
     "lower": "Սկզբնակետից ցածր կետ կա՞",
     "yours": "ձեր կետի համար՝ նույնը",
     "is_min": "P₀-ն մինիմումի կետ է, եթե",
-    "fails": "ցանկացած շրջանում կան կետեր, որտեղ",
+    "fails": ("ցանկացած շրջանում կան", "կետեր"),
     "section": "հատույթ", "front": "նույն հատույթը՝ դիմացից", "saddle_point": "թամբի կետ",
     "smallest": "ամենափոքրը",
     "until": "մինիմումի կետ է մինչև",
@@ -258,11 +258,14 @@ class MaSaddleNarrated(Film):
         self.until_phrase("Իքսերի առանցքի վրա")
         for r in self.reach[:2]:
             r.go(p.R, 1.3)
+        self.arm_names = [p.tag(tex(s, 36, ORANGE), q, sh) for s, q, sh in (("x^2", (p.R, 0, p.R**2), (0.28, 0.22)), ("y^2", (0, p.R, p.R**2), (0.36, 0.1)))]
         self.play(*self.rows(put(tex_parts(["y=0:", r"\quad f=x^2"], 38), PX, 1.6)), run_time=0.6)
+        self.play(self.arm_names[0].show(), run_time=0.5)
         self.until_phrase("իգրեկների առանցքի վրա")
         for r in self.reach[2:]:
             r.go(p.R, 1.3)
         self.play(*self.rows(put(tex_parts(["x=0:", r"\quad f=y^2"], 38), PX, 1.0)), run_time=0.6)
+        self.play(self.arm_names[1].show(), run_time=0.5)
         self.until_phrase("ճյուղերը դեպի վեր")
         self.play(*[a.glow.animate(rate_func=there_and_back).set_value(2.4) for a in self.arms], run_time=1.6)
         self.finish_beat()
@@ -336,7 +339,7 @@ class MaSaddleNarrated(Film):
         d2 = put(tex(r"f(P)\ge f(P_0)\quad\forall P\in B(P_0,\delta)", 38), PX, -1.8)
         self.play(FadeIn(marks[1], scale=1.4), FadeIn(marks[2], scale=1.4), FadeIn(d1), FadeIn(d2), run_time=0.6)
         self.until_phrase("մինիմումի կետ չէ")
-        d3 = put(line(label(W["fails"], 23), tex("f<0", 36, RED)), PX, -2.4)
+        d3 = put(line(label(W["fails"][0], 24), tex("f<0", 36, RED), label(W["fails"][1], 24), buff=0.14), PX, -2.4)
         self.play(FadeIn(d3, shift=UP * 0.08), run_time=0.6)
         self.finish_beat()
         self.leave(*o, *marks)
@@ -355,10 +358,10 @@ class MaSaddleNarrated(Film):
         p.net.now()
         cut = self.cut = p.section(angle, k=lambda: coefficient(angle()))
         self.until_phrase("ուղղաձիգ հարթություն")
-        self.play(p.plane.show(), *cut.show(), *[a.hide() for a in self.arms], run_time=0.9)
+        self.play(p.plane.show(), *cut.show(), *[a.hide() for a in (*self.arms, *self.arm_names)], run_time=0.9)
         self.until_phrase("հատման կորն")
         front = self.front = Front(self, lambda: coefficient(angle()))
-        name = p.tag(label(W["section"], 26), lambda: np.array([*ray(angle(), 0.62 * p.R), coefficient(angle()) * (0.62 * p.R) ** 2]), (-0.25, 0.42))
+        name = p.tag(label(W["section"], 26), lambda: np.array([*ray(angle(), 0.62 * p.R), coefficient(angle()) * (0.62 * p.R) ** 2]), (-0.7, 0.5))
         cap = put(label(W["front"], 24, MUTED), front.x - 1.07 * front.half, front.y - 0.75)
         self.play(*[FadeOut(m) for m in self.definition], *cut.light(2.4, rate_func=there_and_back), name.show(), run_time=0.9)
         self.play(*[FadeIn(m) for m in (*front.flat, cap)], front.curve.show(), run_time=0.7)
@@ -374,12 +377,13 @@ class MaSaddleNarrated(Film):
         self.until_phrase("պառկում և")
         self.until_phrase("շրջվում վար")
         part = p.sector(*FLAT)
+        found = [p.dot((v, -v, -1.0), RED, 0.085, 1.0, band=LAST) for v in (1, -1)]      # the point of the last beat and the one opposite
         self.until_phrase("Ձեր գտած կետն")
-        self.play(part.show(), run_time=0.8)
+        self.play(part.show(), *[d.show() for d in found], run_time=0.8)
         self.until_phrase("նորից պառկում է")
         self.until_phrase("Ստացվեց թամբ", lead=0.0)
         p.view.fly(2.5, **VIEWS["M"])
-        self.play(p.plane.hide(), *cut.hide(), part.hide(), deg.hide(), front.curve.hide(), *[FadeOut(m) for m in (*front.flat, cap)], run_time=0.8)
+        self.play(p.plane.hide(), *cut.hide(), part.hide(), *[d.hide() for d in found], deg.hide(), front.curve.hide(), *[FadeOut(m) for m in (*front.flat, cap)], run_time=0.8)
         self.until_phrase("կոչվում է թամբի կետ")
         p.flash((0, 0, 0), size=0.8)
         word = put(label(W["saddle_point"], 32), PX, 1.9)
@@ -455,7 +459,7 @@ class MaSaddleNarrated(Film):
         self.play(ring.show(), FadeIn(self.k_row, shift=UP * 0.08), run_time=0.8)
         self.until_phrase("այս ուղղի վրա")
         low = put(line(tex(r"\varphi=135^\circ:\ \ \sin 2\varphi=-1", 34, MUTED), label(W["smallest"], SMALL, MUTED)), PX, 0.25)
-        name = p.tag(tex("y=-x", 34), np.array([*ray(-45.0, 1.5), 0.0]), (0.55, 0.12))
+        name = p.tag(tex("y=-x", 34), np.array([*ray(-45.0, 1.5), 0.0]), (0.74, 0.12))
         self.play(self.diag.grow(), name.show(), *self.rows(low), run_time=0.9)
         self.until_phrase("Տեղադրեք")
         q1 = put(tex(r"f(x,-x)=\ ?", 42), PX, -0.6)
@@ -515,7 +519,7 @@ class MaSaddleNarrated(Film):
         need = put(line(label(W["min_at"], 24), tex(r"\Rightarrow", 38), tex(r"f'_x(P_0)=f'_y(P_0)=0", 36)), PX - 0.35, 2.15, 5.85)
         self.play(*self.rows(need), run_time=0.7)
         self.until_phrase("Բայց մեր թամբի կետում")
-        ours = put(line(label(W["ours"], 24), tex(r"f'_x=2x+3y=0,\ \ f'_y=3x+2y=0", 34)), PX - 0.35, 1.45, 5.85)
+        ours = put(line(label(W["ours"], 24), tex(r"f'_x=2x+3y=0,\ f'_y=3x+2y=0", 34), buff=0.14), PX - 0.35, 1.45, 5.95)
         p.flash((0, 0, 0), size=0.8)
         self.play(*self.rows(ours), run_time=0.7)
         self.until_phrase("բավարար չէ")
@@ -729,7 +733,7 @@ class MaSaddleNarrated(Film):
         self.play(*self.rows(put(tex(r"(0,0):\ a_{11}=a_{12}=a_{22}=2,\ \ D=0", 34, MUTED), PX, 0.12)), run_time=0.6)
         self.until_phrase("Ի՞նչ կմնա")
         self.asked = [put(tex(r"g(x,-x)=\ ?", 40), PX, -0.62), put(tex(r"h(x,-x)=\ ?", 40), PX + 2.85, -0.62)]
-        name = p.tag(tex("y=-x", 34), lambda: np.array([*ray(-45.0, p.R), 0.0]), (0.55, 0.12))
+        name = p.tag(tex("y=-x", 34), lambda: np.array([*ray(-45.0, p.R), 0.0]), (0.74, 0.12))
         self.play(*[FadeIn(m, shift=UP * 0.08) for m in self.asked], name.show(), run_time=0.6)
         self.until_phrase("ճի՞շտ է ընկերս")
         self.play(*self.rows(put(label(W["right?"], 27), PX, -1.35)), run_time=0.5)
@@ -755,19 +759,19 @@ class MaSaddleNarrated(Film):
         v1[1].set_color(ORANGE)
         self.play(FadeOut(ask[0]), FadeOut(ask[1]), FadeIn(v1), run_time=0.6)
         self.until_phrase("ոչ մի տեղ բացասական չէ")
-        w1 = VGroup(put(tex(r"g\ge0=g(0,0)", 36), PX + 2.95, -0.62), put(label(W["yes_min"], 25), PX, -1.12))
+        w1 = VGroup(put(tex(r"g\ge0=g(0,0)", 36), PX + 2.95, -0.62), put(label(W["yes_min"], 25), PX, -1.16))
         self.play(FadeIn(w1, shift=UP * 0.08), run_time=0.6)
         self.until_phrase("Երկրորդ դեպքում", lead=0.1)
         self.play(p.master.animate.set_value(0.0), self.diag_name.to(0.0), run_time=0.3)
         self.c = Track(self, -1.0)
         self.play(p.master.animate.set_value(1.0), self.diag_name.to(1.0), *pulse(h[2], s=1.3), run_time=0.5)
         self.until_phrase("մինուս իքսի չորրորդ աստիճանը")
-        v2 = put(tex_parts(["h(x,-x)=", "-x^4<0"], 40), PX, -1.82)
+        v2 = put(tex_parts(["h(x,-x)=", "-x^4<0"], 40), PX, -1.88)
         v2[1].set_color(RED)
         nz = tex(r"x\neq0", 30, MUTED).next_to(v2, RIGHT, buff=0.35)
         self.play(FadeIn(v2), FadeIn(nz), *self.diag.light(2.0, rate_func=there_and_back), run_time=0.7)
         self.until_phrase("մինիմում չկա")
-        w2 = put(label(W["no_min"], 25), PX, -2.32)
+        w2 = put(label(W["no_min"], 25), PX, -2.42)
         self.play(FadeIn(w2, shift=UP * 0.08), run_time=0.5)
         self.until_phrase("առնվազն մի ուղղությամբ")
         wave = Wave(self, lambda: 2.0, y=-0.35)
@@ -849,8 +853,8 @@ class MaSaddleNarrated(Film):
         self.play(p.master.animate.set_value(1.0), FadeIn(head), run_time=0.55)
         self.until_phrase("Էկրանին ֆունկցիայի")
         inc = put(tex(r"\Delta u=u(-1+s,\,y)-u(-1,0)", 36, MUTED), PX, 1.52)
-        i1 = put(line(label(W["along_x"], 25), tex(r"\Delta u=s^2(s-3)", 38), buff=0.3), PX, 0.88)
-        i2 = put(line(label(W["along_y"], 25), tex(r"\Delta u=y^2", 38), buff=0.3), PX, 0.28)
+        i1 = put(line(label(W["along_x"], 25), tex(r"s^2(s-3)", 40), buff=0.3), PX, 0.93)
+        i2 = put(line(label(W["along_y"], 25), tex(r"y^2", 40), buff=0.3), PX, 0.38)
         self.play(FadeIn(inc), run_time=0.4)
         self.until_phrase("իքսերի և իգրեկների")
         self.play(FadeIn(i1, shift=UP * 0.08), run_time=0.5)
@@ -858,10 +862,10 @@ class MaSaddleNarrated(Film):
         self.play(FadeIn(i2, shift=UP * 0.08), run_time=0.5)
         self.until_phrase("Որոշեք դրանց նշանը")
         marks = [tex(r"\square\ 0", 38, MUTED).next_to(m, RIGHT, buff=0.18) for m in (i1, i2)]
-        note = put(label(W["step"], SMALL, MUTED), PX, -0.22)
+        note = put(label(W["step"], SMALL, MUTED), PX, -0.1)
         self.play(*[FadeIn(m) for m in marks], FadeIn(note), run_time=0.6)
         self.until_phrase("Ի՞նչ կա այնտեղ")
-        opts = self.opts = [put(label(f"{a}  {o}", 26), PX + 0.1, y) for a, o, y in zip(LETTERS, TASK, (-0.72, -1.14, -1.56))]
+        opts = self.opts = [put(label(f"{a}  {o}", 26), PX + 0.1, y) for a, o, y in zip(LETTERS, TASK, (-0.62, -1.09, -1.56))]
         self.play(FadeIn(opts[0]), run_time=0.4)
         self.until_phrase("մաքսիմո՞ւմ")
         self.play(FadeIn(opts[1]), run_time=0.4)
@@ -876,7 +880,7 @@ class MaSaddleNarrated(Film):
         p, o, (i1, i2), marks = self.p, self.opts, self.inc, self.signs
         self.until_phrase("Էքստրեմում չկա")
         ok = check_mark().next_to(o[2], RIGHT, buff=0.25)
-        around_ = framed(o[2], 0.07)
+        around_ = framed(o[2], 0.06)
         self.allow_overlap(around_)
         self.play(FadeIn(ok, scale=1.4), Create(around_), run_time=0.6)
         self.until_phrase("Իքսերի ուղղությամբ աճը")
@@ -913,8 +917,8 @@ class MaSaddleNarrated(Film):
         det.move_to([6.2 - det.width / 2, 2.45, 0])
         ys, x, k = (1.35, 0.05, -1.2, -2.45), -3.35, 42
         both = VGroup(line(tex("a_{11}>0:", k), label(W["min"], 28)), line(tex("a_{11}<0:", k), label(W["max"], 28))).arrange(RIGHT, buff=0.7)
-        rows = [put(label(W["axes_no"], 28), x, ys[0], 9.2), VGroup(put(tex("D>0", k), x, ys[1]), put(both, x + 1.65, ys[1])),
-                VGroup(put(tex("D<0", k), x, ys[2]), put(label(W["none_saddle"], 28), x + 1.65, ys[2])),
+        rows = [put(label(W["axes_no"], 28), x, ys[0], 9.2), VGroup(put(tex("D>0", k), x, ys[1]), put(both, x + 1.65, ys[1], 8.0)),
+                VGroup(put(tex("D<0", k), x, ys[2]), put(label(W["none_saddle"], 28), x + 1.65, ys[2], 8.0)),
                 VGroup(put(tex("D=0", k), x, ys[3]), put(label(W["no_verdict"], 28), x + 1.65, ys[3]))]
         bowl = family(0.6)
         pics = [still(self, family(3), (-4.95, ys[0] - 0.25), 0.68, sections=(0, 90)), still(self, bowl, (-5.55, ys[1] - 0.12), 0.56),

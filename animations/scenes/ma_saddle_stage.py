@@ -627,6 +627,7 @@ class Plot(InkPool):
 
     def __init__(self, scene, draw, n=60):
         super().__init__(n)
+        self.set_z_index(2)                                          # over the axes and their marks
         self.op = ValueTracker(0.0)
 
         def redo(m):
@@ -716,7 +717,6 @@ class Slider:
         self.words = VGroup(*[tex(str(v), 28, MUTED).move_to(self.at(v) + [0, -0.4, 0]) for v in range(4)])
         self.name = tex("b", 38).move_to(self.at(0) + [-0.42, 0.0, 0])
         self.knob = Plot(scene, lambda: spark(self.at(float(get())), INK, 1.0, 0.12, 0.35), 26)
-        self.knob.set_z_index(2)                                     # over the marks of the line
         self.number = LiveNumber(lambda: round(float(get()), 1), lambda: self.at(float(get())) + [0, 0.44, 0], size=34, digits=1)
         scene.add(self.number)
         self.flat = [self.line, self.words, self.name]
