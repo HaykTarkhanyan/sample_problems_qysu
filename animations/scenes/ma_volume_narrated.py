@@ -1163,8 +1163,8 @@ class MaVolumeNarrated(Film):
             r4 = VGroup(label(CARD[4] + " " + CARD[5], s))
         else:
             r1 = VGroup(label(CARD[0], s), eq(r"V=\int_a^b P(x)\,dx"), label(CARD_P, gray, MUTED))
-            r2 = VGroup(label(CARD[1], s), label(CARD[2], s))
-            r3 = VGroup(row_of(label(CARD[3], s), eq(r"V=\pi\int_a^b f(x)^2\,dx"), buff=0.25))
+            r2 = VGroup(label(CARD[1], s), label(CARD[2], s), label(CARD_SAME, gray, MUTED))
+            r3 = VGroup(row_of(label(CARD[3], s), eq(r"V=\pi\int_a^b f(x)^2\,dx"), buff=0.25), label(CARD_F, gray, MUTED))
             r4 = VGroup(label(CARD[4], s), label(CARD[5], s))
         for r in (r1, r2, r3, r4):
             r.arrange(DOWN, buff=0.09, aligned_edge=LEFT)
@@ -1200,7 +1200,7 @@ class MaVolumeNarrated(Film):
         frame = box(x1 - x0, 5.75, MUTED).move_to([(x0 + x1) / 2, 0.35, 0])
         self.allow_overlap(frame)
         rows = self.card_rows(False)
-        for (pic, text), y in zip(rows, (2.35, 0.8, -0.45, -1.75)):
+        for (pic, text), y in zip(rows, (2.35, 0.85, -0.6, -1.95)):
             pic.move_to([x0 + 0.62, y, 0])
             put(text, x0 + 1.22, y, x1 - x0 - 1.45)
         x = 0.05
