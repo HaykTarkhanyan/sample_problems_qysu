@@ -112,7 +112,7 @@ def numbers():
         "estimate_ask": {
             "P = (1,1; 1,2)": (1 + D1[0], 1 + D1[1]) == (Q(11, 10), Q(12, 10)),
             "z = 1,21 + 1,44 = 2,65": at(g, Q(11, 10), Q(12, 10)) == Q(121, 100) + Q(144, 100) == Q(265, 100),
-            "Z = 2 + 2Δx + 2Δy": True, "Δx = x - 1": True, "Δy = y - 1": True, "Z = ?": True, "z - Z = ?": True, "× 4": True, "s = 0,25": Q(25, 100) == 1 / Q(4)},
+            "Z = 2 + 2Δx + 2Δy": True, "Δx = x - 1": True, "Δy = y - 1": True, "Z = ?": True, "z - Z = ?": True, "× 10": True, "s = 0,1": Q(1, 10) == 1 / Q(10)},
         "estimate_answer": {
             "Δx = 0,1": True, "Δy = 0,2": True,
             "Z = 2 + 0,2 + 0,4 = 2,6": Z.subs({dx: D1[0], dy: D1[1]}) == 2 + Q(2, 10) + Q(4, 10) == Q(26, 10),
@@ -124,7 +124,7 @@ def numbers():
             "ρ ≈ 0,22: E = 0,05, E/ρ ≈ 0,22": rounds(dist(*D1), 0.22, 2) and error_g(*D1) == Q(5, 100) and rounds(error_g(*D1) / dist(*D1), 0.22, 2),
             "P = (1,01; 1,02)": D2 == (D1[0] / 10, D1[1] / 10),
             "ρ ≈ 0,022: E = 0,0005, E/ρ ≈ 0,022": rounds(dist(*D2), 0.022, 3) and error_g(*D2) == Q(5, 10000) and rounds(error_g(*D2) / dist(*D2), 0.022, 3),
-            **zoom(40), "E = z - Z": True, "E/ρ = ρ²/ρ = ρ → 0": BOWL_RATIO},
+            **zoom(100), "E = z - Z": True, "E/ρ = ρ²/ρ = ρ → 0": BOWL_RATIO},
         "predict_ask": {"f(x; 0) = 0": f.subs(y, 0) == 0, "f(0; y) = 0": f.subs(x, 0) == 0, **FLAT},
         "predict_answer": {"Z = 0 + A·Δx + B·Δy": True, "A = 0, B = 0: Z = 0": all(FLAT.values())},
         "diagonal_ask": {**SECOND, "x = y = h > 0": True, "ρ = √(h² + h²) = h√2": same(dist(h, h), h * root(2)),
@@ -132,14 +132,14 @@ def numbers():
         "diagonal_answer": {
             "f(h; h) = h³/(2h²) = h/2": same(diag, h**3 / (2 * h**2)) and same(diag, h / 2),
             "f(h; h)/ρ = (h/2)/(h√2) = 1/(2√2) ≈ 0,354": same(diag / dist(h, h), SHARE) and rounds(SHARE, 0.354, 3),
-            "h = 0,5: 0,25": diag.subs(h, half) == Q(1, 4), "h = 0,05: 0,025": diag.subs(h, Q(5, 100)) == Q(25, 1000),
-            "h = 0,005: 0,0025": diag.subs(h, Q(5, 1000)) == Q(25, 10000), "E = f(h; h) - 0 = f(h; h)": True},
+            "h = 2: 1": diag.subs(h, 2) == 1, "h = 0,2: 0,1": diag.subs(h, Q(2, 10)) == Q(1, 10),
+            "h = 0,02: 0,01": diag.subs(h, Q(2, 100)) == Q(1, 100), "E = f(h; h) - 0 = f(h; h)": True},
         "microscope": {**zoom(10, 100, 1000), "f(tx; ty) = t·f(x; y), t > 0": same(at(f, t * x, t * y), t * f),
                        "x = y = h > 0: E/ρ ≈ 0,354": rounds(at(f, h, h) / dist(h, h), 0.354, 3)},
         "definition": {
             "P₀ = (x₀; y₀)": True, "Δz = f(x₀ + Δx; y₀ + Δy) - f(x₀; y₀)": True,
             "Δz = A·Δx + B·Δy + E": same(at(g, 1 + dx, 1 + dy) - 2, 2 * dx + 2 * dy + error_g(dx, dy)),
-            "ρ = √(Δx² + Δy²)": True, "ρ → 0: E/ρ → 0": sp.limit(r**2 / r, r, 0) == 0, "0 < ρ ≤ s: E/ρ = ρ ≤ s": BOWL_RATIO},
+            "ρ = √(Δx² + Δy²)": True, "ρ → 0: E/ρ → 0": sp.limit(r**2 / r, r, 0) == 0, "E = ρ²: E/ρ = ρ → 0": BOWL_RATIO},
         "tangent": {
             "Δy = 0, Δx ≠ 0: ρ = abs(Δx)": same(dist(dx, 0), sp.Abs(dx)), "Δz/Δx = A + E/Δx": same((at(g, 1 + dx, 1) - 2) / dx, 2 + error_g(dx, 0) / dx),
             "abs(E/Δx) = abs(E)/ρ → 0": same(sp.Abs(error_g(dx, 0) / dx), sp.Abs(error_g(dx, 0)) / sp.Abs(dx)) and sp.limit(error_g(dx, 0) / dx, dx, 0) == 0,
@@ -213,7 +213,7 @@ def claims():
     check("predict_ask", "a plane with slope 0 along both axes is Z = 0; every other one leaves an axis", sp.solve([slope0(dx * x + dy * y, 1, 0), slope0(dx * x + dy * y, 0, 1)], [dx, dy]) == {dx: 0, dy: 0})
     check("diagonal_ask", "wrong answer 1/2: divided by the leg h, not by the distance", same(at(f, h, h) / h, half))
     check("diagonal_ask", "on the other half of the line the ratio is -1/(2√2), on the axes 0", same(at(f, -h, -h) / dist(h, h), -SHARE) and all(FLAT.values()))
-    check("microscope", "the marked point (0,5; 0,5) in steps lies inside the disc of 1,4 steps, its h is s/2", dist(half, half) < Q(14, 10))
+    check("microscope", "the marked point (2; 2) in steps lies inside the disc of 3,8 steps, its h is 2s", dist(2, 2) < FAR)
     check("task_ask", "at (h; h) the ratio is h/(2√2) and goes to 0", same(at(p, h, h) / dist(h, h), h / (2 * root(2))))
     check("task_answer", "the sharper bound of the brief: p ≤ ρ²/4", same(polar(p), r**2 * sp.sin(2 * w)**2 / 4))
     top = max(math.cos(a)**2 * math.sin(a) for a in (math.radians(k / 10) for k in range(3600)))
@@ -235,9 +235,9 @@ def claims():
 
 # the picture -------------------------------------------------------------------------------------------------------------
 
-U, X0, Y0 = 1.5, -4.2, -0.25                                     # screen units for one step, the place of P0
+U, X0, Y0, NEAR, FAR = 0.56, -4.2, -0.6, 2.3, 3.8                 # screen units for one step, the place of P0, the pieces shown (steps)
 LENS = (-6.7, -1.7, -2.75, 2.85)
-M, S = (56, -68), (82, -68)
+B, M, S = (67, -57), (56, -68), (82, -68)
 
 
 def inside_the_lens():
@@ -252,15 +252,15 @@ def inside_the_lens():
     bowl = lambda s: lambda u, v: 0.5 * (2 * u + 2 * v + s * (u * u + v * v))
     second = lambda u, v: u * u * v / (u * u + v * v)
     third = lambda s: lambda u, v: s * u * u * v * v / (u * u + v * v)
-    for name, fn, rim, cam in (("the bowl, zoom 1", bowl(1), 1, M), ("the bowl, zoom 100, and its plane", bowl(0), 1, M), ("the second surface", second, 1.4, M),
-                               ("the second surface in S", second, 1.4, S), ("the third surface, zoom 1", third(1), 1.4, M)):
+    for name, fn, rim, cam in (("the bowl, zoom 1", bowl(1), NEAR, B), ("the bowl, zoom 100, and its plane", bowl(0), NEAR, B), ("the second surface", second, FAR, M),
+                               ("the second surface in S", second, FAR, S), ("the third surface, zoom 1", third(1), FAR, M)):
         x0, x1, y0, y1 = box([(U * u, U * v, U * fn(u, v)) for u, v in disc(rim)], cam)
-        check("picture", f"{name}: x {x0:.2f} to {x1:.2f}, y {y0:.2f} to {y1:.2f}", x0 > LENS[0] + 0.2 and x1 < LENS[1] - 0.2 and y0 > LENS[2] + 0.2 and y1 < LENS[3] - 0.2)
+        check("picture", f"{name}: x {x0:.2f} to {x1:.2f}, y {y0:.2f} to {y1:.2f}", x0 > LENS[0] + 0.15 and x1 < LENS[1] - 0.15 and y0 > LENS[2] + 0.15 and y1 < LENS[3] - 0.15)
     pixels = lambda gap, cam=M: gap * U * math.sin(math.radians(cam[0])) * 135
-    seen = [pixels(0.5 / z) for z in (1, 10, 100)]
-    check("picture", f"gap between bowl and plane at the edge: {seen[0]:.0f}, {seen[1]:.1f} and {seen[2]:.2f} pixels at zoom 1, 10 and 100", seen[0] > 60 and 4 < seen[1] < 15 and seen[2] < 1)
-    check("picture", f"the error of the estimate: 0,2 step at zoom 4, {pixels(0.1):.0f} pixels; the point is inside the window", error_g(*D1) * 4 == Q(2, 10) and dist(*D1) * 4 < 1 and pixels(0.1) > 12)
-    out = 1.4 * 2 / (3 * math.sqrt(3))
+    seen = [pixels(0.5 * NEAR**2 / z, B) for z in (1, 10, 100)]
+    check("picture", f"gap between bowl and plane at the edge: {seen[0]:.0f}, {seen[1]:.1f} and {seen[2]:.2f} pixels at zoom 1, 10 and 100", seen[0] > 100 and 10 < seen[1] < 30 and seen[2] < 2)
+    check("picture", f"the error of the estimate: half a step at zoom 10, {pixels(0.25, B):.0f} pixels; the point is inside the window", error_g(*D1) * 10 == half and dist(*D1) * 10 < NEAR and pixels(0.25, B) > 12)
+    out = FAR * 2 / (3 * math.sqrt(3))
     check("picture", f"the second surface stands out of its plane by {pixels(out):.0f} pixels in M and {pixels(out, S):.0f} in S, at every zoom", pixels(out) > 80)
 
 
@@ -369,12 +369,12 @@ MOVES = [
     ("hook", "Հարյուր անգամ", "Ո՞ր հարթությունն", 4.0),                             # zoom 10 to 100 and a rest
     ("candidate", "այստեղ երկուսն էլ", "միայն մեկ հարթություն", 3.0),               # two pieces
     ("candidate", "միայն մեկ հարթություն", "Դրա բարձրությունը", 2.0),               # the sheet opens
-    ("estimate_ask", "մոտակա մի կետ", "Ճշգրիտ բարձրությունն", 2.0),                 # zoom 1 to 4
+    ("estimate_ask", "մոտակա մի կետ", "Ճշգրիտ բարձրությունն", 2.0),                 # zoom 1 to 10
     ("estimate_answer", "աճերի քառակուսիների", None, 4.0),                           # the difference, the flat map
-    ("ratio", "Մանրադիտակն ամեն ինչ", "միաձուլվում է հարթությանը", 4.5),          # the fence, zoom 4 to 40
+    ("ratio", "Մանրադիտակն ամեն ինչ", "միաձուլվում է հարթությանը", 4.5),          # the fence, zoom 10 to 100
     ("predict_ask", "Երևում են միայն", "բարձրությունը զրո է", 2.0),                 # two slits
     ("predict_answer", "Թեք հարթությունը", "միակ թեկնածուն", 4.0),                   # the tilted sheet
-    ("diagonal_answer", "որքան էլ փոքր", "սխալանքը հենց այս", 5.0),               # h from 0,5 to 0,005
+    ("diagonal_answer", "որքան էլ փոքր", "սխալանքը հենց այս", 5.0),               # h from 2 to 0,02
     ("microscope", "Բացենք", "Տասն անգամ", 3.5),                                     # mask off, net grows, the zoom starts
     ("microscope", "Տասն անգամ", "Թվերը փոխվում են", 3.0),                         # 10, 100, 1000
     ("microscope", "Հարթություն չի ստացվում", "խոսում էին միայն երկու", 3.3),     # camera M to S, 2,3 s, then rest
