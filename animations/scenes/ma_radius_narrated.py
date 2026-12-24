@@ -468,6 +468,8 @@ class MaRadiusNarrated(RadiusBase):
         self.until_phrase("երկրորդը ճիշտ է")
         four = self.new(left_at(fit(parts(("r_{2n+2}(2)", RED), (r"=-4\cdot", INK), ("r_{2n}(2)", RED), size=42), 4.5), x, y2), check_at(at, y2, 46))
         self.go(on(four), t=0.6)
+        self.until_phrase("չորս անգամ մեծանում")
+        self.go(*self.swell(four, s=1.05), t=1.0)
         self.until_phrase("տալիս է բազմանդամները")
         gives = self.new(left_at(fit(words(W["exist"], 28), 4.6), x, y1 + 0.46))
         self.go(on(gives), t=0.6)
@@ -768,6 +770,8 @@ class MaRadiusNarrated(RadiusBase):
         maybe = self.new(left_at(parts((r"R=\sqrt2", BLUE), (r"\ ?", INK), size=52), x, -2.30))
         self.go(on(maybe), t=0.6)
         self.go(*self.swell(maybe, s=1.12), t=0.9)
+        self.until_phrase("հենց այս շրջանում", 0.5)
+        self.beat_of(self.disc.k.fill, 1.6, 0.8)                              # is it this disc? It fills for a moment and is empty again
         self.finish_beat()
 
     def b_why(self):
@@ -974,12 +978,18 @@ class MaRadiusNarrated(RadiusBase):
         self.until_phrase("Աստիճանային շարքը")
         small = (self.grid, self.line, self.disc, self.shadow, self.centre)
         self.go(on(two), on(*small), t=0.7)
+        self.beat_of(self.disc.k.lit, 1.4)
+        self.until_phrase("բաց միջակայքը")
+        self.beat_of(self.shadow.k.lit, 1.4)
         self.until_phrase("Երկու բազմանդամի")
         self.go(on(three), t=0.7)
         const = self.new(lines(W["take_const"], 24, MUTED, step=0.5).move_to([5.05, -2.45, 0]))
         self.go(on(const), t=0.6)
+        self.until_phrase("հեռավորությունն է մոտակա")
+        spokes = [g.seg(lambda v, q=q: ((0, 0), (0, q)), INK, 4.0, 0.4) for q in (1, -1)]
+        self.go(self.draw_in(spokes[0]), self.draw_in(spokes[1]), {m.op: win(1.0, 0.6, 1.0) for m in (*self.sing, *self.sing_names)}, t=1.1)
         self.until_phrase("նույնիսկ եթե այն")
-        self.go(on(*self.sing, *self.sing_names), {m.k.big: 1.0 for m in self.sing}, t=0.8)
+        self.go({m.k.big: 1.0 for m in self.sing}, t=0.8)
         self.go({m.k.big: 0.0 for m in self.sing}, t=0.8)
         self.finish_beat()
         self.takeaway = (card, one, two, three)
