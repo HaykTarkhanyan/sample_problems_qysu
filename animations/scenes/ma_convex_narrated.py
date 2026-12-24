@@ -261,14 +261,13 @@ class MaConvexNarrated(ConvexBase):
         self.go(on(load.centre), {load.centre.k.big: 1.0, self.opts[0].op: 0.45, self.opts[1].op: 0.45, self.under.op: 0.0}, self.ripple(pl.at(*load.bar()), ORANGE), t=0.6)
         self.go({load.centre.k.big: 0.0}, t=0.4)
         self.until_phrase("Ծանրացնենք ամենացածր")
-        self.run_to("մոտենում է այդ ուլունքին", {load.w[1]: 16.0}, rate=ease_in_out_sine,
+        self.run_to("մոտենում է այդ ուլունքին", {load.w[1]: 10.0}, rate=ease_in_out_sine,
                     side=[("առաջին տարբերակը", {self.opts[0].op: 1.0}, 0.6)])
-        left = pl.arrows(lambda v: [((1.0, load.bar()[1] - 0.36), (1.0, 1.0 + 0.72))], ORANGE, 3.2, 0.10)
-        self.go({load.centre.k.big: 1.0}, on(left), t=0.6)
+        self.go({load.centre.k.big: 1.0}, t=0.6)
         self.go({load.centre.k.big: 0.0}, t=0.5)
         self.until_phrase("Սա դեռ ապացույց չէ")
         note = self.new(z := col(lines(W["example"], 28), -1.75), around(z, 0.18, color=MUTED))
-        self.go(on(note), {self.opts[0].op: 0.45}, off(left), t=0.7)
+        self.go(on(note), {self.opts[0].op: 0.45}, t=0.7)
         self.until_phrase("ցանկացած տեղերի համար")
         self.go({self.opts[1].op: 1.0}, t=0.5)
         self.leave = [note, good, self.question, *self.opts]
@@ -327,7 +326,7 @@ class MaConvexNarrated(ConvexBase):
         any_w = self.new(col(words(W["any_w"], 25), -0.85))
         gen = self.new(col(parts((r"\bar y", ORANGE), (r"-1=\frac{18}{w+2}>0", INK), size=40), -1.65))
         self.go(on(any_w, gen), off(load.side), t=0.6)
-        self.run_to("վեր է", {load.w[1]: 16.0}, rate=ease_in_out_sine, least=1.5, lead=0.0)
+        self.run_to("վեր է", {load.w[1]: 10.0}, rate=ease_in_out_sine, least=1.5, lead=0.0)
         self.finish_beat()
 
     def low(self, *mobs):
@@ -949,7 +948,7 @@ class MaConvexNarrated(ConvexBase):
         self.go({drop.k.big: 0.0}, t=0.4)
         self.until_phrase("միջին երկրաչափականը")
         fin = le(r"\sqrt[n]{a_1\cdots a_n}", r"\frac{a_1+\dots+a_n}{n}", 40)
-        left_at(fin, COL + 0.50, -1.00)
+        left_at(fit(fin, 3.70), COL + 0.50, -1.00)
         g, le_, h = label(W["geometric"], 26, BLUE), tex(r"\le", 34), label(W["arithmetic"], 26, ORANGE)
         left_at(g, COL + 0.50, -1.92)
         left_at(le_, COL + 0.12, -2.42)
@@ -1059,7 +1058,7 @@ class MaConvexNarrated(ConvexBase):
         self.go({a: win(20.0, 0.0, 1.0, ease_in_out_sine), b: win(70.0, 0.0, 1.0, ease_in_out_sine), c: win(90.0, 0.0, 1.0, ease_in_out_sine)}, t=0.48 * t)
         self.go({a: win(35.0, 0.0, 1.0, ease_in_out_sine), b: win(50.0, 0.0, 1.0, ease_in_out_sine), c: win(95.0, 0.0, 1.0, ease_in_out_sine)}, t=0.50 * t)
         self.until_phrase("երկրորդ ածանցյալը բացասական է")
-        neg = self.new(first := col(tex(r"(\sin x)''=-\sin x<0", 36), -1.50), left_at(tex(r"0<x<\pi", 30, MUTED), first.get_right()[0] + 0.28, -1.50))
+        neg = self.new(first := col(tex(r"(\sin x)''=-\sin x<0", 34, INK), -1.50, width=3.0), left_at(tex(r"0<x<\pi", 28, MUTED), first.get_right()[0] + 0.24, -1.50))
         self.go(on(neg), t=0.5)
         self.until_phrase("կենտրոնը գրաֆիկից վեր չէ")
         blue = pl.spot(lambda v: (60, float(sine(60))), BLUE, 0.10)
@@ -1134,10 +1133,10 @@ class MaConvexNarrated(ConvexBase):
         floor.points = strokes([pl.at(0, 0)], [pl.at(180, 0)])
         picture = self.new(floor, arch)
         sine = lambda v: np.sin(np.radians(v))  # noqa: E731
-        load = Load(pl, sine, (45.0, 60.0, 75.0), (1, 1, 1), dot=0.085)
-        self.layers(load.beads, load.centre)
+        load = Load(pl, sine, (30.0, 50.0, 100.0), (1, 1, 1), dot=0.085)
+        self.layers(picture, load.beads, load.centre)
         self.go(on(picture, load.beads, load.centre), t=0.6)
-        self.run_to("հավաքվեցին մեկ կետում", {load.x[0]: 60.0, load.x[2]: 60.0}, rate=ease_in_out_sine, least=1.0, lead=-0.4)
+        self.run_to("հավաքվեցին մեկ կետում", {x_: 60.0 for x_ in load.x}, rate=ease_in_out_sine, least=1.0, lead=-0.4)
         self.until_phrase("երեք տարբեր տեղերում")
         line = VMobject(stroke_color=MUTED, stroke_width=2.4)                 # places only: no beads in a row, no graph (that would be half the answer)
         spots = (x + 0.75, x + 1.75, x + 3.55)

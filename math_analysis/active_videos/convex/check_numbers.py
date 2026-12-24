@@ -26,9 +26,9 @@ NARRATION = ROOT / "animations" / "narration" / "ma_convex.hy.json"
 KEY = "ma_convex"
 RATE = 710                                                  # characters a minute
 PAUSE = {"predict_ask": 6, "compute_ask": 8, "line_ask": 7, "break_ask": 8, "means_ask": 8, "task_ask": 8}
-HOLD = {"many": 1, "line_answer": 2, "task_answer": 1, "closing": 2}                            # silence after the voice
+HOLD = {"many": 1, "line_answer": 2, "second": 1, "task_answer": 1, "closing": 2}                            # silence after the voice
 PAD = 0.35                                                  # NarratedScene.PAD, after every beat
-UNIT = 5.6 / 19                                             # height of the plot over its range -2 ... 17, in manim units
+UNIT = 6.05 / 19                                            # height of the plot over its range -2 ... 17, in manim units
 FOUR = (-2, 0, 2, 4)
 WALK = [(25, 25, 25, 25), (5, 5, 10, 80), (80, 10, 5, 5), (1, 49, 49, 1), (2, 90, 4, 4), (25, 25, 25, 25)]
 ROLL = [(25, 25, 25, 25), (5, 5, 10, 80), (80, 10, 5, 5), (25, 25, 25, 25)]
@@ -75,12 +75,12 @@ def fractions(n, low=-6, high=6):
 
 # ---- 1. the mathematics
 def first_picture():
-    for w, y in ((1, F(7)), (20, F(20, 11))):
+    for w, y in ((1, F(7)), (10, F(5, 2))):
         show("predict_answer", str(w), centre((1, w, 1), (-2, 1, 4)) == (1, y))
     check("predict_answer", "beads -2, 1, 4 with weights 1, w, 1: the centre is at (1; (20 + w)/(w + 2)), straight above the lowest bead, for w = 1 ... 60",
           all(centre((1, w, 1), (-2, 1, 4)) == (1, F(20 + w, w + 2)) and F(20 + w, w + 2) > 1 for w in range(1, 61)))
-    gap = F(20, 11) - 1
-    check("predict_answer", f"at w = 20 it is {dec(gap, 2)} above the graph, {dec(float(gap) * UNIT, 2)} units on the screen", (dec(gap, 2), dec(float(gap) * UNIT, 2)) == ("0,82", "0,24"))
+    radius = 0.155 * 10**0.2                                # the grown bead; the dot of the centre has the radius 0.105
+    check("predict_answer", f"at w = 10 it is 1,5 above the graph, {dec(1.5 * UNIT, 2)} units on the screen: dot and bead do not touch", 1.5 * UNIT > radius + 0.105 + 0.1)
     show("centre", "f(x) = x^2")
     show("centre", "x̄ = (-2 + 1 + 4)/3 = 1", F(-2 + 1 + 4, 3) == 1 == centre((1, 1, 1), (-2, 1, 4))[0])
     show("centre", "ȳ = (4 + 1 + 16)/3 = 7", F(4 + 1 + 16, 3) == 7 == centre((1, 1, 1), (-2, 1, 4))[1])
@@ -137,13 +137,14 @@ def four_beads():
           stations == [(1, 6), (F(33, 10), F(134, 10)), (F(-13, 10), F(42, 10)), (1, F(216, 100)), (F(20, 100), F(88, 100)), (1, 6)]
           and [square(x) for x, _ in stations[1:5]] == [F(1089, 100), F(169, 100), 1, F(4, 100)])
     gaps = [y - x * x for x, y in walk(WALK)]
-    check("many", f"smallest gap of the walk {dec(min(gaps), 2)}, {dec(float(min(gaps)) * UNIT, 2)} units on the screen", min(gaps) == F(84, 100) and dec(float(min(gaps)) * UNIT, 2) == "0,25")
+    check("many", f"smallest gap of the walk {dec(min(gaps), 2)}, {dec(float(min(gaps)) * UNIT, 2)} units on the screen", min(gaps) == F(84, 100) and dec(float(min(gaps)) * UNIT, 2) == "0,27")
     check("many", "under the lower side of the polygon the graph is at most 1 lower, a visible " + dec(UNIT, 2) + " units",
           all(centre((1, 1), (a, a + 2))[1] - square(F(2 * a + 2, 2)) == 1 for a in (-2, 0, 2)) and UNIT > 0.29)
     x, y = centre((1, 1, 1, 1), FOUR)
     show("line_ask", "ℓ(x) = kx + b")
     show("line_ask", "Σα_i ℓ(x_i) = kx̄ + b = ℓ(x̄)", all(mean_of_line() for _ in range(100)))
     show("line_ask", "ȳ - ℓ(x̄) = Σα_i(f(x_i) - ℓ(x_i)) >= 0", all(mean_gap_rule() for _ in range(100)))
+    show("line_ask", "α_i = 1/4", len(FOUR) == 4)
     show("line_ask", "x̄ = 1", x == 1)
     show("line_ask", "ȳ = 6", y == 6)
     lines = {"y = 0": (0, 0), "y = 2x - 1": (2, -1), "y = 4x - 4": (4, -4)}
@@ -210,13 +211,12 @@ def cubes():
     show("break_answer", "a + b < 0", all((gap(a, b) < 0) == (a + b < 0) for a, b in pairs))
     check("break_answer", "beads at 1 and 2: centre 9/2 above the graph 27/8; at -1 and 1 it is exactly on the graph",
           centre((1, 1), (1, 2), cube) == (F(3, 2), F(9, 2)) and cube(F(3, 2)) == F(27, 8) < F(9, 2) and gap(F(-1), F(1)) == 0)
-    check("changes", f"with -1 and 0 the gap would be 3/8, {dec(3 / 8 * 5.6 / 16, 2)} units on a plot from -8 to 8; with -2 and 0 it is 3",
-          gap(F(-1), F(0)) == F(-3, 8) and gap(F(-2), F(0)) == -3 and dec(3 / 8 * 5.6 / 16, 2) == "0,13")
+    check("changes", f"with -1 and 0 the gap would be 3/8, {dec(3 / 8 * 6.05 / 17.8, 2)} units on the plot; with -2 and 0 it is 3",
+          gap(F(-1), F(0)) == F(-3, 8) and gap(F(-2), F(0)) == -3 and dec(3 / 8 * 6.05 / 17.8, 2) == "0,13")
     show("second", "f''(x) >= 0")
     show("second", "x ≠ x̄")
     show("second", "f(x) - f(x̄) = f'(c)(x - x̄)", lagrange_step())
     show("second", "f(x) - ℓ(x) = (f'(c) - f'(x̄))(x - x̄) >= 0", lagrange_step())
-    show("second", "f((1 - λ)x + λy) <= (1 - λ)f(x) + λf(y)")
     second = lambda p, h=F(1, 1000): (cube(p + h) - 2 * cube(p) + cube(p - h)) / h**2                      # exact for a cube
     show("concave", "f''(x) <= 0")
     show("concave", "(x^3)'' = 6x <= 0", all(second(p) == 6 * p and (6 * p <= 0) == (p <= 0) for p in fractions(50)))
@@ -273,7 +273,8 @@ def means():
         for v in a:
             product *= v
         ok = ok and product <= (sum(a) / len(a)) ** len(a)
-    show("means_answer", "e^{(ln a_1 + ... + ln a_n)/n} = (a_1·...·a_n)^{1/n}", all(
+    show("means_answer", "x̄ = (ln a_1 + ... + ln a_n)/n")
+    show("means_answer", "e^x̄ = (a_1·...·a_n)^{1/n}", all(
         isclose(exp(sum(log(v) for v in a) / len(a)), prod(a) ** (1 / len(a))) for a in ([2, 8], [1, 5, 9], [3, 3, 7, 11])))
     show("means_answer", "(a_1·...·a_n)^{1/n} <= (a_1 + ... + a_n)/n", ok)
     show("means_answer", "4,5", F(2 + 8 + 2 * 4, 4) == F(45, 10) <= 5)                                     # ((√2 + √8)/2)^2 with √2·√8 = 4
@@ -300,7 +301,7 @@ def triangle():
     show("task_answer", "A = B = C = 60°", isclose(max(grid), best))
     check("task_answer", f"{len(grid)} triangles: none above, only the equilateral one reaches it", sum(isclose(g, best, abs_tol=1e-9) for g in grid) == 1)
     check("task_answer", "every right triangle stays at or under 1 + √2", all(1 + d(b) + d(90 - b) <= right + 1e-12 for b in range(1, 90)))
-    check("task_answer", "the triangles of the picture have 180 degrees", all(sum(t) == 180 for t in ((30, 40, 110), (20, 70, 90), (45, 60, 75), (60, 60, 60))))
+    check("task_answer", "the triangles of the picture have 180 degrees", all(sum(t) == 180 for t in ((30, 40, 110), (20, 70, 90), (35, 50, 95), (60, 60, 60))))
     for item in ("α_i > 0", "α_1 + ... + α_n = 1", "f(x̄) <= ȳ", "f(x̄) >= ȳ", "x̄ = Σα_i x_i", "ȳ = Σα_i f(x_i)", "f'' >= 0", "f'' <= 0"):
         show("takeaway", item)
 
