@@ -55,7 +55,7 @@ W = {
     # stop 3
     "q3": ("Ի՞նչ կլինի մակերեսի", "ֆունկցիայի հետ մեջտեղում"),
     "o3": (("թռիչք",), ("անկյուն",), ("ողորկ՝ ո՛չ թռիչք,", "ո՛չ անկյուն")),
-    "f_int": "f-ն ինտեգրելի է", "F_cont": "F-ն անընդհատ է", "f_cont": "f-ն անընդհատ է x կետում",
+    "f_int": "f-ն ինտեգրելի է", "F_cont": "F-ն անընդհատ է ամենուր", "f_cont": "f-ն անընդհատ է x կետում",
     # the formula
     "cond61": ("f-ն անընդհատ է", "հատվածում"),
     "anti": "F-ը f-ի նախնական է", "anti2": ("Φ-ն f-ի նախնական է", "հատվածում"),
@@ -68,7 +68,7 @@ W = {
     "q5": "Ո՞ր քայլն է սխալ",
     "steps": ("ածանցումը", "հանումը", "բանաձևի կիրառումը"),
     "unbounded": "սահմանափակ չէ", "no_int": "գոյություն չունի", "two_parts": "երկու առանձին կտոր",
-    "enough": ("Մեր բանաձևի համար բավական է,", "որ ֆունկցիան անընդհատ լինի", "ամբողջ հատվածում"),
+    "enough": ("Մեր բանաձևի համար բավական է", "անընդհատությունն ամբողջ", "հատվածում"),
     # stop 6
     "last": "Վերջին խնդիրը",
     "minutes": "րոպե", "rate": "լիտր/րոպե", "litres": "լիտր",
@@ -245,6 +245,9 @@ class MaNewtonLeibnizNarrated(AreaBase):
         twin = self.new(still(d.region(0, H, 1), fill=(BLUE, 0.55), stroke=(BLUE, 3.0)), still(d.region(H, PI, -1), fill=(ORANGE, 0.55), stroke=(ORANGE, 3.0)), z=0.6)
         zero = [self.new(at_mid(tex(t, 30), float(d.X(q)) + dx, d.base2 + dy)) for t, q, dx, dy in ((r"F(\pi)=0", PI, 0.68, 0.32), (r"F(2\pi)=0", 2 * PI, -0.72, 0.32))]
         verdict = [self.new(m) for m in (cross((float(d.X(0)) + 0.32, d.base2 - 0.32), 0.13), check((top[0] - 0.55, top[1] + 0.16), 50), cross((float(d.X(2 * PI)) - 0.05, d.base2 - 0.34), 0.13))]
+        texts = ("0", r"\tfrac{\pi}2", r"2\pi")
+        verdict += [self.new(at_left(label(W["abc"][i], 26), PANEL + 0.35, y), at_mid(tex(texts[i], 36), PANEL + 1.25, y),
+                             check((PANEL + 1.95, y), 44) if i == 1 else cross((PANEL + 1.95, y), 0.14)) for i, y in enumerate((-0.55, -1.20, -1.85))]
         self.beat("sweep")
         self.go(off(*self.paused), on(yes), t=0.6)
         self.until_phrase("Շարժենք պատը")
@@ -265,8 +268,8 @@ class MaNewtonLeibnizNarrated(AreaBase):
         self.go({d.k.x: 2 * PI}, t=self.time_to("վերջում մակերեսը", 3.0), rate=calm)
         self.until_phrase("վերջում մակերեսը")
         self.go(on(zero[1]), {d.k.new: 0.0}, t=0.6)
-        self.go(on(verdict[0], verdict[2]), t=0.5)
-        self.go(on(verdict[1]), t=0.5)
+        self.go(on(verdict[0], verdict[2], verdict[3], verdict[5]), t=0.5)
+        self.go(on(verdict[1], verdict[4]), t=0.5)
         self.finish_beat(HOLD["sweep"])
         self.swept = (F, add, take, level, *zero, *verdict)
 
@@ -275,11 +278,17 @@ class MaNewtonLeibnizNarrated(AreaBase):
         guess = self.guess = self.new(at_mid(label(W["sine"], 30), float(d.X(1.42 * PI)), float(d.Z(0.52))))
         high, steep = self.panel((label(W["high"], 26), 2.75), (label(W["steep"], 26), 0.65))
         f = lambda: d.fn.f(d.k.x.get_value())
-        up, low = Live(f, PANEL, 2.12, 46), Live(f, PANEL, 0.02, 46)
-        equal = self.new(at_left(tex("=", 46), PANEL + 0.3, 1.40))
-        ask = self.new(at_left(tex("?", 46), PANEL + 0.95, 1.40))
+        up, low = Live(f, PANEL + 0.05, 2.12, 46), Live(f, PANEL + 0.05, 0.02, 46)
+        both = VGroup(at_left(label(W["high"], 26), PANEL, 2.75), at_left(label(W["steep"], 26), PANEL, 0.65))
+        x1 = both.get_right()[0] + 0.30
+        link = still(join(strokes([[x1, 2.75], [x1 + 0.3, 2.75], [x1 + 0.3, 0.65]], [[x1 + 0.3, 2.75], [x1 + 0.3, 0.65], [x1, 0.65]])), stroke=(MUTED, 2.6))
+        equal = self.new(link, at_mid(tex("=", 46), x1 + 0.3, 1.70).add_background_rectangle(BG, 1.0, buff=0.1))
+        ask = self.new(at_mid(tex("?", 54), x1 + 0.3, 1.18).add_background_rectangle(BG, 1.0, buff=0.08))
+        self.allow_overlap(ask, equal)                               # they stand on the bracket
         self.beat("read")
-        self.go(off(*self.swept, self.bars), on(guess), t=0.8)
+        d.link = False                                               # the lower graph stays when the wall goes back
+        d.k.to.set_value(2 * PI)
+        self.go(off(*self.swept, self.bars), on(guess), {d.k.grid: 0.4}, t=0.8)
         self.until_phrase("Որտեղ կոսինուսը")
         self.go({d.k.x: PI / 6, d.k.area: 0.45}, t=1.1, rate=ease_in_out_sine)
         self.go(on(high, up), t=0.4)
@@ -365,18 +374,18 @@ class MaNewtonLeibnizNarrated(AreaBase):
         edges1 = self.new(at_mid(tex("1", 30), m - e, 0.80), at_mid(tex("1{,}01", 30), m + e, 0.80))
         edges2 = self.new(at_mid(tex("1", 30), m - e, 0.80), at_mid(tex("1+h", 30), m + e, 0.80))
         edges3 = self.new(at_mid(tex("1+h", 30), m - e, 0.80), at_mid(tex("1", 30), m + e, 0.80))
-        spot = (self.spot_r[0] + 0.12, lens.y(1.0) - 0.34)
+        spot = (self.spot_r[0] + 0.17, lens.y(1.0) - 0.36)
         r1 = self.new(at_mid(tex("1{,}0201", 32), *spot))
-        r2 = self.new(at_mid(tex("(1+h)^2", 32), *spot))
+        r2 = self.new(at_mid(tex("(1+h)^2", 30), *spot))
         l3 = self.new(at_mid(tex("(1+h)^2", 32), m - e - 0.42, lens.y(1.0) + 0.27), at_mid(tex("1", 34), m + e + 0.26, lens.y(1.0) - 0.30))
         q1 = self.new(at_left(tex(r"1\ <\ \frac{F(1{,}01)-F(1)}{0{,}01}\ <\ 1{,}0201", 38), PANEL, -0.58))
         near = self.new(at_left(tex(r"1{,}0201\approx 1{,}02", 34, MUTED), PANEL, -1.45))
         r, q2 = self.new(at_left(tex("h>0:", 28, MUTED), PANEL, 0.10)), self.new(at_left(tex(r"1\ \le\ \frac{F(1+h)-F(1)}{h}\ \le\ (1+h)^2", 38), PANEL, -0.50))
         l, q3 = self.new(at_left(tex("-1<h<0:", 28, MUTED), PANEL, -1.16)), self.new(at_left(tex(r"(1+h)^2\ \le\ \frac{F(1+h)-F(1)}{h}\ \le\ 1", 38), PANEL, -1.76))
         limits = self.new(at_left(tex(r"h\to 0:\quad (1+h)^2\to 1", 34), PANEL, -1.35))
-        r1_, r2_ = at_left(tex(r"\lim_{h\to 0}\frac{F(1+h)-F(1)}{h}=1", 38), PANEL, -2.68), at_left(tex("F'(1)=1=f(1)", 40), PANEL + 0.12, -3.42)
+        r1_, r2_ = at_left(tex(r"\lim_{h\to 0}\frac{F(1+h)-F(1)}{h}=1", 34), PANEL, -2.60), at_left(tex("F'(1)=1=f(1)", 38), PANEL + 0.12, -3.42)
         result = self.new(r1_)
-        result2 = self.new(r2_, around(r2_, 0.12, width=2.4))
+        result2 = self.new(r2_, around(r2_, 0.10, width=2.4))
         self.beat("thinner")
         self.go(off(*self.rows2), t=0.4)
         self.go(off(self.h_r, self.edges, self.found), {d.k.h: 0.01, d.k.to: 1.01, q1.op: win(1.0, 0.75, 1.0), r1.op: win(1.0, 0.75, 1.0), edges1.op: win(1.0, 0.75, 1.0)},
@@ -384,10 +393,8 @@ class MaNewtonLeibnizNarrated(AreaBase):
         self.until_phrase("մոտ մեկ ամբողջ երկու")
         self.go(on(near), t=0.5)
         self.until_phrase("Երբ քայլը ձգտում է")
-        self.go(off(q1, near, r1, edges1), {o.op: win(1.0, 0.3, 1.0) for o in (q2, r, r2, edges2)}, t=0.7)
-        self.go({d.k.h: 0.0006, d.k.to: 1.0006}, t=self.time_to("երկու թիվն էլ", 1.0) , rate=ease_in_out_sine)
-        self.until_phrase("երկու թիվն էլ")
-        self.go(on(limits), t=0.6)
+        self.go({m.op: win(0.0, 0.0, 0.35) for m in (q1, near, r1, edges1)}, {o.op: win(1.0, 0.4, 1.0) for o in (q2, r, r2, edges2)}, {d.k.h: 0.1, d.k.to: 1.1}, t=0.8)
+        self.go({d.k.h: 0.0006, d.k.to: 1.0006, limits.op: win(1.0, 0.45, 0.6)}, t=self.time_to("Ուրեմն մեկի է", 2.5) - 0.3, rate=calm)
         self.until_phrase("Ուրեմն մեկի է")
         self.go({d.k.tan: 1.0}, t=0.7)
         self.until_phrase("Պատը ձախ շարժելիս")
@@ -413,6 +420,7 @@ class MaNewtonLeibnizNarrated(AreaBase):
         xn = self.new(at_mid(tex("x", 30), float(d.X(x)), MID))
         xh = self.new(at_mid(tex("x+h", 30), float(d.X(x + h)) + 0.12, MID))
         edges = self.new(at_mid(tex("x", 30), m - e, 0.80), at_mid(tex("x+h", 30), m + e, 0.80))
+        seg = self.new(still(strokes([[m - e, lens.base]], [[m + e, lens.base]]), stroke=(INK, 6)), at_mid(tex("I_h", 30), m, 0.80))
         growth = parts(("F(x+h)-F(x)", INK), (r"=\int_x^{x+h}\! f(t)\,dt", BLUE), size=34)
         growth = self.new(at_left(growth, PANEL, 0.02))
         where = self.new(at_left(tex(r"h\ne 0,\quad x+h\in[a,\,b]", 28, MUTED), PANEL, -0.60))
@@ -424,7 +432,7 @@ class MaNewtonLeibnizNarrated(AreaBase):
         cond = self.foot(W["cond52"][0], "[a,\\,b]", W["cond52"][1])
         res = tex("F'(x)=f(x)", 44)
         at_left(res, PANEL + 0.2, 2.85)
-        inside = at_left(tex("a<x<b", 30, MUTED), PANEL + 3.22, 2.85)
+        inside = at_left(tex("a<x<b", 28, MUTED), PANEL + 3.16, 2.85)
         result = self.new(res, around(res, 0.2, width=2.6), inside, at_left(label(W["t52"], 22, MUTED), PANEL + 0.05, 2.15))
         words = self.new(at_left(VGroup(row(label(W["high"], 26), tex("=", 36), buff=0.2), label(W["steep"], 26)).arrange(DOWN, buff=0.16, aligned_edge=LEFT), PANEL + 0.05, 1.22))
         minus = self.new(at_left(tex(r"h<0:\quad \frac{-\int_{x+h}^{x} f}{-|h|}=\frac1{|h|}\int_{x+h}^{x}\! f(t)\,dt", 32), PANEL, -3.18))
@@ -436,13 +444,13 @@ class MaNewtonLeibnizNarrated(AreaBase):
         self.go({lens.op: win(1.0, 0.0, 0.1), lens.k.g: 1.0}, on(where), t=0.9)
         self.go(on(edges), t=0.3)
         self.until_phrase("ճշգրիտ ստորին և վերին եզրերի")
-        self.go({lens.k.lev: 1.0}, on(mh, Mh, defs), t=0.7)
+        self.go({lens.k.lev: 1.0}, on(mh, Mh, defs, seg), t=0.7)
         self.go(on(chain), t=0.6)
         self.until_phrase("Եթե ֆունկցիան իքս կետում")
         self.go(on(cond), t=0.6)
         self.until_phrase("երկու եզրն էլ")
         self.go({d.k.sec: 1.0}, t=0.3)
-        self.go({m.op: win(0.0, 0.0, 0.28) for m in (mh, Mh, defs, xh, edges)}, {close.op: win(1.0, 0.32, 0.6), d.k.h: 0.004, d.k.to: x + 0.004}, t=self.time_to("Ուրեմն մակերեսի", 1.8, 3.0), rate=ease_in_out_sine)
+        self.go({m.op: win(0.0, 0.0, 0.28) for m in (mh, Mh, defs, xh, edges, seg)}, {close.op: win(1.0, 0.32, 0.6), d.k.h: 0.004, d.k.to: x + 0.004}, t=self.time_to("Ուրեմն մակերեսի", 1.8, 3.0), rate=ease_in_out_sine)
         self.until_phrase("Ուրեմն մակերեսի")
         self.go({lens.op: win(0.0, 0.0, 0.4), where.op: 0.0, d.k.sec: 0.0, d.k.tan: 1.0, result.op: win(1.0, 0.5, 1.0)}, t=0.9)
         self.until_phrase("այդ կետում ֆունկցիայի արժեքն")
@@ -491,11 +499,11 @@ class MaNewtonLeibnizNarrated(AreaBase):
         three = self.new(at_mid(tex("3", 34, BLUE), float(d.X(1.45)) - 0.36, float(d.Z(STEP.F(1.45))) + 0.22))
         slopes = self.new(at_left(tex(r"F'_-(1)=1,\qquad F'_+(1)=3", 34), PANEL, -1.75))
         # the general statement
-        s1 = self.panel((row(label(W["f_int"], 25), tex(r"\Rightarrow", 32), label(W["F_cont"], 25), buff=0.16), 3.10),
-                        (tex(r"|F(x+h)-F(x)|\ \le\ K\,|h|", 34), 2.35), (tex(r"K=\sup_{[a,\,b]}|f|", 32), 1.60), (label(W["t51"], 22, MUTED), 1.00))
+        s1 = self.panel((label(W["f_int"], 26), 3.30), (row(tex(r"\Rightarrow", 34), label(W["F_cont"], 26), buff=0.2), 2.80),
+                        (tex(r"|F(x+h)-F(x)|\ \le\ K\,|h|", 36), 2.10), (tex(r"K=\sup_{[a,\,b]}|f|", 34), 1.38), (label(W["t51"], 22, MUTED), 0.80))
         res = tex("F'(x)=f(x)", 40)
         at_left(res, PANEL + 0.85, -0.72)
-        s2 = self.panel((label(W["f_cont"], 25), 0.05),) + [self.new(at_left(tex(r"\Rightarrow", 32), PANEL + 0.1, -0.72), res, around(res, 0.16, width=2.4))]
+        s2 = self.panel((label(W["f_cont"], 26), 0.02),) + [self.new(at_left(tex(r"\Rightarrow", 32), PANEL + 0.1, -0.72), res, around(res, 0.16, width=2.4))]
         self.beat("jump_answer")
         self.go(off(*self.paused), on(yes), t=0.5)
         self.until_phrase("Մեջտեղի երկու կողմում")
@@ -594,8 +602,8 @@ class MaNewtonLeibnizNarrated(AreaBase):
         res = at_left(parts((r"\int_a^b f(t)\,dt", BLUE), (r"=\Phi(b)-\Phi(a)", INK), size=42), PANEL + 0.2, -0.75, 4.0)
         result = self.new(res, around(res, 0.2, width=2.8))
         name = self.new(at_left(label(W["nl"], 27), PANEL + 0.02, 0.18))
-        what = self.new(at_left(row(label(W["anti2"][0], 24), tex("[a,\\,b]", 30), label(W["anti2"][1], 24), buff=0.12), PANEL, -1.78))
-        th = self.new(at_left(label(W["t61"], 22, MUTED), PANEL, -2.35))
+        what = self.new(at_left(VGroup(label(W["anti2"][0], 26), row(tex("[a,\\,b]", 32), label(W["anti2"][1], 26), buff=0.14)).arrange(DOWN, buff=0.12, aligned_edge=LEFT), PANEL, -1.98))
+        th = self.new(at_left(label(W["t61"], 22, MUTED), PANEL, -2.75))
         self.beat("formula")
         self.go(off(*self.const_rows, self.pair), t=0.7)
         self.until_phrase("Ձախ ծայրում")
@@ -765,7 +773,7 @@ class MaNewtonLeibnizNarrated(AreaBase):
             short.append(self.new(mark, words))
         p = poles()
         up = self.new(at_mid(tex(r"\frac1{t^2}", 34), float(p.X(-0.62)), LOW1 + 1.55))
-        un = self.new(at_mid(label(W["unbounded"], 23), float(p.X(0.40)) - 0.1, LOW1 + 0.36))
+        un = self.new(at_mid(label(W["unbounded"], 23), float(p.X(0.0)) + 1.52, LOW1 + 0.36))
         low = self.new(at_mid(tex(r"-\frac1t", 36), float(p.X(-0.80)), p.base2 + 1.05))
         integral = tex(r"\int_{-1}^{1}\frac{dt}{t^2}", 42)
         at_left(integral, PANEL + 0.1, 1.15)
@@ -774,7 +782,7 @@ class MaNewtonLeibnizNarrated(AreaBase):
                       still(strokes([[integral.get_left()[0] - 0.08, integral.get_bottom()[1] - 0.02]], [[integral.get_right()[0] + 0.08, integral.get_top()[1] + 0.02]]), stroke=(INK, 5)))
         two = self.new(at_left(label(W["two_parts"], 26), PANEL + 0.1, -0.20))
         jump = self.new(at_mid(tex("-2", 36), float(p.X(1.0)) + 0.36, p.base2 + 0.28), cross((float(p.X(0.45)), p.base2 + p.unit2), 0.15))
-        cond = self.new(at_left(lines(W["enough"], 25, INK, 0.12), PANEL + 0.1, -1.75), at_left(row(tex(r"0\in[-1,\,1]", 32), cross((0, 0), 0.13, 5), buff=0.25), PANEL + 0.1, -2.75))
+        cond = self.new(at_left(lines(W["enough"], 24, INK, 0.12), PANEL + 0.1, -1.55, 4.3), at_left(row(tex(r"0\in[-1,\,1]", 32), cross((0, 0), 0.13, 5), buff=0.25), PANEL + 0.1, -2.60))
         self.beat("slip_answer")
         self.go(off(*self.paused, ask), on(bad), t=0.6)
         self.until_phrase("ճիշտ են")
@@ -841,6 +849,7 @@ class MaNewtonLeibnizNarrated(AreaBase):
             (parts((r"\frac12\cdot 2\cdot 1=", INK), ("1", ORANGE), size=38), -0.40), (parts(("5-", INK), ("1", ORANGE), ("=4", INK), size=46), -1.20))]
         w1 = self.new(cross((q + 0.14, -2.05), 0.13, 5), at_left(tex("2", 38), q + 0.45, -2.05), at_left(label(W["no_start"], 23, MUTED), q + 0.90, -2.05, 3.2))
         w2 = self.new(cross((q + 0.14, -2.65), 0.13, 5), at_left(tex("3+2+1=6", 38), q + 0.45, -2.65), at_left(label(W["added_too"], 23, MUTED), q + 0.45, -3.15, 3.8))
+        self.allow_overlap(a2, a1)                                   # they stand in the coloured triangles
         self.beat("task_answer")
         self.go(off(*self.paused), on(five), t=0.4)
         self.until_phrase("Քանի դեռ")

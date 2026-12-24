@@ -713,17 +713,21 @@ class Tank(Drawn):
 # ---------------------------------------------------------------- live numbers
 
 class Live(VGroup):
-    """A number that follows a function of the trackers: decimal comma, whole numbers without decimals, the colour of its sign."""
+    """A number that follows a function of the trackers: decimal comma, the colour of its sign; before it an equals sign when the number
+    is whole, else the sign for "about"."""
 
-    def __init__(self, value, x, y, size=36, digits=2, color=None):
+    def __init__(self, value, x, y, size=36, digits=2):
         super().__init__()
-        self.value, self.at, self.digits, self.color_ = value, (x, y), digits, color
+        self.value, self.at, self.digits, self.size = value, (x, y), digits, size
         self.op = ValueTracker(0.0)
         self.op.owner = weakref.ref(self)
         self.glyphs, self.pool = Glyphs.of(size), Pool(14)
-        self.size = size
+        self.signs = [tex(t, size) for t in ("=", r"\approx")]
+        for m in self.signs:
+            m.move_to([x + m.width / 2, y, 0])
+            m.set_z_index(6)
         self.pool.set_z_index(6)
-        self.add(self.pool)
+        self.add(self.pool, *self.signs)
         self.layout_ok = True                                       # its digits are copied paths, not texts
         self.add_updater(Live.follow)
         self.follow()
@@ -732,15 +736,20 @@ class Live(VGroup):
         a = self.op.get_value()
         if a < 0.004:
             self.pool.draw([])
+            for m in self.signs:
+                m.set_opacity(0.0)
             return
         v = float(self.value())
         r = round(v, self.digits)
-        text = str(int(round(r))) if abs(r - round(r)) < 1e-9 and abs(v - round(v)) < 5e-4 else f"{abs(r):.{self.digits}f}".replace(".", ",")
-        text = text.lstrip("-")
+        whole = abs(v - round(v)) < 5e-4
+        text = str(abs(int(round(v)))) if whole else f"{abs(r):.{self.digits}f}".replace(".", ",")
         if r < 0:
             text = "-" + text
-        color = self.color_ or signed(v)
-        self.pool.draw(self.glyphs.text(text, self.at[0], self.at[1] - 0.0038 * self.size, color, a)[0])
+        color = signed(v)
+        for m, shown in zip(self.signs, (whole, not whole)):
+            m.set_fill(color, opacity=a if shown else 0.0)
+        x = self.at[0] + self.signs[1].width + 0.18
+        self.pool.draw(self.glyphs.text(text, x, self.at[1] - 0.0038 * self.size, color, a)[0])
 
 
 # ---------------------------------------------------------------- small pictures
