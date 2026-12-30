@@ -296,7 +296,7 @@ class RevolverNarrated(ShortScene):
         self.go(*[(v, "cover", i, 0.0) for i in range(6)], (v, "turn", 440.0), t=0.35)
         self.until_phrase("վեց հավասարահավանական")
         self.go(*[(v, "blue", i, 0.9) for i in EMPTY], *[(v, "hot", i, 0.55) for i in LOADED], (v, "turn", 455.0), t=0.5)
-        self.until_phrase("երկուսը լիքն")
+        self.until_phrase("երկուսը փամփուշտ")
         self.go(*[(v, "blue", i, 0.0) for i in EMPTY], *[(v, "hot", i, 1.0) for i in LOADED], (v, "turn", 468.0), t=0.45)
         frac = VGroup(bold(r"\frac{2}{6}", 52), bold("=", 52), bold(r"\frac{1}{3}", 52)).arrange(RIGHT, buff=0.2).move_to(P(CX, TOP - 20))
         self.until_phrase("երկու վեցերորդ")
@@ -312,19 +312,19 @@ class RevolverNarrated(ShortScene):
         self.play(FadeOut(self.frac), self.left.light(MUTED, 4), self.right.light(INK), run_time=0.35)
         self.go((v, "turn", 420.0), *[(v, "hot", i, 0.0) for i in LOADED], (v, "lift", 0.0), t=0.6)
         v.turn = 60.0                                          # the same position as 420: chamber 2 at the hammer
-        self.until_phrase("չխկոցը")                            # the click that was heard, not a new one: no sound, the hammer already lies
+        self.until_phrase("կունենանք հավելյալ")                       # the click that was heard, not a new one: no sound, the hammer already lies
         pop = words("Չխկ", 46, INK).move_to(P(v.x + 150, v.y - v.r - 44))
         pop.layout_ok = True
         self.go((v, "blue", 1, 1.0), t=0.35, anims=[FadeIn(pop, scale=1.5)])
-        self.until_phrase("այդ բնիկը դատարկ")
+        self.until_phrase("առաջին բնիկը դատարկ")
         self.go(*[(v, "dim", i, 1.0) for i in LOADED], t=0.5)
         self.until_phrase("Համարակալենք")
         self.go((v, "blue", 1, 0.0), (v, "turn", 0.0), t=0.6, anims=[FadeOut(pop)])
-        t0, n = self.phrase_time("չորս դատարկ"), self.phrase_time("ըստ հերթի")
+        t0, n = self.phrase_time("չորս դատարկ"), self.phrase_time("ըստ հերթականության")
         for k in EMPTY:
             self.until_time(t0 + (n - t0) * k / 4)
             self.go((v, "number", k, 1.0), (v, "blue", k, 0.8), t=0.28)
-        self.until_phrase("Չխկոցը կարող էր")
+        self.until_phrase("Առաջին կրակոցը կարող էր")
         self.minis = [Drum(turn=0, numbers=1.0) for _ in EMPTY]
         for m in self.minis:
             m.v.dim, m.v.lift, m.v.blue = [0, 0, 0, 0, 1.0, 1.0], v.lift, [0.8] * 4 + [0.0] * 2
