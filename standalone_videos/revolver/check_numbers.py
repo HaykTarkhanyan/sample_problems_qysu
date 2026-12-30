@@ -48,13 +48,14 @@ for n in range(1, 5):                                 # given a bullet-free firs
     check(f"empty chamber {n} was at the hammer: 1/4", Fraction(1, 6) / Fraction(4, 6) == Fraction(1, 4))
 
 # the words say these numbers, and the open question is not answered
-for key, words in {"setup": ["վեց բնիկ", "Երկուսում փամփուշտ", "մեկ բնիկով"], "spin": ["վեց հավասարահավանական բնիկից երկուսը", "մեկ երրորդ"], "click": ["չորս դատարկ բնիկներն", "դրանցից ցանկացածում"],
+for key, words in {"hook": ["Երկու փամփուշտ", "իրար կողք"], "setup": ["վեց բնիկ", "մեկ բնիկով"], "spin": ["վեց հավասարահավանական բնիկից երկուսը", "երկու վեցերորդ", "մեկ երրորդ"], "click": ["չորս դատարկ բնիկներն", "դրանցից ցանկացածում"],
                    "steps": ["Չորս դեպքից մեկը", "մեկ քառորդ"]}.items():
     for w in words:
         check(f"{key}: «{w}» is said", w in TEXT[key])
+check("the answer is not said before both numbers", not any("լավ է" in TEXT[k] for k in ("hook", "setup", "ask", "spin", "click", "steps")) and "լավ է թողնել" in TEXT["idea"])
 check("yours: no answer is given away", not any(w in TEXT["yours"] for w in ("հինգերորդ", "երրորդ", "ավելի լավ")))
 n = sum(map(len, TEXT.values()))
-seconds = n / 750 * 60 + 1.2 + 4 + 0.35 * len(TEXT) + 1.5
+seconds = n / 750 * 60 + 0.1 + 4.4 + 0.35 * len(TEXT) + 1.5
 check(f"{n} characters, about {seconds:.0f} s with the pauses: under 90 s", seconds < 90)
 print(f"{'all checks passed' if not bad else f'{bad} FAILED'}")
 sys.exit(bool(bad))

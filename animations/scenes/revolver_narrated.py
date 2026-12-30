@@ -57,7 +57,7 @@ BODY, HOLE_P, BULLET_P, PRIMER_P = _body(), _circle(HOLE_R), _circle(BULLET_R), 
 class Drum(VGroup):
     """The drum from the front with its hammer sign. All numbers are in `v`; the points follow them every frame."""
 
-    def __init__(self, x=540, y=665, r=284, turn=0.0, cover=0.0, bullets=1.0, numbers=0.0, op=1.0):
+    def __init__(self, x=540, y=700, r=315, turn=0.0, cover=0.0, bullets=1.0, numbers=0.0, op=1.0):
         super().__init__()
         self.v = Box(x=float(x), y=float(y), r=float(r), turn=float(turn), op=op, lift=1.0, hammer=1.0, shake=0.0,
                      cover=[cover] * 6, blue=[0.0] * 6, hot=[0.0] * 6, dim=[0.0] * 6, number=[numbers] * 4,
@@ -97,7 +97,7 @@ class Drum(VGroup):
         c, R, op = self.c, self.R, v.op
         a = np.radians(v.turn)
         rot = np.array([[np.cos(a), np.sin(a), 0], [-np.sin(a), np.cos(a), 0], [0, 0, 1]])
-        w = v.r / 284                                         # lines thinner on a small drum
+        w = v.r / 315                                         # lines thinner on a small drum
         self.body.points = c + R * BODY @ rot
         self.body.set_fill(opacity=op).set_stroke(width=5 * w, opacity=op)
         self.axis.points = c + R * _scaled(PRIMER_P, 1.9)
@@ -127,8 +127,8 @@ class Drum(VGroup):
         _place(self.mark, self.mark_ref, c + R * RING * np.array([0, 1.0, 0]), R / 2.4)
         self.mark.set_fill(opacity=op * v.q)
         self._arc(self.tie, 3.75, 5.25, 1.14, v.tie, 9 * w)
-        self._arc(self.arc, 0.0, 3.0, 1.14, v.arc, 11 * w)
-        self.dot.points = (self.at(max(v.run, 0.0), 1.14)) + R * _scaled(PRIMER_P, 1.35)
+        self._arc(self.arc, 0.0, 3.0, 1.11, v.arc, 11 * w)
+        self.dot.points = (self.at(max(v.run, 0.0), 1.11)) + R * _scaled(PRIMER_P, 1.35)
         self.dot.set_fill(color=INK, opacity=op if v.run >= 0 else 0.0)
         tip = c + R * np.array([0, 1.02 + 0.14 * v.lift, 0])
         s = R * 0.105
@@ -160,12 +160,12 @@ class Card(VGroup):
     def __init__(self, name, x, num, den):
         super().__init__()
         self.frame = RoundedRectangle(width=self.W * U, height=self.H * U, corner_radius=0.2, stroke_color=MUTED, stroke_width=4,
-                                      fill_color=STEEL, fill_opacity=1).move_to(P(x, 1106))
-        self.name = words(name, 40).move_to(P(x, 1049))
+                                      fill_color=STEEL, fill_opacity=1).move_to(P(x, 1182))
+        self.name = words(name, 40).move_to(P(x, 1125))
         self.word = words("վտանգը՝", 32, MUTED, "NORMAL")
         self.ask = words("?", 54, ORANGE)
         self.value = bold(rf"\frac{{{num}}}{{{den}}}", 40)
-        row = VGroup(self.word, self.value).arrange(RIGHT, buff=0.24).move_to(P(x, 1149))
+        row = VGroup(self.word, self.value).arrange(RIGHT, buff=0.24).move_to(P(x, 1225))
         self.ask.move_to(self.value)
         self.value.set_opacity(0).set_stroke(opacity=0)
         self.add(self.frame, self.name, row, self.ask)
@@ -225,68 +225,55 @@ class RevolverNarrated(ShortScene):
 
     # ------------------------------------------------------------ the question
     def opening(self):
+        """The whole story in the owner's words (review of 30 December); the picture follows them one by one."""
         self.title = self.head("Պտտե՞լ, թե՞ թողնել", 64)
-        d = self.drum = Drum(turn=30)                          # the first frame shows what it is about: two bullets
-        d.v.hot = [0, 0, 0, 0, 1.0, 1.0]
+        d = self.drum = Drum(turn=52)                          # the first frame shows what it is about: two bullets
+        v = d.v
+        v.hot = [0, 0, 0, 0, 1.0, 1.0]
         self.add(self.title, d)
-        self.wait(0.4)
-        self.ticks(0.1, 0.18, 0.25)
-        self.go((d.v, "turn", 210.0), (d.v, "hot", 4, 0.0), (d.v, "hot", 5, 0.0), *[(d.v, "cover", i, 1.0) for i in range(6)], t=0.3, rate=lambda a: a ** 1.6)
-        d.v.turn = -390.0                                      # covered, the drum looks the same after every 60 degrees: nobody can follow the bullets
-        self.ticks(0.04, 0.1, 0.17, 0.25, 0.36)
-        self.go((d.v, "turn", 0.0), t=0.65, rate=ease_out)
-        pop = self.hit(d)
-        self.go((d.v, "cover", 0, 0.0), (d.v, "blue", 0, 1.0), t=0.25)
+        self.wait(0.1)
         self.beat("hook")
-        self.until_phrase("ևս մեկ անգամ", lead=0.5)
-        self.play(FadeOut(pop), run_time=0.25)
-        self.ticks(0.3)
-        self.go((d.v, "turn", 60.0), (d.v, "lift", 1.0), (d.v, "blue", 0, 0.0), (d.v, "q", 1.0), t=0.6)
+        self.ticks(1.2)
+        self.go((v, "turn", 0.0), (v, "hot", 4, 0.3), (v, "hot", 5, 0.3), t=self.phrase_time("Երկու փամփուշտ") - 0.25)
+        self.go((v, "tie", 1.0), (v, "hot", 4, 1.0), (v, "hot", 5, 1.0), t=0.55)
+        self.until_phrase("թմբուկը պտտում են")
+        self.ticks(0.1, 0.18, 0.25)
+        self.go((v, "turn", 180.0), (v, "tie", 0.0), (v, "hot", 4, 0.0), (v, "hot", 5, 0.0), *[(v, "cover", i, 1.0) for i in range(6)],
+                t=0.3, rate=lambda a: a ** 1.6)
+        v.turn = -390.0                                        # covered, the drum looks the same after every 60 degrees: nobody can follow the bullets
+        self.ticks(0.04, 0.1, 0.17, 0.25, 0.36, 0.52)
+        self.go((v, "turn", 0.0), t=max(0.65, self.phrase_time("կրակում") - (self.renderer.time - self._t0) - 0.3), rate=ease_out)
+        self.until_phrase("կրակում", lead=0.12)
+        pop = self.hit(d)
+        self.until_phrase("և էս անգամ")
+        self.go((v, "cover", 0, 0.0), (v, "blue", 0, 1.0), t=0.3)
         self.left, self.right = Card("Պտտել", 334, 1, 3), Card("Թողնել", 746, 1, 4)
-        self.until_phrase("Նորից պտտե՞լ")
+        self.until_phrase("Հիմա ունեք")
+        self.go((v, "lift", 1.0), t=0.35, anims=[FadeOut(pop)])
+        self.until_phrase("նորից պտտել")
         self.play(FadeIn(self.left, shift=0.3 * RIGHT), run_time=0.5)
         self.until_phrase("թե՞ թողնել")
         self.play(FadeIn(self.right, shift=-0.3 * RIGHT), run_time=0.5)
         self.finish_beat()
 
     def setup_beat(self):
-        d, v = self.drum, self.drum.v
+        v = self.drum.v
         self.beat("setup")
-        again = words("Սկզբից", 40, MUTED).move_to(P(CX, TOP))
-        self.play(FadeOut(self.left), FadeOut(self.right), FadeOut(self.title), run_time=0.2)
-        v.b_op = [0.0, 0.0]                                    # the drum is loaded before the eyes of the viewer; the covers hide the change
-        self.ticks(0.1, 0.25)
-        self.go((v, "turn", -60.0), (v, "q", 0.0), *[(v, "cover", i, 0.0) for i in range(6)], t=0.55, anims=[FadeIn(again)])
-        v.turn = 0.0                                           # an empty drum looks the same after 60 degrees
         self.until_phrase("վեց բնիկ")
         for i in range(6):
-            self.go((v, "blue", i, 0.9), *([(v, "blue", i - 1, 0.0)] if i else []), t=0.13)
-        self.go((v, "blue", 5, 0.0), t=0.15)
-        self.until_phrase("Երկուսում փամփուշտ")
-        v.b_out = [1.0, 1.0]
-        self.go((v, "b_op", 0, 1.0), (v, "b_out", 0, 0.0), t=0.5)
-        self.go((v, "b_op", 1, 1.0), (v, "b_out", 1, 0.0), t=0.5)
-        self.until_phrase("կողք կողքի")
-        self.go((v, "tie", 1.0), (v, "hot", 4, 0.9), (v, "hot", 5, 0.9), t=0.5)
-        self.until_phrase("Թմբուկը պտտեցին", lead=0.45)
-        self.go((v, "tie", 0.0), (v, "hot", 4, 0.0), (v, "hot", 5, 0.0), *[(v, "cover", i, 1.0) for i in range(6)], t=0.35)
-        self.ticks(0.1, 0.2, 0.3, 0.42, 0.56, 0.74)
-        self.go((v, "turn", 480.0), t=0.95)
-        v.turn = 0.0                                           # covered: the drum looks the same after every 60 degrees
-        self.until_phrase("չխկոց", lead=0.16)
-        pop = self.hit(d)
-        self.go((v, "cover", 0, 0.0), (v, "blue", 0, 1.0), t=0.25)
+            self.go((v, "blue", i, 1.0), *([(v, "blue", i - 1, 0.0)] if i else []), t=0.13)
+        self.go((v, "blue", 5, 0.0), (v, "blue", 0, 1.0), t=0.2)
         self.until_phrase("շրջվում է")
         self.ticks(0.35)
-        self.go((v, "turn", 60.0), (v, "lift", 1.0), (v, "blue", 0, 0.35), (v, "q", 1.0), t=0.7, anims=[FadeOut(pop)])
+        self.go((v, "turn", 60.0), (v, "blue", 0, 0.35), (v, "q", 1.0), t=0.7)
         self.finish_beat()
-        self.again = again
 
     def ask(self):
         v = self.drum.v
         self.beat("ask")
-        self.play(FadeOut(self.again), run_time=0.2)
-        self.play(FadeIn(self.title), FadeIn(self.left), FadeIn(self.right), run_time=0.4)
+        self.until_phrase("վտանգն")
+        self.play(self.left.animate.lit(INK, 6, 1.04), self.right.animate.lit(INK, 6, 1.04), run_time=0.3)
+        self.play(self.left.animate.lit(MUTED, 4, 1 / 1.04), self.right.animate.lit(MUTED, 4, 1 / 1.04), run_time=0.3)
         self.finish_beat()
         gap = np.radians(15)                                   # open at the hammer
         ring = Arc(radius=(v.r + 38) * U, start_angle=np.pi / 2 - gap, angle=-2 * np.pi + 2 * gap, color=ORANGE, stroke_width=11, arc_center=P(v.x, v.y))
@@ -304,11 +291,7 @@ class RevolverNarrated(ShortScene):
     def spin_again(self):
         v = self.drum.v
         self.beat("spin")
-        self.until_phrase("թողնել")
-        self.play(self.right.animate.lit(BLUE, 9, 1.06), run_time=0.35)
-        self.play(self.right.animate.lit(BLUE, 8, 1 / 1.06), run_time=0.3)
-        self.until_phrase("Եթե նորից պտտեն")
-        self.play(FadeOut(self.title), self.right.light(MUTED, 4), self.left.light(INK), run_time=0.3)
+        self.play(FadeOut(self.title), self.left.light(INK), run_time=0.3)              # which one is better comes only after both numbers
         self.ticks(0.1, 0.22, 0.36, 0.54)
         self.go((v, "turn", 420.0), (v, "q", 0.0), (v, "blue", 0, 0.0), (v, "cover", 0, 1.0), t=0.8)
         self.go(*[(v, "cover", i, 0.0) for i in range(6)], (v, "turn", 440.0), t=0.4)
@@ -316,10 +299,11 @@ class RevolverNarrated(ShortScene):
         self.go(*[(v, "blue", i, 0.9) for i in EMPTY], *[(v, "hot", i, 0.55) for i in LOADED], (v, "turn", 455.0), t=0.5)
         self.until_phrase("երկուսը լիքն")
         self.go(*[(v, "blue", i, 0.0) for i in EMPTY], *[(v, "hot", i, 1.0) for i in LOADED], (v, "turn", 468.0), t=0.45)
-        frac = bold(r"\frac{2}{6}=\frac{1}{3}", 52).move_to(P(CX, TOP - 20))
-        self.play(FadeIn(frac, shift=0.2 * DOWN), run_time=0.4)
+        frac = VGroup(bold(r"\frac{2}{6}", 52), bold("=", 52), bold(r"\frac{1}{3}", 52)).arrange(RIGHT, buff=0.2).move_to(P(CX, TOP - 20))
+        self.until_phrase("երկու վեցերորդ")
+        self.play(FadeIn(frac[0], shift=0.2 * DOWN), run_time=0.4)
         self.until_phrase("մեկ երրորդ")
-        self.play(*self.left.reveal(), run_time=0.45)
+        self.play(FadeIn(frac[1:]), *self.left.reveal(), run_time=0.45)
         self.finish_beat()
         self.frac = frac
 
@@ -347,11 +331,11 @@ class RevolverNarrated(ShortScene):
             m.v.dim, m.v.lift, m.v.blue = [0, 0, 0, 0, 1.0, 1.0], v.lift, [0.8] * 4 + [0.0] * 2
         self.add(*self.minis)
         self.remove(d)
-        places = [(334, 452), (746, 452), (334, 806), (746, 806)]
+        places = [(334, 470), (746, 470), (334, 858), (746, 858)]
         moves = []
         for k, (m, (x, y)) in enumerate(zip(self.minis, places)):
             w = m.v
-            moves += [(w, "x", float(x)), (w, "y", float(y)), (w, "r", 128.0), (w, "turn", 60.0 * k),
+            moves += [(w, "x", float(x)), (w, "y", float(y)), (w, "r", 141.0), (w, "turn", 60.0 * k),
                       *[(w, "blue", i, 1.0 if i == k else 0.0) for i in EMPTY], *[(w, "dim", i, 0.0) for i in LOADED]]
         self.go(*moves, t=1.2)
         self.until_phrase("դրանցից ցանկացածում")
@@ -370,7 +354,7 @@ class RevolverNarrated(ShortScene):
             self.ticks(0.5 * t)
             self.go((v, "turn", 60.0 * (k + 1)), (v, "blue", k, 0.0), (v, "lift", 1.0), t=t)
             col, slot = (BLUE, k + 1) if k < 3 else (ORANGE, 4)
-            f = RoundedRectangle(width=386 * U, height=336 * U, corner_radius=0.22, stroke_color=col, stroke_width=7).move_to(P(v.x, v.y - 14))
+            f = RoundedRectangle(width=386 * U, height=370 * U, corner_radius=0.22, stroke_color=col, stroke_width=7).move_to(P(v.x, v.y - 14))
             f.layout_ok = True
             self.frames.append(f)
             self.go((v, "blue" if k < 3 else "hot", slot, 1.0), t=0.3, anims=[FadeIn(f)])
@@ -384,7 +368,15 @@ class RevolverNarrated(ShortScene):
         self.beat("idea")
         d = self.drum
         d.v.turn, d.v.dim, d.v.blue, d.v.number, d.v.lift = 0.0, [0.0] * 6, [0.0] * 6, [1.0] * 4, 1.0
-        self.go(*[(m.v, "op", 0.0) for m in self.minis[1:]], t=0.3, anims=[FadeOut(f) for f in (*self.frames, self.cases)])
+        self.play(FadeOut(self.cases), run_time=0.2)
+        less = VGroup(bold(r"\frac{1}{4}", 52), bold("<", 52, INK), bold(r"\frac{1}{3}", 52)).arrange(RIGHT, buff=0.22).move_to(P(CX, TOP - 32))
+        less.layout_ok = True
+        self.until_phrase("ավելի լավ է")
+        self.play(FadeIn(less, shift=0.2 * DOWN), self.right.animate.lit(BLUE, 9, 1.05), run_time=0.4)
+        self.play(self.right.animate.lit(BLUE, 8, 1 / 1.05), run_time=0.3)
+        self.less = less
+        self.until_phrase("Դատարկ բնիկներն")
+        self.go(*[(m.v, "op", 0.0) for m in self.minis[1:]], t=0.3, anims=[FadeOut(f) for f in self.frames])
         m = self.minis[0]
         self.go((m.v, "x", d.v.x), (m.v, "y", d.v.y), (m.v, "r", d.v.r), (m.v, "turn", 0.0), *[(m.v, "blue", i, 0.0) for i in EMPTY], t=0.6)
         self.add(d)
@@ -394,10 +386,7 @@ class RevolverNarrated(ShortScene):
         self.until_phrase("դատարկից հետո")
         d.v.run = 0.0
         self.go((d.v, "run", 3.0), t=1.9, rate=lambda a: (np.floor(3 * a) + min(1.0, 1.7 * (3 * a % 1))) / 3 if a < 1 else 1.0)
-        less = VGroup(bold(r"\frac{1}{4}", 52), bold("<", 52, INK), bold(r"\frac{1}{3}", 52)).arrange(RIGHT, buff=0.22).move_to(P(CX, TOP - 20))
-        self.play(FadeIn(less, shift=0.2 * DOWN), self.right.light(BLUE), run_time=0.4)
         self.finish_beat()
-        self.less = less
 
     # ------------------------------------------------------------ for the comments
     def yours(self):
@@ -414,8 +403,9 @@ class RevolverNarrated(ShortScene):
         self.ticks(0.1, 0.2, 0.31, 0.44, 0.6)
         self.go((v, "turn", 420.0), (v, "b_op", 0, 0.0), (v, "b_op", 1, 0.0), (v, "b_out", 0, 0.1), (v, "b_out", 1, 0.1), t=0.9, anims=[FadeIn(rnd)])
         v.turn = 0.0
-        self.until_phrase("նորից դատարկ", lead=0.5)
+        self.until_phrase("առաջին կրակոցը", lead=0.12)
         pop = self.hit(d)
+        self.until_phrase("նորից դատարկ")
         self.go((v, "cover", 0, 0.0), (v, "blue", 0, 1.0), t=0.25)
         self.ticks(0.3)
         self.go((v, "turn", 60.0), (v, "lift", 1.0), (v, "blue", 0, 0.35), (v, "q", 1.0), t=0.55, anims=[FadeOut(pop)])

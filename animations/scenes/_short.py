@@ -3,12 +3,13 @@
     class XNarrated(ShortScene): ...          # scenes/x_narrated.py; render with --quality v (final) or d (draft)
 
 Layout, in pixels of the 1080x1920 frame, y down, through P(x, y). The numbers come from Aik's Shorts
-(ughegh_amprop/03_shorts/manim/layout.py): everything on the centre line, the picture between x 140 and 940, captions from y 1270,
-nothing on the right below y 900 (the app's buttons) and nothing important below y 1500 (the app's title).
+(ughegh_amprop/03_shorts/manim/layout.py): everything on the centre line, the picture between x 140 and 940,
+nothing on the right below y 900 (the app's buttons) and nothing important below y 1530 (the app's title). The captions stand lower than there,
+from y 1370 (Aik, 2026-12-30: "put subtitles more down").
 
 Captions: say(key) lays the words of the beat out on pages of at most two lines and shows them with the voice (word times from the
-pauses of the clip, voice_cues.py; in a silent draft by the share of the text). Two shapes hold the whole page, the words already
-spoken and the ones to come; they get new points every frame and are never swapped (_learnings/2026-12-22-2001).
+pauses of the clip, voice_cues.py; in a silent draft by the share of the text). The word being said is yellow (Aik, 2026-12-30).
+Two shapes hold the page, that word and all others; they get new points every frame and are never swapped (_learnings/2026-12-22-2001).
 
 Numbers that move: `Box` holds plain floats, `To` moves them in a play(). A ValueTracker would be a point of the scene at x = its
 value, and the layout check would report it outside the frame.
@@ -35,11 +36,13 @@ config.background_color = BG
 
 U = 1 / 120                                                  # one pixel of the 1080x1920 frame in scene units
 CX = 540
-CAP_TOP, CAP_W, CAP_SIZE, CAP_STEP = 1270, 804, 38, 72       # first line, widest line, font size, distance of the lines
+CAP_TOP, CAP_W, CAP_SIZE, CAP_STEP = 1370, 804, 38, 72       # first line, widest line, font size, distance of the lines
 SFX = Path(__file__).resolve().parents[1] / "media" / "sfx"
 NOWHERE = np.zeros((4, 3))
+YELLOW = "#ffd43b"                                          # only for the word being said; as in Aik's Shorts
 TAIL = {"է", "են", "էր", "կա", "լիներ"}                       # never first on a line
-PAIRS = {("կողք", "կողքի"), ("դրա", "համար"), ("մեկ", "երրորդ"), ("մեկ", "քառորդ"), ("ևս", "մեկ"), ("ըստ", "հերթի"), ("թե՞", "թողնել")}
+PAIRS = {("կողք", "կողքի"), ("դրա", "համար"), ("մեկ", "երրորդ"), ("մեկ", "քառորդ"), ("ևս", "մեկ"), ("ըստ", "հերթի"), ("թե՞", "թողնել"),
+         ("թմբուկը", "պտտում"), ("նորից", "դատարկն")}
 
 
 def P(x, y):
@@ -120,13 +123,13 @@ def _lines(ws, space):
 class Captions:
     def __init__(self, scene):
         self.scene, self.pages = scene, []                    # [(from, to, [(time, points)])]
-        self.said, self.next = (VMobject(stroke_width=0, fill_color=c, fill_opacity=0) for c in (INK, MUTED))
-        for m in (self.said, self.next):
+        self.rest, self.now = (VMobject(stroke_width=0, fill_color=c, fill_opacity=0) for c in (INK, YELLOW))
+        for m in (self.rest, self.now):
             m.points = NOWHERE.copy()
             m.layout_ok = True                                # its band is reserved: nothing else is drawn there
             m.set_z_index(50)
-        self.said.add_updater(self._draw)
-        scene.add(self.next, self.said)
+        self.rest.add_updater(self._draw)
+        scene.add(self.rest, self.now)
 
     def add(self, text, start, at, seconds):
         """Pages for one beat: at(i) = seconds from `start` until character i is spoken."""
@@ -160,10 +163,13 @@ class Captions:
     def _draw(self, _, dt):                                    # with dt: manim draws a wait() frame by frame only for such an updater
         t = self.scene.renderer.time
         page = next((p for p in reversed(self.pages) if p[0] <= t < p[1]), None)
-        for m, ready in ((self.said, True), (self.next, False)):
-            pts = [q for s, q in page[2] if (s <= t) == ready] if page else []
+        items = page[2] if page else []
+        k = sum(s <= t for s, _ in items) - 1                  # the word being said; after the last one of a page a moment longer
+        if k == len(items) - 1 and k >= 0 and t > items[k][0] + 0.9:
+            k = -1
+        for m, pts in ((self.rest, [q for i, (_, q) in enumerate(items) if i != k]), (self.now, [items[k][1]] if k >= 0 else [])):
             m.points = np.concatenate(pts) if pts else NOWHERE.copy()
-            m.set_fill(opacity=(1.0 if ready else 0.75) if pts else 0.0)
+            m.set_fill(opacity=1.0 if pts else 0.0)
 
 
 # ---------------------------------------------------------------- sounds
