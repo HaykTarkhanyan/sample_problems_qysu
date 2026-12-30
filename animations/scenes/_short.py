@@ -97,7 +97,7 @@ def _outline(mob):
 
 
 def _lines(ws, space):
-    """The words of a sentence as lines: as few as possible, of even length, broken where one can breathe."""
+    """The words of a sentence as lines: few, of even length, broken where one can breathe (one line more if that reads better)."""
     n, width = len(ws), CAP_W * U
     size = lambda i, j: sum(w[3] for w in ws[i:j]) + space * (j - i - 1)
     best = {0: (0, 0.0, [])}                                   # words used: (lines, cost, ends of the lines)
@@ -112,7 +112,7 @@ def _lines(ws, space):
                 cost += 1.2 * (after in TAIL) + 1.2 * ((before, after) in PAIRS) - 0.12 * before.endswith((",", "՝"))
                 cost += 0.25 * (count % 2 == 1 and not before.endswith((",", "՝")))        # the page turns here
             new = (count + 1, cost, [*ends, j])
-            if j not in best or new[:2] < best[j][:2]:
+            if j not in best or 0.7 * new[0] + new[1] < 0.7 * best[j][0] + best[j][1]:
                 best[j] = new
     if n not in best:
         raise ValueError(f"a word is wider than a caption line: {[w[1] for w in ws]}")
