@@ -5,6 +5,7 @@ screen at which words. Every number is counted in `check_numbers.py` (circles re
 Length: about 6 minutes of speech, 7 to 8 minutes with the counting and the thinking pauses.
 
 **Asked for by the owner (30 December 2026):** "Create that new vid, it can ve a long one as well". Claude (Opus 5.6) writes the script.
+Title chosen by the owner on 30 December (Q37): «1, 2, 4, 8, 16, հետո՞».
 
 ## The problem
 

@@ -14,7 +14,8 @@ done = [
   "Scene: silent draft 7:25, layout check 0 findings, 106 anchors found, every 2nd second looked at, eight places improved",
 ]
 pending = [
-  "Owner: comments on the silent draft, title, OK for the voice",
+  "Owner comments on the silent draft first (Q36), then OK for the voice; title decided (Q37)",
+  "Revolver short stays Unlisted for now (Q34)",
 ]
 next = [
   "Voice by batch (two takes about $0.10), listening check, cue check, final 1080p60 in the cloud, cover, umath as Unlisted",
