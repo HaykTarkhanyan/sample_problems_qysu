@@ -144,7 +144,7 @@ one object for the whole video (S stays blue). No other colours, no gradients, n
 
 ## Upright shorts (9:16)
 
-- Base class `ShortScene` in `scenes/_short.py` (example: `revolver_narrated.py`): 9 x 16 units, places as pixels of the 1080x1920 frame through
+- Base class `ShortScene` in `scenes/_short.py` (example: `revolver_narrated.py`, since 2026-12-30 in `ughegh_amprop/03_shorts/revolver/source/`): 9 x 16 units, places as pixels of the 1080x1920 frame through
   `P(x, y)`, burned-in captions, plain numbers that move (`Box`, `To`), click and tick sounds. Render with `--quality v`, drafts with `d`.
 - The question stands on the screen from the first frame, and the first frame shows what the video is about: it is also the thumbnail.
 - Picture between x 140 and 940, y 170 and 1290; captions from y 1370, the word being said yellow (owner, 2026-12-30); nothing right of 950 below

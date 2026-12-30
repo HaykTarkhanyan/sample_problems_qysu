@@ -24,7 +24,8 @@ Same pipeline as the discrete series (`animations/`, DECISIONS #42).
 ## Shorts (9:16)
 
 Base `animations/scenes/_short.py` (frame, layout numbers, burned-in captions, small sounds), render formats `--quality v` (1080x1920 at
-60 fps) and `d` (draft). First one: `revolver/`. One idea per short, the question on the screen from the first frame, under 90 seconds,
+60 fps) and `d` (draft). The first one, the revolver with two bullets, moved to
+`ughegh_amprop/03_shorts/revolver/` on 2026-12-30: too simple for umath (DECISIONS #56). One idea per short, the question on the screen from the first frame, under 90 seconds,
 a second case as an open question for the comments.
 
 ## Planner (what is next, and where each video stands)

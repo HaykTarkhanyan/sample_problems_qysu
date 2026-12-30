@@ -2,9 +2,24 @@
 
 Newest first. Superseded entries stay, marked as such.
 
+## 56. Simple puzzles go to Ուղեղ Ամպրոպ, not to umath; the revolver short has moved there
+
+- **Date / status:** 2026-12-30, active (owner: "isnt this video too simple for the channel btw?", then to the proposal to move it: "yes, dont
+  upload though just move the files to that repo and add notes"). Changes #55: umath was the owner's first choice for this short.
+- **Decision:** the short is in `ughegh_amprop/03_shorts/revolver/` (film, voice, text, scene, plan, reviews, `NOTES.md` with what is open); nothing
+  of it is left here except the history (last complete state: commit `90fd08e`). Both Unlisted uploads on umath are to be deleted.
+- **Why:** umath stands for university mathematics. Counting four cases is school level: its viewers come for limits and linear algebra, and
+  the viewers of a puzzle do not stay for a lecture. Ուղեղ Ամպրոպ has Monty Hall, the birthday paradox, Bayes and Simpson.
+- **Test for the next idea:** a video for umath needs a proof or a method of a university course. V3 (31 pieces) passes: combinations,
+  Pascal's triangle, a full proof.
+- **Alternatives rejected:** keeping it on umath to bring in new viewers (then it would have to be harder: why the answer turns around with
+  random chambers).
+- **What stays here:** the tools for upright films (`scenes/_short.py`, the formats `v` and `d`, `short_review.py`).
+- **What would change this:** the owner wanting shorts on umath as trailers for the long videos.
+
 ## 55. First upright short («Երկու փամփուշտ»), made with this repo's Manim tools; Claude writes the scripts of standalone videos
 
-- **Date / status:** 2026-12-30, active (owner, through the math_platform session: a short, 9:16, reels and shorts style; answers Q23-Q28: umath,
+- **Date / status:** 2026-12-30, active for the tools; the channel is changed by #56 (owner, through the math_platform session: a short, 9:16, reels and shorts style; answers Q23-Q28: umath,
   dark style, "Leave second idea for viewer to think and answer in comments", "Now opus 5.6 is out and its good the rule is now stale").
 - **Decision:** shorts for umath are Manim scenes on `scenes/_short.py` (9 x 16 frame, burned-in captions timed by the voice, small sounds) and go
   through the same steps as the long videos. The tools know two upright formats, `v` (1080x1920, 60 fps) and `d` (540x960, 30 fps); the table of

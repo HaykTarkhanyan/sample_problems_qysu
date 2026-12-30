@@ -1,3 +1,5 @@
+**Handled 2026-12-30:** the short is made (1:30, with voice) and has moved to `ughegh_amprop/03_shorts/revolver/`; the last step, `asks.js` on the math site once it is online, is in its `NOTES.md`.
+
 # Animation to make: the revolver with two bullets side by side
 
 From a session in `math_platform` on 2026-12-30 (Aik: "in sample_problems_qysu add it to inbox so i create animation

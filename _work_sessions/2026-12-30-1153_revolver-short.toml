@@ -16,12 +16,11 @@ done = [
   "Owner's five comments on draft 1 (standalone_videos/revolver/reviews/2026-12-30_owner_draft1_notes.md) and silent draft 2, 1:28: own opening text, lower captions with a yellow word, no spoiler",
   "Voice by batch (owner, 13:05: 'record with batch api'), two takes of everything, five more of `click`; hook, ask, spin, steps, idea from take B, setup and yours from take A, click from the extra takes; 35 cues within 0.4 s; final 1:27, -17.3 LUFS (animations/media/shorts/revolver_final_1080x1920.mp4)",
   "Uploaded to umath as Unlisted at 13:28: https://youtu.be/BlKqjcXRsqg; title, description and cover read back, recognised as a Short",
+  "Evening: the owner's new wording in two sections, recorded again (three takes each, $0.012 with the checks), version 2 is 1:30",
 ]
-pending = [
-  "Owner: watch and listen to https://youtu.be/BlKqjcXRsqg once, then Q34: public or not",
-]
+pending = []
 next = [
-  "When it is public: asks.js of math_platform (prototypes/4-site), entry revolver: v = BlKqjcXRsqg instead of u and by, from, min; then move the inbox note to done/",
+  "Nothing here: the short moved to ughegh_amprop/03_shorts/revolver/ in the evening (owner: too simple for umath; DECISIONS #56), see NOTES.md there",
 ]
 files = ["animations/media/shorts/ (gitignored: the drafts)", "animations/media/review/2026-12-30_revolver_draft1.html (gitignored)"]
 commits = ["see git log of 30 December, 'revolver'"]
