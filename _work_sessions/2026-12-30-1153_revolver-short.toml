@@ -17,14 +17,18 @@ done = [
   "Voice by batch (owner, 13:05: 'record with batch api'), two takes of everything, five more of `click`; hook, ask, spin, steps, idea from take B, setup and yours from take A, click from the extra takes; 35 cues within 0.4 s; final 1:27, -17.3 LUFS (animations/media/shorts/revolver_final_1080x1920.mp4)",
   "Uploaded to umath as Unlisted at 13:28: https://youtu.be/BlKqjcXRsqg; title, description and cover read back, recognised as a Short",
   "Evening: the owner's new wording in two sections, recorded again (three takes each, $0.012 with the checks), version 2 is 1:30",
+  "Owner: too simple for umath. Moved to ughegh_amprop/03_shorts/revolver/ (39 files compared by checksum, NOTES.md, inbox message, 102 tests of that repo pass); not posted",
+  "Both Unlisted uploads on umath deleted (BlKqjcXRsqg, 9YRL6NGvWds), agreed in Q41; the three videos for the professors checked, still up",
 ]
 pending = []
 next = [
   "Nothing here: the short moved to ughegh_amprop/03_shorts/revolver/ in the evening (owner: too simple for umath; DECISIONS #56), see NOTES.md there",
 ]
 files = ["animations/media/shorts/ (gitignored: the drafts)", "animations/media/review/2026-12-30_revolver_draft1.html (gitignored)"]
-commits = ["see git log of 30 December, 'revolver'"]
+commits = ["acf7c37", "8847641", "212a015", "5a7e3c8", "02dc817", "90fd08e", "f3c88b0"]
 notes = [
+  "The commit in ughegh_amprop is local only: main there was 14 commits of another session ahead of GitHub, so it goes out with that session's push",
+  "Listening checks of this text are often blocked (SAFETY); a blocked answer is not 'heard right': ask again directly or cut the clip in half",
   "When a clip is replaced by hand, its manifest entry may keep only text, file and seconds: soften_breaths.py skips a clip whose entry says breaths_softened",
   "Captions froze during waits until their updater took dt: _learnings/2026-12-30-1235",
   "The laptop stood at 100% because of other sessions (a video conversion, yt-dlp); everything heavy of this session ran in the cloud",

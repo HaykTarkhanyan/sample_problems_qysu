@@ -12,19 +12,21 @@ done = [
   "Script, 26 beats, 4866 characters, about 6 minutes of speech; check_numbers.py really cuts the circles and reads the video's own points: all passed",
   "Codex review of the script (gpt-6.1-sol, high): 11 findings, all acted on (table in standalone_videos/circle_31/reviews/)",
   "Scene: silent draft 7:25, layout check 0 findings, 106 anchors found, every 2nd second looked at, eight places improved",
+  "Title chosen by the owner (Q37): «1, 2, 4, 8, 16, հետո՞»; rule for umath written down (DECISIONS #56): a proof or a method of a university course, V3 passes",
 ]
 pending = [
-  "Owner comments on the silent draft first (Q36), then OK for the voice; title decided (Q37)",
-  "Revolver short stays Unlisted for now (Q34)",
+  "Owner comments on the silent draft (Q36: 'I'll comment first'): page animations/media/review/2026-12-30_circle_31_draft1.html, 0 comments at the end of the session",
 ]
 next = [
-  "Voice by batch (two takes about $0.10), listening check, cue check, final 1080p60 in the cloud, cover, umath as Unlisted",
+  "Read the comments (review.py comments), fix, ask again before the voice; the Pascal part (4:40 to 6:24) is the longest and hardest, shorten there first",
+  "Then: voice by batch (two takes about $0.10), listening and cue check, 1080p60 in the cloud, cover, umath as Unlisted",
+  "Cloud: the draft machine qysu-bench-1230 is deleted; starting a new one takes about 3 minutes (animations/cloud/bench/)",
 ]
 files = [
   "animations/narration/circle_31.hy.json",
   "standalone_videos/circle_31/PLAN.md",
 ]
-commits = []
+commits = ["0e0c2c6", "1c14a84"]
 notes = [
   "Two random points 0.05 degrees apart made the piece counter say 14 instead of 16: the disc is a 720-sided polygon there; the check keeps points 3 degrees apart",
   "A second position of the six points must be reached without the middle piece turning over (it vanishes for a moment and the count is 30); _circle.py SIX_B was searched for that",
