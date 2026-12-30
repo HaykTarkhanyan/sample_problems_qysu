@@ -8,7 +8,7 @@
 #   scenes  "file.py:Class,file.py:Class,..."  jobs   renders at the same time (one core each)
 #   split   optional: chunks per scene for tools/split_render.py (keep jobs x split <= vCPUs); 0 or unset = one
 #           render_check process per scene, as before
-#   quality optional: f = 1080p30 (default), h = 1080p60 (linear algebra videos), l / m for quick tests
+#   quality optional: f = 1080p30 (default), h = 1080p60 (linear algebra videos), v = 1080x1920 at 60 fps (shorts), l / m / d for quick tests
 # Fonts: gs://$B/fonts/*.ttf (Arial from Windows; Armenian captions use font="Arial", Pango silently substitutes
 # another font if it is missing, so the script stops if fontconfig does not list Arial).
 
@@ -19,7 +19,7 @@ meta() { curl -s -H "Metadata-Flavor: Google" $META/$1; }
 B=$(meta bucket); OUT=$(meta out); SCENES=$(meta scenes); JOBS=$(meta jobs)
 SPLIT=$(curl -sf -H "Metadata-Flavor: Google" $META/split || echo 0)   # -f: a missing key is a 404, not its HTML
 QUALITY=$(curl -sf -H "Metadata-Flavor: Google" $META/quality || echo f)
-case $QUALITY in l) QDIR=480p15;; m) QDIR=720p30;; h) QDIR=1080p60;; f) QDIR=1080p30;; *) echo "bad quality $QUALITY"; shutdown -h now; exit 1;; esac
+case $QUALITY in l) QDIR=480p15;; m) QDIR=720p30;; h) QDIR=1080p60;; f) QDIR=1080p30;; v) QDIR=1920p60;; d) QDIR=960p30;; *) echo "bad quality $QUALITY"; shutdown -h now; exit 1;; esac
 W=/root/w/animations
 
 upload() {

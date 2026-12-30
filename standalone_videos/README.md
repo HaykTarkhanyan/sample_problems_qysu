@@ -12,17 +12,20 @@ Same pipeline as the discrete series (`animations/`, DECISIONS #42).
 | `CODEX_IDEAS.md` | Codex's raw brainstorm (30 ideas, gpt-6-astra, web search), kept as written |
 | `codex_prompt.md` | the brief Codex got |
 
-## Who does what for a new video (owner, 2026-12-12)
+## Who does what for a new video (owner, 2026-12-12; step 2 changed on 2026-12-30)
 
-1. **Claude plans:** picks the content and the story, checks the facts and every number (`<folder>/check_plan_numbers.py`)
-   and writes a short brief (`<folder>/BRIEF.md`).
-2. **A Fable agent writes the script only:** what is said, and what happens on screen at each line (the narration and
-   the on-screen events, each tied to a phrase of the narration). Nothing else: no layout coordinates, helper lists,
-   length budget tables or number checks; those stay with Claude. (V20, 2026-12-12: the brief asked Fable for the
-   whole V1-style PLAN.md, and after 30 minutes it had only the narration; the owner: "i meant fable writes the plan
-   like the script of what to say when and what to do when, not the whole video".)
+1. **Claude plans:** picks the content and the story, checks the facts and every number (a check script in the folder).
+2. **Claude writes the script** (`<folder>/PLAN.md`): what is said, and what happens on screen at each line, each tied to a phrase of
+   the narration. Until 30 December a Fable agent did this step; the owner: "Now opus 5.6 is out and its good", the rule is stale
+   (DECISIONS #55).
 3. **Codex reviews the script** (unbiased brief: the files, the owner's rules and sources, never Claude's findings).
 4. **Claude implements:** layout, helpers, the Armenian narration (style guide), the scene, drafts, voice, render.
+
+## Shorts (9:16)
+
+Base `animations/scenes/_short.py` (frame, layout numbers, burned-in captions, small sounds), render formats `--quality v` (1080x1920 at
+60 fps) and `d` (draft). First one: `revolver/`. One idea per short, the question on the screen from the first frame, under 90 seconds,
+a second case as an open question for the comments.
 
 ## Planner (what is next, and where each video stands)
 

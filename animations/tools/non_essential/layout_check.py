@@ -10,7 +10,7 @@ Usage (from animations/):
     uv run python tools/non_essential/layout_check.py scenes/prisoners_narrated.py PrisonersNarrated
     uv run python tools/non_essential/layout_check.py scenes/prisoners_narrated.py PrisonersNarrated \
         --video media/videos/prisoners_narrated/480p15/PrisonersNarrated_v5b.mp4
-Options: --quality l|m|h|f (default l; give the quality of the video, since times match a render only frame for
+Options: --quality l|m|h|f, upright v|d (default l; give the quality of the video, since times match a render only frame for
 frame at the same frame rate), --video PATH (default: the scene's usual output, if it exists), --no-frames,
 --skip-run (reuse the last layout.json: new sheets for a newer video of unchanged code, in seconds).
 
@@ -46,9 +46,9 @@ TOOLS = Path(__file__).resolve().parents[1]
 ANIM_DIR = TOOLS.parent
 REPO_ROOT = ANIM_DIR.parent
 sys.path.insert(0, str(TOOLS))
-QUALITY_DIRS = {"l": "480p15", "m": "720p30", "h": "1080p60", "f": "1080p30"}
-FPS = {"l": 15, "m": 30, "h": 60, "f": 30}
-FRAME_W, FRAME_H = 8 * 16 / 9, 8.0          # manim's frame in scene units
+from split_render import FPS, QUALITY_DIRS, UPRIGHT  # noqa: E402
+
+FRAME_W, FRAME_H = 8 * 16 / 9, 8.0          # manim's frame in scene units; an upright scene has 9 x 16 (main)
 PER_SHEET = 30
 BEAT_END_LEAD = 0.3                          # seconds before the next beat: the settled end of a beat
 
@@ -198,6 +198,9 @@ def main():
     ap.add_argument("--no-frames", action="store_true")
     ap.add_argument("--skip-run", action="store_true", help="reuse layout.json of the last run (new sheets only)")
     args = ap.parse_args()
+    if args.quality in UPRIGHT:
+        global FRAME_W, FRAME_H
+        FRAME_W, FRAME_H = 9.0, 16.0
     setup_logging()
     t0 = time.perf_counter()
     scene_file = ANIM_DIR / args.scene_file

@@ -142,6 +142,16 @@ one object for the whole video (S stays blue). No other colours, no gradients, n
   everything out at the end.
 - `--holds` lists every pause with "held X s"; each step should be held at least 1.5 s.
 
+## Upright shorts (9:16)
+
+- Base class `ShortScene` in `scenes/_short.py` (example: `revolver_narrated.py`): 9 x 16 units, places as pixels of the 1080x1920 frame through
+  `P(x, y)`, burned-in captions, plain numbers that move (`Box`, `To`), click and tick sounds. Render with `--quality v`, drafts with `d`.
+- The question stands on the screen from the first frame, and the first frame shows what the video is about: it is also the thumbnail.
+- Picture between x 140 and 940, y 170 and 1210; captions from y 1270; nothing right of 950 below y 900, nothing important below y 1500.
+- Text: headings 38 to 64, bold; one word may be wider than the frame allows ("հավասարահավանական" has 833 px at size 40), so measure.
+- Formulas thin out on a phone: `bold()` in `revolver_narrated.py` adds a stroke.
+- Look at one frame per second of the first draft, then show it with `tools/non_essential/short_review.py`.
+
 ## Size budget
 
 - Under 1.5 MB per video at 720p30 (`-qm`). The spline video is 479 KB for 15 s. `render_check --quality m`

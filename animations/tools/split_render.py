@@ -29,7 +29,7 @@ Usage (from animations/):
     uv run python tools/split_render.py scenes/sequence_limit_narrated.py SequenceLimitNarrated --jobs 4
     uv run python tools/split_render.py scenes/x.py X --jobs 12            # on a 12-vCPU VM (cloud/gce_render.sh)
     uv run python tools/render_check.py scenes/x.py X --quality f --skip-render     # frames and layout, as usual
-Options: --quality l|m|h|f (default f = 1080p30), --chunks K (default 3 x jobs), --encoder-option KEY=VALUE
+Options: --quality l|m|h|f|v|d (default f = 1080p30; v, d: upright 1080x1920 at 60 fps and its draft), --chunks K (default 3 x jobs), --encoder-option KEY=VALUE
 (repeatable, passed to manim, e.g. threads=1), --keep (keep the work folder media/split/<Scene>/<time>/; by default
 it is removed after a successful join and kept after a failure).
 Measured 2026-12-04 (DECISIONS #35): FunctionLimitNarrated (4:43) in 2 chunks on the laptop gave all 8497 frames
@@ -61,8 +61,13 @@ ANIM_DIR = Path(__file__).resolve().parent.parent
 REPO_ROOT = ANIM_DIR.parent
 MEDIA_DIR = ANIM_DIR / "media"
 SPLIT_DIR = MEDIA_DIR / "split"
-QUALITY_DIRS = {"l": "480p15", "m": "720p30", "h": "1080p60", "f": "1080p30"}   # as in render_check.py
-FPS = {"l": 15, "m": 30, "h": 60, "f": 30}
+# The formats of all tools (render_check.py and layout_check.py read them here): manim's video_dir names for -ql / -qm / -qh;
+# "f" = 1080p at 30 fps (-qh --fps 30), for the long analysis videos (owner 2026-11-27: 1080p; 60 fps would double frames and
+# size for slow animations that do not need it); upright (shorts, 9:16): "v" = 1080x1920 at 60 fps, "d" = its small draft.
+# An upright scene sets config.frame_width = 9 and config.frame_height = 16 itself: manim keeps its wide frame otherwise.
+QUALITY_DIRS = {"l": "480p15", "m": "720p30", "h": "1080p60", "f": "1080p30", "v": "1920p60", "d": "960p30"}
+FPS = {"l": 15, "m": 30, "h": 60, "f": 30, "v": 60, "d": 30}
+UPRIGHT = {"v": (1080, 1920), "d": (540, 960)}                                  # pixels
 PLAN_ALL_SKIPPED = 10 ** 9            # -n start beyond any scene: every animation is skipped
 PROGRESS_EVERY = 30                   # seconds between progress lines
 
@@ -84,6 +89,9 @@ def setup_logging():
 
 
 def manim_quality(quality):
+    if quality in UPRIGHT:
+        w, h = UPRIGHT[quality]
+        return ["-r", f"{w},{h}", "--fps", str(FPS[quality])]
     return ["-q", "h", "--fps", "30"] if quality == "f" else ["-q", quality]
 
 

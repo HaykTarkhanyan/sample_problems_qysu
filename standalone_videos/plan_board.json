@@ -1,5 +1,11 @@
 {
- "new": [],
+ "new": [
+  {
+   "id": "N1",
+   "title": "«Երկու փամփուշտ»: a revolver with two bullets side by side (short, 9:16)",
+   "hook": "the first pull was empty: spin the drum again, or leave it?"
+  }
+ ],
  "items": {
   "V1": {
    "priority": 1,

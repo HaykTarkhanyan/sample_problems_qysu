@@ -1,0 +1,30 @@
+title = "First upright short: the revolver with two bullets side by side, from the inbox note to the silent draft"
+date = "2026-12-30"
+time = "11:53"
+session_id = "5d8adc1b-c86f-4e2b-9762-b4cc5e5c915b"
+areas = [
+  "standalone_videos/revolver/ (new: script, number check, Codex review)",
+  "animations/scenes/_short.py (new base for upright shorts), revolver_narrated.py",
+  "animations/tools (upright formats v and d; short_review.py new)",
+  "DECISIONS #55, standalone_videos/README.md, animations/AUTHORING.md",
+]
+done = [
+  "Order from the math_platform session (inbox 2026-12-30-0231); owner's answers Q23-Q29: umath, dark style, one idea and an open question for the comments, script by Claude (the Fable rule is stale), words and title as on the site, 'Just start'",
+  "Script of 918 characters, reviewed by Codex (gpt-6.1-sol, high: 3% of its 5-hour window): 7 findings, 4 taken over, 3 in a shorter form",
+  "Numbers counted over all cases: side by side 1/4 against 1/3, random chambers 2/5 against 1/3",
+  "Silent draft 1, 1080x1920 at 60 fps, 1:27, 0 layout findings, 91 s of rendering on a cloud machine",
+]
+pending = [
+  "Owner: watch the draft (animations/media/review/2026-12-30_revolver_draft1.html), Q30 script, Q31 length, Q32 pause; then the paid voice (about $0.02)",
+]
+next = [
+  "Voice by batch, listening check, cue_check with --fps 60, final render, cover, description, upload to umath as Unlisted",
+  "When it is public: asks.js of math_platform (prototypes/4-site), entry revolver: v instead of u and by, from, min; then move the inbox note to done/",
+]
+files = ["animations/media/shorts/ (gitignored: the drafts)", "animations/media/review/2026-12-30_revolver_draft1.html (gitignored)"]
+commits = ["see git log of 30 December, 'revolver'"]
+notes = [
+  "Captions froze during waits until their updater took dt: _learnings/2026-12-30-1235",
+  "The laptop stood at 100% because of other sessions (a video conversion, yt-dlp); everything heavy of this session ran in the cloud",
+  "Another session's machine nbox-12300031 (c2d-highcpu-16) was switched off all the time; not touched",
+]

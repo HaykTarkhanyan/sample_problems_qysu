@@ -2,6 +2,19 @@
 
 Newest first. Superseded entries stay, marked as such.
 
+## 55. First upright short («Երկու փամփուշտ»), made with this repo's Manim tools; Claude writes the scripts of standalone videos
+
+- **Date / status:** 2026-12-30, active (owner, through the math_platform session: a short, 9:16, reels and shorts style; answers Q23-Q28: umath,
+  dark style, "Leave second idea for viewer to think and answer in comments", "Now opus 5.6 is out and its good the rule is now stale").
+- **Decision:** shorts for umath are Manim scenes on `scenes/_short.py` (9 x 16 frame, burned-in captions timed by the voice, small sounds) and go
+  through the same steps as the long videos. The tools know two upright formats, `v` (1080x1920, 60 fps) and `d` (540x960, 30 fps); the table of
+  formats stands once, in `split_render.py`. The script is written by Claude (Opus 5.6) and reviewed by Codex; this replaces the Fable step of #48.
+- **Why:** the layout numbers of `ughegh_amprop` are measured against the app's buttons, so they are taken over, but not its pipeline: that one has
+  the paper look, a mascot and an end card of another channel. For 940 characters a separate script agent adds nothing.
+- **Alternatives rejected:** making it in `ughegh_amprop` (other look, other channel); Remotion for the captions (a second renderer for two lines of
+  text); a wide video with an upright cut (the drum would be small).
+- **What would change this:** a third or fourth short (then a common end and cover are worth it), or the owner wanting them on Ուղեղ Ամպրոպ too.
+
 ## 54. The information theory and linear algebra videos go to umath as Unlisted, linked to the professor's own lessons, in no playlist
 
 - **Date / status:** 2026-12-24, active (owner: "i liked IT2_exercise_evidence_720p.mp4 pls upload it to umath channel and add timestamps and
@@ -107,7 +120,7 @@ Newest first. Superseded entries stay, marked as such.
 
 ## 48. V20 Penney's game: Claude plans, Fable writes the script, Codex reviews; the "why" is a fair casino
 
-- **Date / status:** 2026-12-12, active (owner: "next one lets do Penney's game u can start planning then ask fable
+- **Date / status:** 2026-12-12, the Fable step superseded by #55 on 2026-12-30, the rest active (owner: "next one lets do Penney's game u can start planning then ask fable
   to write the script with animations planned and then codex does final review then u implement"; then "i meant
   fable writes the plan like the script of what to say when and what to do when, not the whole video").
 - **Decision:** a new standalone video is made in four hands (standalone_videos/README.md, "Who does what"): Claude
