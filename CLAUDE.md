@@ -28,6 +28,19 @@ asks, even though nothing is deleted. Bash stays for running things (node, pytho
 a file, git, checks). (Learned 2026-11-10: a heredoc rewriting two widgets in `w10.js` was flagged
 and rejected.)
 
+## Agents' work copies go as soon as their work is merged
+
+A subagent with its own worktree leaves a full copy of the repo in `.claude/worktrees/`, with every draft it rendered. Remove each copy in the
+same session, right after its branch is merged into `main`; that needs no question. At the end of a session with agents, `git worktree list`
+shows only the main folder and copies whose agent is still working. Before removing one:
+
+1. `git log main..HEAD` in the copy is empty (everything is merged).
+2. `git status --porcelain -uall` shows nothing worth keeping; copy voice clips (paid) and useful scripts out first.
+3. There are no links (junctions, symlinks) inside: a recursive delete would go through them into the real folder.
+
+Then `git worktree remove --force <path>`. Copies of another session that is still running stay. (Learned 2026-12-31: 23 merged copies from
+24 December held 4.4 GB for a week, with 3.2 GB of disk space left on the PC.)
+
 ## What this repo is
 
 This is **not a software project**. It is a bilingual (Armenian / English) collection of
