@@ -3,8 +3,8 @@
 From a session in `math_platform` on 2026-12-30 (Aik: "in sample_problems_qysu add it to inbox so i create animation
 later").
 
-**Bring up:** Aik wants to make an animated video of this puzzle. Ask whether to start, and whether it is a short
-(vertical, about 2 minutes) or a normal video.
+**Decided by Aik on 2026-12-30:** start now, as a short-form video (vertical, reels and shorts style), not a normal
+long one. The length is open: propose one.
 
 ## The problem
 
