@@ -13,6 +13,8 @@ Newest first. Superseded entries stay, marked as such.
   the paper look, a mascot and an end card of another channel. For 940 characters a separate script agent adds nothing.
 - **Alternatives rejected:** making it in `ughegh_amprop` (other look, other channel); Remotion for the captions (a second renderer for two lines of
   text); a wide video with an upright cut (the drum would be small).
+- **Uploaded** 2026-12-30: https://youtu.be/BlKqjcXRsqg, Unlisted, 1:27, title and words by the owner, cover = first frame. The voice says
+  «ռուսական ռուլետկա» (the owner's opening); title and description leave it out, because YouTube may limit videos on dangerous acts, animation included.
 - **What would change this:** a third or fourth short (then a common end and cover are worth it), or the owner wanting them on Ուղեղ Ամպրոպ too.
 
 ## 54. The information theory and linear algebra videos go to umath as Unlisted, linked to the professor's own lessons, in no playlist

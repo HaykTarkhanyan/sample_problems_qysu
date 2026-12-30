@@ -205,3 +205,4 @@ datetime,model,what,tokens_in,tokens_out,usd_est
 2026-12-30T13:12:09,gemini-3.8-flash (batch),tts_check_yours.wav,321,80,0.00027
 2026-12-30T13:17:15,gemini-3.8-flash (batch),tts_check_takes,1770,355,0.00133
 2026-12-30T13:20:01,gemini-3.8-flash (batch),tts_check_pieces,,,0.00034
+2026-12-30T13:26:28,gemini-3.8-flash (batch),tts_check_final_revolver,2846,463,0.00194

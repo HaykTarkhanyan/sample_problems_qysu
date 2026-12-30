@@ -1,1 +1,15 @@
-{"id": "N1", "narration": "revolver", "scene": "revolver_narrated.py:RevolverNarrated", "published": {}}
+{
+ "id": "N1",
+ "narration": "revolver",
+ "scene": "revolver_narrated.py:RevolverNarrated",
+ "published": {
+  "youtube": {
+   "url": "https://youtu.be/BlKqjcXRsqg",
+   "at": "2026-12-30",
+   "privacy": "unlisted",
+   "channel": "umath",
+   "thumbnail": "first frame of the video",
+   "title": "Երկու փամփուշտ"
+  }
+ }
+}

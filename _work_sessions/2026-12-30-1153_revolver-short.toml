@@ -15,14 +15,13 @@ done = [
   "Silent draft 1, 1080x1920 at 60 fps, 1:27, 0 layout findings, 91 s of rendering on a cloud machine",
   "Owner's five comments on draft 1 (standalone_videos/revolver/reviews/2026-12-30_owner_draft1_notes.md) and silent draft 2, 1:28: own opening text, lower captions with a yellow word, no spoiler",
   "Voice by batch (owner, 13:05: 'record with batch api'), two takes of everything, five more of `click`; hook, ask, spin, steps, idea from take B, setup and yours from take A, click from the extra takes; 35 cues within 0.4 s; final 1:27, -17.3 LUFS (animations/media/shorts/revolver_final_1080x1920.mp4)",
+  "Uploaded to umath as Unlisted at 13:28: https://youtu.be/BlKqjcXRsqg; title, description and cover read back, recognised as a Short",
 ]
 pending = [
-  "Listening check of the finished video (batch job), then upload to umath as Unlisted",
-  "Owner: OK to make it public",
+  "Owner: watch and listen to https://youtu.be/BlKqjcXRsqg once, then Q34: public or not",
 ]
 next = [
-  "Voice by batch, listening check, cue_check with --fps 60, final render, cover, description, upload to umath as Unlisted",
-  "When it is public: asks.js of math_platform (prototypes/4-site), entry revolver: v instead of u and by, from, min; then move the inbox note to done/",
+  "When it is public: asks.js of math_platform (prototypes/4-site), entry revolver: v = BlKqjcXRsqg instead of u and by, from, min; then move the inbox note to done/",
 ]
 files = ["animations/media/shorts/ (gitignored: the drafts)", "animations/media/review/2026-12-30_revolver_draft1.html (gitignored)"]
 commits = ["see git log of 30 December, 'revolver'"]
