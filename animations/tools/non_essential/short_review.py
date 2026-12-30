@@ -1,11 +1,11 @@
-"""Review page for one upright short: the video, and beside it the script line by line with clickable times, a line for general
+"""Review page for one video (made for upright shorts, --wide for 16:9): the video, and beside it the script line by line with clickable times, a line for general
 comments, and the open questions. One standalone HTML file, to be opened with the html-review skill (select text, press C).
 
 The video goes in as it is, in full quality: the size limit for shared pages does not hold for a review page
 (owner, 2026-12-04, for the Shorts in ughegh_amprop; same for the script beside the video, 2026-12-05).
 
 Usage (from the repo root, about a second):
-    python animations/tools/non_essential/short_review.py VIDEO.mp4 NARRATION.hy.json OUT.html --title "..." [--note "..." ...]
+    python animations/tools/non_essential/short_review.py VIDEO.mp4 NARRATION.hy.json OUT.html --title "..." [--wide] [--note "..." ...]
 The .srt next to the video gives the start of every beat; its texts must be those of the narration file.
 """
 import argparse
@@ -35,6 +35,7 @@ details { background:var(--card); border:1px solid var(--line); border-radius:10
 button { border:0; background:none; color:var(--acc); font:inherit; cursor:pointer; text-align:left; padding:0; } .on { background:color-mix(in srgb, var(--acc) 12%, transparent); }
 .muted { color:var(--muted); } @media (max-width:860px) { .wrap { grid-template-columns:1fr; } .film { position:static; } }
 """
+WIDE = ".wrap { grid-template-columns:minmax(0, 1.75fr) minmax(320px, 1fr); max-width:1800px; } @media (max-width:860px) { .wrap { grid-template-columns:1fr; } }"
 JS = """
 const v = document.querySelector('video'), rows = [...document.querySelectorAll('.row[data-t]')];
 rows.forEach(r => r.querySelector('button').onclick = () => { v.currentTime = +r.dataset.t; v.play(); });
@@ -48,6 +49,7 @@ def main():
     ap.add_argument("narration", type=Path)
     ap.add_argument("out", type=Path)
     ap.add_argument("--title", required=True)
+    ap.add_argument("--wide", action="store_true", help="a 16:9 video: the video takes the larger column")
     ap.add_argument("--note", nargs="*", default=[], help="open questions, one per item")
     a = ap.parse_args()
     beats = json.loads(a.narration.read_text(encoding="utf-8"))
@@ -61,7 +63,7 @@ def main():
     notes = "".join(f"<li>{e(n)}</li>" for n in a.note)
     data = base64.b64encode(a.video.read_bytes()).decode("ascii")
     page = (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(a.title)}</title>'
-            f'<style>{CSS}</style></head><body><div class="wrap"><div class="film"><video controls playsinline src="data:video/mp4;base64,{data}"></video></div><main>'
+            f'<style>{CSS + (WIDE if a.wide else "")}</style></head><body><div class="wrap"><div class="film"><video controls playsinline src="data:video/mp4;base64,{data}"></video></div><main>'
             f'<h1>{e(a.title)}</h1><nav><a href="#general">General</a><a href="#script">Script</a>{"<a href=#open>Open questions</a>" if notes else ""}</nav>'
             f'<details open id="general"><summary><h2>General comments</h2></summary><p class="muted">Select this line and press C for a comment on the whole video.</p></details>'
             f'<details open id="script"><summary><h2>Script</h2></summary><p class="muted">Click a time to jump there.</p>{"".join(rows)}</details>'

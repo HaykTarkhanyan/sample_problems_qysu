@@ -1,0 +1,30 @@
+title = "New long video: 1, 2, 4, 8, 16, and then 31 (points on a circle), from the idea to the silent draft"
+date = "2026-12-30"
+time = "15:50"
+session_id = "5d8adc1b-c86f-4e2b-9762-b4cc5e5c915b"
+areas = [
+  "standalone_videos/circle_31/ (new: script, number check, Codex review)",
+  "animations/scenes/_circle.py, circle_31_narrated.py (new)",
+  "animations/tools/non_essential/short_review.py (--wide)",
+]
+done = [
+  "Owner picked idea V3: 'Create that new vid, it can ve a long one as well'",
+  "Script, 26 beats, 4866 characters, about 6 minutes of speech; check_numbers.py really cuts the circles and reads the video's own points: all passed",
+  "Codex review of the script (gpt-6.1-sol, high): 11 findings, all acted on (table in standalone_videos/circle_31/reviews/)",
+  "Scene: silent draft 7:25, layout check 0 findings, 106 anchors found, every 2nd second looked at, eight places improved",
+]
+pending = [
+  "Owner: comments on the silent draft, title, OK for the voice",
+]
+next = [
+  "Voice by batch (two takes about $0.10), listening check, cue check, final 1080p60 in the cloud, cover, umath as Unlisted",
+]
+files = [
+  "animations/narration/circle_31.hy.json",
+  "standalone_videos/circle_31/PLAN.md",
+]
+commits = []
+notes = [
+  "Two random points 0.05 degrees apart made the piece counter say 14 instead of 16: the disc is a 720-sided polygon there; the check keeps points 3 degrees apart",
+  "A second position of the six points must be reached without the middle piece turning over (it vanishes for a moment and the count is 30); _circle.py SIX_B was searched for that",
+]

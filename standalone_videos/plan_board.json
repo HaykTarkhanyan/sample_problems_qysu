@@ -15,6 +15,10 @@
   "V20": {
    "priority": 2,
    "next_step": "Owner reviews the voiced draft 5 (18:52, 1080p30, media/videos/penney_narrated/1080p30/voiced); then fixes, re-voice of changed beats, thumbnail, upload"
+  },
+  "V3": {
+   "priority": 1,
+   "next_step": "Silent draft (7:25) with the owner since 30 Dec: comments, then voice by batch, final 1080p60, umath as Unlisted"
   }
  },
  "release": [

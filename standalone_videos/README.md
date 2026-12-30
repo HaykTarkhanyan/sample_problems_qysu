@@ -51,4 +51,5 @@ with nothing in the last column). `media/` is gitignored, so voiced, draft and f
 
 | ID | folder | status |
 |----|--------|--------|
+| V3 | `circle_31/` | points on a circle, 31 pieces: script reviewed, silent draft 7:25 on 2026-12-30; see the planner |
 | V1 | `prisoners_100/` | 6 drafts after two owner review rounds (40 notes) and the layout check (6 overlaps); 1080p30 render on a GCP VM on 2026-12-12; see the planner for the current stage |
