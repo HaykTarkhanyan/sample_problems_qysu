@@ -14,9 +14,11 @@ done = [
   "Numbers counted over all cases: side by side 1/4 against 1/3, random chambers 2/5 against 1/3",
   "Silent draft 1, 1080x1920 at 60 fps, 1:27, 0 layout findings, 91 s of rendering on a cloud machine",
   "Owner's five comments on draft 1 (standalone_videos/revolver/reviews/2026-12-30_owner_draft1_notes.md) and silent draft 2, 1:28: own opening text, lower captions with a yellow word, no spoiler",
+  "Voice by batch (owner, 13:05: 'record with batch api'), two takes of everything, five more of `click`; hook, ask, spin, steps, idea from take B, setup and yours from take A, click from the extra takes; 35 cues within 0.4 s; final 1:27, -17.3 LUFS (animations/media/shorts/revolver_final_1080x1920.mp4)",
 ]
 pending = [
-  "Owner: watch draft 2 (animations/media/review/2026-12-30_revolver_draft2.html), Q33 OK for the voice (about $0.02), Q31 length, Q32 pause",
+  "Listening check of the finished video (batch job), then upload to umath as Unlisted",
+  "Owner: OK to make it public",
 ]
 next = [
   "Voice by batch, listening check, cue_check with --fps 60, final render, cover, description, upload to umath as Unlisted",
@@ -25,6 +27,7 @@ next = [
 files = ["animations/media/shorts/ (gitignored: the drafts)", "animations/media/review/2026-12-30_revolver_draft1.html (gitignored)"]
 commits = ["see git log of 30 December, 'revolver'"]
 notes = [
+  "When a clip is replaced by hand, its manifest entry may keep only text, file and seconds: soften_breaths.py skips a clip whose entry says breaths_softened",
   "Captions froze during waits until their updater took dt: _learnings/2026-12-30-1235",
   "The laptop stood at 100% because of other sessions (a video conversion, yt-dlp); everything heavy of this session ran in the cloud",
   "Another session's machine nbox-12300031 (c2d-highcpu-16) was switched off all the time; not touched",

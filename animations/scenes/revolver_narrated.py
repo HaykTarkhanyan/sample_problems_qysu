@@ -291,10 +291,9 @@ class RevolverNarrated(ShortScene):
     def spin_again(self):
         v = self.drum.v
         self.beat("spin")
-        self.play(FadeOut(self.title), self.left.light(INK), run_time=0.3)              # which one is better comes only after both numbers
-        self.ticks(0.1, 0.22, 0.36, 0.54)
-        self.go((v, "turn", 420.0), (v, "q", 0.0), (v, "blue", 0, 0.0), (v, "cover", 0, 1.0), t=0.8)
-        self.go(*[(v, "cover", i, 0.0) for i in range(6)], (v, "turn", 440.0), t=0.4)
+        self.ticks(0.1, 0.2, 0.32, 0.48)                       # which card is better comes only after both numbers
+        self.go((v, "turn", 420.0), (v, "q", 0.0), (v, "blue", 0, 0.0), (v, "cover", 0, 1.0), t=0.7, anims=[FadeOut(self.title), self.left.light(INK)])
+        self.go(*[(v, "cover", i, 0.0) for i in range(6)], (v, "turn", 440.0), t=0.35)
         self.until_phrase("վեց հավասարահավանական")
         self.go(*[(v, "blue", i, 0.9) for i in EMPTY], *[(v, "hot", i, 0.55) for i in LOADED], (v, "turn", 455.0), t=0.5)
         self.until_phrase("երկուսը լիքն")
@@ -392,9 +391,9 @@ class RevolverNarrated(ShortScene):
     def yours(self):
         d, v = self.drum, self.drum.v
         self.beat("yours")
-        self.play(FadeOut(self.less), *self.left.hide(), *self.right.hide(), self.right.light(MUTED, 4), run_time=0.4)
         v.run = -1.0
-        self.go((v, "arc", 0.0), *[(v, "blue", i, 0.0) for i in EMPTY], *[(v, "number", k, 0.0) for k in EMPTY], t=0.35)
+        self.go((v, "arc", 0.0), *[(v, "blue", i, 0.0) for i in EMPTY], *[(v, "number", k, 0.0) for k in EMPTY], t=0.35,
+                anims=[FadeOut(self.less), *self.left.hide(), *self.right.hide(), self.right.light(MUTED, 4)])
         self.until_phrase("երկու փամփուշտը")
         self.go((v, "b_out", 0, 0.62), (v, "b_out", 1, 0.62), (v, "hot", 4, 0.0), t=0.45)
         self.go(*[(v, "cover", i, 1.0) for i in range(6)], t=0.3)    # covered first: where they go stays open
